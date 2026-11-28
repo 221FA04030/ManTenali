@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Store } from 'lucide-react';
-import { PageHeader } from '../../../components/ui/Header.jsx';
+import { ListHeader, PageHeader } from '../../../components/ui/Header.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -13,6 +13,7 @@ import { BusinessFilters } from '../components/BusinessFilters.jsx';
 import { BusinessRow } from '../components/BusinessTiles.jsx';
 import { useBusinessList, KINDS } from '../api.js';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
+import { allowedFilters, featureConfig } from '../featureConfig.js';
 
 const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort', 'cuisine', 'priceRange', 'isVegFriendly'];
 
@@ -37,8 +38,11 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
     if (f.kind && !KINDS.includes(f.kind)) delete f.kind;
     if (fixedKind) delete f.kind;
     if (f.sort === 'distance' && !coords) delete f.sort;
-    return f;
-  }, [searchParams, coords, fixedKind]);
+    // The chosen feature decides which subcategories, filters and sorts apply.
+    const main = tree.find((m) => m.id === f.categoryId);
+    if (main && f.subcategoryId && !main.children.some((c) => c.id === f.subcategoryId)) delete f.subcategoryId;
+    return main ? allowedFilters(f, featureConfig(main), Boolean(coords)) : f;
+  }, [searchParams, coords, fixedKind, tree]);
 
   const params = useMemo(() => {
     const p = { ...filters };
@@ -69,25 +73,31 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
 
   // Name the page after what was chosen (e.g. "Local Businesses" from the Home tile).
   const main = tree.find((m) => m.id === filters.categoryId);
-  const sub = main?.children.find((c) => c.id === filters.subcategoryId);
+  const feature = featureConfig(main);
   const title =
     fixedTitle ??
     (main ? categoryName(main, i18n.language) : filters.kind === 'service' ? t('business.servicesTitle') : t('pages.businesses'));
-  const intro =
-    fixedIntro ??
-    (main
-      ? t('intro.category', { name: categoryName(sub ?? main, i18n.language) })
-      : filters.kind === 'service'
-        ? t('intro.services')
-        : t('intro.businesses'));
   const loading = query.isPending;
 
   return (
     <>
-      <PageHeader title={title} subtitle={intro} />
-      <div className="page-wide flex flex-col gap-3 p-4">
-        <LocationBar />
+      {/* Pages with their own intro (Food) keep their header; every other listing gets the compact top. */}
+      {fixedIntro ? (
+        <>
+          <PageHeader title={title} subtitle={fixedIntro} />
+          <div className="page-wide px-4 pt-4">
+            <LocationBar />
+          </div>
+        </>
+      ) : (
+        <ListHeader title={title}>
+          <LocationBar />
+        </ListHeader>
+      )}
+      <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-2">
         <BusinessFilters
+          feature={feature}
+          mainCategory={main}
           value={filters}
           onChange={update}
           nearMe={Boolean(coords)}

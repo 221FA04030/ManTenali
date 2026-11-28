@@ -80,10 +80,10 @@ export function BusinessRow({ business: b, actions = true }) {
   const { t } = useTranslation();
   const what = useWhat(b);
   return (
-    <article className="flex flex-col gap-3 py-4">
+    <article className="flex flex-col gap-2.5 py-3">
       <div className="flex items-start gap-1">
-      <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 gap-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-        <BusinessPhoto business={b} size={92} className="h-[92px] w-[92px] shadow-sm" />
+      <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+        <BusinessPhoto business={b} size={80} className="h-20 w-20 shadow-sm" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
           <h3 className="line-clamp-2 text-[16px] font-bold leading-snug text-heading group-hover:text-primary-dark">
             {b.name}

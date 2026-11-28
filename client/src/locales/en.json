@@ -369,8 +369,7 @@
     "openShort": "Open",
     "closedShort": "Closed",
     "rightNow": "Right now",
-    "businessType": "Business type",
-    "allLocalBusinesses": "All"
+    "businessType": "Business type"
   },
   "location": {
     "nearMe": "Near me",

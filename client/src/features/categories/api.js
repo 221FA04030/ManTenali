@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/apiClient.js';
 
@@ -48,7 +48,8 @@ export function buildCategoryTree(list = []) {
 /** Business categories as a two-level tree. */
 export function useCategoryTree(type = 'business', options) {
   const query = useCategories(type, options);
-  return { ...query, tree: query.data ? buildCategoryTree(query.data) : [] };
+  const tree = useMemo(() => (query.data ? buildCategoryTree(query.data) : []), [query.data]);
+  return { ...query, tree };
 }
 
 /**
@@ -60,7 +61,6 @@ export function useCategoryTree(type = 'business', options) {
  */
 export const LOCAL_BUSINESSES_SLUG = 'shopping';
 const LOCAL_BUSINESSES_NAME = { en: 'Local Businesses', te: 'స్థానిక వ్యాపారాలు' };
-export const isLocalBusinesses = (category) => category?.slug === LOCAL_BUSINESSES_SLUG && !category.parentId;
 
 /** Display name in the current language (Telugu falls back to English). */
 export function categoryName(category, lang) {

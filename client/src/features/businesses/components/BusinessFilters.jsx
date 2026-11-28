@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal } from 'lucide-react';
-import { useCategoryTree, categoryName, isLocalBusinesses } from '../../categories/api.js';
+import { useCategoryTree, categoryName } from '../../categories/api.js';
+import { featureConfig, sortOptions } from '../featureConfig.js';
 import { KINDS } from '../api.js';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -11,20 +12,23 @@ import { cn } from '../../../lib/cn.js';
 // Shared chip style (also used by the news, community, events and offers pages).
 export { chip };
 
-/** Category chips, then sub-category chips once a category is chosen. */
-function CategoryRows({ value, onChange }) {
+/**
+ * The full directory: the main categories as chips. A feature's own screen
+ * (a main category chosen) shows only that feature's subcategories, from the
+ * category data, so Education never shows medical types and so on.
+ */
+function CategoryRows({ value, onChange, mainCategory }) {
   const { t, i18n } = useTranslation();
   const { tree } = useCategoryTree('business');
-  const selectedMain = tree.find((m) => m.id === value.categoryId);
   if (!tree.length) return null;
-  // Local Businesses: one compact, scrollable row of business types (All, Clothing, Supermarkets, ...).
-  if (isLocalBusinesses(selectedMain)) {
+  if (mainCategory) {
+    if (!mainCategory.children.length) return null;
     return (
       <ChipRow label={t('business.businessType')}>
         <button type="button" className={subChip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
-          {t('business.allLocalBusinesses')}
+          {t('business.allIn', { name: categoryName(mainCategory, i18n.language) })}
         </button>
-        {selectedMain.children.map((c) => (
+        {mainCategory.children.map((c) => (
           <button key={c.id} type="button" className={subChip(value.subcategoryId === c.id)} aria-pressed={value.subcategoryId === c.id} onClick={() => onChange({ subcategoryId: c.id })}>
             {categoryName(c, i18n.language)}
           </button>
@@ -33,30 +37,16 @@ function CategoryRows({ value, onChange }) {
     );
   }
   return (
-    <>
-      <ChipRow label={t('business.category')}>
-        <button type="button" className={chip(!value.categoryId)} aria-pressed={!value.categoryId} onClick={() => onChange({ categoryId: undefined, subcategoryId: undefined })}>
-          {t('business.allCategories')}
+    <ChipRow label={t('business.category')}>
+      <button type="button" className={chip(!value.categoryId)} aria-pressed={!value.categoryId} onClick={() => onChange({ categoryId: undefined, subcategoryId: undefined })}>
+        {t('business.allCategories')}
+      </button>
+      {tree.map((c) => (
+        <button key={c.id} type="button" className={chip(value.categoryId === c.id)} aria-pressed={value.categoryId === c.id} onClick={() => onChange({ categoryId: c.id, subcategoryId: undefined })}>
+          {categoryName(c, i18n.language)}
         </button>
-        {tree.map((c) => (
-          <button key={c.id} type="button" className={chip(value.categoryId === c.id)} aria-pressed={value.categoryId === c.id} onClick={() => onChange({ categoryId: c.id, subcategoryId: undefined })}>
-            {categoryName(c, i18n.language)}
-          </button>
-        ))}
-      </ChipRow>
-      {selectedMain?.children.length > 0 && (
-        <ChipRow label={t('form.subcategory')} className="pt-0">
-          <button type="button" className={subChip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
-            {t('business.allIn', { name: categoryName(selectedMain, i18n.language) })}
-          </button>
-          {selectedMain.children.map((c) => (
-            <button key={c.id} type="button" className={subChip(value.subcategoryId === c.id)} aria-pressed={value.subcategoryId === c.id} onClick={() => onChange({ subcategoryId: c.id })}>
-              {categoryName(c, i18n.language)}
-            </button>
-          ))}
-        </ChipRow>
-      )}
-    </>
+      ))}
+    </ChipRow>
   );
 }
 
@@ -74,13 +64,15 @@ const subChip = (active) =>
  * "Filters" sheet, with the active ones shown as removable chips. `value` holds
  * the URL-backed filters; `onChange(patch)` updates them.
  */
-export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, sheetExtras = [], total, loading }) {
+export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, sheetExtras = [], total, loading, mainCategory, feature = featureConfig(mainCategory) }) {
   const { t } = useTranslation();
+  const showKind = !fixedKind && feature.kindFilter;
+  const sorts = sortOptions(feature, nearMe);
   const [open, setOpen] = useState(false);
 
   // Filters kept in the sheet, each with its label and how to remove it.
   const sheetFilters = [
-    ...(!fixedKind && value.kind ? [{ key: 'kind', label: t(`business.kinds.${value.kind}`), clear: { kind: undefined } }] : []),
+    ...(showKind && value.kind ? [{ key: 'kind', label: t(`business.kinds.${value.kind}`), clear: { kind: undefined } }] : []),
     ...(value.openNow ? [{ key: 'openNow', label: t('business.openNow'), clear: { openNow: undefined } }] : []),
     ...(value.isVerified ? [{ key: 'isVerified', label: t('badge.verified'), clear: { isVerified: undefined } }] : []),
     ...sheetExtras.flatMap((x) => x.active(value)),
@@ -89,10 +81,10 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
 
   return (
     <div className="flex flex-col gap-2">
-      {primary ?? (!fixedKind && <CategoryRows value={value} onChange={onChange} />)}
+      {primary ?? (!fixedKind && <CategoryRows value={value} onChange={onChange} mainCategory={mainCategory} />)}
 
       {/* The reference's "ALL RESTAURANTS ... SORT/FILTER" bar. */}
-      <div className="-mx-4 mt-1 flex items-center justify-between gap-3 border-y border-gray-100 px-4 py-1">
+      <div className="-mx-4 flex items-center justify-between gap-3 border-y border-gray-100 px-4">
         <p className="min-w-0 truncate text-[12px] font-bold uppercase tracking-wide text-label" aria-live="polite">
           {!loading && total !== undefined ? t('business.count', { count: total }) : ''}
         </p>
@@ -145,8 +137,8 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
           <section className="flex flex-col gap-2">
             <h3 className="text-sm font-bold text-heading">{t('business.sortBy')}</h3>
             <div role="group" aria-label={t('business.sortBy')} className="flex flex-wrap gap-2">
-              {[...(nearMe ? ['distance'] : []), 'newest', 'rating'].map((k) => {
-                const active = (value.sort ?? (nearMe ? 'distance' : 'newest')) === k;
+              {sorts.map((k) => {
+                const active = (value.sort ?? sorts[0]) === k;
                 return (
                   <button key={k} type="button" className={chip(active)} aria-pressed={active} onClick={() => onChange({ sort: k })}>
                     {t(`business.sort.${k}`)}
@@ -155,7 +147,7 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
               })}
             </div>
           </section>
-          {!fixedKind && (
+          {showKind && (
             <section className="flex flex-col gap-2">
               <h3 className="text-sm font-bold text-heading">{t('business.kind')}</h3>
               <div role="group" aria-label={t('business.kind')} className="flex flex-wrap gap-2">
@@ -170,17 +162,23 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
               </div>
             </section>
           )}
-          <section className="flex flex-col gap-2">
-            <h3 className="text-sm font-bold text-heading">{t('filters.showOnly')}</h3>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className={chip(value.openNow)} aria-pressed={Boolean(value.openNow)} onClick={() => onChange({ openNow: value.openNow ? undefined : 'true' })}>
-                {t('business.openNow')}
-              </button>
-              <button type="button" className={chip(value.isVerified)} aria-pressed={Boolean(value.isVerified)} onClick={() => onChange({ isVerified: value.isVerified ? undefined : 'true' })}>
-                {t('badge.verified')}
-              </button>
-            </div>
-          </section>
+          {feature.filters.length > 0 && (
+            <section className="flex flex-col gap-2">
+              <h3 className="text-sm font-bold text-heading">{t('filters.showOnly')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {feature.filters.includes('openNow') && (
+                  <button type="button" className={chip(value.openNow)} aria-pressed={Boolean(value.openNow)} onClick={() => onChange({ openNow: value.openNow ? undefined : 'true' })}>
+                    {t('business.openNow')}
+                  </button>
+                )}
+                {feature.filters.includes('isVerified') && (
+                  <button type="button" className={chip(value.isVerified)} aria-pressed={Boolean(value.isVerified)} onClick={() => onChange({ isVerified: value.isVerified ? undefined : 'true' })}>
+                    {t('badge.verified')}
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
           {sheetExtras.map((x) => (
             <section key={x.key} className="flex flex-col gap-2">
               <h3 className="text-sm font-bold text-heading">{x.title}</h3>

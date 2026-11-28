@@ -119,3 +119,31 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
     </header>
   );
 }
+
+/**
+ * Compact top for listing screens: white, no green block. A small back button
+ * and the feature name as a modest heading, then whatever controls the screen
+ * needs (location). Keeps the status-bar / safe-area spacing.
+ */
+export function ListHeader({ title, children }) {
+  const { t } = useTranslation();
+  usePageTitle(typeof title === 'string' ? title : null);
+  const navigate = useNavigate();
+  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
+  return (
+    <header className="border-b border-line bg-white pt-[max(env(safe-area-inset-top),6px)]">
+      <div className="page-wide flex items-center gap-1 px-2">
+        <button
+          type="button"
+          onClick={goBack}
+          aria-label={t('nav.back')}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <h1 className="min-w-0 truncate text-[17px] font-bold leading-tight text-heading">{title}</h1>
+      </div>
+      {children && <div className="page-wide px-4 pb-2.5 pt-0.5">{children}</div>}
+    </header>
+  );
+}
