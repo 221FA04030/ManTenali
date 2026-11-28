@@ -22,10 +22,10 @@ import { ArrowRight } from 'lucide-react';
 const NEAR_ME_KM = 10;
 
 /**
- * Home screen, laid out like the home design (DOCS/refrence.jpeg): green app
- * bar, hero carousel overlapping it, category shortcuts, "What's Happening in
- * Tenali" and "Explore Tenali". Below them: Today in Tenali notices, nearby
- * businesses, popular restaurants, verified businesses and community posts.
+ * Home screen: green app bar, banners and hero carousel, the shortcut grid,
+ * then community posts, Today in Tenali (notices and news headlines), "What's
+ * Happening in Tenali" (events and offers), "Explore Tenali", nearby
+ * businesses, popular restaurants and verified businesses.
  * Everything comes from GET /home (real data only); empty sections are hidden.
  * The shortcuts and Explore work even if the feed fails.
  */
@@ -80,11 +80,30 @@ export default function HomePage() {
             <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
           </div>
         ) : (
-          happening.length > 0 && (
+          <>
+            {/* Community comes straight after the shortcuts: floating cards on a light band. */}
+            {d.community?.length > 0 && (
+              <Section band="line" id="home-community" title={t('home.communityTitle')} subtitle={t('home.communitySubtitle')} to="/community" className="bg-surface-soft">
+                <ul className="flex flex-col gap-4 px-4 pb-1">
+                  {d.community.map((p) => (
+                    <li key={p.id} className="min-w-0">
+                      <PostCard post={p} preview />
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+
             <div className="border-t border-line pb-5 pt-5">
-              <HappeningSection items={happening} />
+              <TodayInTenali today={d.today} news={d.news} />
             </div>
-          )
+
+            {happening.length > 0 && (
+              <div className="border-t border-line pb-5 pt-5">
+                <HappeningSection items={happening} />
+              </div>
+            )}
+          </>
         )}
         {/* Explore needs no data, so it is there while the feed loads or if it fails. */}
         <div className="border-t border-line pb-5 pt-5">
@@ -92,10 +111,6 @@ export default function HomePage() {
         </div>
         {d && (
           <>
-            <div className="border-t border-line pb-5 pt-5">
-              <TodayInTenali today={d.today} news={d.news} />
-            </div>
-
             {d.nearby?.items?.length > 0 && (
               <Section band="line" id="home-nearby" title={nearbyTitle} subtitle={t('home.nearbySubtitle')} to="/businesses">
                 <ul className="divide-y divide-line px-4">
@@ -138,18 +153,6 @@ export default function HomePage() {
                     </li>
                   ))}
                 </Rail>
-              </Section>
-            )}
-
-            {d.community?.length > 0 && (
-              <Section band="line" id="home-community" title={t('home.communityTitle')} subtitle={t('home.communitySubtitle')} to="/community">
-                <ul className="card-list px-4">
-                  {d.community.map((p) => (
-                    <li key={p.id}>
-                      <PostCard post={p} />
-                    </li>
-                  ))}
-                </ul>
               </Section>
             )}
           </>

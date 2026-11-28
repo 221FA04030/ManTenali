@@ -114,12 +114,20 @@ export function LikeButton({ post }) {
   );
 }
 
-/** Feed card: header, text (clamped), photo, linked business, like and comment counts. */
-export function PostCard({ post, headingLevel = 'h3' }) {
+/**
+ * Feed card: header, text (clamped), photo, linked business, like and comment counts.
+ * `preview` (Home): a floating card with a shorter, 3-line excerpt; the post page has the rest.
+ */
+export function PostCard({ post, headingLevel = 'h3', preview = false }) {
   const { t } = useTranslation();
   const Heading = headingLevel;
   return (
-    <article className="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+    <article
+      className={cn(
+        'flex flex-col gap-3 rounded-card bg-white p-4 ring-1',
+        preview ? 'shadow-soft ring-black/[0.04] transition-shadow hover:shadow-lift' : 'shadow-card ring-brand-100',
+      )}
+    >
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <PostHeader post={post} />
@@ -128,7 +136,7 @@ export function PostCard({ post, headingLevel = 'h3' }) {
       </div>
       <Link to={`/community/${post.id}`} className="group flex flex-col gap-3">
         <Heading className="sr-only">{t('community.cardHeading', { kind: t(`community.kinds.${post.kind}`), name: post.author?.name ?? t('community.someone') })}</Heading>
-        <p className="line-clamp-5 whitespace-pre-line text-[15px] leading-relaxed text-ink group-hover:text-brand-900">{post.text}</p>
+        <p className={cn(preview ? 'line-clamp-3' : 'line-clamp-5', 'whitespace-pre-line text-[15px] leading-relaxed text-ink group-hover:text-brand-900')}>{post.text}</p>
         {post.photo && (
           <img src={cldUrl(post.photo.url, { w: 720, h: 405 })} alt="" loading="lazy" className="aspect-video w-full rounded-xl object-cover" />
         )}

@@ -78,7 +78,21 @@ describe('Home screen and app shell', () => {
     const food = await screen.findByRole('region', { name: /Popular restaurants/ });
     expect(within(food).getByText('Padma Meals')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: /Verified businesses/ })).getByText('Sri Hardware')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: /From the community/ })).getByText('Where is a good tailor?')).toBeInTheDocument();
+    const community = screen.getByRole('region', { name: /From the community/ });
+    expect(within(community).getByText('Where is a good tailor?')).toBeInTheDocument();
+    // A preview card: author, short text, like and comment actions, linking to the full post; listed once.
+    expect(within(community).getByText('Lakshmi')).toBeInTheDocument();
+    expect(within(community).getByText('Where is a good tailor?')).toHaveClass('line-clamp-3');
+    expect(within(community).getByText('Where is a good tailor?').closest('a')).toHaveAttribute('href', '/community/p1');
+    expect(within(community).getByRole('button', { name: /Like/ })).toBeInTheDocument();
+    expect(within(community).getByRole('link', { name: /comment/i })).toHaveAttribute('href', '/community/p1#comments');
+    expect(within(community).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/community');
+    expect(screen.getAllByText('Where is a good tailor?')).toHaveLength(1);
+    // Order: shortcuts, Community, Today in Tenali, then the rest.
+    const order = ['Browse categories', /From the community/, /Today in Tenali/, 'Explore Tenali', /Popular restaurants/, /Verified businesses/].map((name) => screen.getByRole('region', { name }));
+    for (let i = 1; i < order.length; i += 1) {
+      expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
     expect(screen.queryByRole('region', { name: /Active offers/ })).toBeNull(); // empty sections are hidden
   });
 
