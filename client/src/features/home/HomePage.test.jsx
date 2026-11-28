@@ -79,16 +79,20 @@ describe('Home screen and app shell', () => {
     expect(within(food).getByText('Padma Meals')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: /Verified businesses/ })).getByText('Sri Hardware')).toBeInTheDocument();
     const community = screen.getByRole('region', { name: /From the community/ });
-    expect(within(community).getByText('Where is a good tailor?')).toBeInTheDocument();
+    expect(within(community).getAllByText('Where is a good tailor?')[0]).toBeVisible();
     // A compact preview card: author and short text, the whole card opens the post; no like/comment row on Home.
     const cards = within(community).getByRole('list', { name: /From the community/ });
     const card = within(cards).getByRole('link', { name: /Lakshmi.*Where is a good tailor\?/ });
     expect(card).toHaveAttribute('href', '/community/p1');
-    expect(within(community).getByText('Where is a good tailor?')).toHaveClass('line-clamp-2');
+    expect(within(card).getByText('Where is a good tailor?')).toHaveClass('line-clamp-2');
     expect(within(community).queryByRole('button', { name: /Like/ })).toBeNull();
     expect(within(community).queryByRole('link', { name: /comment/i })).toBeNull();
     expect(within(community).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/community');
-    expect(screen.getAllByText('Where is a good tailor?')).toHaveLength(1);
+    // Once for people and screen readers: the ticker's repeated cards are hidden and not focusable.
+    expect(screen.getAllByRole('link', { name: /Where is a good tailor\?/ })).toHaveLength(1);
+    const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
+    expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
+    expect(screen.queryByRole('region', { name: /Today in Tenali/ })).not.toHaveTextContent('Where is a good tailor?');
     // Order: shortcuts, Community, Today in Tenali, then the rest.
     const order = ['Browse categories', /From the community/, /Today in Tenali/, 'Explore Tenali', /Popular restaurants/, /Verified businesses/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
@@ -238,7 +242,7 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getAllByText('Library reading week')).toHaveLength(1);
   });
 
-  it('shows community posts as a swipeable row with controls, or a simple empty state', async () => {
+  it('shows community posts as a looping, swipeable ticker with a pause button, or a simple empty state', async () => {
     const post = (id, text, photo = null) => ({
       id, kind: 'update', text, photo, area: null, business: null, author: { id: `u-${id}`, name: `Author ${id}`, avatarUrl: null },
       likeCount: 2, commentCount: 1, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
@@ -255,8 +259,12 @@ describe('Home feed (GET /home)', () => {
     const user = userEvent.setup();
     await user.click(within(community).getByRole('button', { name: 'Pause moving posts' }));
     expect(within(community).getByRole('button', { name: 'Play moving posts' })).toBeInTheDocument();
-    expect(within(community).getByRole('button', { name: 'More posts' })).toBeInTheDocument();
-    expect(within(community).getByRole('button', { name: 'Previous posts' })).toBeInTheDocument();
+    // A continuous ticker, not a slide carousel: no previous/next slide buttons, cards queued again after the last.
+    expect(within(community).queryByRole('button', { name: /More posts|Previous posts/ })).toBeNull();
+    const all = row.querySelectorAll('li');
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    expect([...all].slice(2).every((li) => li.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(row).not.toHaveClass('snap-x');
     unmount();
 
     mockApi({ 'GET /home': () => ok(feed({ community: [] })) });
