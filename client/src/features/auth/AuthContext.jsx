@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo } from 'reac
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { authApi, authKeys } from './api.js';
-import { setUnauthorizedHandler } from '../../lib/apiClient.js';
+import { errorMessageKey, setUnauthorizedHandler } from '../../lib/apiClient.js';
+import { useToast } from '../../components/ui/Toast.jsx';
 
 /**
  * Session state. The session itself is an httpOnly cookie the browser JS can't
@@ -18,7 +19,8 @@ const AuthContext = createContext({
 
 export function AuthProvider({ children }) {
   const queryClient = useQueryClient();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const toast = useToast();
 
   const meQuery = useQuery({
     queryKey: authKeys.me,
@@ -53,13 +55,20 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
-    } catch {
-      /* the cookie may already be gone */
+    } catch (err) {
+      // 401: the session had already ended, so the user is logged out anyway.
+      // Anything else (offline, server error): the session may still be valid, so stay logged in and say so.
+      if (err?.status !== 401) {
+        toast.error(t(errorMessageKey(err)));
+        return false;
+      }
     }
     queryClient.setQueryData(authKeys.me, null);
     // Drop any user-specific cached data (favorites, own reviews, admin lists).
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' });
-  }, [queryClient]);
+    toast.success(t('auth.loggedOut'));
+    return true;
+  }, [queryClient, toast, t]);
 
   const value = useMemo(
     () => ({

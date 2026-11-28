@@ -33,9 +33,10 @@ function SaveButton({ targetType, targetId, title }) {
   const { saved, toggle, pending, ready } = useSaved(targetType, targetId);
   const requireLogin = useRequireLogin();
   const onClick = requireLogin(async () => {
+    const wasSaved = saved; // the button flips at once; the toast waits for the server
     try {
       await toggle();
-      toast.success(t(saved ? 'saved.removed' : 'saved.added'));
+      toast.success(t(wasSaved ? 'saved.removed' : 'saved.added'));
     } catch (err) {
       toast.error(err.status === 409 ? err.message : t(errorMessageKey(err)));
     }

@@ -26,8 +26,18 @@ export function useSaved(targetType, targetId) {
   const qc = useQueryClient();
   const { data, isLoading } = useFavorites();
   const entry = useMemo(() => (data ?? []).find((f) => f.targetType === targetType && f.targetId === targetId), [data, targetType, targetId]);
+  // Optimistic: the button flips at once; if the request fails the list is put back as it was.
   const mutation = useMutation({
     mutationFn: () => (entry ? favoritesApi.remove(entry.id) : favoritesApi.add(targetType, targetId)),
+    onMutate: async () => {
+      await qc.cancelQueries({ queryKey: favoriteKeys.mine });
+      const previous = qc.getQueryData(favoriteKeys.mine);
+      qc.setQueryData(favoriteKeys.mine, (list = []) =>
+        entry ? list.filter((f) => f.id !== entry.id) : [...list, { id: `pending-${targetType}-${targetId}`, targetType, targetId, pending: true }],
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, ctx) => qc.setQueryData(favoriteKeys.mine, ctx?.previous),
     onSettled: () => qc.invalidateQueries({ queryKey: favoriteKeys.mine }),
   });
   return { saved: Boolean(entry), toggle: mutation.mutateAsync, pending: mutation.isPending, ready: !isLoading };

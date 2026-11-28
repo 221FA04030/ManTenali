@@ -101,7 +101,10 @@ function Comments({ post }) {
   const [text, setText] = useState('');
   const [error, setError] = useState(false);
   const add = usePostMutation((body) => postsApi.addComment(post.id, body), {
-    onSuccess: () => setText(''),
+    onSuccess: () => {
+      setText('');
+      toast.success(t('community.commentAdded'));
+    },
     onError: (err) => toast.error(t(errorMessageKey(err))),
   });
   const submit = (e) => {

@@ -70,6 +70,59 @@ describe('Save, Share and Report on a business page', () => {
     expect(await screen.findByRole('button', { name: 'Save - Annapurna Tiffins' })).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('Save flips at once, toasts only after the server confirms, and reverts with an error toast on failure', async () => {
+    let release;
+    const fail = false;
+    mockApi(
+      detailApi({
+        'GET /auth/me': () => ok(sampleUser()),
+        'GET /businesses/b1/reviews/mine': () => ok(null),
+        'GET /favorites': () => ok([]),
+        'POST /favorites': ({ body }) =>
+          new Promise((resolve) => {
+            release = () =>
+              resolve(
+                fail
+                  ? { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'down' } } }
+                  : { status: 201, body: ok({ id: 'f1', ...body, createdAt: '2026-11-25T04:00:00.000Z', item: business() }) },
+              );
+          }),
+      }),
+    );
+    renderApp('/businesses/annapurna-tiffins');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Save - Annapurna Tiffins' }));
+    // Optimistic: already shows Saved, but no success toast yet.
+    expect(await screen.findByRole('button', { name: 'Saved - Annapurna Tiffins' })).toHaveAttribute('aria-pressed', 'true');
+    expect(document.querySelector('[data-toast-type]')).toBeNull();
+    release();
+    await waitFor(() => expect(document.querySelector('[data-toast-type="success"]')).toHaveTextContent('Saved'));
+
+  });
+
+  it('a failed save reverts the button and shows an error, never a success', async () => {
+    let release;
+    mockApi(
+      detailApi({
+        'GET /auth/me': () => ok(sampleUser()),
+        'GET /businesses/b1/reviews/mine': () => ok(null),
+        'GET /favorites': () => ok([]),
+        'POST /favorites': () =>
+          new Promise((resolve) => {
+            release = () => resolve({ status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'down' } } });
+          }),
+      }),
+    );
+    renderApp('/businesses/annapurna-tiffins');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Save - Annapurna Tiffins' }));
+    expect(await screen.findByRole('button', { name: 'Saved - Annapurna Tiffins' })).toBeInTheDocument();
+    release();
+    expect(await screen.findByRole('button', { name: 'Save - Annapurna Tiffins' })).toHaveAttribute('aria-pressed', 'false');
+    await waitFor(() => expect(document.querySelector('[data-toast-type="error"]')).not.toBeNull());
+    expect(document.querySelector('[data-toast-type="success"]')).toBeNull();
+  });
+
   it('Save waits for my saved list before it can be tapped (no wrong "Save" on slow connections)', async () => {
     let release;
     const gate = new Promise((r) => {

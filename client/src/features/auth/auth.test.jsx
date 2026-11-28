@@ -106,5 +106,20 @@ describe('login and profile', () => {
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(calls.some((c) => c.path === '/auth/logout')).toBe(true);
+    expect(await screen.findByText('You are logged out.')).toBeInTheDocument();
+  });
+
+  it('stays logged in with an error toast when logging out fails (offline)', async () => {
+    mockApi({
+      'GET /auth/me': () => ok(sampleUser()),
+      'POST /auth/logout': () => ({ status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'down' } } }),
+    });
+    const { router } = renderApp('/profile');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Log out' }));
+    await waitFor(() => expect(document.querySelector('[data-toast-type="error"]')).not.toBeNull());
+    expect(screen.queryByText('You are logged out.')).toBeNull();
+    expect(router.state.location.pathname).toBe('/profile');
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 });

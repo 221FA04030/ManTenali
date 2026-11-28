@@ -221,7 +221,8 @@
     "updated": "Updated {{time}}",
     "english": "English",
     "telugu": "తెలుగు",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "dismiss": "Dismiss"
   },
   "states": {
     "emptyTitle": "Nothing here yet",
@@ -284,7 +285,8 @@
       "name": "Name must be 2 to 80 characters."
     },
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "loggedOut": "You are logged out."
   },
   "profile": {
     "details": "Your details",
@@ -1262,7 +1264,8 @@
     "likeName_one": "Like, {{count}} like",
     "likeName_other": "Like, {{count}} likes",
     "commentsName_one": "{{count}} comment",
-    "commentsName_other": "{{count}} comments"
+    "commentsName_other": "{{count}} comments",
+    "commentAdded": "Comment added."
   },
   "map": {
     "label": "Map: {{name}}",

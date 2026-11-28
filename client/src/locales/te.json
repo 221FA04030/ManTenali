@@ -221,7 +221,8 @@
     "updated": "{{time}} అప్‌డేట్ చేయబడింది",
     "english": "English",
     "telugu": "తెలుగు",
-    "loadMore": "మరిన్ని చూపించు"
+    "loadMore": "మరిన్ని చూపించు",
+    "dismiss": "మూసివేయండి"
   },
   "states": {
     "emptyTitle": "ఇక్కడ ఇంకా ఏమీ లేదు",
@@ -284,7 +285,8 @@
       "name": "పేరు 2 నుండి 80 అక్షరాలు ఉండాలి."
     },
     "showPassword": "పాస్‌వర్డ్ చూపించు",
-    "hidePassword": "పాస్‌వర్డ్ దాచు"
+    "hidePassword": "పాస్‌వర్డ్ దాచు",
+    "loggedOut": "మీరు లాగ్ అవుట్ అయ్యారు."
   },
   "profile": {
     "details": "మీ వివరాలు",
@@ -1262,7 +1264,8 @@
     "likeName_one": "లైక్, {{count}} లైక్",
     "likeName_other": "లైక్, {{count}} లైక్‌లు",
     "commentsName_one": "{{count}} వ్యాఖ్య",
-    "commentsName_other": "{{count}} వ్యాఖ్యలు"
+    "commentsName_other": "{{count}} వ్యాఖ్యలు",
+    "commentAdded": "వ్యాఖ్య జోడించబడింది."
   },
   "map": {
     "label": "మ్యాప్: {{name}}",
