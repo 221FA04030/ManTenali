@@ -49,25 +49,25 @@ export function HomeHeader({ overlap = true }) {
   const navigate = useNavigate();
   const { openMenu } = useMenu();
   return (
-    <header className={cn('bg-surface-soft px-2 pt-[max(env(safe-area-inset-top),10px)] text-heading', overlap ? 'pb-14' : 'border-b border-line pb-3')}>
-      <div className="flex items-center gap-1 py-2 pr-1.5">
-        <button type="button" className={cn(iconBtn, 'shrink-0 text-heading hover:bg-primary-light focus-visible:ring-primary')} onClick={openMenu} aria-label={t('menu.open')}>
-          <Menu className="h-7 w-7" strokeWidth={1.75} aria-hidden="true" />
+    <header className={cn('bg-surface-soft px-2 pt-[max(env(safe-area-inset-top),8px)] text-heading', overlap ? 'pb-12' : 'border-b border-line pb-2')}>
+      <div className="flex items-center gap-1 py-1 pr-1.5">
+        <button type="button" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light focus-visible:ring-primary" onClick={openMenu} aria-label={t('menu.open')}>
+          <Menu className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-1 text-[clamp(1.125rem,5vw,1.75rem)] font-bold leading-tight tracking-tight text-primary-dark">
+          <h1 className="flex items-center gap-1 text-[clamp(1rem,4.8vw,1.5rem)] font-bold leading-tight tracking-tight text-primary-dark">
             <span className="truncate">{t('app.name')}</span>
             <Sprout className="h-[1.1em] w-[1.1em] shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
           </h1>
-          <p className="truncate text-[clamp(0.75rem,3.2vw,0.9375rem)] text-meta">{t('header.tagline')}</p>
+          <p className="truncate text-[clamp(0.6875rem,3vw,0.8125rem)] text-meta">{t('header.tagline')}</p>
         </div>
-        <div className="flex shrink-0 items-center gap-[clamp(0.125rem,1.6vw,0.875rem)]">
+        <div className="flex shrink-0 items-center gap-[clamp(0.125rem,1.2vw,0.625rem)]">
           <button type="button" className={whiteCircle} onClick={() => navigate('/search')} aria-label={t('header.search')}>
             <Search className="h-1/2 w-1/2" strokeWidth={2} aria-hidden="true" />
           </button>
           <button
             type="button"
-            className={cn(iconBtn, 'text-heading hover:bg-primary-light focus-visible:ring-primary')}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light focus-visible:ring-primary"
             onClick={() => navigate('/news')}
             aria-label={t('header.notifications')}
           >
@@ -125,23 +125,34 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
  * and the feature name as a modest heading, then whatever controls the screen
  * needs (location). Keeps the status-bar / safe-area spacing.
  */
-export function ListHeader({ title, children }) {
+export function ListHeader({ title, subtitle, children }) {
   const { t } = useTranslation();
   usePageTitle(typeof title === 'string' ? title : null);
   const navigate = useNavigate();
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
   return (
     <header className="border-b border-line bg-white pt-[max(env(safe-area-inset-top),6px)]">
-      <div className="page-wide flex items-center gap-1 px-2">
+      <div className="page-wide flex items-center gap-1 px-2 py-1">
         <button
           type="button"
           onClick={goBack}
           aria-label={t('nav.back')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         </button>
-        <h1 className="min-w-0 truncate text-[17px] font-bold leading-tight text-heading">{title}</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate text-[17px] font-bold leading-tight text-heading">{title}</h1>
+          {subtitle && <p className="truncate text-[12.5px] leading-snug text-meta">{subtitle}</p>}
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/search')}
+          aria-label={t('header.search')}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Search className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
       {children && <div className="page-wide px-4 pb-2.5 pt-0.5">{children}</div>}
     </header>

@@ -83,7 +83,7 @@ export function LinkedBusiness({ business }) {
 }
 
 /** Like button: visitors are sent to log in first. */
-export function LikeButton({ post }) {
+export function LikeButton({ post, tabIndex, className }) {
   const { t } = useTranslation();
   const toast = useToast();
   const { user } = useAuth();
@@ -101,9 +101,11 @@ export function LikeButton({ post }) {
       onClick={onClick}
       disabled={like.isPending}
       aria-pressed={post.likedByMe}
+      tabIndex={tabIndex}
       className={cn(
         'inline-flex min-h-tap items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors hover:bg-brand-50 disabled:opacity-60',
         post.likedByMe ? 'text-red-700' : 'text-ink-muted',
+        className,
       )}
     >
       <Heart className={cn('h-5 w-5', post.likedByMe && 'fill-current')} aria-hidden="true" />

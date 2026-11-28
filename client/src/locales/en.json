@@ -29,7 +29,7 @@
   "header": {
     "notifications": "Today in Tenali updates",
     "profile": "Your profile ({{name}})",
-    "tagline": "Discover • Connect • Local",
+    "tagline": "Discover · Connect · Local",
     "search": "Search Mana Tenali"
   },
   "search": {
@@ -96,7 +96,8 @@
     "health": "Health & Medical",
     "education": "Education",
     "hotels": "Hotels & Stay",
-    "community": "Community"
+    "community": "Community",
+    "businesses": "Businesses"
   },
   "home": {
     "tenaliBanners": {
@@ -110,7 +111,7 @@
     "bannerSubtitle": "Events • News • Offers • Updates",
     "viewNow": "View Now",
     "todayTitle": "Today in Tenali",
-    "nearbyTitle": "Nearby businesses",
+    "nearbyTitle": "Nearby Businesses",
     "offersTitle": "Active offers",
     "eventsTitle": "Upcoming events",
     "newsTitle": "Latest news",
@@ -124,7 +125,7 @@
     },
     "foodTitle": "Popular restaurants",
     "featuredTitle": "Verified businesses",
-    "communityTitle": "From the community",
+    "communityTitle": "From the Community",
     "tenali": "Tenali",
     "heroLabel": "Highlights in Tenali",
     "slideOf": "{{n}} of {{total}}",
@@ -147,7 +148,7 @@
     "nearbySubtitle": "Shops, food and services around you",
     "foodSubtitle": "Top-rated places to eat in Tenali",
     "featuredSubtitle": "Checked by the Mana Tenali team",
-    "communitySubtitle": "What neighbours are saying",
+    "communitySubtitle": "What your neighbours are sharing",
     "communityEmpty": "No community posts yet. Be the first to share something."
   },
   "explore": {
@@ -367,7 +368,11 @@
     "openShort": "Open",
     "closedShort": "Closed",
     "rightNow": "Right now",
-    "businessType": "Business type"
+    "businessType": "Business type",
+    "moreActionsFor": "More actions for {{name}}",
+    "moreActions": "More actions",
+    "viewDetails": "View details",
+    "clearFilters": "Clear filters"
   },
   "location": {
     "nearMe": "Near me",
@@ -1470,6 +1475,26 @@
       "home": "Home & Appliance Repairs",
       "vehicle": "Vehicle Services",
       "other": "Other Local Services"
+    }
+  },
+  "features": {
+    "more": "More features",
+    "moreCount": "+{{count}}",
+    "moreTitle": "All features",
+    "moreSubtitle": "In the order you use them most.",
+    "allShown": "Every feature is already on your Home screen.",
+    "desc": {
+      "food": "Restaurants, tiffins and sweets",
+      "offers": "Deals from local businesses",
+      "news": "Local news and notices",
+      "events": "What's on in Tenali",
+      "shopping": "Shops and stores in town",
+      "healthMedical": "Hospitals, clinics and pharmacies",
+      "community": "Posts and questions from neighbours",
+      "services": "Local service providers",
+      "educationCat": "Schools, colleges and coaching",
+      "hotels": "Hotels and places to stay",
+      "businesses": "Every business in the directory"
     }
   }
 }

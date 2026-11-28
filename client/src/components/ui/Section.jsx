@@ -11,8 +11,8 @@ import { cn } from '../../lib/cn.js';
 export function Section({ id, title, subtitle, to, seeAllLabel, band = true, children, className }) {
   const { t } = useTranslation();
   return (
-    <section aria-labelledby={id} className={cn(band === 'line' ? 'border-t border-line' : band && 'border-t-8 border-gray-100', 'pb-5 pt-5', className)}>
-      <div className="mb-3.5 flex items-start justify-between gap-3 px-4">
+    <section aria-labelledby={id} className={cn(band === 'line' ? 'border-t border-line' : band && 'border-t-8 border-gray-100', 'pb-4 pt-4', className)}>
+      <div className="mb-3 flex items-start justify-between gap-3 px-4">
         <div className="min-w-0">
           <h2 id={id} className="text-[19px] font-bold leading-snug text-heading">
             {title}

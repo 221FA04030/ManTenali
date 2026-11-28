@@ -16,25 +16,27 @@ export default {
           400: '#6CC47A',
           500: '#2FA24A',
           600: '#1E8E3E',
-          700: '#15803D',
+          700: '#168344',
           800: '#166534',
           900: '#14532D',
         },
         ink: {
-          DEFAULT: '#0F1F14',
+          DEFAULT: '#1F2933',
           muted: '#4B5B50',
           soft: '#6B7A70',
         },
         // Light theme: green for branding, icons and primary actions; white and pale mint surfaces.
-        primary: { DEFAULT: '#238344', dark: '#174D2B', light: '#EAF5ED' },
-        surface: { soft: '#F7FBF8' }, // header and soft section backgrounds
-        line: '#E6EEE8', // subtle borders and dividers
+        // Palette (2026-11 redesign): primary #168344, dark #14532D, light #EAF5EC,
+        // soft sections #F6FAF7, text #1F2933 / #6B786F, borders #E4EBE6, page white.
+        primary: { DEFAULT: '#168344', dark: '#14532D', light: '#EAF5EC' },
+        surface: { soft: '#F6FAF7' }, // header and soft section backgrounds
+        line: '#E4EBE6', // subtle borders and dividers
         leaf: '#7BC043',
         offer: { DEFAULT: '#E8590C', text: '#C2410C' }, // text: AA contrast (4.5:1) for small text on white
         news: '#1565C0',
-        heading: '#202B24',
-        label: '#202B24',
-        meta: '#657168',
+        heading: '#1F2933',
+        label: '#1F2933',
+        meta: '#6B786F',
         status: {
           traffic: '#EA580C',
           trafficBg: '#FFEDD5',
@@ -54,7 +56,7 @@ export default {
         hero: '20px',
       },
       boxShadow: {
-        card: '0 2px 10px rgba(21, 128, 61, 0.08), 0 1px 2px rgba(15, 31, 20, 0.04)',
+        card: '0 1px 6px rgba(22, 131, 68, 0.07), 0 1px 2px rgba(31, 41, 51, 0.04)',
         soft: '0 2px 10px rgba(0, 0, 0, 0.08)',
         bar: '0 -4px 16px rgba(0, 0, 0, 0.08)',
         post: '0 6px 16px rgba(30, 123, 58, 0.4)',
@@ -62,7 +64,7 @@ export default {
         nav: '0 -4px 20px rgba(15, 31, 20, 0.08)',
       },
       backgroundImage: {
-        'mint-page': 'linear-gradient(180deg, #ECF8EC 0%, #F7FCF7 45%, #FFFFFF 100%)',
+        'mint-page': 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)', // the page is plain white
         'header-green':
           'linear-gradient(180deg, #15803D 0%, #1E8E3E 45%, #4DB463 78%, #CDEFD2 100%)',
         'banner-green': 'linear-gradient(100deg, #166534 0%, #15803D 45%, #2FA24A 100%)',

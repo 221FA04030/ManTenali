@@ -35,9 +35,14 @@ describe('business list', () => {
     const article = (await screen.findByText('Annapurna Tiffins')).closest('article');
     expect(within(article).getByText('Sample data')).toBeInTheDocument();
     expect(within(article).getByText('Open now')).toBeInTheDocument();
+    // One main action on the card (Call); WhatsApp and Directions are in the "more" menu.
     expect(within(article).getByRole('link', { name: /Call - Annapurna/ })).toHaveAttribute('href', 'tel:+919000000004');
-    expect(within(article).getByRole('link', { name: /WhatsApp - Annapurna/ })).toHaveAttribute('href', 'https://wa.me/919000000004');
-    expect(within(article).getByRole('link', { name: /Directions - Annapurna/ }).getAttribute('href')).toContain('destination=16.24,80.64');
+    expect(within(article).queryByRole('link', { name: /WhatsApp - Annapurna|Directions - Annapurna/ })).toBeNull();
+    await userEvent.setup().click(within(article).getByRole('button', { name: 'More actions for Annapurna Tiffins' }));
+    const menu = await screen.findByRole('dialog', { name: 'Annapurna Tiffins' });
+    expect(within(menu).getByRole('link', { name: /WhatsApp - Annapurna/ })).toHaveAttribute('href', 'https://wa.me/919000000004');
+    expect(within(menu).getByRole('link', { name: /Directions - Annapurna/ }).getAttribute('href')).toContain('destination=16.24,80.64');
+    expect(within(menu).getByRole('link', { name: 'View details' })).toHaveAttribute('href', '/businesses/annapurna-tiffins');
     expect(screen.getByText('1 business')).toBeInTheDocument();
   });
 
@@ -115,8 +120,7 @@ describe('business list', () => {
     const article = (await screen.findByText('Sri Textiles')).closest('article');
     expect(article).toHaveTextContent('Clothing & Textiles');
     expect(within(article).getByRole('link', { name: /Call - Sri Textiles/ })).toHaveAttribute('href', 'tel:+919000000004');
-    expect(within(article).getByRole('link', { name: /WhatsApp - Sri Textiles/ })).toBeInTheDocument();
-    expect(within(article).getByRole('link', { name: /Directions - Sri Textiles/ })).toBeInTheDocument();
+    expect(within(article).getByRole('button', { name: 'More actions for Sri Textiles' })).toBeInTheDocument();
     expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-shop', page: '1', limit: '20' });
 
     // Filtering by a type uses the same category ids and API as before.
@@ -146,14 +150,15 @@ describe('business list', () => {
     ];
     const lastQuery = (calls) => calls.filter((c) => c.path === '/businesses').at(-1).query;
 
-    it('Health & Medical: compact top (no green header or subtitle), only medical types, its own filters', async () => {
+    it('Health & Medical: compact top (no green block), only medical types, its own filters', async () => {
       const { calls } = mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok(categories) });
       renderApp('/businesses?categoryId=c-health');
       const heading = await screen.findByRole('heading', { name: 'Health & Medical', level: 1 });
       const top = heading.closest('header');
       expect(top).toHaveClass('bg-white');
       expect(top).not.toHaveClass('bg-brand-700');
-      expect(screen.queryByText('Health & Medical in Tenali')).toBeNull();
+      expect(within(top).getByText('Health & Medical in Tenali')).toBeInTheDocument(); // short subtitle
+      expect(within(top).getByRole('button', { name: 'Search Mana Tenali' })).toBeInTheDocument();
       // Location controls live in the compact top.
       expect(within(top).getByRole('button', { name: 'Near me' })).toBeInTheDocument();
       expect(within(top).getByRole('combobox', { name: 'Area' })).toBeInTheDocument();
@@ -245,7 +250,10 @@ describe('business list', () => {
       expect(article).toHaveTextContent('4.6');
       expect(within(article).getByLabelText('Verified')).toBeInTheDocument();
       expect(within(article).getByRole('link', { name: /Call - Sai Bike Works/ })).toBeInTheDocument();
-      expect(within(article).getByRole('link', { name: /WhatsApp - Sai Bike Works/ })).toBeInTheDocument();
+      await userEvent.setup().click(within(article).getByRole('button', { name: 'More actions for Sai Bike Works' }));
+      const menu = await screen.findByRole('dialog', { name: 'Sai Bike Works' });
+      expect(within(menu).getByRole('link', { name: /WhatsApp - Sai Bike Works/ })).toBeInTheDocument();
+      expect(within(menu).queryByRole('link', { name: /Directions/ })).toBeNull();
       expect(within(article).queryByRole('link', { name: /Directions/ })).toBeNull();
     });
 
@@ -287,6 +295,14 @@ describe('business list', () => {
     expect(within(row).getByRole('button', { name: 'Local Businesses' })).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Food & Dining' })).toBeInTheDocument();
     expect(within(row).queryByRole('button', { name: 'Shopping' })).toBeNull();
+  });
+
+  it('an empty list offers to clear the chosen filters', async () => {
+    const { calls } = mockApi({ 'GET /businesses': () => page([]), 'GET /categories': () => ok([]) });
+    renderApp('/businesses?openNow=true&isVerified=true');
+    expect(await screen.findByText('No businesses found')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ page: '1', limit: '20' }));
   });
 
   it('shows empty and error states with retry', async () => {

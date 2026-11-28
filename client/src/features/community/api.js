@@ -79,6 +79,8 @@ export function useLike(post) {
       qc.setQueriesData({ queryKey: ['posts', 'feed'] }, (data) =>
         data ? { ...data, pages: data.pages.map((pg) => ({ ...pg, data: pg.data.map(patch) })) } : data,
       );
+      // Home's community row shows the same posts.
+      qc.setQueriesData({ queryKey: ['home'] }, (data) => (data?.community ? { ...data, community: data.community.map(patch) } : data));
     },
   });
 }

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Plus, Store } from 'lucide-react';
-import { ListHeader, PageHeader } from '../../../components/ui/Header.jsx';
+import { ListHeader } from '../../../components/ui/Header.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -91,23 +91,18 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
   const title =
     fixedTitle ??
     (main ? categoryName(main, i18n.language) : filters.kind === 'service' ? t('business.servicesTitle') : t('pages.businesses'));
+  const subtitle =
+    fixedIntro ?? (main ? t('intro.category', { name: categoryName(main, i18n.language) }) : filters.kind === 'service' ? t('intro.services') : t('intro.businesses'));
   const loading = query.isPending;
+  // Filters the person chose (not the feature itself), for "Clear filters" on an empty list.
+  const chosen = ['subcategoryId', 'openNow', 'isVerified', 'cuisine', 'priceRange', 'isVegFriendly'].filter((k) => filters[k]);
 
   return (
     <>
-      {/* Pages with their own intro (Food) keep their header; every other listing gets the compact top. */}
-      {fixedIntro ? (
-        <>
-          <PageHeader title={title} subtitle={fixedIntro} />
-          <div className="page-wide px-4 pt-4">
-            <LocationBar />
-          </div>
-        </>
-      ) : (
-        <ListHeader title={title}>
-          <LocationBar />
-        </ListHeader>
-      )}
+      {/* Compact top on every listing: back, title and a short line, search, then Near me / All areas. */}
+      <ListHeader title={title} subtitle={subtitle}>
+        <LocationBar />
+      </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-2">
         <BusinessFilters
           feature={feature}
@@ -128,7 +123,22 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState icon={emptyIcon} title={t('business.emptyTitle')} body={t('business.emptyBody')} />
+          <EmptyState
+            icon={emptyIcon}
+            title={t('business.emptyTitle')}
+            body={t('business.emptyBody')}
+            action={
+              chosen.length > 0 ? (
+                <Button variant="secondary" onClick={() => update(Object.fromEntries(chosen.map((k) => [k, undefined])))}>
+                  {t('business.clearFilters')}
+                </Button>
+              ) : (
+                <Link to="/manage/new" className="text-sm font-semibold text-primary-dark hover:underline">
+                  {t('submit.ctaBody')}
+                </Link>
+              )
+            }
+          />
         ) : (
           <>
             <ul className="-mt-3 grid grid-cols-1 md:grid-cols-2 md:gap-x-8">

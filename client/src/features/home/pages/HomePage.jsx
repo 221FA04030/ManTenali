@@ -1,31 +1,45 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HomeHeader } from '../../../components/ui/Header.jsx';
-import { CategoryTile } from '../../../components/ui/CategoryTile.jsx';
 import { Section, Rail } from '../../../components/ui/Section.jsx';
-import { Skeleton, ListSkeleton } from '../../../components/ui/Skeleton.jsx';
+import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
-import { HOME_TILES } from '../../../config/navigation.js';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
-import { BusinessPickTile, BusinessRoundTile, BusinessRow } from '../../businesses/components/BusinessTiles.jsx';
-import { useBusinessCategoryLink } from '../../categories/api.js';
+import { BusinessPickTile, BusinessRailCard, BusinessRoundTile } from '../../businesses/components/BusinessTiles.jsx';
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
 import { TenaliBannerCarousel } from '../components/TenaliBannerCarousel.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
-import { ExploreSection } from '../components/ExploreSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
+import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { useHomeFeed } from '../api.js';
 
 const NEAR_ME_KM = 10;
 
+/** A section-sized placeholder while GET /home loads (heading bar and a row of cards). */
+function SectionSkeleton({ label }) {
+  return (
+    <div className="border-t border-line px-4 pb-4 pt-4" aria-busy="true" aria-label={label}>
+      <Skeleton className="mb-3 h-5 w-40" />
+      <div className="flex gap-3 overflow-hidden">
+        <Skeleton className="h-[112px] w-[72%] shrink-0 rounded-2xl" />
+        <Skeleton className="h-[112px] w-[72%] shrink-0 rounded-2xl" />
+      </div>
+    </div>
+  );
+}
+
 /**
- * Home screen: green app bar, banners and hero carousel, the shortcut grid,
- * then community posts, Today in Tenali (notices and news headlines), "What's
- * Happening in Tenali" (events and offers), "Explore Tenali", nearby
- * businesses, popular restaurants and verified businesses.
- * Everything comes from GET /home (real data only); empty sections are hidden.
- * The shortcuts and Explore work even if the feed fails.
+ * Home: compact app bar, the Tenali banners, eight personalised feature
+ * shortcuts, then "From the Community", Today in Tenali (notices and news
+ * headlines), nearby businesses, What's Happening (events and offers),
+ * popular restaurants and verified businesses.
+ *
+ * The bar, banners and shortcuts need no data and show at once. Everything
+ * below comes from one GET /home request (cached for a minute); while it loads
+ * each section shows its own light placeholder, and if it fails only those
+ * sections show a retry. Empty sections are hidden (Community and Today in
+ * Tenali say so instead). Real data only.
  */
 export default function HomePage() {
   const { t } = useTranslation();
@@ -35,7 +49,6 @@ export default function HomePage() {
     [coords, area],
   );
   const feed = useHomeFeed(params);
-  const categoryLink = useBusinessCategoryLink();
   const d = feed.data;
   const nearbyTitle =
     d?.nearby.mode === 'near' ? t('home.nearbyTitle') : d?.nearby.mode === 'area' ? t('home.nearbyArea', { area: d.nearby.area }) : t('home.popularTitle');
@@ -44,71 +57,49 @@ export default function HomePage() {
 
   return (
     <>
-      {/* The Tenali banners overlap the bottom of the green bar; the highlights carousel follows them. */}
+      {/* The Tenali banners overlap the bottom of the app bar. */}
       <HomeHeader />
       <TenaliBannerCarousel />
-      {feed.isPending ? (
-        <div className="relative mx-2.5 mt-3" aria-busy="true" aria-label={t('common.loading')}>
-          <Skeleton className="aspect-[2.6/1] max-h-[200px] min-h-[152px] w-full rounded-hero" />
-        </div>
-      ) : (
-        <HeroCarousel items={d?.banner} className="mt-3" />
-      )}
+      {/* Pinned highlights, only when there are some (no placeholder, so nothing jumps). */}
+      {d?.banner?.length > 0 && <HeroCarousel items={d.banner} className="mt-3" />}
 
-      <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-6 w-full max-w-[40rem]">
-        <ul>
-          {HOME_TILES.map((tile) => {
-            const link = tile.categorySlug ? categoryLink(tile.categorySlug) : { to: tile.to };
-            return (
-              <li key={tile.key}>
-                <CategoryTile icon={tile.icon} label={t(tile.labelKey)} to={link.to} comingSoon={tile.comingSoon || link.missing} />
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <FeatureGrid />
 
-      <div className="page-wide mt-7 flex flex-col">
+      <div className="page-wide mt-5 flex flex-col">
         {feed.isPending ? (
-          <div className="page-pad flex flex-col gap-4">
-            <ListSkeleton rows={2} />
-          </div>
+          <>
+            <SectionSkeleton label={t('home.communityTitle')} />
+            <SectionSkeleton label={t('home.todayTitle')} />
+          </>
         ) : feed.isError ? (
-          <div className="page-pad">
+          <div className="page-pad border-t border-line pt-4">
             <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
           </div>
         ) : (
           <>
-            {/* Community comes straight after the shortcuts: a compact row of floating cards. */}
+            {/* Community comes straight after the shortcuts. */}
             <CommunityCarousel posts={d.community ?? []} />
 
-            <div className="border-t border-line pb-5 pt-5">
+            <div className="border-t border-line pb-4 pt-4">
               <TodayInTenali today={d.today} news={d.news} />
             </div>
 
-            {happening.length > 0 && (
-              <div className="border-t border-line pb-5 pt-5">
-                <HappeningSection items={happening} />
-              </div>
-            )}
-          </>
-        )}
-        {/* Explore needs no data, so it is there while the feed loads or if it fails. */}
-        <div className="border-t border-line pb-5 pt-5">
-          <ExploreSection />
-        </div>
-        {d && (
-          <>
             {d.nearby?.items?.length > 0 && (
               <Section band="line" id="home-nearby" title={nearbyTitle} subtitle={t('home.nearbySubtitle')} to="/businesses">
-                <ul className="divide-y divide-line px-4">
+                <Rail label={nearbyTitle} className="pb-2">
                   {d.nearby.items.map((b) => (
-                    <li key={b.id}>
-                      <BusinessRow business={b} />
+                    <li key={b.id} className="w-[clamp(15rem,70vw,17rem)] shrink-0 snap-start">
+                      <BusinessRailCard business={b} />
                     </li>
                   ))}
-                </ul>
+                </Rail>
               </Section>
+            )}
+
+            {happening.length > 0 && (
+              <div className="border-t border-line pb-4 pt-4">
+                <HappeningSection items={happening} />
+              </div>
             )}
 
             {d.food?.length > 0 && (

@@ -52,7 +52,7 @@
     @apply flex-1;
   }
   /*
-   * Home category shortcuts (DOCS/refrence.jpeg): 5 columns of light-green
+   * Home feature shortcuts: 4 columns of light-green
    * rounded squares with the name underneath. The tile is at most 64px and
    * ~86% of a column, so it stays square on narrow phones; the label size
    * follows the column (up to 14px) so a whole word always fits on a line.
@@ -64,8 +64,9 @@
   }
   .cat-grid > ul {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    row-gap: 1.25rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.5rem;
+    row-gap: 1rem;
   }
   .cat-item {
     @apply flex h-full min-w-0 flex-col items-center gap-2 rounded-2xl text-center;
@@ -73,7 +74,7 @@
   .cat-tile {
     @apply relative flex shrink-0 items-center justify-center rounded-tile transition duration-150;
     width: 3.5rem; /* fallback without container units */
-    width: min(4rem, calc(100cqi / 5 * 0.78));
+    width: min(3.5rem, calc(100cqi / 4 * 0.66));
     aspect-ratio: 1;
   }
   a.cat-item:hover .cat-tile {
@@ -90,7 +91,7 @@
   .cat-label {
     @apply max-w-full font-medium leading-tight text-label;
     font-size: 0.75rem;
-    font-size: clamp(0.625rem, calc(100cqi / 5 * 0.16), 0.875rem);
+    font-size: clamp(0.6875rem, calc(100cqi / 4 * 0.14), 0.8125rem);
     letter-spacing: -0.01em;
     overflow-wrap: break-word; /* only a word too long for a line by itself is split (safety net) */
     text-wrap: balance;
@@ -121,7 +122,7 @@
 
 @layer utilities {
   .pb-nav {
-    padding-bottom: calc(7rem + env(safe-area-inset-bottom)); /* clears the 84px bar and the raised Post button */
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); /* clears the ~72px bar and the raised Post button */
   }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);

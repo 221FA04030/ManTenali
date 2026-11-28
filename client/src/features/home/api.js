@@ -9,5 +9,6 @@ export function useHomeFeed(params) {
     queryKey: homeKeys.feed(params),
     queryFn: () => api.get('/home', { query: params }).then((r) => r.data),
     staleTime: 60_000,
+    placeholderData: (previous) => previous, // changing area keeps the current sections until the new ones arrive
   });
 }

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Star } from 'lucide-react';
+import { BadgeCheck, Info, MoreVertical, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SampleBadge } from '../../../components/ui/Badge.jsx';
-import { ContactActions } from './ContactActions.jsx';
+import { contactActions } from './ContactActions.jsx';
+import { Modal } from '../../../components/ui/Modal.jsx';
 import { PriceRange, useCuisineLabels } from '../../food/components/FoodBits.jsx';
 import { categoryName } from '../../categories/api.js';
 import { categoryIcon } from '../../../lib/categoryIcons.js';
@@ -88,10 +89,84 @@ function StatusLine({ business: b }) {
   );
 }
 
+/** Opens a contact action (call, WhatsApp, directions) and records it. */
+function actionProps(b, a) {
+  return {
+    href: a.href,
+    onClick: (e) => {
+      e.stopPropagation();
+      track('contact_click', 'business', b.id);
+    },
+    ...(a.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+  };
+}
+
 /**
- * Compact business row: photo, then the name, "type • area" on one line and
- * open status / rating / price / distance on the next. Contact actions (Call,
- * WhatsApp, Directions; only those that exist) sit below in a slim row.
+ * The one main action on a card (Call, else WhatsApp, else Directions: the
+ * first the business supports) as a small pill, and a "more" button that opens
+ * a sheet with the rest and a link to the full page. Nothing for actions the
+ * data does not support.
+ */
+export function BusinessActions({ business: b, className }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const all = contactActions(b, t);
+  const [primary, ...rest] = all;
+  return (
+    <div className={cn('flex shrink-0 items-center gap-1', className)}>
+      {primary && (
+        <a
+          {...actionProps(b, primary)}
+          aria-label={`${primary.label} - ${b.name}`}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary-light px-3 text-[13px] font-semibold text-primary-dark transition-colors hover:bg-[#d9eedf] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <primary.icon className="h-4 w-4" aria-hidden="true" />
+          {primary.label}
+        </a>
+      )}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(true);
+        }}
+        aria-haspopup="dialog"
+        aria-label={t('business.moreActionsFor', { name: b.name })}
+        className="flex h-9 w-9 items-center justify-center rounded-full text-meta transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <MoreVertical className="h-5 w-5" aria-hidden="true" />
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title={b.name}>
+        <ul className="flex flex-col gap-1" aria-label={t('business.moreActions')}>
+          {rest.map((a) => (
+            <li key={a.key}>
+              <a
+                {...actionProps(b, a)}
+                aria-label={`${a.label} - ${b.name}`}
+                className="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-heading hover:bg-surface-soft"
+              >
+                <a.icon className="h-5 w-5 text-primary" aria-hidden="true" />
+                {a.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <Link to={`/businesses/${b.slug}`} onClick={() => setOpen(false)} className="flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-heading hover:bg-surface-soft">
+              <Info className="h-5 w-5 text-primary" aria-hidden="true" />
+              {t('business.viewDetails')}
+            </Link>
+          </li>
+        </ul>
+      </Modal>
+    </div>
+  );
+}
+
+/**
+ * Compact business row: photo on the left; name, "type • area" and the
+ * open / rating / distance line in the middle; the main contact action and a
+ * "more" menu on the right. Admins also get the moderation menu.
  */
 export function BusinessRow({ business: b, actions = true }) {
   const { t } = useTranslation();
@@ -99,22 +174,61 @@ export function BusinessRow({ business: b, actions = true }) {
   // With a distance shown, the area is left out (the distance says where it is).
   const where = [what, b.distanceM === undefined ? b.area : null].filter(Boolean).join(' • ');
   return (
-    <article className="flex flex-col gap-2 py-3">
-      <div className="flex items-start gap-1">
-        <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-          <BusinessPhoto business={b} size={64} className="h-16 w-16" />
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h3 className="line-clamp-1 text-[15px] font-bold leading-snug text-heading group-hover:text-primary-dark">
-              {b.name}
-              {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-4 w-4 align-[-3px] text-primary" aria-label={t('badge.verified')} />}
-            </h3>
-            {where && <p className="truncate text-[13px] text-meta">{where}</p>}
-            <StatusLine business={b} />
-          </div>
-        </Link>
-        <AdminModerationMenu type="business" id={b.id} title={b.name} className="-mr-2 -mt-2" />
-      </div>
-      {actions && <ContactActions contact={b.contact} location={b.location} name={b.name} layout="compact" onAction={() => track('contact_click', 'business', b.id)} />}
+    <article className="flex items-center gap-2 py-3">
+      <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+        <BusinessPhoto business={b} size={60} className="h-[60px] w-[60px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h3 className="line-clamp-1 text-[15px] font-bold leading-snug text-heading group-hover:text-primary-dark">
+            {b.name}
+            {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-4 w-4 align-[-3px] text-primary" aria-label={t('badge.verified')} />}
+          </h3>
+          {where && <p className="truncate text-[13px] text-meta">{where}</p>}
+          <StatusLine business={b} />
+        </div>
+      </Link>
+      {actions && <BusinessActions business={b} />}
+      <AdminModerationMenu type="business" id={b.id} title={b.name} className="-mr-2" />
+    </article>
+  );
+}
+
+/**
+ * Home's nearby business card for a sideways row: photo and name, type and
+ * area, open status, and one main action. Opens the business page.
+ */
+export function BusinessRailCard({ business: b }) {
+  const { t } = useTranslation();
+  const what = useWhat(b);
+  const [primary] = contactActions(b, t);
+  return (
+    <article className="flex h-full flex-col gap-2 rounded-2xl bg-white p-3 shadow-card ring-1 ring-line">
+      <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <BusinessPhoto business={b} size={48} className="h-12 w-12" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="line-clamp-1 text-[14px] font-bold leading-snug text-heading group-hover:text-primary-dark">
+            {b.name}
+            {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-3.5 w-3.5 align-[-2px] text-primary" aria-label={t('badge.verified')} />}
+          </span>
+          {what && <span className="truncate text-[12.5px] text-meta">{what}</span>}
+        </span>
+      </Link>
+      <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-meta">
+        {typeof b.isOpenNow === 'boolean' && (
+          <span className={cn('shrink-0 font-semibold', b.isOpenNow ? 'text-primary' : 'text-meta')}>{t(b.isOpenNow ? 'business.openNow' : 'business.closedNow')}</span>
+        )}
+        {typeof b.isOpenNow === 'boolean' && (b.area || b.distanceM !== undefined) && <span aria-hidden="true">•</span>}
+        <span className="truncate">{b.distanceM !== undefined ? formatDistance(b.distanceM) : b.area}</span>
+      </span>
+      {primary && (
+        <a
+          {...actionProps(b, primary)}
+          aria-label={`${primary.label} - ${b.name}`}
+          className="mt-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-primary-light text-[13px] font-semibold text-primary-dark transition-colors hover:bg-[#d9eedf] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <primary.icon className="h-4 w-4" aria-hidden="true" />
+          {primary.label}
+        </a>
+      )}
     </article>
   );
 }

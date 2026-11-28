@@ -16,13 +16,22 @@ const tile =
  * so all actions fit on a phone without wrapping. The default row layout is
  * what the Home page uses.
  */
-export function ContactActions({ contact, location, name, size = 'md', layout = 'row', onAction }) {
-  const { t } = useTranslation();
+/**
+ * The contact actions a business supports, in priority order (call, WhatsApp,
+ * directions); only those its data allows. Shared by every contact UI.
+ */
+export function contactActions({ contact, location }, t) {
   const actions = [];
   if (contact?.phone) actions.push({ key: 'call', href: telUrl(contact.phone), icon: Phone, label: t('business.call') });
   if (contact?.whatsapp)
     actions.push({ key: 'whatsapp', href: whatsappUrl(contact.whatsapp), icon: MessageCircle, label: t('business.whatsapp'), external: true });
   if (location) actions.push({ key: 'directions', href: directionsUrl(location), icon: Navigation, label: t('business.directions'), external: true });
+  return actions;
+}
+
+export function ContactActions({ contact, location, name, size = 'md', layout = 'row', onAction }) {
+  const { t } = useTranslation();
+  const actions = contactActions({ contact, location }, t);
   if (!actions.length) return null;
 
   if (layout === 'compact') {

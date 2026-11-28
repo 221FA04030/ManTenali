@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn.js';
-import vaikuntapuram from '../../../assets/banners/vaikuntapuram.png';
-import railwayStation from '../../../assets/banners/tenali-railway-station.png';
-import vinayakaStatue from '../../../assets/banners/vinayaka-statue.png';
+import vaikuntapuram from '../../../assets/banners/vaikuntapuram.webp';
+import railwayStation from '../../../assets/banners/tenali-railway-station.webp';
+import vinayakaStatue from '../../../assets/banners/vinayaka-statue.webp';
 
-/** The three Tenali banners (DOCS/banners), in this order. Images are 1774 × 887 (2:1). */
+/**
+ * The three Tenali banners (DOCS/banners), in this order: 1200 × 600 WebP
+ * (2:1, about 130 KB each; the original PNGs were 2.2 MB each).
+ */
 const BANNERS = [
   { key: 'vaikuntapuram', src: vaikuntapuram },
   { key: 'railwayStation', src: railwayStation },
@@ -146,9 +149,10 @@ export function TenaliBannerCarousel() {
                 <img
                   src={b.src}
                   alt={copy ? '' : t(`home.tenaliBanners.${b.key}`)}
-                  width={1774}
-                  height={887}
+                  width={1200}
+                  height={600}
                   loading={i === 1 ? 'eager' : 'lazy'}
+                  fetchPriority={i === 1 ? 'high' : 'low'}
                   decoding="async"
                   draggable={false}
                   className="h-full w-full object-cover"

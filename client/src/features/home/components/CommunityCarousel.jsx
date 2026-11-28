@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Users } from 'lucide-react';
+import { MessageCircle, Users } from 'lucide-react';
 import { Section } from '../../../components/ui/Section.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatRelative } from '../../../lib/format.js';
-import { Avatar } from '../../community/components/PostCard.jsx';
+import { Avatar, LikeButton } from '../../community/components/PostCard.jsx';
 
 /** Pixels per second: a slow, steady glide so every card can be read as it passes. */
 const SPEED_PX_PER_SEC = 22;
@@ -17,42 +17,60 @@ const DRAG_THRESHOLD_PX = 6;
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** One compact preview: author, time, two lines of text and an optional small thumbnail. Opens the post. */
+/**
+ * One compact post card: avatar, name and time, two lines of text and an
+ * optional small thumbnail (opens the post), then Like and Comment.
+ */
 function CommunityCard({ post, hidden }) {
   const { t, i18n } = useTranslation();
   const name = post.author?.name ?? t('community.someone');
   return (
-    <Link
-      to={`/community/${post.id}`}
-      tabIndex={hidden ? -1 : undefined}
-      draggable={false}
-      className="flex h-full select-none gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.04] transition-shadow hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="flex min-w-0 items-center gap-2">
-          <Avatar person={post.author} size="sm" />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-[14px] font-bold leading-tight text-heading">{name}</span>
-            <time dateTime={post.createdAt} className="truncate text-[12px] leading-tight text-meta">
-              {formatRelative(post.createdAt, i18n.language)}
-            </time>
+    <article className="relative flex h-full select-none flex-col rounded-2xl bg-white p-3 pb-1.5 shadow-card ring-1 ring-line">
+      <Link
+        to={`/community/${post.id}`}
+        tabIndex={hidden ? -1 : undefined}
+        draggable={false}
+        className="flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar person={post.author} size="sm" />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-[14px] font-bold leading-tight text-heading">{name}</span>
+              <time dateTime={post.createdAt} className="truncate text-[12px] leading-tight text-meta">
+                {formatRelative(post.createdAt, i18n.language)}
+              </time>
+            </span>
           </span>
+          <span className="line-clamp-2 whitespace-pre-line text-[14px] leading-snug text-heading">{post.text}</span>
         </span>
-        <span className="line-clamp-2 whitespace-pre-line text-[14px] leading-snug text-heading">{post.text}</span>
-      </span>
-      {post.photo?.url && (
-        <img
-          src={cldUrl(post.photo.url, { w: 128, h: 128 })}
-          alt=""
-          width={64}
-          height={64}
-          loading="lazy"
-          decoding="async"
+        {post.photo?.url && (
+          <img
+            src={cldUrl(post.photo.url, { w: 128, h: 128 })}
+            alt=""
+            width={56}
+            height={56}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="h-14 w-14 shrink-0 self-center rounded-xl object-cover"
+          />
+        )}
+      </Link>
+      <div className="-ml-2 mt-1 flex items-center gap-0.5">
+        <LikeButton post={post} tabIndex={hidden ? -1 : undefined} className="min-h-[36px] px-2 text-[13px]" />
+        <Link
+          to={`/community/${post.id}#comments`}
+          tabIndex={hidden ? -1 : undefined}
           draggable={false}
-          className="h-16 w-16 shrink-0 self-center rounded-xl object-cover"
-        />
-      )}
-    </Link>
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-ink-muted hover:bg-brand-50"
+        >
+          <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+          <span aria-hidden="true">{post.commentCount}</span>
+          <span className="sr-only">{t('community.commentsName', { count: post.commentCount })}</span>
+        </Link>
+      </div>
+    </article>
   );
 }
 
