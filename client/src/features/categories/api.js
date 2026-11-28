@@ -51,10 +51,22 @@ export function useCategoryTree(type = 'business', options) {
   return { ...query, tree: query.data ? buildCategoryTree(query.data) : [] };
 }
 
+/**
+ * The main "shopping" category is shown as Local Businesses: every non-food
+ * shop (clothing, supermarkets, grocery, electronics, other retail) under one
+ * name. Same category, id, slug and businesses; only the label changes. It
+ * applies while the stored name is still the original "Shopping", so a name an
+ * admin sets later in Admin > Categories wins.
+ */
+export const LOCAL_BUSINESSES_SLUG = 'shopping';
+const LOCAL_BUSINESSES_NAME = { en: 'Local Businesses', te: 'స్థానిక వ్యాపారాలు' };
+export const isLocalBusinesses = (category) => category?.slug === LOCAL_BUSINESSES_SLUG && !category.parentId;
+
 /** Display name in the current language (Telugu falls back to English). */
 export function categoryName(category, lang) {
   if (!category) return '';
-  return (lang === 'te' && category.name?.te) || category.name?.en || '';
+  const name = category.slug === LOCAL_BUSINESSES_SLUG && !category.parentId && (!category.name?.en || category.name.en === 'Shopping') ? LOCAL_BUSINESSES_NAME : category.name;
+  return (lang === 'te' && name?.te) || name?.en || '';
 }
 
 /**

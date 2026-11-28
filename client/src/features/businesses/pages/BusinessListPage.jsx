@@ -67,7 +67,7 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
     setSearchParams(next, { replace: true });
   };
 
-  // Name the page after what was chosen (e.g. "Shopping" from the Home tile).
+  // Name the page after what was chosen (e.g. "Local Businesses" from the Home tile).
   const main = tree.find((m) => m.id === filters.categoryId);
   const sub = main?.children.find((c) => c.id === filters.subcategoryId);
   const title =

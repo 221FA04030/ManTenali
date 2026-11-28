@@ -22,7 +22,7 @@ describe('Home screen and app shell', () => {
     expect(within(grid).getByRole('link', { name: /Offers/ })).toHaveAttribute('href', '/offers');
     expect(within(grid).getByRole('link', { name: /Events/ })).toHaveAttribute('href', '/events');
     // Category shortcuts open the full list until categories load (none are mocked here).
-    expect(within(grid).getByRole('link', { name: /Shopping/ })).toHaveAttribute('href', '/businesses');
+    expect(within(grid).getByRole('link', { name: /Local Businesses/ })).toHaveAttribute('href', '/businesses');
     expect(within(grid).getAllByRole('link')).toHaveLength(10); // the 10 shortcuts of the home design
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
 
@@ -46,7 +46,7 @@ describe('Home screen and app shell', () => {
     });
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
-    await waitFor(() => expect(within(grid).getByRole('link', { name: /Shopping/ })).toHaveAttribute('href', '/businesses?categoryId=c-shop'));
+    await waitFor(() => expect(within(grid).getByRole('link', { name: /Local Businesses/ })).toHaveAttribute('href', '/businesses?categoryId=c-shop'));
     expect(within(grid).getByRole('link', { name: /Health & Medical/ })).toHaveAttribute('href', '/businesses?categoryId=c-health');
     expect(within(grid).getByRole('link', { name: /Education/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu');
     expect(within(grid).queryByRole('link', { name: /Hotels & Stay/ })).toBeNull(); // not in this category list
@@ -129,7 +129,7 @@ describe('Home screen and app shell', () => {
     await user.click(await screen.findByRole('button', { name: 'Open menu' }));
     await user.click(screen.getByRole('button', { name: 'తెలుగు' }));
     expect(await screen.findAllByText('మన తెనాలి')).not.toHaveLength(0);
-    expect(screen.getByText('షాపింగ్')).toBeInTheDocument();
+    expect(screen.getByText('స్థానిక వ్యాపారాలు')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('te');
     expect(JSON.parse(window.localStorage.getItem('mt.lang'))).toBe('te');
   });

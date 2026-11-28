@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal } from 'lucide-react';
-import { useCategoryTree, categoryName } from '../../categories/api.js';
+import { useCategoryTree, categoryName, isLocalBusinesses } from '../../categories/api.js';
 import { KINDS } from '../api.js';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -17,6 +17,21 @@ function CategoryRows({ value, onChange }) {
   const { tree } = useCategoryTree('business');
   const selectedMain = tree.find((m) => m.id === value.categoryId);
   if (!tree.length) return null;
+  // Local Businesses: one compact, scrollable row of business types (All, Clothing, Supermarkets, ...).
+  if (isLocalBusinesses(selectedMain)) {
+    return (
+      <ChipRow label={t('business.businessType')}>
+        <button type="button" className={subChip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
+          {t('business.allLocalBusinesses')}
+        </button>
+        {selectedMain.children.map((c) => (
+          <button key={c.id} type="button" className={subChip(value.subcategoryId === c.id)} aria-pressed={value.subcategoryId === c.id} onClick={() => onChange({ subcategoryId: c.id })}>
+            {categoryName(c, i18n.language)}
+          </button>
+        ))}
+      </ChipRow>
+    );
+  }
   return (
     <>
       <ChipRow label={t('business.category')}>

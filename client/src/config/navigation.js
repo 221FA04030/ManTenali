@@ -9,7 +9,6 @@ import {
   Landmark,
   MessagesSquare,
   Newspaper,
-  ShoppingBag,
   Store,
   TicketPercent,
   UtensilsCrossed,
@@ -26,7 +25,8 @@ import { isComingSoon } from './comingSoon.js';
  */
 export const HOME_TILES = [
   { key: 'food', labelKey: 'tiles.food', icon: UtensilsCrossed, to: '/food' },
-  { key: 'shopping', labelKey: 'tiles.shopping', icon: ShoppingBag, categorySlug: 'shopping' },
+  // Local Businesses: the former Shopping category (same category and businesses).
+  { key: 'shopping', labelKey: 'tiles.localBusinesses', icon: Store, categorySlug: 'shopping' },
   { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical' },
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education' },
   { key: 'services', labelKey: 'tiles.services', icon: Settings, to: '/businesses?kind=service' },

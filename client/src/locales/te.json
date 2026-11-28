@@ -92,7 +92,7 @@
     "services": "సేవలు",
     "more": "మరిన్ని",
     "offers": "ఆఫర్లు",
-    "shopping": "షాపింగ్",
+    "localBusinesses": "స్థానిక వ్యాపారాలు",
     "health": "ఆరోగ్యం & వైద్యం",
     "education": "విద్య",
     "hotels": "హోటళ్లు & బస",
@@ -368,7 +368,9 @@
     "statusLabel": "స్థితి",
     "openShort": "తెరిచి ఉంది",
     "closedShort": "మూసి ఉంది",
-    "rightNow": "ఇప్పుడు"
+    "rightNow": "ఇప్పుడు",
+    "businessType": "వ్యాపార రకం",
+    "allLocalBusinesses": "అన్నీ"
   },
   "location": {
     "nearMe": "నా దగ్గర",

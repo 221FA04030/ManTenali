@@ -92,7 +92,7 @@
     "services": "Services",
     "more": "More",
     "offers": "Offers",
-    "shopping": "Shopping",
+    "localBusinesses": "Local Businesses",
     "health": "Health & Medical",
     "education": "Education",
     "hotels": "Hotels & Stay",
@@ -368,7 +368,9 @@
     "statusLabel": "Status",
     "openShort": "Open",
     "closedShort": "Closed",
-    "rightNow": "Right now"
+    "rightNow": "Right now",
+    "businessType": "Business type",
+    "allLocalBusinesses": "All"
   },
   "location": {
     "nearMe": "Near me",

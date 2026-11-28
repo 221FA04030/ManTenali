@@ -22,7 +22,8 @@ const tree = [
     ],
   },
   {
-    slug: 'shopping', name: { en: 'Shopping', te: 'షాపింగ్' }, icon: 'shopping-bag',
+    // Shown as Local Businesses (all non-food shops); the slug stays 'shopping' so ids and links are unchanged.
+    slug: 'shopping', name: { en: 'Local Businesses', te: 'స్థానిక వ్యాపారాలు' }, icon: 'store',
     children: [
       sub('clothing-textiles', 'Clothing & Textiles', 'బట్టలు & వస్త్రాలు', 'shirt'), // existing
       sub('supermarkets', 'Supermarkets', 'సూపర్ మార్కెట్లు', 'shopping-cart'),
