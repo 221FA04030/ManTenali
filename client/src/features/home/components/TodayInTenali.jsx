@@ -11,19 +11,22 @@ const row = 'flex min-h-[64px] items-center gap-3 px-4 py-3 hover:bg-surface-sof
 
 /**
  * Today in Tenali (spec section 11): latest time-sensitive notices (traffic,
- * weather, power, water, announcements) with source and updated time, plus the
- * next upcoming event. "View All" opens /news.
+ * weather, power, water, announcements) with source and updated time, the
+ * latest news as headlines only, and the next upcoming event. This is the only
+ * place Home shows news. "View All" opens /news.
  */
-export function TodayInTenali({ today }) {
+export function TodayInTenali({ today, news = [] }) {
   const { t, i18n } = useTranslation();
   const notices = today?.notices ?? [];
+  const seen = new Set(notices.map((n) => n.id));
+  const headlines = news.filter((n) => !seen.has(n.id) && seen.add(n.id));
   const event = today?.nextEvent;
   return (
     <section aria-labelledby="home-today-title" className="page-pad">
       <div id="home-today-title">
         <SectionHeader title={t('home.todayTitle')} to="/news" />
       </div>
-      {notices.length === 0 && !event ? (
+      {notices.length === 0 && headlines.length === 0 && !event ? (
         <p className="rounded-card border border-line bg-white p-4 text-sm text-meta">{t('home.noUpdates')}</p>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
@@ -37,6 +40,16 @@ export function TodayInTenali({ today }) {
                     {n.sourceName} • {t('common.updated', { time: formatRelative(n.updatedAt, i18n.language) })}
                   </span>
                 </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />
+              </Link>
+              <AdminModerationMenu type="news" id={n.id} title={n.title} className="mr-1" />
+            </li>
+          ))}
+          {headlines.map((n) => (
+            <li key={n.id} className="flex items-center">
+              <Link to={`/news/${n.slug}`} className={`${row} min-w-0 flex-1`}>
+                <NewsTypeIcon type={n.type} />
+                <span className="min-w-0 flex-1 truncate font-semibold leading-snug text-heading">{n.title}</span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />
               </Link>
               <AdminModerationMenu type="news" id={n.id} title={n.title} className="mr-1" />

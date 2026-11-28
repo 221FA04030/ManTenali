@@ -151,7 +151,7 @@ const feed = (o = {}) => ({
   nearby: { mode: 'area', area: 'Kothapeta', items: [businessItem()] },
   offers: [offerItem()],
   events: [eventItem()],
-  news: [newsItem({ id: 'n3', slug: 'library', title: 'Library reading week', type: 'news', isPinned: false })],
+  news: [newsItem({ id: 'n3', slug: 'library', title: 'Library reading week', summary: 'Free reading sessions all week at the town library.', type: 'news', isPinned: false })],
   ...o,
 });
 const HERO = 'Highlights in Tenali';
@@ -174,13 +174,13 @@ describe('Home feed (GET /home)', () => {
     await userEvent.setup().click(within(hero).getByRole('button', { name: 'Pause highlights' }));
     expect(within(hero).getByRole('button', { name: 'Play highlights' })).toBeInTheDocument();
 
-    // What's Happening: events, offers and news in turns, with badges and real dates and places.
+    // What's Happening: events and offers in turns, with badges and real dates and places. No news here.
     const happening = screen.getByRole('region', { name: HAPPENING });
     const cards = within(happening).getAllByRole('link').filter((a) => a.getAttribute('href') !== '/discover');
-    expect(cards.map((a) => a.getAttribute('href'))).toEqual(['/events/food-festival', '/offers/o1', '/news/library']);
+    expect(cards.map((a) => a.getAttribute('href'))).toEqual(['/events/food-festival', '/offers/o1']);
     expect(cards[0]).toHaveTextContent(/Event.*Andhra Food Festival.*29 Nov 2026.*Bose Road/);
     expect(cards[1]).toHaveTextContent(/Offer.*Free sweet with family meals.*Padma Meals/);
-    expect(cards[2]).toHaveTextContent(/News.*Library reading week.*25 Nov 2026/);
+    expect(within(happening).queryByText('Library reading week')).toBeNull();
     expect(within(happening).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/discover');
     expect(screen.getByRole('region', { name: 'Explore Tenali' })).toBeInTheDocument();
 
@@ -190,6 +190,12 @@ describe('Home feed (GET /home)', () => {
     expect(notice).toHaveAttribute('href', '/news/road-work');
     expect(within(notice).getByText(/Traffic Police • Updated/)).toBeInTheDocument();
     expect(within(today).getByRole('link', { name: /Next event/ })).toHaveAttribute('href', '/events/food-festival');
+    // News appears once, here, as a headline only (no summary), linking to its page.
+    const headline = within(today).getByRole('link', { name: 'Library reading week' });
+    expect(headline).toHaveAttribute('href', '/news/library');
+    expect(headline).toHaveTextContent(/^Library reading week$/);
+    expect(screen.getAllByText('Library reading week')).toHaveLength(1);
+    expect(screen.queryByText(/Free reading sessions/)).toBeNull();
 
     expect(screen.getByRole('region', { name: /Businesses in Kothapeta/ })).toBeInTheDocument();
     // Offers, events and news now appear once, in What's Happening (no separate lists).
@@ -205,6 +211,16 @@ describe('Home feed (GET /home)', () => {
     expect(screen.queryByRole('region', { name: HAPPENING })).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Explore Tenali' })).toBeInTheDocument();
+  });
+
+  it('shows news only in Today in Tenali when there are no events or offers', async () => {
+    mockApi({ 'GET /home': () => ok(feed({ banner: [], today: { notices: [], nextEvent: null }, offers: [], events: [] })) });
+    renderApp('/');
+    const today = await screen.findByRole('region', { name: /Today in Tenali/ });
+    expect(within(today).getByRole('link', { name: 'Library reading week' })).toHaveAttribute('href', '/news/library');
+    expect(within(today).queryByText('No updates right now. Check back later.')).toBeNull();
+    expect(screen.queryByRole('region', { name: HAPPENING })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Library reading week')).toHaveLength(1);
   });
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {

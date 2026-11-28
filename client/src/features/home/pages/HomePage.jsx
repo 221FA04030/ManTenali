@@ -41,7 +41,8 @@ export default function HomePage() {
   const d = feed.data;
   const nearbyTitle =
     d?.nearby.mode === 'near' ? t('home.nearbyTitle') : d?.nearby.mode === 'area' ? t('home.nearbyArea', { area: d.nearby.area }) : t('home.popularTitle');
-  const happening = useMemo(() => (d ? mixHappening(d) : []), [d]);
+  // News is shown once, as headlines in Today in Tenali; What's Happening is events and offers.
+  const happening = useMemo(() => (d ? mixHappening({ events: d.events, offers: d.offers }) : []), [d]);
 
   return (
     <>
@@ -92,7 +93,7 @@ export default function HomePage() {
         {d && (
           <>
             <div className="border-t border-line pb-5 pt-5">
-              <TodayInTenali today={d.today} />
+              <TodayInTenali today={d.today} news={d.news} />
             </div>
 
             {d.nearby?.items?.length > 0 && (

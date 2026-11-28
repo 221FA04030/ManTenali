@@ -80,7 +80,7 @@ export function HappeningCard({ type, item }) {
   );
 }
 
-/** "What's Happening in Tenali": a sideways row of real events, offers and news. Hidden when empty. */
+/** "What's Happening in Tenali": a sideways row of real events and offers (news is in Today in Tenali). Hidden when empty. */
 export function HappeningSection({ items }) {
   const { t } = useTranslation();
   if (!items?.length) return null;
