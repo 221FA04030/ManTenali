@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, MapPin, Star } from 'lucide-react';
+import { BadgeCheck, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SampleBadge } from '../../../components/ui/Badge.jsx';
 import { ContactActions } from './ContactActions.jsx';
@@ -51,9 +51,16 @@ function useWhat(b) {
   return b.food?.cuisines?.length ? cuisineLabels(b.food.cuisines) : what;
 }
 
-/** "★ 4.5 • ₹₹ • 1.2 km" meta line; only the parts that exist. */
-function MetaLine({ business: b }) {
+/** Status line: open/closed, then rating, price and distance; only the parts that exist. */
+function StatusLine({ business: b }) {
+  const { t } = useTranslation();
   const parts = [];
+  if (typeof b.isOpenNow === 'boolean')
+    parts.push(
+      <span key="o" className={cn('font-semibold', b.isOpenNow ? 'text-primary' : 'text-meta')}>
+        {t(b.isOpenNow ? 'business.openNow' : 'business.closedNow')}
+      </span>,
+    );
   if (b.ratingCount > 0)
     parts.push(
       <span key="r" className="inline-flex items-center gap-0.5 font-semibold text-label">
@@ -63,65 +70,51 @@ function MetaLine({ business: b }) {
     );
   if (b.priceRange) parts.push(<PriceRange key="p" value={b.priceRange} />);
   if (b.distanceM !== undefined) parts.push(<span key="d">{formatDistance(b.distanceM)}</span>);
+  if (b.food?.isVegFriendly)
+    parts.push(
+      <span key="v" className="inline-flex items-center gap-1 font-semibold text-primary">
+        <span aria-hidden="true" className="flex h-3 w-3 items-center justify-center rounded-[2px] border border-primary">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+        </span>
+        {t('food.vegFriendly')}
+      </span>,
+    );
+  if (b.isSeed) parts.push(<SampleBadge key="s" />);
   if (!parts.length) return null;
   return (
-    <p className="flex min-w-0 items-center gap-1.5 text-[13px] text-meta">
+    <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] text-meta">
       {parts.flatMap((p, i) => (i ? [<span key={`s${i}`} aria-hidden="true">•</span>, p] : [p]))}
     </p>
   );
 }
 
 /**
- * The reference's restaurant row: photo on the left, then name, what they
- * offer, area, status and the rating / price / distance line. Contact actions
- * (Call, WhatsApp, Directions) sit below in a compact row when `actions`.
+ * Compact business row: photo, then the name, "type • area" on one line and
+ * open status / rating / price / distance on the next. Contact actions (Call,
+ * WhatsApp, Directions; only those that exist) sit below in a slim row.
  */
 export function BusinessRow({ business: b, actions = true }) {
   const { t } = useTranslation();
   const what = useWhat(b);
+  // With a distance shown, the area is left out (the distance says where it is).
+  const where = [what, b.distanceM === undefined ? b.area : null].filter(Boolean).join(' • ');
   return (
-    <article className="flex flex-col gap-2.5 py-3">
+    <article className="flex flex-col gap-2 py-3">
       <div className="flex items-start gap-1">
-      <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
-        <BusinessPhoto business={b} size={80} className="h-20 w-20 shadow-sm" />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
-          <h3 className="line-clamp-2 text-[16px] font-bold leading-snug text-heading group-hover:text-primary-dark">
-            {b.name}
-            {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-4 w-4 align-[-2px] text-primary" aria-label={t('badge.verified')} />}
-          </h3>
-          {what && <p className="truncate text-[13px] text-meta">{what}</p>}
-          {b.area && b.distanceM === undefined && (
-            <p className="flex min-w-0 items-center gap-1 text-[13px] text-meta">
-              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{b.area}</span>
-            </p>
-          )}
-          {typeof b.isOpenNow === 'boolean' && (
-            <p className={cn('text-[13px] font-semibold', b.isOpenNow ? 'text-primary' : 'text-meta')}>
-              {t(b.isOpenNow ? 'business.openNow' : 'business.closedNow')}
-            </p>
-          )}
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <MetaLine business={b} />
-            {b.food?.isVegFriendly && (
-              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary">
-                <span aria-hidden="true" className="flex h-3 w-3 items-center justify-center rounded-[2px] border border-primary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                </span>
-                {t('food.vegFriendly')}
-              </span>
-            )}
-            {b.isSeed && <SampleBadge />}
+        <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
+          <BusinessPhoto business={b} size={64} className="h-16 w-16" />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <h3 className="line-clamp-1 text-[15px] font-bold leading-snug text-heading group-hover:text-primary-dark">
+              {b.name}
+              {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-4 w-4 align-[-3px] text-primary" aria-label={t('badge.verified')} />}
+            </h3>
+            {where && <p className="truncate text-[13px] text-meta">{where}</p>}
+            <StatusLine business={b} />
           </div>
-        </div>
-      </Link>
-      <AdminModerationMenu type="business" id={b.id} title={b.name} className="-mr-2 -mt-2" />
+        </Link>
+        <AdminModerationMenu type="business" id={b.id} title={b.name} className="-mr-2 -mt-2" />
       </div>
-      {actions && (
-        <div>
-          <ContactActions contact={b.contact} location={b.location} name={b.name} layout="compact" onAction={() => track('contact_click', 'business', b.id)} />
-        </div>
-      )}
+      {actions && <ContactActions contact={b.contact} location={b.location} name={b.name} layout="compact" onAction={() => track('contact_click', 'business', b.id)} />}
     </article>
   );
 }

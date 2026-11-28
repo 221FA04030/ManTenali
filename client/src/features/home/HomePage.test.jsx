@@ -216,7 +216,12 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getAllByText('Library reading week')).toHaveLength(1);
     expect(screen.queryByText(/Free reading sessions/)).toBeNull();
 
-    expect(screen.getByRole('region', { name: /Businesses in Kothapeta/ })).toBeInTheDocument();
+    const nearby = screen.getByRole('region', { name: /Businesses in Kothapeta/ });
+    // One "View All" for the section; no second "See all businesses" button.
+    expect(within(nearby).getAllByRole('link', { name: /View All|See all/ })).toHaveLength(1);
+    // No Mana Tenali sign-off at the bottom of Home.
+    expect(screen.queryByText('Made in Tenali, for Tenali')).toBeNull();
+    expect(document.querySelector('main')?.textContent ?? '').not.toMatch(/MANA\s*TENALI/);
     // Offers, events and news now appear once, in What's Happening (no separate lists).
     expect(screen.queryByRole('region', { name: /Active offers|Upcoming events|Latest news/ })).toBeNull();
     expect(calls.find((c) => c.path === '/home').query).toEqual({ area: 'Kothapeta' });
@@ -242,7 +247,7 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getAllByText('Library reading week')).toHaveLength(1);
   });
 
-  it('shows community posts as a looping, swipeable ticker with a pause button, or a simple empty state', async () => {
+  it('shows community posts as a looping, swipeable ticker without buttons, or a simple empty state', async () => {
     const post = (id, text, photo = null) => ({
       id, kind: 'update', text, photo, area: null, business: null, author: { id: `u-${id}`, name: `Author ${id}`, avatarUrl: null },
       likeCount: 2, commentCount: 1, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
@@ -256,11 +261,8 @@ describe('Home feed (GET /home)', () => {
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/community/p1', '/community/p2']);
     expect(links[0].querySelector('img')).toBeNull();
     expect(links[1].querySelector('img')).toHaveAttribute('width', '64'); // a small thumbnail, not a large photo
-    const user = userEvent.setup();
-    await user.click(within(community).getByRole('button', { name: 'Pause moving posts' }));
-    expect(within(community).getByRole('button', { name: 'Play moving posts' })).toBeInTheDocument();
-    // A continuous ticker, not a slide carousel: no previous/next slide buttons, cards queued again after the last.
-    expect(within(community).queryByRole('button', { name: /More posts|Previous posts/ })).toBeNull();
+    // A continuous ticker with no buttons (hover or touch pauses it): no pause, no previous/next.
+    expect(within(community).queryAllByRole('button')).toHaveLength(0);
     const all = row.querySelectorAll('li');
     expect(all.length).toBeGreaterThanOrEqual(4);
     expect([...all].slice(2).every((li) => li.getAttribute('aria-hidden') === 'true')).toBe(true);

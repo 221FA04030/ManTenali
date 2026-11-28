@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Pause, Play, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { Section } from '../../../components/ui/Section.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatRelative } from '../../../lib/format.js';
@@ -62,14 +62,13 @@ function CommunityCard({ post, hidden }) {
  * when a card leaves on the left, the same card is already queued on the
  * right, and the scroll position wraps by exactly one set's width, so there is
  * no jump or gap. Hovering or touching stops it; swiping (touch) or dragging
- * (mouse) moves it by hand; the pause button stops it for good. With reduced
+ * (mouse) moves it by hand. With reduced
  * motion it does not move and is a plain swipeable row. Only the row scrolls.
  */
 export function CommunityCarousel({ posts = [] }) {
   const { t } = useTranslation();
   const row = useRef(null);
   const [reduced] = useState(prefersReducedMotion);
-  const [paused, setPaused] = useState(reduced);
   const [copies, setCopies] = useState(reduced ? 1 : 2);
   const count = posts.length;
   const ticking = !reduced && count > 0;
@@ -121,7 +120,7 @@ export function CommunityCarousel({ posts = [] }) {
   // The glide: a little further left on every frame while nobody is interacting.
   useEffect(() => {
     const el = row.current;
-    if (!el || !ticking || paused || typeof window.requestAnimationFrame !== 'function') return undefined;
+    if (!el || !ticking || typeof window.requestAnimationFrame !== 'function') return undefined;
     let frame;
     let last;
     pos.current = el.scrollLeft;
@@ -139,7 +138,7 @@ export function CommunityCarousel({ posts = [] }) {
     };
     frame = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(frame);
-  }, [ticking, paused]);
+  }, [ticking]);
 
   const holdForAWhile = () => {
     holdUntil.current = Date.now() + RESUME_AFTER_MS;
@@ -177,7 +176,7 @@ export function CommunityCarousel({ posts = [] }) {
           {t('home.communityEmpty')}
         </p>
       ) : (
-        <div className="flex flex-col">
+        <div>
           <ul
             ref={row}
             aria-label={t('home.communityTitle')}
@@ -221,16 +220,6 @@ export function CommunityCarousel({ posts = [] }) {
               )),
             )}
           </ul>
-          {ticking && (
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={t(paused ? 'home.communityPlay' : 'home.communityPause')}
-              className="ml-auto mr-4 mt-1 flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary-dark shadow-sm ring-1 ring-line hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {paused ? <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5 fill-current" aria-hidden="true" />}
-            </button>
-          )}
         </div>
       )}
     </Section>

@@ -38,9 +38,9 @@ export function ContactActions({ contact, location, name, size = 'md', layout = 
             }}
             {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             aria-label={`${label} - ${name}`}
-            className="inline-flex min-h-[40px] min-w-0 items-center justify-center gap-1 rounded-lg px-1 text-[12.5px] font-bold text-primary ring-1 ring-gray-200 transition duration-150 hover:bg-primary-light hover:ring-primary/40 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-[34px] min-w-0 items-center justify-center gap-1 rounded-lg px-1 text-[12px] font-semibold text-primary ring-1 ring-gray-200 transition duration-150 hover:bg-primary-light hover:ring-primary/40 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{label}</span>
           </a>
         ))}

@@ -40,7 +40,7 @@ describe('/food listing (FR-FOOD-2)', () => {
     const user = userEvent.setup();
 
     const article = (await screen.findByText('Annapurna Tiffins')).closest('article');
-    expect(within(article).getByText('South Indian, Andhra')).toBeInTheDocument();
+    expect(within(article).getByText(/^South Indian, Andhra( • .*)?$/)).toBeInTheDocument();
     expect(within(article).getByText('Veg-friendly')).toBeInTheDocument();
     expect(within(article).getByText('Budget')).toBeInTheDocument(); // price range label (screen readers)
     expect(screen.getByRole('heading', { name: 'Food & Restaurants' })).toBeInTheDocument();

@@ -16,8 +16,6 @@ import { ExploreSection } from '../components/ExploreSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { useHomeFeed } from '../api.js';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 
 const NEAR_ME_KM = 10;
 
@@ -110,15 +108,6 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <div className="px-4 pb-2 pt-2">
-                  <Link
-                    to="/businesses"
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary text-[15px] font-bold text-white shadow-sm transition hover:bg-primary-dark active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  >
-                    {t('home.seeAllBusinesses')}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
               </Section>
             )}
 
@@ -147,21 +136,6 @@ export default function HomePage() {
             )}
           </>
         )}
-
-        {/* Sign-off, as at the end of the reference home screen. */}
-        <div className="border-t border-line bg-surface-soft px-6 pb-8 pt-10">
-          <p aria-hidden="true" className="text-[44px] font-extrabold uppercase leading-[0.95] tracking-tight text-[#CFE3D5] sm:text-[56px]">
-            {t('app.name')
-              .split(' ')
-              .map((word) => (
-                <span key={word} className="block">
-                  {word}
-                </span>
-              ))}
-          </p>
-          <p className="mt-4 text-[13px] font-semibold uppercase tracking-wide text-meta">{t('app.tagline')}</p>
-          <p className="mt-1 text-[12px] uppercase tracking-wide text-meta">{t('home.signoffMade')}</p>
-        </div>
       </div>
     </>
   );
