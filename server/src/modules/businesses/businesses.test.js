@@ -67,6 +67,23 @@ describe('GET /businesses (public list)', () => {
     expect(res.body.data.map((b) => b.name)).toEqual(['Match']);
   });
 
+  it('filters by several main categories at once (Services groups), keeping kind', async () => {
+    const home = await createCategory({ slug: 'home-repairs' });
+    const vehicle = await createCategory({ slug: 'vehicles-transport' });
+    const shops = await createCategory({ slug: 'shopping' });
+    await createBusiness({ name: 'Ravi Plumbing', categoryId: home._id, kind: 'service' });
+    await createBusiness({ name: 'Sai Bike Mechanic', categoryId: vehicle._id, kind: 'service' });
+    await createBusiness({ name: 'Spare Parts Shop', categoryId: vehicle._id, kind: 'shop' });
+    await createBusiness({ name: 'Textiles', categoryId: shops._id, kind: 'shop' });
+    const res = await request(app).get('/api/v1/businesses').query({ categoryIds: `${home._id},${vehicle._id}`, kind: 'service' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((b) => b.name).sort()).toEqual(['Ravi Plumbing', 'Sai Bike Mechanic']);
+    // categoryId wins over categoryIds; bad ids are rejected.
+    const one = await request(app).get('/api/v1/businesses').query({ categoryId: String(home._id), categoryIds: String(vehicle._id) });
+    expect(one.body.data.map((b) => b.name)).toEqual(['Ravi Plumbing']);
+    expect((await request(app).get('/api/v1/businesses').query({ categoryIds: 'nope,x' })).status).toBe(400);
+  });
+
   it('sorts by distance within the radius when location is given', async () => {
     await createBusiness({ name: 'Far (8km)', location: at(16.31, 80.6444) });
     await createBusiness({ name: 'Near (1km)', location: at(16.2469, 80.6444) });

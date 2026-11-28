@@ -17,10 +17,11 @@ export { chip };
  * (a main category chosen) shows only that feature's subcategories, from the
  * category data, so Education never shows medical types and so on.
  */
-function CategoryRows({ value, onChange, mainCategory }) {
+function CategoryRows({ value, onChange, mainCategory, serviceGroups }) {
   const { t, i18n } = useTranslation();
   const { tree } = useCategoryTree('business');
   if (!tree.length) return null;
+  if (serviceGroups) return <ServiceRows value={value} onChange={onChange} groups={serviceGroups} />;
   if (mainCategory) {
     if (!mainCategory.children.length) return null;
     return (
@@ -50,6 +51,41 @@ function CategoryRows({ value, onChange, mainCategory }) {
   );
 }
 
+/**
+ * Services: the three groups (Home & Appliance Repairs, Vehicle Services,
+ * Other Local Services), then the chosen group's service types.
+ */
+function ServiceRows({ value, onChange, groups }) {
+  const { t, i18n } = useTranslation();
+  const group = groups.find((g) => g.main.id === value.categoryId);
+  return (
+    <>
+      <ChipRow label={t('services.groupsLabel')}>
+        <button type="button" className={chip(!group)} aria-pressed={!group} onClick={() => onChange({ categoryId: undefined, subcategoryId: undefined })}>
+          {t('services.all')}
+        </button>
+        {groups.map((g) => (
+          <button key={g.main.id} type="button" className={chip(group === g)} aria-pressed={group === g} onClick={() => onChange({ categoryId: g.main.id, subcategoryId: undefined })}>
+            {t(g.labelKey)}
+          </button>
+        ))}
+      </ChipRow>
+      {group?.subs.length > 0 && (
+        <ChipRow label={t('services.typesLabel')} className="pt-0">
+          <button type="button" className={subChip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
+            {t('business.allIn', { name: t(group.labelKey) })}
+          </button>
+          {group.subs.map((c) => (
+            <button key={c.id} type="button" className={subChip(value.subcategoryId === c.id)} aria-pressed={value.subcategoryId === c.id} onClick={() => onChange({ subcategoryId: c.id })}>
+              {categoryName(c, i18n.language)}
+            </button>
+          ))}
+        </ChipRow>
+      )}
+    </>
+  );
+}
+
 /** Sub-category chips: lighter and smaller, so the two levels read as a hierarchy. */
 const subChip = (active) =>
   cn(
@@ -64,7 +100,7 @@ const subChip = (active) =>
  * "Filters" sheet, with the active ones shown as removable chips. `value` holds
  * the URL-backed filters; `onChange(patch)` updates them.
  */
-export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, sheetExtras = [], total, loading, mainCategory, feature = featureConfig(mainCategory) }) {
+export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, sheetExtras = [], total, loading, mainCategory, serviceGroups, feature = featureConfig(mainCategory) }) {
   const { t } = useTranslation();
   const showKind = !fixedKind && feature.kindFilter;
   const sorts = sortOptions(feature, nearMe);
@@ -81,7 +117,7 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
 
   return (
     <div className="flex flex-col gap-2">
-      {primary ?? (!fixedKind && <CategoryRows value={value} onChange={onChange} mainCategory={mainCategory} />)}
+      {primary ?? (!fixedKind && <CategoryRows value={value} onChange={onChange} mainCategory={mainCategory} serviceGroups={serviceGroups} />)}
 
       {/* The reference's "ALL RESTAURANTS ... SORT/FILTER" bar. */}
       <div className="-mx-4 flex items-center justify-between gap-3 border-y border-gray-100 px-4">

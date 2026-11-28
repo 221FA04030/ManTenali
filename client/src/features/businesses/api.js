@@ -33,8 +33,9 @@ export const businessesApi = {
 };
 
 /** Public list with "load more" pagination (FR-BUS-1/2). */
-export function useBusinessList(params) {
+export function useBusinessList(params, { enabled = true } = {}) {
   return useInfiniteQuery({
+    enabled,
     queryKey: businessKeys.list(params),
     queryFn: ({ pageParam }) => businessesApi.list({ ...params, page: pageParam, limit: 20 }),
     initialPageParam: 1,

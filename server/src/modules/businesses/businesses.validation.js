@@ -140,6 +140,13 @@ export const rejectSchema = z.strictObject({
 export const listQuery = z
   .strictObject({
     categoryId: objectId.optional(),
+    // Several main categories at once, comma-separated (e.g. every Services group). Ignored when categoryId is given.
+    categoryIds: z
+      .string()
+      .trim()
+      .transform((v) => [...new Set(v.split(',').map((s) => s.trim()).filter(Boolean))])
+      .pipe(z.array(objectId).min(1).max(10))
+      .optional(),
     subcategoryId: objectId.optional(),
     kind: z.enum(BUSINESS_KINDS).optional(),
     cuisine: z.enum(FOOD_CUISINES).optional(),

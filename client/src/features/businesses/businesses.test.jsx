@@ -202,6 +202,83 @@ describe('business list', () => {
     });
   });
 
+  describe('Services (home, vehicle and repair professionals)', () => {
+    const cat = (id, slug, en, parentId = null) => ({ id, slug, name: { en, te: null }, type: 'business', parentId, icon: null, sortOrder: 0, isActive: true });
+    const categories = [
+      cat('c-home', 'home-repairs', 'Home & Repairs'),
+      cat('s-plumb', 'plumbers', 'Plumbers', 'c-home'),
+      cat('s-elec', 'electricians', 'Electricians', 'c-home'),
+      cat('s-ep', 'electricians-plumbers', 'Electricians & Plumbers', 'c-home'), // superseded: not offered
+      cat('c-veh', 'vehicles-transport', 'Vehicles & Transport'),
+      cat('s-bike', 'bike-repair', 'Bike & Scooter Mechanics', 'c-veh'),
+      cat('s-car', 'car-repair', 'Car Mechanics', 'c-veh'),
+      cat('s-rent', 'vehicle-rentals', 'Rentals', 'c-veh'), // not a repair service
+      cat('c-other', 'other-services', 'Other Local Services'),
+      cat('s-mobile', 'mobile-repair', 'Mobile Phone Repair', 'c-other'),
+      cat('c-pro', 'professional-services', 'Professional Services'),
+      cat('s-law', 'lawyers', 'Lawyers', 'c-pro'),
+      cat('c-shop', 'shopping', 'Shopping'),
+    ];
+    const mechanic = card({
+      id: 'b5', slug: 'sai-bike-works', name: 'Sai Bike Works', kind: 'service', isVerified: true, isSeed: false, ratingAvg: 4.6, ratingCount: 12, area: 'Kothapeta',
+      category: { id: 'c-veh', name: { en: 'Vehicles & Transport' }, slug: 'vehicles-transport', icon: 'car' },
+      subcategory: { id: 's-bike', name: { en: 'Bike & Scooter Mechanics' }, slug: 'bike-repair', icon: 'bike' },
+      location: null,
+    });
+    const lastQuery = (calls) => calls.filter((c) => c.path === '/businesses').at(-1).query;
+
+    it('shows only the three service groups and asks only for service providers in them', async () => {
+      const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories) });
+      renderApp('/businesses?kind=service');
+      expect(await screen.findByRole('heading', { name: 'Services', level: 1 })).toBeInTheDocument();
+      const groups = await screen.findByRole('group', { name: 'Service groups' });
+      expect(within(groups).getAllByRole('button').map((b) => b.textContent)).toEqual(['All services', 'Home & Appliance Repairs', 'Vehicle Services', 'Other Local Services']);
+      expect(screen.queryByRole('button', { name: /Lawyers|Professional Services|Shopping|Local Businesses/ })).toBeNull();
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryIds: 'c-home,c-veh,c-other' }));
+      // Every call waits for the categories, so other kinds of service are never listed.
+      expect(calls.filter((c) => c.path === '/businesses').every((c) => c.query.categoryIds || c.query.categoryId)).toBe(true);
+
+      // Listing: name, type, locality, rating, verified, Call and WhatsApp; no Directions without a location.
+      const article = (await screen.findByText('Sai Bike Works')).closest('article');
+      expect(article).toHaveTextContent(/Bike & Scooter Mechanics/);
+      expect(article).toHaveTextContent('Kothapeta');
+      expect(article).toHaveTextContent('4.6');
+      expect(within(article).getByLabelText('Verified')).toBeInTheDocument();
+      expect(within(article).getByRole('link', { name: /Call - Sai Bike Works/ })).toBeInTheDocument();
+      expect(within(article).getByRole('link', { name: /WhatsApp - Sai Bike Works/ })).toBeInTheDocument();
+      expect(within(article).queryByRole('link', { name: /Directions/ })).toBeNull();
+    });
+
+    it('finds bike mechanics by group and type, and keeps the type when the area changes', async () => {
+      const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories) });
+      renderApp('/businesses?kind=service');
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Vehicle Services' }));
+      const types = screen.getByRole('group', { name: 'Service type' });
+      expect(within(types).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Vehicle Services', 'Car Mechanics', 'Bike & Scooter Mechanics']);
+      expect(within(types).queryByRole('button', { name: 'Rentals' })).toBeNull();
+      await user.click(within(types).getByRole('button', { name: 'Bike & Scooter Mechanics' }));
+      await waitFor(() => expect(lastQuery(calls)).toEqual({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', page: '1', limit: '20' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Kothapeta');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', area: 'Kothapeta' }));
+
+      // Home group shows home types only (no vehicle or superseded ones).
+      await user.click(screen.getByRole('button', { name: 'Home & Appliance Repairs' }));
+      const home = screen.getByRole('group', { name: 'Service type' });
+      expect(within(home).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Home & Appliance Repairs', 'Plumbers', 'Electricians']);
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-home', area: 'Kothapeta' }));
+      expect(lastQuery(calls).subcategoryId).toBeUndefined();
+    });
+
+    it('drops a category that is not a Services group from the link', async () => {
+      const { calls } = mockApi({ 'GET /businesses': () => page([]), 'GET /categories': () => ok(categories) });
+      renderApp('/businesses?kind=service&categoryId=c-pro&subcategoryId=s-law');
+      await screen.findByRole('group', { name: 'Service groups' });
+      await waitFor(() => expect(lastQuery(calls)).toEqual({ kind: 'service', categoryIds: 'c-home,c-veh,c-other', page: '1', limit: '20' }));
+      expect(screen.getByRole('button', { name: 'All services' })).toHaveAttribute('aria-pressed', 'true');
+    });
+  });
+
   it('lists Local Businesses (not Shopping) among the main categories on the full directory', async () => {
     const cat = (id, slug, en) => ({ id, slug, name: { en, te: null }, type: 'business', parentId: null, icon: null, sortOrder: 0, isActive: true });
     mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok([cat('c-food', 'food-dining', 'Food & Dining'), cat('c-shop', 'shopping', 'Shopping')]) });

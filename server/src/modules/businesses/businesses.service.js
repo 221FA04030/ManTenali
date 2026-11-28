@@ -253,6 +253,7 @@ export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
   const filter = { status: S.PUBLISHED };
   if (query.categoryId) filter.categoryId = new mongoose.Types.ObjectId(query.categoryId);
+  else if (query.categoryIds?.length) filter.categoryId = { $in: query.categoryIds.map((id) => new mongoose.Types.ObjectId(id)) };
   if (query.subcategoryId) filter.subcategoryId = new mongoose.Types.ObjectId(query.subcategoryId);
   if (query.kind) filter.kind = query.kind;
   if (query.area) filter['address.area'] = query.area;

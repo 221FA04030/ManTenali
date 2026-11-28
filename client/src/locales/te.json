@@ -1462,5 +1462,15 @@
       "rejectReason": "కారణం (ఐచ్ఛికం)",
       "rejectedBecause": "తిరస్కరణ: {{reason}}"
     }
+  },
+  "services": {
+    "groupsLabel": "సేవల విభాగాలు",
+    "typesLabel": "సేవ రకం",
+    "all": "అన్ని సేవలు",
+    "groups": {
+      "home": "ఇల్లు & ఉపకరణాల రిపేర్లు",
+      "vehicle": "వాహన సేవలు",
+      "other": "ఇతర స్థానిక సేవలు"
+    }
   }
 }

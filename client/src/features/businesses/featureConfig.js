@@ -23,8 +23,53 @@ export const FEATURE_CONFIG = Object.freeze({
   education: { filters: ['isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   shopping: { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false }, // Local Businesses
   'food-dining': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
-  'home-repairs': { filters: ['isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
+  'home-repairs': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
+  'vehicles-transport': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
+  'other-services': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
 });
+
+/**
+ * Services (/businesses?kind=service): local service providers, technicians,
+ * mechanics and repair professionals only. Three groups, each a main category
+ * in the data; `subs` are the subcategory slugs offered, in order. A group or
+ * type missing from the data is simply not shown. Everything else of kind
+ * "service" (lawyers, hotels, decorators...) stays out of this screen.
+ */
+export const SERVICES = Object.freeze({
+  config: { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
+  groups: [
+    {
+      slug: 'home-repairs',
+      labelKey: 'services.groups.home',
+      subs: ['plumbers', 'electricians', 'ac-repair', 'fridge-repair', 'washing-machine-repair', 'tv-electronics-repair', 'ro-purifier-repair', 'carpenters', 'painters', 'repairs'],
+    },
+    {
+      slug: 'vehicles-transport',
+      labelKey: 'services.groups.vehicle',
+      subs: [
+        'car-repair', 'bike-repair', 'auto-mechanics', 'mechanics', 'car-ac-repair', 'tyre-puncture-repair', 'two-wheeler-puncture-repair',
+        'vehicle-battery', 'vehicle-electrical', 'towing-breakdown', 'vehicle-washing', 'denting-painting',
+      ],
+    },
+    {
+      slug: 'other-services',
+      labelKey: 'services.groups.other',
+      subs: ['mobile-repair', 'computer-laptop-repair', 'locksmiths', 'pest-control', 'house-cleaning', 'other-repairs'],
+    },
+  ],
+});
+
+/** Services groups present in the category data: [{ main, labelKey, subs: [subcategory] }]. */
+export function serviceGroups(tree) {
+  return SERVICES.groups
+    .map((g) => {
+      const main = tree.find((m) => m.slug === g.slug);
+      if (!main) return null;
+      const subs = g.subs.map((slug) => main.children.find((c) => c.slug === slug)).filter(Boolean);
+      return { main, labelKey: g.labelKey, subs };
+    })
+    .filter(Boolean);
+}
 
 /** The configuration for a main category (or the full directory when none is chosen). */
 export function featureConfig(mainCategory) {

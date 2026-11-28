@@ -13,7 +13,7 @@ import { BusinessFilters } from '../components/BusinessFilters.jsx';
 import { BusinessRow } from '../components/BusinessTiles.jsx';
 import { useBusinessList, KINDS } from '../api.js';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
-import { allowedFilters, featureConfig } from '../featureConfig.js';
+import { allowedFilters, featureConfig, SERVICES, serviceGroups } from '../featureConfig.js';
 
 const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort', 'cuisine', 'priceRange', 'isVegFriendly'];
 
@@ -25,9 +25,13 @@ const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openN
  */
 export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIntro, renderPrimary, sheetExtras, emptyIcon = Store }) {
   const { t, i18n } = useTranslation();
-  const { tree } = useCategoryTree('business');
+  const { tree, isSuccess: categoriesReady, isError: categoriesFailed } = useCategoryTree('business');
   const [searchParams, setSearchParams] = useSearchParams();
   const { area, coords } = useLocationContext();
+
+  // Services: providers and repair professionals only, browsed by group and type.
+  const servicesMode = !fixedKind && searchParams.get('kind') === 'service';
+  const groups = useMemo(() => (servicesMode ? serviceGroups(tree) : []), [servicesMode, tree]);
 
   const filters = useMemo(() => {
     const f = {};
@@ -38,15 +42,24 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
     if (f.kind && !KINDS.includes(f.kind)) delete f.kind;
     if (fixedKind) delete f.kind;
     if (f.sort === 'distance' && !coords) delete f.sort;
+    if (servicesMode) {
+      if (!tree.length) return f;
+      const group = groups.find((g) => g.main.id === f.categoryId);
+      if (!group) delete f.categoryId;
+      if (!group || !group.subs.some((c) => c.id === f.subcategoryId)) delete f.subcategoryId;
+      return { ...allowedFilters(f, SERVICES.config, Boolean(coords)), kind: 'service' };
+    }
     // The chosen feature decides which subcategories, filters and sorts apply.
     const main = tree.find((m) => m.id === f.categoryId);
     if (main && f.subcategoryId && !main.children.some((c) => c.id === f.subcategoryId)) delete f.subcategoryId;
     return main ? allowedFilters(f, featureConfig(main), Boolean(coords)) : f;
-  }, [searchParams, coords, fixedKind, tree]);
+  }, [searchParams, coords, fixedKind, tree, servicesMode, groups]);
 
   const params = useMemo(() => {
     const p = { ...filters };
     if (fixedKind) p.kind = fixedKind;
+    // "All services": every Services group at once, never other kinds of business.
+    if (servicesMode && !p.categoryId && groups.length) p.categoryIds = groups.map((g) => g.main.id).join(',');
     if (coords) {
       p.lat = coords.lat;
       p.lng = coords.lng;
@@ -56,9 +69,10 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
       p.area = area;
     }
     return p;
-  }, [filters, coords, area, fixedKind]);
+  }, [filters, coords, area, fixedKind, servicesMode, groups]);
 
-  const query = useBusinessList(params);
+  // Services waits for the categories, so it never briefly lists other kinds of service.
+  const query = useBusinessList(params, { enabled: !servicesMode || categoriesReady || categoriesFailed });
   const items = query.data?.pages.flatMap((p) => p.data) ?? [];
   const total = query.data?.pages[0]?.meta?.total ?? 0;
 
@@ -72,8 +86,8 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
   };
 
   // Name the page after what was chosen (e.g. "Local Businesses" from the Home tile).
-  const main = tree.find((m) => m.id === filters.categoryId);
-  const feature = featureConfig(main);
+  const main = servicesMode ? undefined : tree.find((m) => m.id === filters.categoryId);
+  const feature = servicesMode ? SERVICES.config : featureConfig(main);
   const title =
     fixedTitle ??
     (main ? categoryName(main, i18n.language) : filters.kind === 'service' ? t('business.servicesTitle') : t('pages.businesses'));
@@ -98,6 +112,7 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
         <BusinessFilters
           feature={feature}
           mainCategory={main}
+          serviceGroups={servicesMode ? groups : undefined}
           value={filters}
           onChange={update}
           nearMe={Boolean(coords)}

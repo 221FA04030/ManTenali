@@ -1462,5 +1462,15 @@
       "rejectReason": "Reason (optional)",
       "rejectedBecause": "Rejected: {{reason}}"
     }
+  },
+  "services": {
+    "groupsLabel": "Service groups",
+    "typesLabel": "Service type",
+    "all": "All services",
+    "groups": {
+      "home": "Home & Appliance Repairs",
+      "vehicle": "Vehicle Services",
+      "other": "Other Local Services"
+    }
   }
 }
