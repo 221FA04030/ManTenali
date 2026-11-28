@@ -149,7 +149,12 @@
     "featuredSubtitle": "Checked by the Mana Tenali team",
     "communitySubtitle": "What neighbours are saying",
     "seeAllBusinesses": "See all businesses",
-    "signoffMade": "Made in Tenali, for Tenali"
+    "signoffMade": "Made in Tenali, for Tenali",
+    "communityEmpty": "No community posts yet. Be the first to share something.",
+    "communityPrev": "Previous posts",
+    "communityNext": "More posts",
+    "communityPause": "Pause moving posts",
+    "communityPlay": "Play moving posts"
   },
   "explore": {
     "title": "Discover Tenali",

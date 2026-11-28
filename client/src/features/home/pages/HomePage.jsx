@@ -8,13 +8,13 @@ import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { HOME_TILES } from '../../../config/navigation.js';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { BusinessPickTile, BusinessRoundTile, BusinessRow } from '../../businesses/components/BusinessTiles.jsx';
-import { PostCard } from '../../community/components/PostCard.jsx';
 import { useBusinessCategoryLink } from '../../categories/api.js';
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
 import { TenaliBannerCarousel } from '../components/TenaliBannerCarousel.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
 import { ExploreSection } from '../components/ExploreSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
+import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { useHomeFeed } from '../api.js';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -81,18 +81,8 @@ export default function HomePage() {
           </div>
         ) : (
           <>
-            {/* Community comes straight after the shortcuts: floating cards on a light band. */}
-            {d.community?.length > 0 && (
-              <Section band="line" id="home-community" title={t('home.communityTitle')} subtitle={t('home.communitySubtitle')} to="/community" className="bg-surface-soft">
-                <ul className="flex flex-col gap-4 px-4 pb-1">
-                  {d.community.map((p) => (
-                    <li key={p.id} className="min-w-0">
-                      <PostCard post={p} preview />
-                    </li>
-                  ))}
-                </ul>
-              </Section>
-            )}
+            {/* Community comes straight after the shortcuts: a compact row of floating cards. */}
+            <CommunityCarousel posts={d.community ?? []} />
 
             <div className="border-t border-line pb-5 pt-5">
               <TodayInTenali today={d.today} news={d.news} />

@@ -80,12 +80,13 @@ describe('Home screen and app shell', () => {
     expect(within(screen.getByRole('region', { name: /Verified businesses/ })).getByText('Sri Hardware')).toBeInTheDocument();
     const community = screen.getByRole('region', { name: /From the community/ });
     expect(within(community).getByText('Where is a good tailor?')).toBeInTheDocument();
-    // A preview card: author, short text, like and comment actions, linking to the full post; listed once.
-    expect(within(community).getByText('Lakshmi')).toBeInTheDocument();
-    expect(within(community).getByText('Where is a good tailor?')).toHaveClass('line-clamp-3');
-    expect(within(community).getByText('Where is a good tailor?').closest('a')).toHaveAttribute('href', '/community/p1');
-    expect(within(community).getByRole('button', { name: /Like/ })).toBeInTheDocument();
-    expect(within(community).getByRole('link', { name: /comment/i })).toHaveAttribute('href', '/community/p1#comments');
+    // A compact preview card: author and short text, the whole card opens the post; no like/comment row on Home.
+    const cards = within(community).getByRole('list', { name: /From the community/ });
+    const card = within(cards).getByRole('link', { name: /Lakshmi.*Where is a good tailor\?/ });
+    expect(card).toHaveAttribute('href', '/community/p1');
+    expect(within(community).getByText('Where is a good tailor?')).toHaveClass('line-clamp-2');
+    expect(within(community).queryByRole('button', { name: /Like/ })).toBeNull();
+    expect(within(community).queryByRole('link', { name: /comment/i })).toBeNull();
     expect(within(community).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/community');
     expect(screen.getAllByText('Where is a good tailor?')).toHaveLength(1);
     // Order: shortcuts, Community, Today in Tenali, then the rest.
@@ -235,6 +236,34 @@ describe('Home feed (GET /home)', () => {
     expect(within(today).queryByText('No updates right now. Check back later.')).toBeNull();
     expect(screen.queryByRole('region', { name: HAPPENING })).not.toBeInTheDocument();
     expect(screen.getAllByText('Library reading week')).toHaveLength(1);
+  });
+
+  it('shows community posts as a swipeable row with controls, or a simple empty state', async () => {
+    const post = (id, text, photo = null) => ({
+      id, kind: 'update', text, photo, area: null, business: null, author: { id: `u-${id}`, name: `Author ${id}`, avatarUrl: null },
+      likeCount: 2, commentCount: 1, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
+    });
+    mockApi({ 'GET /home': () => ok(feed({ community: [post('p1', 'Power back in Kothapeta'), post('p2', 'Lost dog near the bus stand', { url: 'https://res.cloudinary.com/demo/image/upload/dog.jpg' })] })) });
+    const { unmount } = renderApp('/');
+    const community = await screen.findByRole('region', { name: /From the community/ });
+    const row = within(community).getByRole('list', { name: /From the community/ });
+    expect(row).toHaveClass('overflow-x-auto');
+    const links = within(row).getAllByRole('link');
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/community/p1', '/community/p2']);
+    expect(links[0].querySelector('img')).toBeNull();
+    expect(links[1].querySelector('img')).toHaveAttribute('width', '64'); // a small thumbnail, not a large photo
+    const user = userEvent.setup();
+    await user.click(within(community).getByRole('button', { name: 'Pause moving posts' }));
+    expect(within(community).getByRole('button', { name: 'Play moving posts' })).toBeInTheDocument();
+    expect(within(community).getByRole('button', { name: 'More posts' })).toBeInTheDocument();
+    expect(within(community).getByRole('button', { name: 'Previous posts' })).toBeInTheDocument();
+    unmount();
+
+    mockApi({ 'GET /home': () => ok(feed({ community: [] })) });
+    renderApp('/');
+    const empty = await screen.findByRole('region', { name: /From the community/ });
+    expect(within(empty).getByText(/No community posts yet/)).toBeInTheDocument();
+    expect(within(empty).queryByRole('list')).toBeNull();
   });
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {
