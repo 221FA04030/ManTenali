@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { authApi, authKeys } from './api.js';
 import { errorMessageKey, setUnauthorizedHandler } from '../../lib/apiClient.js';
 import { useToast } from '../../components/ui/Toast.jsx';
+import { clearCaches } from '../../lib/persistedCache.js';
 
 /**
  * Session state. The session itself is an httpOnly cookie the browser JS can't
@@ -59,14 +60,15 @@ export function AuthProvider({ children }) {
       // 401: the session had already ended, so the user is logged out anyway.
       // Anything else (offline, server error): the session may still be valid, so stay logged in and say so.
       if (err?.status !== 401) {
-        toast.error(t(errorMessageKey(err)));
+        toast.error(t('toasts.logoutFailed'), { description: t(errorMessageKey(err)) });
         return false;
       }
     }
     queryClient.setQueryData(authKeys.me, null);
     // Drop any user-specific cached data (favorites, own reviews, admin lists).
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' });
-    toast.success(t('auth.loggedOut'));
+    clearCaches(); // saved Home copies can include this person's likes
+    toast.success(t('toasts.loggedOut.title'), { description: t('toasts.loggedOut.desc') });
     return true;
   }, [queryClient, toast, t]);
 

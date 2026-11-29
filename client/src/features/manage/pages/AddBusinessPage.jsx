@@ -17,12 +17,13 @@ export default function AddBusinessPage() {
 
   const mutation = useBusinessMutation(({ body, submit }) => businessesApi.submit({ ...body, submit }), {
     onSuccess: (b) => {
-      toast.success(b.status === 'pending' ? t('submit.sentForReview') : t('submit.draftSaved'));
+      if (b.status === 'pending') toast.success(t('toasts.businessSent.title'), { description: t('toasts.businessSent.desc') });
+      else toast.success(t('toasts.businessDraft.title'), { description: t('toasts.businessDraft.desc') });
       navigate('/manage', { replace: true });
     },
     onError: (err) => {
       setServerErrors(err.fieldErrors ?? {});
-      toast.error(err.status === 409 ? err.message : t(errorMessageKey(err)));
+      toast.error(t('toasts.businessFailed'), { description: err.status === 409 ? err.message : t(errorMessageKey(err)) });
     },
   });
 

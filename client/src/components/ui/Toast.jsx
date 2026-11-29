@@ -9,20 +9,33 @@ const ToastContext = createContext(null);
 export const TOAST_DURATION = Object.freeze({ success: 3000, info: 3000, warning: 5000, error: 5000 });
 /** At most this many toasts at once; the oldest goes first. */
 const MAX_TOASTS = 3;
+/** Length of the leave animation (instant with reduced motion, see styles/index.css). */
+const LEAVE_MS = 160;
 
-const ICONS = { success: CircleCheck, error: CircleAlert, warning: TriangleAlert, info: Info };
-const ICON_TONE = { success: 'text-primary', error: 'text-red-600', warning: 'text-amber-600', info: 'text-meta' };
-const ACCENT = { success: 'border-l-primary', error: 'border-l-red-600', warning: 'border-l-amber-500', info: 'border-l-gray-300' };
-// Errors and warnings are announced straight away; the rest politely.
+/** Soft tinted card, small round icon badge, per type. */
+const LOOK = {
+  success: { icon: CircleCheck, card: 'bg-[#F1F9F3] ring-[#CFE8D6]', badge: 'bg-primary text-white' },
+  error: { icon: CircleAlert, card: 'bg-[#FDF3F2] ring-[#F3D3CF]', badge: 'bg-red-600 text-white' },
+  warning: { icon: TriangleAlert, card: 'bg-[#FFF8EC] ring-[#F3E0BC]', badge: 'bg-amber-500 text-white' },
+  info: { icon: Info, card: 'bg-white ring-line', badge: 'bg-primary-light text-primary-dark' },
+};
+// Errors and warnings are announced at once; the rest politely.
 const URGENT = new Set(['error', 'warning']);
 
+/** toast.success('Saved') or toast.success('Post published!', { description: '...' }) or toast.success({ title, description }). */
+function normalise(input, options = {}) {
+  if (input && typeof input === 'object') return { title: input.title, description: input.description, ...options };
+  return { title: input, ...options };
+}
+
 /**
- * App-wide toasts: `const toast = useToast(); toast.success('Saved')`.
- * Types: success, error, warning, info. Shown at the top, below the status bar,
- * without blocking taps around them. Success and info go after 3 s, errors and
- * warnings after 5 s; every toast can be dismissed. The same message shown again
- * while it is still on screen restarts its timer instead of stacking a copy.
- * Callers show a success toast only after the request has succeeded.
+ * App-wide toasts: `const toast = useToast(); toast.success('Post published!', { description })`.
+ * Types: success, error, warning, info; a short title and an optional one-line
+ * description. Phones: just above the bottom navigation; wide screens: top
+ * right. Only the cards take taps. Success and info go after 3 s, errors and
+ * warnings after 5 s; every toast can be dismissed. The same toast shown again
+ * while it is on screen restarts its timer instead of stacking a copy.
+ * Callers show a success toast only after the server confirmed the action.
  */
 export function ToastProvider({ children }) {
   const { t } = useTranslation();
@@ -31,16 +44,32 @@ export function ToastProvider({ children }) {
   const timers = useRef(new Map());
   const live = useRef([]); // mirror of `toasts` for de-duplication inside callbacks
 
+  const commit = (next) => {
+    live.current = next;
+    setToasts(next);
+  };
   const clearTimer = (id) => {
     clearTimeout(timers.current.get(id));
     timers.current.delete(id);
   };
 
-  const dismiss = useCallback((id) => {
+  const remove = useCallback((id) => {
     clearTimer(id);
-    live.current = live.current.filter((x) => x.id !== id);
-    setToasts(live.current);
+    timers.current.delete(`leave-${id}`);
+    commit(live.current.filter((x) => x.id !== id));
   }, []);
+
+  /** Plays the leave animation, then removes the toast. */
+  const dismiss = useCallback(
+    (id) => {
+      const item = live.current.find((x) => x.id === id);
+      if (!item || item.leaving) return;
+      clearTimer(id);
+      commit(live.current.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+      timers.current.set(`leave-${id}`, setTimeout(() => remove(id), LEAVE_MS));
+    },
+    [remove],
+  );
 
   const schedule = useCallback(
     (id, duration) => {
@@ -51,19 +80,19 @@ export function ToastProvider({ children }) {
   );
 
   const show = useCallback(
-    (message, type = 'info', { duration = TOAST_DURATION[type] ?? TOAST_DURATION.info } = {}) => {
-      if (!message) return null;
-      const same = live.current.find((x) => x.type === type && x.message === message);
+    (input, type = 'info', options) => {
+      const { title, description, duration = TOAST_DURATION[type] ?? TOAST_DURATION.info } = normalise(input, options);
+      if (!title) return null;
+      const same = live.current.find((x) => x.type === type && x.title === title && x.description === description && !x.leaving);
       if (same) {
         schedule(same.id, duration);
         return same.id;
       }
       idRef.current += 1;
       const id = idRef.current;
-      const next = [...live.current, { id, message, type }];
+      const next = [...live.current, { id, type, title, description }];
       for (const old of next.slice(0, Math.max(0, next.length - MAX_TOASTS))) clearTimer(old.id);
-      live.current = next.slice(-MAX_TOASTS);
-      setToasts(live.current);
+      commit(next.slice(-MAX_TOASTS));
       schedule(id, duration);
       return id;
     },
@@ -92,22 +121,29 @@ export function ToastProvider({ children }) {
   );
 
   const render = (toast) => {
-    const Icon = ICONS[toast.type] ?? Info;
+    const look = LOOK[toast.type] ?? LOOK.info;
+    const Icon = look.icon;
     return (
       <div
         key={toast.id}
         data-toast-type={toast.type}
         className={cn(
-          'toast-in pointer-events-auto flex w-full max-w-sm items-center gap-2.5 rounded-xl border-l-4 bg-white py-2.5 pl-3 pr-1.5 text-heading shadow-lift ring-1 ring-black/5',
-          ACCENT[toast.type],
+          'pointer-events-auto flex w-full max-w-[22rem] items-start gap-3 rounded-2xl py-3 pl-3 pr-1.5 shadow-[0_8px_24px_rgba(31,41,51,0.10)] ring-1',
+          look.card,
+          toast.leaving ? 'toast-out' : 'toast-in',
         )}
       >
-        <Icon className={cn('h-5 w-5 shrink-0', ICON_TONE[toast.type])} aria-hidden="true" />
-        <p className="min-w-0 flex-1 text-[14px] font-medium leading-snug">{toast.message}</p>
+        <span aria-hidden="true" className={cn('mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full', look.badge)}>
+          <Icon className="h-4 w-4" strokeWidth={2.25} />
+        </span>
+        <div className="min-w-0 flex-1 pt-0.5">
+          <p className="text-[14px] font-semibold leading-snug text-heading">{toast.title}</p>
+          {toast.description && <p className="mt-0.5 text-[13px] leading-snug text-meta">{toast.description}</p>}
+        </div>
         <button
           type="button"
           onClick={() => dismiss(toast.id)}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-meta hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="-my-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-meta transition-colors hover:bg-black/5 hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label={t('common.dismiss')}
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -119,12 +155,12 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      {/* Top of the screen, below the status bar; only the toasts themselves take taps. */}
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(max(env(safe-area-inset-top),8px)+8px)] z-[60] flex flex-col items-center gap-2 px-3">
-        <div aria-live="assertive" className="flex w-full flex-col items-center gap-2">
+      {/* Phones: just above the bottom navigation (and the safe area). Wide screens: top right. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-3 lg:bottom-auto lg:left-auto lg:right-4 lg:top-4 lg:items-end lg:px-0">
+        <div aria-live="assertive" className="flex w-full flex-col items-center gap-2 lg:items-end">
           {toasts.filter((x) => URGENT.has(x.type)).map(render)}
         </div>
-        <div role="status" aria-live="polite" className="flex w-full flex-col items-center gap-2">
+        <div role="status" aria-live="polite" className="flex w-full flex-col items-center gap-2 lg:items-end">
           {toasts.filter((x) => !URGENT.has(x.type)).map(render)}
         </div>
       </div>

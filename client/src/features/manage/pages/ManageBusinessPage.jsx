@@ -37,11 +37,12 @@ export default function ManageBusinessPage() {
       if (submit) await businessesApi.submitForReview(b.id);
       setServerErrors({});
       await qc.invalidateQueries({ queryKey: businessKeys.all });
-      toast.success(submit ? t('submit.sentForReview') : t('form.saved'));
+      if (submit) toast.success(t('toasts.businessSent.title'), { description: t('toasts.businessSent.desc') });
+      else toast.success(t('toasts.businessSaved.title'));
       if (submit) navigate('/manage');
     } catch (err) {
       setServerErrors(err.fieldErrors ?? {});
-      toast.error(err.status === 409 || err.status === 403 ? err.message : t(errorMessageKey(err)));
+      toast.error(t('toasts.businessFailed'), { description: err.status === 409 || err.status === 403 ? err.message : t(errorMessageKey(err)) });
     } finally {
       setSaving(false);
     }

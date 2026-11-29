@@ -33,12 +33,13 @@ export default function OfferEditorPage() {
         : offersApi.update(offerId, offerPayload(state, { original: existing.data, status: publish ? 'published' : undefined })),
     {
       onSuccess: (o) => {
-        toast.success(o.status === 'published' ? t('offers.published') : t('offers.saved'));
+        if (o.status === 'published') toast.success(t('toasts.offerPublished.title'), { description: t('toasts.offerPublished.desc') });
+        else toast.success(t('toasts.offerSaved.title'));
         navigate(`/manage/businesses/${businessId}/offers`, { replace: true });
       },
       onError: (err) => {
         setServerErrors(err.fieldErrors ?? {});
-        toast.error(err.status === 409 ? err.message : t(errorMessageKey(err)));
+        toast.error(t('toasts.offerFailed'), { description: err.status === 409 ? err.message : t(errorMessageKey(err)) });
       },
     },
   );

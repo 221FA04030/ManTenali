@@ -40,6 +40,9 @@ export function TenaliBannerCarousel() {
   const [dragPx, setDragPx] = useState(0);
   const [holding, setHolding] = useState(false);
   const drag = useRef(null);
+  // The other banners download only after the first one has arrived, so on a
+  // slow connection the first (the largest thing on screen) gets all the bandwidth.
+  const [restReady, setRestReady] = useState(false);
   const active = (pos - 1 + COUNT) % COUNT;
   const onCopy = pos === 0 || pos === COUNT + 1;
 
@@ -147,7 +150,9 @@ export function TenaliBannerCarousel() {
                 className="h-full w-full shrink-0"
               >
                 <img
-                  src={b.src}
+                  src={i === 1 || i === COUNT + 1 || restReady ? b.src : undefined}
+                  onLoad={i === 1 ? () => setRestReady(true) : undefined}
+                  onError={i === 1 ? () => setRestReady(true) : undefined}
                   alt={copy ? '' : t(`home.tenaliBanners.${b.key}`)}
                   width={1200}
                   height={600}

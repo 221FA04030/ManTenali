@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider, useToast, TOAST_DURATION } from './Toast.jsx';
 
@@ -44,8 +44,10 @@ describe('Toast notifications', () => {
     });
     expect(TOAST_DURATION).toMatchObject({ success: 3000, info: 3000, error: 5000, warning: 5000 });
     act(() => vi.advanceTimersByTime(2999));
-    expect(screen.getByText('Saved')).toBeInTheDocument();
-    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText('Saved').closest('[data-toast-type]')).toHaveClass('toast-in');
+    act(() => vi.advanceTimersByTime(1)); // 3 s: it starts to leave (a short fade), then is gone
+    expect(screen.getByText('Saved').closest('[data-toast-type]')).toHaveClass('toast-out');
+    act(() => vi.advanceTimersByTime(160));
     expect(screen.queryByText('Saved')).toBeNull();
     expect(screen.getByText('Network problem')).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(2000));
@@ -58,7 +60,7 @@ describe('Toast notifications', () => {
       api.error('Could not delete');
     });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(screen.queryByText('Could not delete')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Could not delete')).toBeNull());
   });
 
   it('does not stack identical toasts (repeated taps), restarts the timer, and keeps at most three', () => {
@@ -81,6 +83,33 @@ describe('Toast notifications', () => {
       api.info('c');
     });
     expect([...toasts()].map((t) => t.textContent)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('shows a short title with an optional one-line description', () => {
+    setup();
+    act(() => {
+      api.success('Post published!', { description: 'Your post is now visible to the community.' });
+      api.error({ title: "Couldn't publish your post", description: 'Something went wrong. Please try again.' });
+    });
+    const ok = screen.getByText('Post published!').closest('[data-toast-type]');
+    expect(ok).toHaveAttribute('data-toast-type', 'success');
+    expect(ok).toHaveTextContent('Your post is now visible to the community.');
+    expect(screen.getByText("Couldn't publish your post").closest('[data-toast-type]')).toHaveTextContent('Something went wrong. Please try again.');
+    // Same title, different description: a different toast; exact repeat: not stacked.
+    act(() => {
+      api.success('Post published!', { description: 'Your post is now visible to the community.' });
+    });
+    expect(screen.getAllByText('Post published!')).toHaveLength(1);
+  });
+
+  it('sits above the bottom navigation on phones and at the top right on wide screens, without taking taps', () => {
+    setup();
+    act(() => {
+      api.info('Profile updated');
+    });
+    const region = screen.getByText('Profile updated').closest('[aria-live]').parentElement;
+    expect(region).toHaveClass('pointer-events-none', 'fixed', 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]', 'lg:top-4', 'lg:right-4');
+    expect(screen.getByText('Profile updated').closest('[data-toast-type]')).toHaveClass('pointer-events-auto');
   });
 
   it('clears its timers when the app unmounts', () => {

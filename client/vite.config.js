@@ -7,6 +7,14 @@ const apiTarget = process.env.API_PROXY_TARGET || 'http://localhost:4000';
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        // One file for the icons instead of one tiny file per icon: fewer requests before Home can show.
+        manualChunks: (id) => (id.includes('node_modules/lucide-react') ? 'icons' : undefined),
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

@@ -3,13 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1E7B3A" />
+    <meta name="theme-color" content="#F6FAF7" />
     <meta name="description" content="Mana Tenali - your Tenali, in one app. Local shops, food, offers, events and news." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Starts the first screen's API requests while the app code downloads (async: never blocks the page). -->
+    <script async src="/early.js"></script>
     <title>Mana Tenali</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown the moment the HTML arrives; React replaces it on its first render. Mirrors the Home app bar. -->
+    <div id="root"><div aria-hidden="true" style="background:#F6FAF7;padding:max(env(safe-area-inset-top),8px) 16px 14px 56px;font-family:Poppins,'Noto Sans Telugu',system-ui,sans-serif"><div style="color:#14532D;font-weight:700;font-size:clamp(1rem,4.8vw,1.5rem);line-height:1.25;padding-top:6px">Mana Tenali</div><div style="color:#6B786F;font-size:clamp(0.6875rem,3vw,0.8125rem)">Discover · Connect · Local</div></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

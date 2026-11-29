@@ -36,9 +36,10 @@ function SaveButton({ targetType, targetId, title }) {
     const wasSaved = saved; // the button flips at once; the toast waits for the server
     try {
       await toggle();
-      toast.success(t(wasSaved ? 'saved.removed' : 'saved.added'));
+      if (wasSaved) toast.success(t('toasts.unsaved.title'));
+      else toast.success(t('toasts.saved.title'), { description: t('toasts.saved.desc') });
     } catch (err) {
-      toast.error(err.status === 409 ? err.message : t(errorMessageKey(err)));
+      toast.error(t('toasts.saveFailed'), { description: err.status === 409 ? err.message : t(errorMessageKey(err)) });
     }
   });
   return (

@@ -92,7 +92,7 @@ export function LikeButton({ post, tabIndex, className }) {
   const like = useLike(post);
   const onClick = () => {
     if (!user) return navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
-    like.mutate(undefined, { onError: (err) => toast.error(t(errorMessageKey(err))) });
+    like.mutate(undefined, { onError: (err) => toast.error(t('toasts.likeFailed'), { description: t(errorMessageKey(err)) }) });
     return undefined;
   };
   return (

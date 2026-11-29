@@ -277,10 +277,41 @@ describe('Home feed (GET /home)', () => {
 
     mockApi({ 'GET /home': () => ok(feed({ community: [] })) });
     renderApp('/');
+    // The last feed (with posts) shows first from this device; the fresh one replaces it.
     const empty = await screen.findByRole('region', { name: /From the Community/ });
-    expect(within(empty).getByText(/No community posts yet/)).toBeInTheDocument();
+    expect(await within(empty).findByText(/No community posts yet/)).toBeInTheDocument();
     expect(within(empty).queryByRole('list')).toBeNull();
   });
+
+  it('a repeat visit shows the last feed at once, then the fresh one; nothing is shown from another place', async () => {
+    let title = 'Old water notice';
+    const { calls } = mockApi({ 'GET /home': () => ok(feed({ news: [newsItem({ id: 'n9', slug: 'x', title, type: 'news', isPinned: false })] })) });
+    const first = renderApp('/');
+    expect(await screen.findByRole('link', { name: 'Old water notice' })).toBeInTheDocument();
+    first.unmount();
+
+    // Next visit: the saved copy is on screen before the request returns.
+    let release;
+    title = 'New water notice';
+    mockApi({
+      'GET /home': () => new Promise((resolve) => { release = () => resolve(ok(feed({ news: [newsItem({ id: 'n9', slug: 'x', title, type: 'news', isPinned: false })] }))); }),
+    });
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: 'Old water notice' })).toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).toBeNull();
+    await waitFor(() => expect(release).toBeTypeOf('function'));
+    release();
+    expect(await screen.findByRole('link', { name: 'New water notice' })).toBeInTheDocument();
+    expect(calls.length).toBeGreaterThan(0);
+  });
+
+  it('says so when the server is slow, without blocking the shortcuts', async () => {
+    mockApi({ 'GET /home': () => new Promise(() => {}) }); // never answers
+    renderApp('/');
+    expect(await screen.findByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
+    expect(await screen.findByText(/taking longer than usual/, {}, { timeout: 7000 })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Food & Dining' })).toHaveAttribute('href', '/food');
+  }, 12000);
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {
     let fail = true;

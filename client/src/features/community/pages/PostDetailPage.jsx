@@ -54,7 +54,7 @@ function Comment({ comment: c }) {
       setConfirm(false);
       toast.success(t(c.isMine ? 'community.commentDeleted' : 'community.commentHidden'));
     },
-    onError: (err) => toast.error(t(errorMessageKey(err))),
+    onError: (err) => toast.error(t('toasts.failed'), { description: t(errorMessageKey(err)) }),
   });
   const canRemove = c.isMine;
   return (
@@ -103,9 +103,9 @@ function Comments({ post }) {
   const add = usePostMutation((body) => postsApi.addComment(post.id, body), {
     onSuccess: () => {
       setText('');
-      toast.success(t('community.commentAdded'));
+      toast.success(t('toasts.commentAdded.title'), { description: t('toasts.commentAdded.desc') });
     },
-    onError: (err) => toast.error(t(errorMessageKey(err))),
+    onError: (err) => toast.error(t('toasts.failed'), { description: t(errorMessageKey(err)) }),
   });
   const submit = (e) => {
     e.preventDefault();
@@ -182,7 +182,7 @@ export default function PostDetailPage() {
       toast.success(t(res.status === 'hidden' ? 'community.postHidden' : 'community.postDeleted'));
       if (res.status === 'removed') navigate('/community', { replace: true });
     },
-    onError: (err) => toast.error(t(errorMessageKey(err))),
+    onError: (err) => toast.error(t('toasts.failed'), { description: t(errorMessageKey(err)) }),
   });
   // "#comments" links from the feed land on the comments once they are on the page.
   useEffect(() => {

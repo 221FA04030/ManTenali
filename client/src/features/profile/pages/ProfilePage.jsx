@@ -65,18 +65,18 @@ export default function ProfilePage() {
       setSessionUser(updated);
       if (updated.preferredArea) setArea(updated.preferredArea);
       reset({ name: updated.name, preferredArea: updated.preferredArea ?? '', language: updated.language });
-      toast.success(t('profile.saved'));
+      toast.success(t('toasts.profileUpdated.title'), { description: t('toasts.profileUpdated.desc') });
     },
-    onError: (err) => toast.error(t(errorMessageKey(err))),
+    onError: (err) => toast.error(t('toasts.profileFailed'), { description: t(errorMessageKey(err)) }),
   });
 
   const avatarMutation = useMutation({
     mutationFn: (avatarUrl) => authApi.updateMe({ avatarUrl }),
     onSuccess: (updated) => {
       setSessionUser(updated);
-      toast.success(t('profile.saved'));
+      toast.success(t('toasts.profileUpdated.title'), { description: t('toasts.profileUpdated.desc') });
     },
-    onError: (err) => toast.error(t(errorMessageKey(err))),
+    onError: (err) => toast.error(t('toasts.profileFailed'), { description: t(errorMessageKey(err)) }),
   });
 
   const err = (name) => (errors[name]?.message ? t(errors[name].message) : undefined);

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HomeHeader } from '../../../components/ui/Header.jsx';
 import { Section, Rail } from '../../../components/ui/Section.jsx';
@@ -15,6 +15,22 @@ import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { useHomeFeed } from '../api.js';
 
 const NEAR_ME_KM = 10;
+/** After this long without Home's data, say so (a sleeping server can take up to a minute to wake). */
+const SLOW_MS = 5000;
+
+/** True once `pending` has lasted SLOW_MS. */
+function useSlow(pending) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) {
+      setSlow(false);
+      return undefined;
+    }
+    const id = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(id);
+  }, [pending]);
+  return slow;
+}
 
 /** A section-sized placeholder while GET /home loads (heading bar and a row of cards). */
 function SectionSkeleton({ label }) {
@@ -49,6 +65,7 @@ export default function HomePage() {
     [coords, area],
   );
   const feed = useHomeFeed(params);
+  const slow = useSlow(feed.isPending);
   const d = feed.data;
   const nearbyTitle =
     d?.nearby.mode === 'near' ? t('home.nearbyTitle') : d?.nearby.mode === 'area' ? t('home.nearbyArea', { area: d.nearby.area }) : t('home.popularTitle');
@@ -68,6 +85,11 @@ export default function HomePage() {
       <div className="page-wide mt-5 flex flex-col">
         {feed.isPending ? (
           <>
+            {slow && (
+              <p role="status" className="mx-4 mb-3 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-meta ring-1 ring-line">
+                {t('home.slowServer')}
+              </p>
+            )}
             <SectionSkeleton label={t('home.communityTitle')} />
             <SectionSkeleton label={t('home.todayTitle')} />
           </>

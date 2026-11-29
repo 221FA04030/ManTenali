@@ -2,9 +2,11 @@ import { lazy } from 'react';
 import { Navigate } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
 import { RequireAuth } from '../features/auth/components/RequireAuth.jsx';
+// Home is the first screen almost everyone sees, so it ships with the app
+// instead of waiting for a second download after the app starts.
+import HomePage from '../features/home/pages/HomePage.jsx';
 
 // Route-level code splitting (spec NFR: Vite code splitting per route).
-const HomePage = lazy(() => import('../features/home/pages/HomePage.jsx'));
 const ExplorePage = lazy(() => import('../features/explore/pages/ExplorePage.jsx'));
 const AboutPage = lazy(() => import('../features/static/pages/AboutPage.jsx'));
 const NotFoundPage = lazy(() => import('../features/static/pages/NotFoundPage.jsx'));

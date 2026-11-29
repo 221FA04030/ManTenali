@@ -157,7 +157,7 @@ describe('post page', () => {
     expect(await screen.findByText('Will try it this week.')).toBeInTheDocument();
     expect(calls.find((c) => c.method === 'POST' && c.path === '/posts/p1/comments').body).toEqual({ text: 'Will try it this week.' });
     expect(await screen.findByRole('heading', { name: '2 comments' })).toBeInTheDocument();
-    expect(await screen.findByText('Comment added.')).toBeInTheDocument();
+    expect(await screen.findByText('Comment added')).toBeInTheDocument();
     // The empty-comment message stays inline (a form error), not a toast.
     expect(document.querySelector('[data-toast-type="error"]')).toBeNull();
   });

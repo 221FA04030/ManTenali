@@ -36,12 +36,12 @@ export default function SubmitEventPage() {
       }),
     {
       onSuccess: (e) => {
-        toast.success(t('events.submitted'));
+        toast.success(t('toasts.eventSubmitted.title'), { description: t('toasts.eventSubmitted.desc') });
         navigate(`/events/submissions/${e.id}`, { replace: true });
       },
       onError: (err) => {
         setServerErrors(err.fieldErrors ?? {});
-        toast.error([409, 429].includes(err.status) ? err.message : t(errorMessageKey(err)));
+        toast.error(t('toasts.eventFailed'), { description: [409, 429].includes(err.status) ? err.message : t(errorMessageKey(err)) });
       },
     },
   );

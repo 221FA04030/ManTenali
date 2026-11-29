@@ -37,10 +37,14 @@ function PostForm({ post, business, onDone }) {
 
   const mutation = usePostMutation((body) => (post ? postsApi.update(post.id, body) : postsApi.create(body)), {
     onSuccess: (saved) => {
-      toast.success(t(post ? 'community.updated' : 'community.posted'));
+      if (post) toast.success(t('toasts.postUpdated.title'), { description: t('toasts.postUpdated.desc') });
+      else toast.success(t('toasts.postPublished.title'), { description: t('toasts.postPublished.desc') });
       onDone(saved);
     },
-    onError: (err) => toast.error(err.status === 429 || err.status === 409 ? err.message : t(errorMessageKey(err))),
+    onError: (err) =>
+      toast.error(t(post ? 'toasts.postUpdateFailed' : 'toasts.postPublishFailed'), {
+        description: err.status === 429 || err.status === 409 ? err.message : t(errorMessageKey(err)),
+      }),
   });
 
   const submit = (e) => {

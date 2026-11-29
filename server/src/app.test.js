@@ -25,6 +25,13 @@ describe('app foundation', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/mongodb/i);
   });
 
+  it('reports its own processing time (Server-Timing) on every response', async () => {
+    for (const path of ['/api/v1/health', '/api/v1/does-not-exist']) {
+      const res = await request(app).get(path);
+      expect(res.headers['server-timing']).toMatch(/^app;dur=\d+(\.\d)?$/);
+    }
+  });
+
   it('sets security headers and hides x-powered-by', async () => {
     const res = await request(app).get('/api/v1/health');
     expect(res.headers['x-powered-by']).toBeUndefined();

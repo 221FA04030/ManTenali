@@ -1,6 +1,8 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/apiClient.js';
+import { persisted } from '../../lib/persistedCache.js';
+import { takeEarlyCategories } from '../../lib/earlyRequests.js';
 
 export const categoryKeys = {
   list: (type, includeInactive = false) => ['categories', type ?? 'all', includeInactive],
@@ -13,14 +15,26 @@ export const categoriesApi = {
   update: (id, body) => api.patch(`/categories/${id}`, body).then((r) => r.data),
 };
 
-/** Active categories of a type (business | event | news). Rarely change -> long cache. */
-export function useCategories(type, { includeInactive = false, enabled = true } = {}) {
-  return useQuery({
+/**
+ * Query options for a category list. Rarely changes -> long cache. The public
+ * business list (Home shortcuts, directories) is also kept on the device, so a
+ * repeat visit has working category links at once (refreshed in the background).
+ */
+export function categoryListOptions(type, { includeInactive = false } = {}) {
+  const fetcher = () => categoriesApi.list(type, { includeInactive });
+  const publicBusiness = type === 'business' && !includeInactive;
+  // The public business list may already be on its way (public/early.js).
+  const firstFetch = async () => (await takeEarlyCategories()) ?? fetcher();
+  return {
     queryKey: categoryKeys.list(type, includeInactive),
-    queryFn: () => categoriesApi.list(type, { includeInactive }),
+    ...(publicBusiness ? persisted('categories.business', firstFetch) : { queryFn: fetcher }),
     staleTime: 30 * 60_000,
-    enabled,
-  });
+  };
+}
+
+/** Active categories of a type (business | event | news). */
+export function useCategories(type, { includeInactive = false, enabled = true } = {}) {
+  return useQuery({ ...categoryListOptions(type, { includeInactive }), enabled });
 }
 
 /**

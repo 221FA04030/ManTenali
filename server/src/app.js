@@ -8,6 +8,7 @@ import {
   requestId,
   httpLogger,
   createRateLimiter,
+  serverTiming,
   originCheck,
   notFound,
   errorHandler,
@@ -25,6 +26,7 @@ export function createApp({ env, logger }) {
 
   const allowedOrigins = env.CLIENT_ORIGINS;
 
+  app.use(serverTiming);
   app.use(requestId);
   app.use(httpLogger(logger));
   app.use(helmet());

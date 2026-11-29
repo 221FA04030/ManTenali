@@ -97,6 +97,7 @@ describe('login and profile', () => {
   });
 
   it('logs out from the profile', async () => {
+    window.localStorage.setItem('mt.cache.home.{}', JSON.stringify({ v: 1, at: Date.now(), data: { community: [] } }));
     const { calls } = mockApi({
       'GET /auth/me': () => ok(sampleUser()),
       'POST /auth/logout': () => ok({ loggedOut: true }),
@@ -106,7 +107,9 @@ describe('login and profile', () => {
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(calls.some((c) => c.path === '/auth/logout')).toBe(true);
-    expect(await screen.findByText('You are logged out.')).toBeInTheDocument();
+    expect(await screen.findByText('Logged out')).toBeInTheDocument();
+    // Saved first-screen copies (which can include this person's likes) are gone.
+    expect(Object.keys(window.localStorage).filter((k) => k.startsWith('mt.cache.'))).toEqual([]);
   });
 
   it('stays logged in with an error toast when logging out fails (offline)', async () => {
@@ -118,7 +121,7 @@ describe('login and profile', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
     await waitFor(() => expect(document.querySelector('[data-toast-type="error"]')).not.toBeNull());
-    expect(screen.queryByText('You are logged out.')).toBeNull();
+    expect(screen.queryByText('Logged out')).toBeNull();
     expect(router.state.location.pathname).toBe('/profile');
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });

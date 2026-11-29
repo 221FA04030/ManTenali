@@ -671,7 +671,23 @@ export async function getPublishedIds(ids) {
  * (offers) filter by category, area or distance without copying business
  * data. `ids` restricts the search to those businesses.
  */
-export async function findPublishedIds({ ids, categoryId, subcategoryId, area, lat, lng, radiusKm } = {}) {
+export async function findPublishedIds(args = {}) {
+  return (await findPublished(args, '_id')).map((b) => b._id);
+}
+
+/**
+ * Published businesses among `ids` matching the filters, as summary cards
+ * (Map id -> { id, name, slug, area, photo, isVerified, isSeed }), so callers
+ * that need both the ids and the cards make one database round trip, not two.
+ */
+export async function findPublishedSummaries(args = {}) {
+  const items = await findPublished(args, 'name slug address.area photos isVerified isSeed');
+  return new Map(items.map((b) => [String(b._id), toSummary(b)]));
+}
+
+const toSummary = (b) => ({ id: String(b._id), name: b.name, slug: b.slug, area: b.address?.area ?? null, photo: b.photos?.[0] ?? null, isVerified: b.isVerified, isSeed: b.isSeed });
+
+async function findPublished({ ids, categoryId, subcategoryId, area, lat, lng, radiusKm } = {}, fields) {
   const filter = { status: S.PUBLISHED };
   if (ids) filter._id = { $in: ids };
   if (categoryId) filter.categoryId = categoryId;
@@ -682,8 +698,9 @@ export async function findPublishedIds({ ids, categoryId, subcategoryId, area, l
       $geoWithin: { $centerSphere: [[lng, lat], kmToMeters(clampRadiusKm(radiusKm)) / 6_378_100] },
     };
   }
-  const found = await Business.find(filter).select('_id').lean();
-  return found.map((b) => b._id);
+  const query = Business.find(filter).select(fields);
+  if (fields.includes('photos')) query.slice('photos', 1);
+  return query.lean();
 }
 
 /* ----------------------------- Step 9: reviews, favorites, reports ----------------------------- */
@@ -745,12 +762,7 @@ export async function getSummariesByIds(ids, { publishedOnly = true } = {}) {
   const filter = { _id: { $in: ids } };
   if (publishedOnly) filter.status = S.PUBLISHED;
   const items = await Business.find(filter).select('name slug address.area photos isVerified isSeed').slice('photos', 1).lean();
-  return new Map(
-    items.map((b) => [
-      String(b._id),
-      { id: String(b._id), name: b.name, slug: b.slug, area: b.address?.area ?? null, photo: b.photos?.[0] ?? null, isVerified: b.isVerified, isSeed: b.isSeed },
-    ]),
-  );
+  return new Map(items.map((b) => [String(b._id), toSummary(b)]));
 }
 
 export async function countBySubcategory(categoryId) {

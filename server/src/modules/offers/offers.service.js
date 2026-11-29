@@ -116,10 +116,11 @@ export async function listPublic(query, now = new Date()) {
   const base = validNow(now);
   if (query.businessId) base.businessId = query.businessId;
 
-  // Only businesses that currently have a valid offer can matter.
+  // Only businesses that currently have a valid offer can matter. Their cards
+  // come back with the check, so the list needs no separate business lookup.
   const candidates = await Offer.distinct('businessId', base);
-  const publishedIds = candidates.length
-    ? await businessesService.findPublishedIds({
+  const published = candidates.length
+    ? await businessesService.findPublishedSummaries({
         ids: candidates,
         categoryId: query.categoryId,
         subcategoryId: query.subcategoryId,
@@ -128,7 +129,8 @@ export async function listPublic(query, now = new Date()) {
         lng: query.lng,
         radiusKm: query.radiusKm,
       })
-    : [];
+    : new Map();
+  const publishedIds = [...published.keys()];
 
   const filter = { ...base, businessId: { $in: publishedIds } };
   const sort = query.sort === 'newest' ? { createdAt: -1, _id: -1 } : { validTo: 1, _id: 1 };
@@ -136,9 +138,8 @@ export async function listPublic(query, now = new Date()) {
     publishedIds.length ? Offer.find(filter).sort(sort).skip(skip).limit(limit).lean() : [],
     publishedIds.length ? Offer.countDocuments(filter) : 0,
   ]);
-  const businesses = await businessesService.getSummariesByIds([...new Set(items.map((o) => String(o.businessId)))]);
   return {
-    items: items.map((o) => toDTO(o, businesses.get(String(o.businessId)), { now })),
+    items: items.map((o) => toDTO(o, published.get(String(o.businessId)), { now })),
     meta: buildMeta({ page, limit, total }),
   };
 }

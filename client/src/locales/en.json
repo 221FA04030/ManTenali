@@ -149,7 +149,8 @@
     "foodSubtitle": "Top-rated places to eat in Tenali",
     "featuredSubtitle": "Checked by the Mana Tenali team",
     "communitySubtitle": "What your neighbours are sharing",
-    "communityEmpty": "No community posts yet. Be the first to share something."
+    "communityEmpty": "No community posts yet. Be the first to share something.",
+    "slowServer": "Still loading. The server is taking longer than usual; this can take up to a minute after a quiet period."
   },
   "explore": {
     "title": "Discover Tenali",
@@ -1496,5 +1497,66 @@
       "hotels": "Hotels and places to stay",
       "businesses": "Every business in the directory"
     }
+  },
+  "toasts": {
+    "failed": "That didn't work",
+    "postPublished": {
+      "title": "Post published!",
+      "desc": "Your post is now visible to the community."
+    },
+    "postUpdated": {
+      "title": "Post updated",
+      "desc": "Your changes are now live."
+    },
+    "postPublishFailed": "Couldn't publish your post",
+    "postUpdateFailed": "Couldn't save your post",
+    "commentAdded": {
+      "title": "Comment added",
+      "desc": "Thanks for joining the conversation."
+    },
+    "saved": {
+      "title": "Saved",
+      "desc": "Find it any time under Saved."
+    },
+    "unsaved": {
+      "title": "Removed from Saved"
+    },
+    "saveFailed": "Couldn't update Saved",
+    "profileUpdated": {
+      "title": "Profile updated",
+      "desc": "Your changes have been saved."
+    },
+    "profileFailed": "Couldn't update your profile",
+    "businessSent": {
+      "title": "Sent for review",
+      "desc": "The Mana Tenali team will check it before it appears in the app."
+    },
+    "businessDraft": {
+      "title": "Draft saved",
+      "desc": "Submit it for review when it is ready."
+    },
+    "businessSaved": {
+      "title": "Changes saved"
+    },
+    "businessFailed": "Couldn't save the business",
+    "offerPublished": {
+      "title": "Offer published",
+      "desc": "Customers can see it now."
+    },
+    "offerSaved": {
+      "title": "Offer saved"
+    },
+    "offerFailed": "Couldn't save the offer",
+    "eventSubmitted": {
+      "title": "Event submitted",
+      "desc": "It will appear once the team approves it."
+    },
+    "eventFailed": "Couldn't submit the event",
+    "loggedOut": {
+      "title": "Logged out",
+      "desc": "See you soon."
+    },
+    "logoutFailed": "Couldn't log out",
+    "likeFailed": "Couldn't update the like"
   }
 }
