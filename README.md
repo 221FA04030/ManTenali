@@ -1,5 +1,38 @@
-# ManTenali
-Mana Tenali is a local discovery and community platform designed for Tenali, Andhra Pradesh. Discover nearby businesses, restaurants, offers, events, and local news in one place. Built with React, Vite, Node.js, Express, and MongoDB Atlas, with a vision to connect the people and businesses of Tenali through a single digital platform.
+# Mana Tenali
+
+A local discovery and community web app for Tenali, Andhra Pradesh: find nearby businesses, restaurants, offers, events and local news in one place, in English or Telugu.
+
+**Live:** https://manatenali.vercel.app
+
+## What it does today (Phase 1)
+- Business listings with categories, search, "near me", opening hours and an "open now" filter (including past midnight)
+- Food: menus, cuisines, price range and veg-only filtering
+- Offers, events (with submissions and admin review) and local news with pinned notices
+- Reviews, ratings, saved items, and reports/suggestions
+- Accounts with email/password and optional Google sign-in; owner, user and admin roles
+- Admin tools: review queues, moderation, categories, users and metrics
+- English and Telugu interface
+
+Not built yet (shown as "Coming soon" in the app): bus tracking, jobs, transport, public services, real estate.
+
+## Architecture
+
+```
+Browser ── Vercel (React + Vite static app)
+              │  /api/* rewritten to the API
+              ▼
+           Render (Node.js + Express API) ── MongoDB Atlas
+              │                          └── Cloudinary (images)
+              └── Sentry (errors) · UptimeRobot (uptime)
+```
+
+## Tech stack
+React 18, Vite, Tailwind CSS, TanStack Query, React Hook Form, Zod, i18next, Leaflet · Node.js 22, Express, Mongoose, JWT cookies, Helmet, rate limiting, Pino logging · MongoDB Atlas · Vitest, Testing Library, Supertest, mongodb-memory-server
+
+## CI/CD
+GitHub Actions on every push and pull request: install → lint → tests (server and client) → build → `npm audit` for high-severity issues. Vercel and Render deploy from `main`. See [`DEPLOY.md`](DEPLOY.md).
+
+---
 
 ## Getting started
 
