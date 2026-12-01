@@ -20,6 +20,7 @@ import { ItemActions, ReportButton } from '../../engagement/ItemActions.jsx';
 import { POST_LIMITS, postsApi, useComments, usePost, usePostMutation } from '../api.js';
 import { Avatar, LikeButton, LinkedBusiness, PostHeader } from '../components/PostCard.jsx';
 import { AdminModerationMenu, useLeaveAfterDelete } from '../../moderation/components/AdminModerationMenu.jsx';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 /** Confirm before removing (authors) or hiding (admins) a post or comment. */
 function ConfirmRemove({ open, onClose, onConfirm, loading, title, body, confirmLabel }) {
@@ -134,7 +135,7 @@ function Comments({ post }) {
         </ul>
       )}
       {query.hasNextPage && (
-        <Button variant="secondary" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage}>
+        <Button variant="secondary" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage} loadingText={t('loading.loadingMore')}>
           {t('common.loadMore')}
         </Button>
       )}
@@ -235,7 +236,7 @@ export default function PostDetailPage() {
           </div>
           <h2 className="sr-only">{title}</h2>
           <p className="whitespace-pre-line break-words text-base leading-relaxed text-ink">{p.text}</p>
-          {p.photo && <img src={cldUrl(p.photo.url, { w: 960 })} alt="" className="max-h-[70vh] w-full rounded-xl object-cover" />}
+          {p.photo && <SmartImage src={cldUrl(p.photo.url, { w: 960 })} priority className="max-h-[70vh] w-full rounded-xl object-cover" />}
           <LinkedBusiness business={p.business} />
           <div className="-mx-2 flex flex-wrap items-center gap-1 border-t border-brand-50 pt-2">
             <LikeButton post={p} />

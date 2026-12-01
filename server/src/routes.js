@@ -17,10 +17,13 @@ import { buildReportsRoutes } from './modules/reports/reports.routes.js';
 import { buildAnalyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { buildPostsRoutes, buildCommentsRoutes } from './modules/community/community.routes.js';
 import { buildIntegrationRoutes } from './modules/newsImport/newsImport.routes.js';
+import { invalidateOnWrite } from './common/utils/readCache.js';
 
 /** Mounts every module under /api/v1. Adding a module = one line here. */
 export function buildRoutes() {
   const router = Router();
+  // A successful write drops the cached public reads (common/utils/readCache.js).
+  router.use(invalidateOnWrite);
   router.use('/health', healthRoutes);
   router.use('/auth', buildAuthRoutes());
   router.use('/users', usersRoutes);

@@ -1,15 +1,16 @@
 import * as newsService from './news.service.js';
 import { ok, created } from '../../common/utils/response.js';
+import { publicRead } from '../../common/utils/readCache.js';
 
 const v = (req) => req.validated;
 
 // Public
 export async function list(req, res) {
-  const { items, meta } = await newsService.listPublic(v(req).query);
+  const { items, meta } = await publicRead(req, 'news', v(req).query, () => newsService.listPublic(v(req).query));
   return ok(res, items, meta);
 }
 export async function detail(req, res) {
-  return ok(res, await newsService.getBySlug(v(req).params.slug, req.user));
+  return ok(res, await publicRead(req, 'newsItem', v(req).params.slug, () => newsService.getBySlug(v(req).params.slug, req.user), { anonymousOnly: true }));
 }
 
 // Admin (FR-NEWS-3)

@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, ChevronRight, DownloadCloud, LoaderCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronRight, DownloadCloud } from 'lucide-react';
 import { Button } from '../../../components/ui/Button.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { formatRelative } from '../../../lib/format.js';
 import { IMPORT_STATUSES, importKeys, useLatestImportRun, useNewsImports, useStartFetch } from '../newsImportApi.js';
+import { SpinnerIcon } from '../../../components/ui/LoadingSpinner.jsx';
 
 const COUNT_TONE = {
   needs_review: 'bg-amber-50 text-amber-900 ring-amber-200',
@@ -19,7 +20,7 @@ const COUNT_TONE = {
 function RunSummary({ run }) {
   const { t, i18n } = useTranslation();
   const running = run.status === 'running';
-  const Icon = running ? LoaderCircle : run.status === 'failed' ? AlertTriangle : CheckCircle2;
+  const Icon = run.status === 'failed' ? AlertTriangle : CheckCircle2;
   const numbers = [
     ['checked', run.checked],
     ['imported', run.imported],
@@ -29,7 +30,11 @@ function RunSummary({ run }) {
   return (
     <div role="status" aria-live="polite" className="rounded-xl bg-surface-soft p-3 text-sm ring-1 ring-line">
       <p className="flex items-center gap-2 font-semibold text-heading">
-        <Icon className={`h-4 w-4 shrink-0 ${running ? 'animate-spin text-primary' : run.status === 'failed' ? 'text-red-700' : 'text-primary'}`} aria-hidden="true" />
+        {running ? (
+          <SpinnerIcon size={16} />
+        ) : (
+          <Icon className={`h-4 w-4 shrink-0 ${run.status === 'failed' ? 'text-red-700' : 'text-primary'}`} aria-hidden="true" />
+        )}
         {t(`newsImport.run.${run.status}`, { account: run.account })}
       </p>
       {running && <p className="mt-1 text-meta">{t('newsImport.run.progress', { checked: run.checked, requested: run.requested ?? '?' })}</p>}

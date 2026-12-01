@@ -98,6 +98,7 @@ export function CommunityCarousel({ posts = [] }) {
   const suppressClick = useRef(false);
   const pos = useRef(0); // exact position (scrollLeft is rounded by browsers)
   const setWidth = useRef(0);
+  const synced = useRef(true); // false after the person scrolled the row: read its position once
 
   /** Width of one full set of cards (start of set 2 minus start of set 1). */
   const measure = useCallback(() => {
@@ -136,17 +137,23 @@ export function CommunityCarousel({ posts = [] }) {
   }, []);
 
   // The glide: a little further left on every frame while nobody is interacting.
+  // Runs only while the row is on screen (no work at all while the page is scrolled
+  // elsewhere), and only writes the scroll position: it reads it back just once after
+  // the person has moved the row themselves, so each frame causes no forced layout.
   useEffect(() => {
     const el = row.current;
     if (!el || !ticking || typeof window.requestAnimationFrame !== 'function') return undefined;
-    let frame;
+    let frame = 0;
     let last;
     pos.current = el.scrollLeft;
     const step = (now) => {
       const idle = !hovering.current && !drag.current && Date.now() >= holdUntil.current;
       if (last !== undefined && idle && setWidth.current > 0) {
-        // Pick up any position the person left it at by swiping.
-        if (Math.abs(el.scrollLeft - pos.current) > 1) pos.current = el.scrollLeft;
+        // Pick up the position the person left it at by swiping or dragging.
+        if (!synced.current) {
+          pos.current = el.scrollLeft;
+          synced.current = true;
+        }
         pos.current += (Math.min(now - last, 100) / 1000) * SPEED_PX_PER_SEC;
         if (pos.current >= setWidth.current) pos.current -= setWidth.current;
         el.scrollLeft = pos.current;
@@ -154,8 +161,25 @@ export function CommunityCarousel({ posts = [] }) {
       last = now;
       frame = window.requestAnimationFrame(step);
     };
-    frame = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(frame);
+    const start = () => {
+      if (frame) return;
+      last = undefined;
+      frame = window.requestAnimationFrame(step);
+    };
+    const stop = () => {
+      window.cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    if (typeof window.IntersectionObserver !== 'function') {
+      start();
+      return stop;
+    }
+    const io = new window.IntersectionObserver(([entry]) => (entry.isIntersecting ? start() : stop()));
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      stop();
+    };
   }, [ticking]);
 
   const holdForAWhile = () => {
@@ -166,6 +190,7 @@ export function CommunityCarousel({ posts = [] }) {
   const onPointerDown = (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     drag.current = { x: e.clientX, left: row.current.scrollLeft, moved: false };
+    synced.current = false;
   };
   const onPointerMove = (e) => {
     const d = drag.current;
@@ -210,11 +235,17 @@ export function CommunityCarousel({ posts = [] }) {
             onPointerUp={() => drag.current && endDrag()}
             onTouchStart={() => {
               holdUntil.current = Number.POSITIVE_INFINITY;
+              synced.current = false;
+            }}
+            onWheel={() => {
+              synced.current = false;
+              holdForAWhile();
             }}
             onTouchEnd={holdForAWhile}
             onTouchCancel={holdForAWhile}
             // A swipe past either end carries straight on into the repeated cards.
-            onScroll={ticking ? wrap : undefined}
+            // (Only for the person's own scrolling; the glide wraps by itself.)
+            onScroll={ticking ? () => (!synced.current || drag.current) && wrap() : undefined}
             onFocus={() => {
               hovering.current = true;
             }}

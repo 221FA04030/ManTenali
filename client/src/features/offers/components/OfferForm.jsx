@@ -150,7 +150,7 @@ export function OfferForm({ offer, canPublish = true, disabledReason, onSubmit, 
 
       {isNew || !isPublished ? (
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
-          <Button size="lg" fullWidth loading={submitting} disabled={!canPublish} onClick={() => send(true)}>
+          <Button size="lg" fullWidth loading={submitting} loadingText={t('loading.publishing')} disabled={!canPublish} onClick={() => send(true)}>
             <Send className="h-4 w-4" aria-hidden="true" />
             {t('offers.publish')}
           </Button>
@@ -159,7 +159,7 @@ export function OfferForm({ offer, canPublish = true, disabledReason, onSubmit, 
           </Button>
         </div>
       ) : (
-        <Button type="submit" size="lg" fullWidth loading={submitting}>
+        <Button type="submit" size="lg" fullWidth loading={submitting} loadingText={t('loading.saving')}>
           {t('common.save')}
         </Button>
       )}

@@ -1,21 +1,27 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BottomNav } from '../components/ui/BottomNav.jsx';
 import { SideNav } from '../components/ui/SideNav.jsx';
 import { useMediaQuery } from '../lib/useMediaQuery.js';
 import { MenuDrawer } from '../components/ui/MenuDrawer.jsx';
-import { ListSkeleton } from '../components/ui/Skeleton.jsx';
+import { PageSpinner } from '../components/ui/LoadingSpinner.jsx';
 import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
+import { RefreshIndicator } from '../components/ui/RefreshIndicator.jsx';
 import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { useEngagementTracking } from '../features/home/engagement/useFeatureEngagement.js';
 
+/**
+ * Shown while a page's code downloads (usually already prefetched). It appears
+ * only after a short moment, so quick loads don't flash a spinner.
+ */
 function PageFallback() {
-  return (
-    <div className="p-4">
-      <ListSkeleton rows={5} />
-    </div>
-  );
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setShow(true), 180);
+    return () => clearTimeout(id);
+  }, []);
+  return show ? <PageSpinner /> : <div className="min-h-[40vh]" aria-busy="true" />;
 }
 
 /** App frame: mobile-first column, drawer, always-visible bottom navigation. */
@@ -48,6 +54,7 @@ export function Layout() {
       </div>
       <MenuDrawer />
       <OfflineBanner />
+      <RefreshIndicator />
       {desktop ? <SideNav /> : <BottomNav />}
       {/* New pages open at the top; Back returns to where you were. */}
       <ScrollRestoration />

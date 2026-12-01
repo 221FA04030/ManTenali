@@ -67,7 +67,7 @@ export default function EventsListPage() {
               ))}
             </ul>
             {query.hasNextPage && (
-              <Button variant="secondary" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage} fullWidth>
+              <Button variant="secondary" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage} loadingText={t('loading.loadingMore')} fullWidth>
                 {t('common.loadMore')}
               </Button>
             )}

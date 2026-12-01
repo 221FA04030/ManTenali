@@ -10,6 +10,7 @@ import { formatRelative } from '../../../lib/format.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { kindInfo, useLike } from '../api.js';
 import { AdminModerationMenu } from '../../moderation/components/AdminModerationMenu.jsx';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 /** Round avatar: the person's photo, or their first initial. */
 export function Avatar({ person, size = 'md' }) {
@@ -132,7 +133,7 @@ export function PostCard({ post, headingLevel = 'h3' }) {
         <Heading className="sr-only">{t('community.cardHeading', { kind: t(`community.kinds.${post.kind}`), name: post.author?.name ?? t('community.someone') })}</Heading>
         <p className="line-clamp-5 whitespace-pre-line text-[15px] leading-relaxed text-ink group-hover:text-brand-900">{post.text}</p>
         {post.photo && (
-          <img src={cldUrl(post.photo.url, { w: 720, h: 405 })} alt="" loading="lazy" className="aspect-video w-full rounded-xl object-cover" />
+          <SmartImage src={cldUrl(post.photo.url, { w: 720, h: 405 })} width={720} height={405} className="aspect-video w-full rounded-xl object-cover" />
         )}
       </Link>
       <LinkedBusiness business={post.business} />

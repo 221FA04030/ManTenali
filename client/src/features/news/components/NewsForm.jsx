@@ -153,7 +153,7 @@ export function NewsForm({ item, onSubmit, submitting, serverErrors = {} }) {
         )}
       </Card>
 
-      <Button type="submit" size="lg" fullWidth loading={submitting}>
+      <Button type="submit" size="lg" fullWidth loading={submitting} loadingText={t('loading.saving')}>
         {t('common.save')}
       </Button>
     </form>

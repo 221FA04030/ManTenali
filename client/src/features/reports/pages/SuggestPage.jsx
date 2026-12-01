@@ -98,7 +98,7 @@ export default function SuggestPage() {
                 hint={t(`suggest.hints.${reason}`)}
                 error={error ? t('report.detailsRequired', { min: MIN_DETAILS }) : undefined}
               />
-              <Button type="submit" loading={mutation.isPending} fullWidth>
+              <Button type="submit" loading={mutation.isPending} loadingText={t('loading.sending')} fullWidth>
                 {t('suggest.send')}
               </Button>
             </form>

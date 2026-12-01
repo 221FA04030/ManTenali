@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { caching } from '../../common/utils/cacheSwitch.js';
 import { User, USER_STATUS } from './users.model.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
@@ -59,7 +60,39 @@ export async function findById(id) {
   return User.findById(id).lean();
 }
 
-/** Loaded on every authenticated request: the current role and status. */
+/**
+ * Who is signed in: name, role and status, read on EVERY authenticated request
+ * so role changes and blocks apply without waiting for the token to expire.
+ * Kept in memory for SESSION_TTL_MS to save a database round trip per request.
+ * Every user write in this module clears it, so a block or role change applies
+ * at once on this server (another API instance follows within SESSION_TTL_MS).
+ * Only these three fields are kept; never the password hash.
+ */
+const SESSION_TTL_MS = 15_000;
+const sessionUsers = new Map(); // id -> { user, at, gen }
+let sessionGen = 0;
+
+export function invalidateSessionUsers() {
+  sessionGen += 1;
+  sessionUsers.clear();
+}
+
+export async function findAuthUser(id) {
+  const key = String(id);
+  if (caching.enabled) {
+    const e = sessionUsers.get(key);
+    if (e && e.gen === sessionGen && Date.now() - e.at < SESSION_TTL_MS) return e.user;
+  }
+  const gen = sessionGen;
+  const user = (await User.findById(id).select('name role status').lean()) ?? null;
+  if (caching.enabled && gen === sessionGen) {
+    if (sessionUsers.size >= 5000) sessionUsers.clear();
+    sessionUsers.set(key, { user, at: Date.now(), gen });
+  }
+  return user;
+}
+
+/** The full own record (with whether a password is set), for the profile. */
 export async function findSessionUser(id) {
   const user = await User.findById(id).select('+passwordHash').lean();
   return user ?? null;
@@ -115,7 +148,7 @@ export async function findOrCreateFromGoogle({ googleId, email, emailVerified, n
   return created.toObject();
 }
 
-export async function updateSelf(id, changes) {
+async function updateSelfWrite(id, changes) {
   // Avatars must be uploaded through our signed Cloudinary flow (spec security checklist).
   if (changes.avatarUrl) assertOwnImageUrl(changes.avatarUrl, 'avatar');
   const update = {};
@@ -156,7 +189,7 @@ export async function listUsers({ q, role, status, page, limit }) {
  * Admin: change role or block status. Admins cannot demote or block
  * themselves, so the system can never lose its last working admin by accident.
  */
-export async function adminUpdateUser(actor, targetId, { role, status }) {
+async function adminUpdateUserWrite(actor, targetId, { role, status }) {
   if (String(actor.id) === String(targetId)) {
     if ((role && role !== ROLES.ADMIN) || status === USER_STATUS.BLOCKED) {
       throw AppError.forbidden('You cannot remove your own admin role or block yourself.');
@@ -180,7 +213,7 @@ export async function assertUserExists(id) {
 }
 
 /** Promote a plain user to owner when an admin assigns them a business. */
-export async function ensureOwnerRole(id) {
+async function ensureOwnerRoleWrite(id) {
   await User.updateOne({ _id: id, role: ROLES.USER }, { $set: { role: ROLES.OWNER } });
 }
 
@@ -193,7 +226,7 @@ export async function getSummariesByIds(ids) {
  * Local bootstrap only (npm run seed:admin): upsert one admin account.
  * Never reachable over HTTP.
  */
-export async function upsertAdmin({ email, password, name = 'Mana Tenali Admin' }) {
+async function upsertAdminWrite({ email, password, name = 'Mana Tenali Admin' }) {
   const passwordHash = await hashPassword(password);
   const user = await User.findOneAndUpdate(
     { email: email.toLowerCase() },
@@ -221,3 +254,16 @@ export async function findIdsMatching(q, limit = 200) {
   const rx = new RegExp(escapeRegex(q.trim()), 'i');
   return (await User.find({ $or: [{ name: rx }, { email: rx }] }).select('_id').limit(limit).lean()).map((u) => u._id);
 }
+
+/* User writes clear the signed-in-user cache (role, status and name may change). */
+const clearingSessions = (fn) => async (...args) => {
+  try {
+    return await fn(...args);
+  } finally {
+    invalidateSessionUsers();
+  }
+};
+export const updateSelf = clearingSessions(updateSelfWrite);
+export const adminUpdateUser = clearingSessions(adminUpdateUserWrite);
+export const ensureOwnerRole = clearingSessions(ensureOwnerRoleWrite);
+export const upsertAdmin = clearingSessions(upsertAdminWrite);

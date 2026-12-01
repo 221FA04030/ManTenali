@@ -15,6 +15,7 @@ import { cn } from '../../../lib/cn.js';
 import { categoryName } from '../../categories/api.js';
 import { categoryIcon } from '../../../lib/categoryIcons.js';
 import { useSubmissions, OWNER_STATUS_KEY, STATUS_TONE } from '../../businesses/api.js';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 const TABS = ['pending', 'published', 'rejected'];
 
@@ -66,7 +67,7 @@ export default function AdminSubmissionsPage() {
                   className="flex items-center gap-3 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-100 hover:shadow-lift"
                 >
                   {b.photo ? (
-                    <img src={cldUrl(b.photo.url, { w: 128, h: 128 })} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+                    <SmartImage src={cldUrl(b.photo.url, { w: 128, h: 128 })} width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
                   ) : (
                     <IconBubble icon={categoryIcon(b.subcategory?.icon ?? b.category?.icon)} size="lg" className="h-16 w-16" />
                   )}

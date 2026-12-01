@@ -1,3 +1,5 @@
+// Registers the Mongoose timing plugin before any model is compiled (see requestContext.js).
+import './common/utils/requestContext.js';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';

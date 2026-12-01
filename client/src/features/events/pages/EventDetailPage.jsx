@@ -15,6 +15,7 @@ import { useEvent } from '../api.js';
 import { EventStatusBadge, EventWhen } from '../components/EventBits.jsx';
 import { useTrackOnce } from '../../../lib/analytics.js';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 /** /events/:slug - date, time, venue, map point, banner, booking link, linked business (FR-EVT-2). */
 export default function EventDetailPage() {
@@ -61,7 +62,7 @@ export default function EventDetailPage() {
           </p>
         )}
         {e.bannerImage && (
-          <img src={cldUrl(e.bannerImage.url, { w: 720, h: 405 })} alt="" className="aspect-video w-full rounded-card object-cover shadow-card" />
+          <SmartImage src={cldUrl(e.bannerImage.url, { w: 720, h: 405 })} width={720} height={405} priority className="aspect-video w-full rounded-card object-cover shadow-card" />
         )}
         {e.isCancelled && (
           <div role="status" className="rounded-card bg-red-50 p-4 text-red-900 ring-1 ring-red-200">

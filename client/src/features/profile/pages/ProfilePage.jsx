@@ -123,7 +123,7 @@ export default function ProfilePage() {
               <option value="en">English</option>
               <option value="te">తెలుగు</option>
             </Input>
-            <Button type="submit" loading={mutation.isPending} disabled={!isDirty}>
+            <Button type="submit" loading={mutation.isPending} loadingText={t('loading.saving')} disabled={!isDirty}>
               {t('common.save')}
             </Button>
           </form>

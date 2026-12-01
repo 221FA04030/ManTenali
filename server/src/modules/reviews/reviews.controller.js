@@ -1,10 +1,11 @@
 import * as reviewsService from './reviews.service.js';
 import { ok, created } from '../../common/utils/response.js';
+import { publicRead } from '../../common/utils/readCache.js';
 
 const v = (req) => req.validated;
 
 export async function listForBusiness(req, res) {
-  const { items, meta } = await reviewsService.listForBusiness(v(req).params.id, v(req).query);
+  const { items, meta } = await publicRead(req, 'reviews', [v(req).params.id, v(req).query], () => reviewsService.listForBusiness(v(req).params.id, v(req).query));
   return ok(res, items, meta);
 }
 export async function mineForBusiness(req, res) {

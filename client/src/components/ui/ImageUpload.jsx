@@ -1,10 +1,11 @@
 import { useId, useRef, useState } from 'react';
-import { ImagePlus, LoaderCircle, Trash2 } from 'lucide-react';
+import { ImagePlus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { uploadImage, checkFile, ALLOWED_TYPES, UPLOAD_LIMITS } from '../../features/media/api.js';
 import { errorMessageKey } from '../../lib/apiClient.js';
 import { cldUrl } from '../../lib/cloudinary.js';
 import { cn } from '../../lib/cn.js';
+import { SpinnerIcon } from './LoadingSpinner.jsx';
 
 /**
  * Image picker that uploads directly to Cloudinary with a server signature.
@@ -64,7 +65,7 @@ export function ImageUpload({ purpose, value, onChange, label, shape = 'wide', d
           )}
           {busy && (
             <span className="absolute inset-0 flex items-center justify-center bg-white/70" role="status" aria-label={t('upload.uploading')}>
-              <LoaderCircle className="h-7 w-7 animate-spin text-brand-700" aria-hidden="true" />
+              <SpinnerIcon size="md" />
             </span>
           )}
         </div>

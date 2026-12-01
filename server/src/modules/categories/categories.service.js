@@ -3,6 +3,7 @@ import { Category, NESTED_TYPES } from './categories.model.js';
 import { AppError } from '../../common/errors/index.js';
 import { slugify } from '../../common/utils/slug.js';
 import { matchFilter } from '../../common/utils/textSearch.js';
+import { caching } from '../../common/utils/cacheSwitch.js';
 
 export function toDTO(c) {
   return {
@@ -21,17 +22,61 @@ export function toDTO(c) {
 export const toSummary = (c) =>
   c ? { id: String(c._id), name: { en: c.name.en, te: c.name.te ?? null }, slug: c.slug, icon: c.icon ?? null } : null;
 
+/* ----------------------------- in-memory category list ----------------------------- */
+
+/**
+ * Categories change rarely (admin edits) but are read by almost every public
+ * request (lists, cards, Home). Keeping the whole set in memory for a minute
+ * saves one database round trip per request. Every write in this module drops
+ * the copy at once; another API instance sees a change within CATEGORY_TTL_MS.
+ */
+const CATEGORY_TTL_MS = 60_000;
+let allCache = null; // { at, items, byId }
+let allLoading = null;
+let allGeneration = 0;
+
+export function invalidateCategoryCache() {
+  allGeneration += 1;
+  allCache = null;
+}
+
+async function allCategories() {
+  if (!caching.enabled) {
+    const items = await Category.find({}).sort({ type: 1, sortOrder: 1, 'name.en': 1 }).lean();
+    return { items, byId: new Map(items.map((c) => [String(c._id), c])) };
+  }
+  if (allCache && Date.now() - allCache.at < CATEGORY_TTL_MS) return allCache;
+  if (!allLoading) {
+    const gen = allGeneration;
+    allLoading = Category.find({})
+      .sort({ type: 1, sortOrder: 1, 'name.en': 1 })
+      .lean()
+      .then((items) => {
+        const loaded = { at: Date.now(), items, byId: new Map(items.map((c) => [String(c._id), c])) };
+        if (gen === allGeneration) allCache = loaded;
+        return loaded;
+      })
+      .finally(() => {
+        allLoading = null;
+      });
+  }
+  return allLoading;
+}
+
+/** Load the category list into memory (server start-up warm-up). */
+export async function warmCategoryCache() {
+  await allCategories();
+}
+
 /**
  * Public: active categories of a type, as a flat list with parentId (clients
  * build the tree). Subcategories of an inactive main category are hidden too.
  * Admins may ask for inactive ones (management screen).
  */
 export async function listCategories({ type, includeInactive }, user) {
-  const filter = {};
-  if (type) filter.type = type;
   const admin = includeInactive && user?.role === 'admin';
-  if (!admin) filter.isActive = true;
-  const items = await Category.find(filter).sort({ type: 1, sortOrder: 1, 'name.en': 1 }).limit(1000).lean();
+  const { items: all } = await allCategories(); // sorted by type, sortOrder, English name
+  const items = all.filter((c) => (!type || c.type === type) && (admin || c.isActive));
   if (admin) return items.map(toDTO);
   const activeIds = new Set(items.map((c) => String(c._id)));
   return items.filter((c) => !c.parentId || activeIds.has(String(c.parentId))).map(toDTO);
@@ -53,7 +98,7 @@ async function assertValidParent(parentId, type) {
   return parent;
 }
 
-export async function createCategory(input) {
+async function createCategoryWrite(input) {
   if (input.parentId) await assertValidParent(input.parentId, input.type);
   const slug = input.slug ?? slugify(input.name.en);
   if (await Category.exists({ type: input.type, slug })) {
@@ -70,7 +115,7 @@ export async function createCategory(input) {
  * reference a category keep a consistent main/sub pair. Admins organise with
  * names, icons, sortOrder and isActive (deactivate instead of delete).
  */
-export async function updateCategory(id, changes) {
+async function updateCategoryWrite(id, changes) {
   const set = {};
   const unset = {};
   for (const [k, v] of Object.entries(changes)) {
@@ -124,8 +169,19 @@ export async function assertCategoryPair(categoryId, subcategoryId) {
 export async function getSummariesByIds(ids) {
   const unique = [...new Set(ids.filter(Boolean).map(String))];
   if (!unique.length) return new Map();
-  const items = await Category.find({ _id: { $in: unique } }).lean();
-  return new Map(items.map((c) => [String(c._id), toSummary(c)]));
+  const { byId } = await allCategories();
+  const out = new Map();
+  const missing = [];
+  for (const id of unique) {
+    const c = byId.get(id);
+    if (c) out.set(id, toSummary(c));
+    else missing.push(id);
+  }
+  if (missing.length) {
+    // Created on another instance since our copy was loaded.
+    for (const c of await Category.find({ _id: { $in: missing } }).lean()) out.set(String(c._id), toSummary(c));
+  }
+  return out;
 }
 
 /**
@@ -152,7 +208,7 @@ export async function getParentMap(ids) {
   return new Map(items.map((c) => [String(c._id), c.parentId ? String(c.parentId) : null]));
 }
 
-export async function setActive(id, isActive) {
+async function setActiveWrite(id, isActive) {
   await Category.updateOne({ _id: id }, { $set: { isActive } });
 }
 
@@ -160,7 +216,7 @@ export async function setActive(id, isActive) {
  * Seed flat (event/news) categories. Idempotent: existing (type, slug) pairs
  * are left untouched so admin edits are never overwritten.
  */
-export async function seedCategories(list) {
+async function seedCategoriesWrite(list) {
   let created = 0;
   for (const item of list) {
     const res = await Category.updateOne(
@@ -180,7 +236,7 @@ export async function seedCategories(list) {
  *   seed) is attached to its main category - nothing else is changed;
  * - names, icons, order and active flags edited by admins are never overwritten.
  */
-export async function seedCategoryTree(tree) {
+async function seedCategoryTreeWrite(tree) {
   const stats = { createdMain: 0, createdSub: 0, attached: 0 };
   for (const main of tree) {
     const mainRes = await Category.findOneAndUpdate(
@@ -222,3 +278,17 @@ export async function seedCategoryTree(tree) {
 }
 
 export const isValidObjectId = (id) => mongoose.isValidObjectId(id);
+
+/* Every category write drops the in-memory copy (also when the write fails half-way). */
+const invalidating = (fn) => async (...args) => {
+  try {
+    return await fn(...args);
+  } finally {
+    invalidateCategoryCache();
+  }
+};
+export const createCategory = invalidating(createCategoryWrite);
+export const updateCategory = invalidating(updateCategoryWrite);
+export const setActive = invalidating(setActiveWrite);
+export const seedCategories = invalidating(seedCategoriesWrite);
+export const seedCategoryTree = invalidating(seedCategoryTreeWrite);

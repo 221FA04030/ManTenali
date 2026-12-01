@@ -1,15 +1,16 @@
 import { AppError } from '../errors/index.js';
 import { SESSION_COOKIE, verifySessionToken } from '../utils/jwt.js';
-import { findSessionUser } from '../../modules/users/users.service.js';
+import { findAuthUser } from '../../modules/users/users.service.js';
 
 /**
- * Resolve the session cookie into { id, role, name }. The user is re-loaded on
- * every request so role changes and blocks take effect immediately.
+ * Resolve the session cookie into { id, role, name }. The user's role and status
+ * are checked on every request (from a 15 s in-memory copy that every user write
+ * clears), so role changes and blocks take effect immediately.
  */
 async function resolveUser(req) {
   const payload = verifySessionToken(req.cookies?.[SESSION_COOKIE]);
   if (!payload?.sub) return { user: null };
-  const user = await findSessionUser(payload.sub);
+  const user = await findAuthUser(payload.sub);
   if (!user) return { user: null };
   if (user.status === 'blocked') return { user: null, blocked: true };
   return { user: { id: String(user._id), role: user.role, name: user.name } };

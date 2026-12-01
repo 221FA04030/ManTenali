@@ -7,7 +7,9 @@ export function redactUri(text) {
 
 export async function connectDb(uri, logger) {
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000, autoIndex: true });
+  // minPoolSize keeps a few connections open and ready, so the first requests after
+  // a start (or a quiet period) don't each pay for a new TLS connection to Atlas.
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000, autoIndex: true, minPoolSize: 5 });
   // Never log the URI or host - only that the connection succeeded.
   logger.info('database connected');
   mongoose.connection.on('disconnected', () => logger.warn('database disconnected'));

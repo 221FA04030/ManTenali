@@ -39,7 +39,10 @@ export function EventCard({ event: e }) {
         <img
           src={cldUrl(e.bannerImage.url, { w: 192, h: 192 })}
           alt=""
+          width={88}
+          height={88}
           loading="lazy"
+          decoding="async"
           className={`h-[88px] w-[88px] shrink-0 self-center rounded-2xl object-cover ${e.isCancelled ? 'opacity-60 grayscale' : ''}`}
         />
       )}

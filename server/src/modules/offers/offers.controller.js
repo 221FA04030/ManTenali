@@ -1,18 +1,19 @@
 import * as offersService from './offers.service.js';
 import { ok, created } from '../../common/utils/response.js';
+import { publicRead } from '../../common/utils/readCache.js';
 
 export async function list(req, res) {
-  const { items, meta } = await offersService.listPublic(req.validated.query);
+  const { items, meta } = await publicRead(req, 'offers', req.validated.query, () => offersService.listPublic(req.validated.query));
   return ok(res, items, meta);
 }
 
 export async function listForBusiness(req, res) {
-  const { items, meta } = await offersService.listForBusiness(req.validated.params.id, req.validated.query);
+  const { items, meta } = await publicRead(req, 'businessOffers', [req.validated.params.id, req.validated.query], () => offersService.listForBusiness(req.validated.params.id, req.validated.query));
   return ok(res, items, meta);
 }
 
 export async function detail(req, res) {
-  return ok(res, await offersService.getOffer(req.validated.params.id, req.user));
+  return ok(res, await publicRead(req, 'offer', req.validated.params.id, () => offersService.getOffer(req.validated.params.id, req.user), { anonymousOnly: true }));
 }
 
 export async function manage(req, res) {

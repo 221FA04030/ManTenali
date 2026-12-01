@@ -236,7 +236,7 @@ export function EventForm({ event, mode = 'submission', onSubmit, submitting, su
 
       {children}
 
-      <Button type="submit" size="lg" fullWidth loading={submitting}>
+      <Button type="submit" size="lg" fullWidth loading={submitting} loadingText={t('loading.submitting')}>
         {submitLabel ?? t('common.save')}
       </Button>
     </form>

@@ -23,7 +23,10 @@ export function BusinessCard({ business: b }) {
           <img
             src={cldUrl(b.photo.url, { w: 176, h: 176 })}
             alt=""
+            width={88}
+            height={88}
             loading="lazy"
+            decoding="async"
             className="h-[88px] w-[88px] shrink-0 rounded-2xl object-cover"
           />
         ) : (

@@ -18,6 +18,7 @@ import { directionsUrl } from '../../../lib/geo.js';
 import { categoryName } from '../../categories/api.js';
 import { HoursTable } from '../../businesses/components/HoursTable.jsx';
 import { businessesApi, useBusinessMutation, useSubmission, OWNER_STATUS_KEY, STATUS_TONE } from '../../businesses/api.js';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 /** /admin/submissions/:id - review one submission: details, photos, approve / reject with reason. */
 export default function AdminSubmissionDetailPage() {
@@ -105,7 +106,7 @@ export default function AdminSubmissionDetailPage() {
               <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4">
                 {b.photos.map((p, i) => (
                   <a key={p.publicId} href={p.url} target="_blank" rel="noopener noreferrer" className="shrink-0 snap-center">
-                    <img src={cldUrl(p.url, { w: 480, h: 320 })} alt={`${b.name} ${i + 1}`} className="h-40 w-60 rounded-card object-cover" />
+                    <SmartImage src={cldUrl(p.url, { w: 480, h: 320 })} alt={`${b.name} ${i + 1}`} width={240} height={160} className="h-40 w-60 rounded-card object-cover" />
                   </a>
                 ))}
               </div>

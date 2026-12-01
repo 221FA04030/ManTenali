@@ -83,7 +83,7 @@ function AuthForm({ mode, onSuccess }) {
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" size="lg" fullWidth loading={mutation.isPending}>
+      <Button type="submit" size="lg" fullWidth loading={mutation.isPending} loadingText={t(isRegister ? 'loading.creatingAccount' : 'loading.signingIn')}>
         {isRegister ? t('auth.createAccount') : t('auth.login')}
       </Button>
     </form>

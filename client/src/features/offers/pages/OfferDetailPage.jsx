@@ -13,6 +13,7 @@ import { useOffer } from '../api.js';
 import { useTrackOnce } from '../../../lib/analytics.js';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
 import { CouponCode, EndsIn, OfferStatusBadge, ValidityDates } from '../components/OfferBits.jsx';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 /** /offers/:id - full offer (FR-OFF-2): terms, redemption, IST validity, coupon, business. */
 export default function OfferDetailPage() {
@@ -69,7 +70,7 @@ export default function OfferDetailPage() {
       />
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
         {o.image && (
-          <img src={cldUrl(o.image.url, { w: 720, h: 405 })} alt="" className="aspect-video w-full rounded-card object-cover shadow-card" />
+          <SmartImage src={cldUrl(o.image.url, { w: 720, h: 405 })} width={720} height={405} priority className="aspect-video w-full rounded-card object-cover shadow-card" />
         )}
 
         <article className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.04]">

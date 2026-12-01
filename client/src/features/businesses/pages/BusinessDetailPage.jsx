@@ -54,8 +54,12 @@ function Gallery({ photos, name }) {
           key={p.publicId}
           src={cldUrl(p.url, { w: 720, h: 405 })}
           alt={`${name} - ${i + 1}`}
+          width={720}
+          height={405}
           loading={i === 0 ? 'eager' : 'lazy'}
-          className="aspect-video w-[88%] shrink-0 snap-center rounded-card object-cover shadow-card sm:w-[70%]"
+          fetchPriority={i === 0 ? 'high' : 'auto'}
+          decoding="async"
+          className="aspect-video bg-primary-light w-[88%] shrink-0 snap-center rounded-card object-cover shadow-card sm:w-[70%]"
         />
       ))}
     </div>

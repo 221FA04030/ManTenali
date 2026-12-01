@@ -1,8 +1,9 @@
-import { LocateFixed, LoaderCircle, MapPin, X } from 'lucide-react';
+import { LocateFixed, MapPin, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocationContext } from '../../app/providers/LocationProvider.jsx';
 import { TENALI_AREAS } from '../../config/areas.js';
 import { cn } from '../../lib/cn.js';
+import { SpinnerIcon } from './LoadingSpinner.jsx';
 
 /**
  * "Near me" + manual area picker (FR-BUS-2, FR-UX-2). Location permission is
@@ -26,7 +27,7 @@ export function LocationBar({ className }) {
           )}
         >
           {status === 'locating' ? (
-            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <SpinnerIcon size={16} tone={nearMeOn ? 'light' : 'green'} />
           ) : nearMeOn ? (
             <X className="h-4 w-4" aria-hidden="true" />
           ) : (

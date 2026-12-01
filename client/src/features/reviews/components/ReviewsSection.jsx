@@ -56,7 +56,7 @@ function ReviewForm({ businessId, review, onDone }) {
             {t('common.cancel')}
           </Button>
         )}
-        <Button type="submit" loading={mutation.isPending} className="flex-1">
+        <Button type="submit" loading={mutation.isPending} loadingText={t('loading.saving')} className="flex-1">
           {review ? t('common.save') : t('reviews.post')}
         </Button>
       </div>
@@ -205,7 +205,7 @@ export function ReviewsSection({ business }) {
         </ul>
       )}
       {list.hasNextPage && (
-        <Button variant="secondary" onClick={() => list.fetchNextPage()} loading={list.isFetchingNextPage} fullWidth>
+        <Button variant="secondary" onClick={() => list.fetchNextPage()} loading={list.isFetchingNextPage} loadingText={t('loading.loadingMore')} fullWidth>
           {t('common.loadMore')}
         </Button>
       )}

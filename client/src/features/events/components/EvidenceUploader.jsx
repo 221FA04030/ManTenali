@@ -1,9 +1,10 @@
 import { useId, useRef } from 'react';
-import { FileText, Image as ImageIcon, LoaderCircle, Paperclip, RotateCw, Trash2 } from 'lucide-react';
+import { FileText, Image as ImageIcon, Paperclip, RotateCw, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { uploadEvidence, checkEvidenceFile, EVIDENCE_TYPES } from '../../media/api.js';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { EVIDENCE_KINDS } from '../api.js';
+import { SpinnerIcon } from '../../../components/ui/LoadingSpinner.jsx';
 
 let counter = 0;
 const sizeLabel = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
@@ -85,7 +86,7 @@ export function EvidenceUploader({ items, onChange, max, onUploaded, disabled })
                 <span className="block truncate text-sm font-semibold">{it.name}</span>
                 <span className="block text-xs text-ink-soft">{sizeLabel(it.size)}</span>
               </span>
-              {it.status === 'uploading' && <LoaderCircle className="h-4 w-4 animate-spin text-brand-700" aria-hidden="true" />}
+              {it.status === 'uploading' && <SpinnerIcon size={16} />}
               {it.status === 'error' && filesRef.current.get(it.key) && !checkEvidenceFile(filesRef.current.get(it.key)) && (
                 <button
                   type="button"

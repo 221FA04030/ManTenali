@@ -14,6 +14,7 @@ import { useNewsItem } from '../api.js';
 import { NewsMeta, NewsStatusBadge, NewsTypeBadge, formatUntil } from '../components/NewsBits.jsx';
 import { useTrackOnce } from '../../../lib/analytics.js';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
+import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
 /** /news/:slug - full item with source, published and updated times (FR-NEWS-2). */
 export default function NewsDetailPage() {
@@ -65,7 +66,7 @@ export default function NewsDetailPage() {
           </div>
         )}
         {n.coverImage && (
-          <img src={cldUrl(n.coverImage.url, { w: 720, h: 405 })} alt="" className="aspect-video w-full rounded-card object-cover shadow-card" />
+          <SmartImage src={cldUrl(n.coverImage.url, { w: 720, h: 405 })} width={720} height={405} priority className="aspect-video w-full rounded-card object-cover shadow-card" />
         )}
         <Card className="flex flex-col gap-2">
           <div className="flex flex-wrap gap-1.5">

@@ -1,13 +1,14 @@
 import * as businessesService from './businesses.service.js';
 import { ok, created } from '../../common/utils/response.js';
+import { publicRead } from '../../common/utils/readCache.js';
 
 export async function list(req, res) {
-  const { items, meta } = await businessesService.listPublic(req.validated.query);
+  const { items, meta } = await publicRead(req, 'businesses', req.validated.query, () => businessesService.listPublic(req.validated.query));
   return ok(res, items, meta);
 }
 
 export async function detail(req, res) {
-  return ok(res, await businessesService.getBySlug(req.validated.params.slug, req.user));
+  return ok(res, await publicRead(req, 'business', req.validated.params.slug, () => businessesService.getBySlug(req.validated.params.slug, req.user), { anonymousOnly: true }));
 }
 
 export async function mine(req, res) {

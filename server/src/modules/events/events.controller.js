@@ -1,15 +1,16 @@
 import * as eventsService from './events.service.js';
 import { ok, created } from '../../common/utils/response.js';
+import { publicRead } from '../../common/utils/readCache.js';
 
 const v = (req) => req.validated;
 
 // Public
 export async function list(req, res) {
-  const { items, meta } = await eventsService.listPublic(v(req).query);
+  const { items, meta } = await publicRead(req, 'events', v(req).query, () => eventsService.listPublic(v(req).query));
   return ok(res, items, meta);
 }
 export async function detail(req, res) {
-  return ok(res, await eventsService.getBySlug(v(req).params.slug, req.user));
+  return ok(res, await publicRead(req, 'event', v(req).params.slug, () => eventsService.getBySlug(v(req).params.slug, req.user), { anonymousOnly: true }));
 }
 
 // Submitters

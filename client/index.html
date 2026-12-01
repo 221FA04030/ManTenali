@@ -9,10 +9,17 @@
     <!-- Starts the first screen's API requests while the app code downloads (async: never blocks the page). -->
     <script async src="/early.js"></script>
     <title>Mana Tenali</title>
+    <!-- Start-up spinner (same design as components/ui/LoadingSpinner.jsx), visible only until the app's first render. -->
+    <style>
+      .mt-boot{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 96px);background:#fff}
+      .mt-boot svg{animation:mt-boot-spin .85s linear infinite;filter:drop-shadow(0 0 3px rgba(52,211,153,.35))}
+      @keyframes mt-boot-spin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){.mt-boot svg{animation:none}}
+    </style>
   </head>
   <body>
     <!-- Shown the moment the HTML arrives; React replaces it on its first render. Mirrors the Home app bar. -->
-    <div id="root"><div aria-hidden="true" style="background:#F6FAF7;padding:max(env(safe-area-inset-top),8px) 16px 14px 56px;font-family:Poppins,'Noto Sans Telugu',system-ui,sans-serif"><div style="color:#14532D;font-weight:700;font-size:clamp(1rem,4.8vw,1.5rem);line-height:1.25;padding-top:6px">Mana Tenali</div><div style="color:#6B786F;font-size:clamp(0.6875rem,3vw,0.8125rem)">Discover · Connect · Local</div></div></div>
+    <div id="root"><div aria-hidden="true" style="background:#F6FAF7;padding:max(env(safe-area-inset-top),8px) 16px 14px 56px;font-family:Poppins,'Noto Sans Telugu',system-ui,sans-serif"><div style="color:#14532D;font-weight:700;font-size:clamp(1rem,4.8vw,1.5rem);line-height:1.25;padding-top:6px">Mana Tenali</div><div style="color:#6B786F;font-size:clamp(0.6875rem,3vw,0.8125rem)">Discover · Connect · Local</div></div><div class="mt-boot" role="status"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><defs><linearGradient id="mtboot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A7F3D0"/><stop offset=".55" stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient></defs><circle cx="12" cy="12" r="10.4" fill="none" stroke="rgba(52,211,153,.18)" stroke-width="2.2"/><circle cx="12" cy="12" r="10.4" fill="none" stroke="url(#mtboot)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="20.9 65.3" transform="rotate(-90 12 12)"/></svg><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Loading Mana Tenali</span></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

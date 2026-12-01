@@ -125,7 +125,7 @@ function PostForm({ post, business, onDone }) {
         <ImageUpload purpose="post_photo" label={t('community.f.photo')} value={s.photo} onChange={(photo) => set({ photo })} />
         <p className="text-xs text-ink-soft">{t('community.f.rules')}</p>
       </Card>
-      <Button type="submit" loading={mutation.isPending} fullWidth size="lg">
+      <Button type="submit" loading={mutation.isPending} loadingText={t(post ? 'loading.saving' : 'loading.publishing')} fullWidth size="lg">
         {t(post ? 'community.saveChanges' : 'community.publish')}
       </Button>
     </form>

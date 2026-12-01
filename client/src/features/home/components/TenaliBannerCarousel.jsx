@@ -2,18 +2,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn.js';
 import vaikuntapuram from '../../../assets/banners/vaikuntapuram.webp';
+import vaikuntapuram480 from '../../../assets/banners/vaikuntapuram-480.webp';
+import vaikuntapuram800 from '../../../assets/banners/vaikuntapuram-800.webp';
 import railwayStation from '../../../assets/banners/tenali-railway-station.webp';
+import railwayStation480 from '../../../assets/banners/tenali-railway-station-480.webp';
+import railwayStation800 from '../../../assets/banners/tenali-railway-station-800.webp';
 import vinayakaStatue from '../../../assets/banners/vinayaka-statue.webp';
+import vinayakaStatue480 from '../../../assets/banners/vinayaka-statue-480.webp';
+import vinayakaStatue800 from '../../../assets/banners/vinayaka-statue-800.webp';
 
 /**
- * The three Tenali banners (DOCS/banners), in this order: 1200 × 600 WebP
- * (2:1, about 130 KB each; the original PNGs were 2.2 MB each).
+ * The three Tenali banners (DOCS/banners), in this order, as 2:1 WebP in three
+ * widths: 480 px (about 28 KB), 800 px (about 67 KB) and 1200 px (about 130 KB).
+ * The browser picks the smallest that is sharp on the screen (`sizes` matches
+ * the banner's layout width: the screen minus 1.25rem, at most 48rem).
  */
 const BANNERS = [
-  { key: 'vaikuntapuram', src: vaikuntapuram },
-  { key: 'railwayStation', src: railwayStation },
-  { key: 'vinayakaStatue', src: vinayakaStatue },
+  { key: 'vaikuntapuram', src: vaikuntapuram, srcSet: `${vaikuntapuram480} 480w, ${vaikuntapuram800} 800w, ${vaikuntapuram} 1200w` },
+  { key: 'railwayStation', src: railwayStation, srcSet: `${railwayStation480} 480w, ${railwayStation800} 800w, ${railwayStation} 1200w` },
+  { key: 'vinayakaStatue', src: vinayakaStatue, srcSet: `${vinayakaStatue480} 480w, ${vinayakaStatue800} 800w, ${vinayakaStatue} 1200w` },
 ];
+const SIZES = '(min-width: 49.25rem) 48rem, calc(100vw - 1.25rem)';
 const COUNT = BANNERS.length;
 const AUTO_MS = 3000;
 const SLIDE_MS = 600;
@@ -43,6 +52,12 @@ export function TenaliBannerCarousel() {
   // The other banners download only after the first one has arrived, so on a
   // slow connection the first (the largest thing on screen) gets all the bandwidth.
   const [restReady, setRestReady] = useState(false);
+  // ...and only once the browser is idle (at most 1.2 s later), so they don't compete
+  // with the rest of Home's first render. The first automatic slide is at 3 s.
+  const loadRest = useCallback(() => {
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => setRestReady(true), { timeout: 1200 });
+    else setTimeout(() => setRestReady(true), 600);
+  }, []);
   const active = (pos - 1 + COUNT) % COUNT;
   const onCopy = pos === 0 || pos === COUNT + 1;
 
@@ -151,8 +166,10 @@ export function TenaliBannerCarousel() {
               >
                 <img
                   src={i === 1 || i === COUNT + 1 || restReady ? b.src : undefined}
-                  onLoad={i === 1 ? () => setRestReady(true) : undefined}
-                  onError={i === 1 ? () => setRestReady(true) : undefined}
+                  srcSet={i === 1 || i === COUNT + 1 || restReady ? b.srcSet : undefined}
+                  sizes={SIZES}
+                  onLoad={i === 1 ? loadRest : undefined}
+                  onError={i === 1 ? loadRest : undefined}
                   alt={copy ? '' : t(`home.tenaliBanners.${b.key}`)}
                   width={1200}
                   height={600}
@@ -179,7 +196,11 @@ export function TenaliBannerCarousel() {
           >
             <span
               aria-hidden="true"
-              className={cn('h-2 rounded-full transition-all duration-300', i === active ? 'w-5 bg-primary' : 'w-2 bg-primary/30')}
+              // Width change drawn with transform (compositor only, no layout on every slide).
+              className={cn(
+                'h-2 w-5 rounded-full transition-[transform,background-color] duration-300',
+                i === active ? 'bg-primary' : 'scale-x-[0.4] bg-primary/30',
+              )}
             />
           </button>
         ))}
