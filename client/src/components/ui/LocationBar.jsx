@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocationContext } from '../../app/providers/LocationProvider.jsx';
 import { TENALI_AREAS } from '../../config/areas.js';
 import { cn } from '../../lib/cn.js';
-import { SpinnerIcon } from './LoadingSpinner.jsx';
+import { AppleIcon } from './GreenAppleLoader.jsx';
 
 /**
  * "Near me" + manual area picker (FR-BUS-2, FR-UX-2). Location permission is
@@ -27,7 +27,7 @@ export function LocationBar({ className }) {
           )}
         >
           {status === 'locating' ? (
-            <SpinnerIcon size={16} tone={nearMeOn ? 'light' : 'green'} />
+            <AppleIcon size={18} onDark={nearMeOn} />
           ) : nearMeOn ? (
             <X className="h-4 w-4" aria-hidden="true" />
           ) : (

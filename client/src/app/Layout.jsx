@@ -5,7 +5,8 @@ import { BottomNav } from '../components/ui/BottomNav.jsx';
 import { SideNav } from '../components/ui/SideNav.jsx';
 import { useMediaQuery } from '../lib/useMediaQuery.js';
 import { MenuDrawer } from '../components/ui/MenuDrawer.jsx';
-import { PageSpinner } from '../components/ui/LoadingSpinner.jsx';
+import { PageLoader } from '../components/ui/GreenAppleLoader.jsx';
+import { pageLoads } from './lazyPage.js';
 import { OfflineBanner } from '../components/ui/OfflineBanner.jsx';
 import { RefreshIndicator } from '../components/ui/RefreshIndicator.jsx';
 import { ErrorBoundary } from './ErrorBoundary.jsx';
@@ -13,7 +14,7 @@ import { useEngagementTracking } from '../features/home/engagement/useFeatureEng
 
 /**
  * Shown while a page's code downloads (usually already prefetched). It appears
- * only after a short moment, so quick loads don't flash a spinner.
+ * only after a short moment, so quick loads don't flash a loader.
  */
 function PageFallback() {
   const [show, setShow] = useState(false);
@@ -21,7 +22,9 @@ function PageFallback() {
     const id = setTimeout(() => setShow(true), 180);
     return () => clearTimeout(id);
   }, []);
-  return show ? <PageSpinner /> : <div className="min-h-[40vh]" aria-busy="true" />;
+  // While this loader is on screen the top "Loading page..." pill stays hidden.
+  useEffect(() => pageLoads.fallbackShown(), []);
+  return show ? <PageLoader /> : <div className="min-h-[40vh]" aria-busy="true" />;
 }
 
 /** App frame: mobile-first column, drawer, always-visible bottom navigation. */

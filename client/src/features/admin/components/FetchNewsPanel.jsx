@@ -8,7 +8,7 @@ import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { formatRelative } from '../../../lib/format.js';
 import { IMPORT_STATUSES, importKeys, useLatestImportRun, useNewsImports, useStartFetch } from '../newsImportApi.js';
-import { SpinnerIcon } from '../../../components/ui/LoadingSpinner.jsx';
+import { AppleIcon } from '../../../components/ui/GreenAppleLoader.jsx';
 
 const COUNT_TONE = {
   needs_review: 'bg-amber-50 text-amber-900 ring-amber-200',
@@ -31,7 +31,7 @@ function RunSummary({ run }) {
     <div role="status" aria-live="polite" className="rounded-xl bg-surface-soft p-3 text-sm ring-1 ring-line">
       <p className="flex items-center gap-2 font-semibold text-heading">
         {running ? (
-          <SpinnerIcon size={16} />
+          <AppleIcon size={18} />
         ) : (
           <Icon className={`h-4 w-4 shrink-0 ${run.status === 'failed' ? 'text-red-700' : 'text-primary'}`} aria-hidden="true" />
         )}

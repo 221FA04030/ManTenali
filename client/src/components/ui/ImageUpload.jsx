@@ -5,7 +5,7 @@ import { uploadImage, checkFile, ALLOWED_TYPES, UPLOAD_LIMITS } from '../../feat
 import { errorMessageKey } from '../../lib/apiClient.js';
 import { cldUrl } from '../../lib/cloudinary.js';
 import { cn } from '../../lib/cn.js';
-import { SpinnerIcon } from './LoadingSpinner.jsx';
+import { AppleIcon } from './GreenAppleLoader.jsx';
 
 /**
  * Image picker that uploads directly to Cloudinary with a server signature.
@@ -65,7 +65,7 @@ export function ImageUpload({ purpose, value, onChange, label, shape = 'wide', d
           )}
           {busy && (
             <span className="absolute inset-0 flex items-center justify-center bg-white/70" role="status" aria-label={t('upload.uploading')}>
-              <SpinnerIcon size="md" />
+              <AppleIcon size="md" />
             </span>
           )}
         </div>

@@ -2,7 +2,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../AuthContext.jsx';
-import { PageSpinner } from '../../../components/ui/LoadingSpinner.jsx';
+import { PageLoader } from '../../../components/ui/GreenAppleLoader.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 
@@ -16,7 +16,7 @@ export function RequireAuth({ roles, children }) {
   const { t } = useTranslation();
 
   if (status === 'loading') {
-    return <PageSpinner label={t('loading.session')} />;
+    return <PageLoader message={t('loading.session')} />;
   }
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);

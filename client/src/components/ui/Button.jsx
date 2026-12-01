@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { SpinnerIcon } from './LoadingSpinner.jsx';
+import { AppleIcon } from './GreenAppleLoader.jsx';
 import { cn } from '../../lib/cn.js';
 
 const VARIANTS = {
@@ -9,7 +9,7 @@ const VARIANTS = {
   ghost: 'bg-transparent text-brand-800 hover:bg-brand-100',
   danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
 };
-/** Variants with a filled colour background: the spinner is drawn light on them. */
+/** Variants with a filled colour background: the apple gets a soft white disc behind it. */
 const ON_GREEN = new Set(['primary', 'danger']);
 
 const SIZES = {
@@ -20,7 +20,7 @@ const SIZES = {
 
 /**
  * The app's button. `loading` disables it (no double submits), sets aria-busy and
- * shows the green spinner over the label without changing the button's size;
+ * shows the turning green apple over the label without changing the button's size;
  * `loadingText` (for example "Publishing...") is shown next to the spinner.
  */
 export const Button = forwardRef(function Button(
@@ -47,7 +47,7 @@ export const Button = forwardRef(function Button(
       <span className={cn('inline-flex items-center justify-center gap-2', loading && 'invisible')}>{children}</span>
       {loading && (
         <span className="absolute inset-0 flex items-center justify-center gap-2 overflow-hidden px-3">
-          <SpinnerIcon size="sm" tone={ON_GREEN.has(variant) ? 'light' : 'green'} />
+          <AppleIcon size="sm" onDark={ON_GREEN.has(variant)} />
           {loadingText && <span className="truncate">{loadingText}</span>}
         </span>
       )}

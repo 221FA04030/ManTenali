@@ -159,16 +159,6 @@
   animation: toast-out 160ms ease-in forwards;
 }
 
-/* The green loading spinner (components/ui/LoadingSpinner.jsx): transform-only rotation. */
-@keyframes mt-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.mt-spinner {
-  animation: mt-spin 0.85s linear infinite;
-  transform-origin: 50% 50%;
-}
 .mt-fade-in {
   animation: mt-fade 200ms ease-out;
 }
@@ -177,15 +167,8 @@
     opacity: 0;
   }
 }
-.mt-spinner-glow {
-  filter: drop-shadow(0 0 3px rgba(52, 211, 153, 0.35));
-}
 
 @media (prefers-reduced-motion: reduce) {
-  /* A still arc, not a flicker (the rule below would shorten the spin to 0.01 ms). */
-  .mt-spinner {
-    animation: none !important;
-  }
   *,
   *::before,
   *::after {

@@ -3,39 +3,48 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '../../app/i18n.js';
-import { LoadingSpinner, PageSpinner, SpinnerIcon } from './LoadingSpinner.jsx';
+import { AppleIcon, FullScreenLoader, GreenAppleLoader, PageLoader } from './GreenAppleLoader.jsx';
 import { Button } from './Button.jsx';
 import { SmartImage } from './SmartImage.jsx';
 import { RefreshIndicator } from './RefreshIndicator.jsx';
 
 afterEach(() => vi.useRealTimers());
 
-describe('LoadingSpinner', () => {
-  it('is announced as a status with a label, and rotates with CSS only', () => {
-    render(<LoadingSpinner label="Loading offers" />);
+describe('GreenAppleLoader', () => {
+  it('is announced as a status with its message, and plays from a sprite sheet with CSS only', () => {
+    render(<GreenAppleLoader message="Loading offers" />);
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('Loading offers');
-    const svg = status.querySelector('svg');
-    expect(svg).toHaveClass('mt-spinner');
-    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    const apple = screen.getByTestId('green-apple');
+    expect(apple).toHaveAttribute('aria-hidden', 'true');
+    expect(apple.querySelector('img.ga-sheet')).not.toBeNull();
+    expect(apple.querySelector('canvas')).toBeNull(); // no WebGL at runtime
   });
 
-  it('has three sizes and a decorative form without its own announcement', () => {
-    const { container } = render(
+  it('has small, medium, large and full-screen sizes, a custom size, and a decorative form', () => {
+    render(
       <>
-        <SpinnerIcon size="sm" />
-        <SpinnerIcon size="md" />
-        <SpinnerIcon size="lg" />
-        <LoadingSpinner decorative />
+        <AppleIcon size="sm" />
+        <AppleIcon size="md" />
+        <AppleIcon size="lg" />
+        <AppleIcon size="full" />
+        <AppleIcon size={56} />
+        <GreenAppleLoader decorative />
       </>,
     );
-    expect([...container.querySelectorAll('svg')].map((s) => s.getAttribute('width'))).toEqual(['18', '32', '52', '32']);
+    const sizes = screen.getAllByTestId('green-apple').map((a) => a.style.getPropertyValue('--ga-size'));
+    expect(sizes).toEqual(['20px', '40px', '72px', '104px', '56px', '40px']);
+    expect(screen.getAllByTestId('green-apple')[0]).toHaveClass('ga-compact'); // no float in buttons
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('the page spinner marks its area busy', () => {
-    const { container } = render(<PageSpinner />);
+  it('page and full-screen loaders mark their area busy and can show a message', () => {
+    const { container, unmount } = render(<PageLoader message="Checking your sign-in..." />);
     expect(container.firstChild).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Checking your sign-in...')).toBeVisible();
+    unmount();
+    render(<FullScreenLoader />);
+    expect(screen.getByText('Mana Tenali')).toBeInTheDocument();
   });
 });
 
@@ -56,7 +65,7 @@ describe('Button loading', () => {
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByText('Create Post')).toHaveClass('invisible'); // keeps the button's size
     expect(screen.getByText('Creating...')).toBeInTheDocument();
-    expect(button.querySelector('svg.mt-spinner')).not.toBeNull();
+    expect(button.querySelector('[data-testid="green-apple"]')).not.toBeNull();
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1); // no second submit while loading
 

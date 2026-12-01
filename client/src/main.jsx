@@ -8,7 +8,7 @@ import { initErrorReporting } from './lib/errorReporting.js';
 import { createQueryClient } from './app/queryClient.js';
 import { homeFeedOptions, startupHomeParams } from './features/home/api.js';
 import { categoryListOptions } from './features/categories/api.js';
-import { prefetchPages } from './app/lazyPage.js';
+import { prefetchOnIntent } from './app/lazyPage.js';
 
 // Start the first screen's data now, in parallel with React starting up (the
 // Home page and the shortcuts ask for the same queries and reuse these).
@@ -32,6 +32,5 @@ const render = () =>
 // English is ready at once; a saved Telugu choice waits for its text (one small download).
 i18nReady.then(render, render);
 
-// After the first screen has loaded, fetch the code of the most used pages while idle.
-if (document.readyState === 'complete') prefetchPages();
-else window.addEventListener('load', prefetchPages, { once: true });
+// A page's code starts downloading as soon as someone touches, hovers or focuses a link to it.
+prefetchOnIntent();
