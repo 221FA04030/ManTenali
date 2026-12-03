@@ -6,6 +6,7 @@ import * as eventsService from '../events/events.service.js';
 import * as newsService from '../news/news.service.js';
 import * as usersService from '../users/users.service.js';
 import * as communityService from '../community/community.service.js';
+import * as marketplaceService from '../marketplace/marketplace.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { getEnv } from '../../config/env.js';
@@ -28,6 +29,7 @@ const INFO = {
   news: (ids) => newsService.moderationInfo(ids),
   post: (ids) => communityService.moderationInfo(ids),
   comment: (ids) => communityService.commentModerationInfo(ids),
+  listing: (ids) => marketplaceService.moderationInfo(ids),
 };
 
 /**
@@ -42,6 +44,7 @@ const HIDE = {
   news: (admin, id, note) => newsService.adminArchive(admin, id, note),
   post: (admin, id, note) => communityService.adminArchive(admin, id, note),
   comment: (admin, id, note) => communityService.adminArchiveComment(admin, id, note),
+  listing: (admin, id, note) => marketplaceService.adminArchive(admin, id, note),
 };
 
 /* ----------------------------- users ----------------------------- */

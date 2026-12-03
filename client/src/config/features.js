@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, Store, Ticket, Users, UtensilsCrossed, Briefcase } from 'lucide-react';
+import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, ShoppingBag, Store, Ticket, Users, UtensilsCrossed, Briefcase } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -21,6 +21,8 @@ export const HOME_FEATURES = [
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
   { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
   { key: 'news', labelKey: 'tiles.news', icon: Newspaper, to: '/news', listing: { path: '/news' }, detail: /^\/news\/[^/]+$/ },
+  // Buy, sell and rent locally: the one Marketplace entry (its categories live inside it).
+  { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
   { key: 'community', labelKey: 'tiles.community', icon: Users, to: '/community', listing: { path: '/community' }, detail: /^\/community\/(?!new$)[^/]+$/ },
   // Not on the default eight; reachable from More, and they move up when used.
   { key: 'shopping', labelKey: 'tiles.localBusinesses', icon: Briefcase, categorySlug: 'shopping', businessDetail: true },

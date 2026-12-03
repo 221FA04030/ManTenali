@@ -18,7 +18,7 @@ describe('Home screen and app shell', () => {
     // Exactly eight shortcuts in the default order (first visit), then More features.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Businesses', 'Food & Dining', 'Health & Medical', 'Events', 'Education', 'Offers', 'News & Updates', 'Community']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Businesses', 'Food & Dining', 'Health & Medical', 'Events', 'Education', 'Offers', 'News & Updates', 'Marketplace']);
     expect(within(grid).getByRole('link', { name: 'News & Updates' })).toHaveAttribute('href', '/news');
     expect(within(grid).getByRole('link', { name: 'Food & Dining' })).toHaveAttribute('href', '/food');
     // Category shortcuts open the full list until categories load (none are mocked here).

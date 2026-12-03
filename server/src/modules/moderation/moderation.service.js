@@ -5,6 +5,7 @@ import * as eventsService from '../events/events.service.js';
 import * as newsService from '../news/news.service.js';
 import * as communityService from '../community/community.service.js';
 import * as reviewsService from '../reviews/reviews.service.js';
+import * as marketplaceService from '../marketplace/marketplace.service.js';
 import * as favoritesService from '../favorites/favorites.service.js';
 import * as reportsService from '../reports/reports.service.js';
 import * as usersService from '../users/users.service.js';
@@ -41,9 +42,10 @@ const TYPES = {
     purge: simplePurge('comment', communityService.adminPurgeComment),
   },
   review: { info: reviewsService.moderationInfo, rows: reviewsService.moderationRows, archive: reviewsService.adminArchive, restore: reviewsService.adminRestore, purge: simplePurge('review', reviewsService.adminPurge) },
+  listing: { info: marketplaceService.moderationInfo, rows: marketplaceService.moderationRows, archive: marketplaceService.adminArchive, restore: marketplaceService.adminRestore, purge: simplePurge('listing', marketplaceService.adminPurge) },
 };
 /** Content people can save (favorites). */
-const SAVEABLE = new Set(['business', 'offer', 'event', 'post']);
+const SAVEABLE = new Set(['business', 'offer', 'event', 'post', 'listing']);
 
 async function forgetEverywhere(admin, type, ids) {
   const [saves, reports] = await Promise.all([

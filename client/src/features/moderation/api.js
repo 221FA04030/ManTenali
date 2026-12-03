@@ -6,7 +6,7 @@ import { api } from '../../lib/apiClient.js';
  * delete permanently. The server checks the admin role on every call; these
  * helpers only exist so the admin screens can call it.
  */
-export const MODERATION_TYPES = ['business', 'offer', 'event', 'news', 'post', 'comment', 'review'];
+export const MODERATION_TYPES = ['business', 'offer', 'event', 'news', 'post', 'comment', 'review', 'listing'];
 export const MODERATION_STATUSES = ['all', 'published', 'archived'];
 
 export const moderationKeys = {
@@ -59,6 +59,7 @@ export function moderationLink(row) {
   if (row.type === 'event') return `/events/${row.slug}`;
   if (row.type === 'news') return `/news/${row.slug}`;
   if (row.type === 'post') return `/community/${row.id}`;
+  if (row.type === 'listing') return `/marketplace/listing/${row.id}`;
   if (row.type === 'comment') return row.postId ? `/community/${row.postId}#comments` : null;
   if (row.type === 'review') return row.business?.slug ? `/businesses/${row.business.slug}` : null;
   return null;

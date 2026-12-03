@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarPlus, CheckCircle2, Lightbulb, PenLine, Store } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, Lightbulb, PenLine, Store, ShoppingBag } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { ListRow } from '../../../components/ui/ListRow.jsx';
@@ -41,6 +41,9 @@ export default function SuggestPage() {
         <ul className="flex flex-col gap-3">
           <li>
             <ListRow icon={PenLine} title={t('suggest.post')} subtitle={t('suggest.postHint')} to="/community/new" />
+          </li>
+          <li>
+            <ListRow icon={ShoppingBag} title={t('suggest.ad')} subtitle={t('suggest.adHint')} to="/marketplace/create" />
           </li>
           <li>
             <ListRow icon={Store} title={t('suggest.ownBusiness')} subtitle={t('suggest.ownBusinessHint')} to="/manage/new" />

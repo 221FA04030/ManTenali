@@ -32,6 +32,7 @@ import {
 } from '../moderation/moderation.validation.js';
 import * as controller from './admin.controller.js';
 import { buildNewsImportAdminRoutes } from '../newsImport/newsImport.routes.js';
+import { buildMarketplaceAdminRoutes } from '../marketplace/marketplace.routes.js';
 
 /** Everything under /admin requires an authenticated admin. */
 export function buildAdminRoutes() {
@@ -40,6 +41,8 @@ export function buildAdminRoutes() {
 
   // Fetch News from Instagram (S News Tenali) and review the imported drafts.
   router.use('/news-imports', buildNewsImportAdminRoutes());
+  // Marketplace review queue: approve, reject, feature (suspend/restore/delete via /moderation).
+  router.use('/marketplace', buildMarketplaceAdminRoutes());
 
   router.get('/users', validate({ query: adminListUsersQuery }), asyncHandler(controller.listUsers));
   router.patch(

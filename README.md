@@ -301,6 +301,33 @@ logs `image uploads disabled` with the missing names at startup. The secret neve
 
 The first server test run downloads a MongoDB binary for `mongodb-memory-server` (cached afterwards).
 
+## Marketplace (buy, sell and rent locally)
+
+Nine categories (Electronics, Properties, Animals & Livestock, Vehicles, Furniture, Agriculture, Fashion, Services, Others)
+with their subcategories, allowed types (sale / rent / service), details and safety rules are defined in
+`server/src/modules/marketplace/marketplace.categories.js`. Every new or edited ad is reviewed by an admin;
+only approved, unexpired ads are public (60 days, renewable). See `DECISIONS.md` (MK.1-MK.9).
+
+| Method | Path | Access | Purpose |
+|--------|------|--------|---------|
+| GET | `/api/v1/marketplace/categories` | Public | Categories, subcategories, fields, units, declarations |
+| GET | `/api/v1/marketplace/home?area=` | Public | Featured, recently posted and nearby ads |
+| GET | `/api/v1/marketplace/listings` | Public | Search and filters: `q`, `category`, `subcategory`, `listingType`, `condition`, `area`, `minPrice`, `maxPrice`, `featured`, `bedrooms`, `furnishing`, `brand`, `fuel`, `minYear`, `breed`, `sort=newest\|price_asc\|price_desc`, paginated |
+| GET | `/api/v1/marketplace/suggest?q=` | Public | Ad titles and matching subcategories |
+| GET | `/api/v1/marketplace/listings/:id` | Public (seller/admin see their own in any state) | Ad detail (never the phone number) |
+| POST | `/api/v1/marketplace/listings/:id/contact` | Signed in (40/h) | The seller's phone and WhatsApp |
+| POST | `/api/v1/marketplace/listings` | Signed in | Post an ad (`submit: true` for review, else a draft) |
+| PATCH | `/api/v1/marketplace/listings/:id` | Seller | Edit (a live ad goes back to review) |
+| PATCH | `/api/v1/marketplace/listings/:id/status` | Seller | `sold`, `rented`, `renew`, `submit` |
+| DELETE | `/api/v1/marketplace/listings/:id` | Seller | Delete |
+| GET | `/api/v1/marketplace/mine` | Signed in | My ads with status and numbers |
+| POST / DELETE | `/api/v1/favorites` (`targetType: listing`) | Signed in | Save / unsave an ad |
+| POST | `/api/v1/reports` (`targetType: listing`) | Signed in | Report an ad |
+| GET | `/api/v1/admin/marketplace?status=` and `/counts` | Admin | Review queue and lists |
+| POST | `/api/v1/admin/marketplace/:id/approve` \| `reject` | Admin | Approve, or reject with a reason |
+| PATCH | `/api/v1/admin/marketplace/:id/feature` | Admin | Feature / stop featuring a live ad |
+| POST / DELETE | `/api/v1/admin/moderation/listing/:id/...` | Admin | Suspend (archive), restore, delete permanently |
+
 ## Fetch News (S News Tenali on Instagram)
 
 Admins can import public posts and Reels from [@snewstenali](https://www.instagram.com/snewstenali/) as **news drafts**. Nothing is published automatically.

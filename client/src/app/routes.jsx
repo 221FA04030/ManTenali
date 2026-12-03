@@ -53,6 +53,12 @@ const AdminReportsPage = lazyPage(() => import('../features/admin/pages/AdminRep
 const AdminUsersPage = lazyPage(() => import('../features/admin/pages/AdminUsersPage.jsx'));
 const AdminMetricsPage = lazyPage(() => import('../features/admin/pages/AdminMetricsPage.jsx'));
 const AdminModerationPage = lazyPage(() => import('../features/admin/pages/AdminModerationPage.jsx'));
+const MarketplaceHomePage = lazyPage(() => import('../features/marketplace/pages/MarketplaceHomePage.jsx'), { path: /^\/marketplace\/?$/ });
+const MarketplaceCategoryPage = lazyPage(() => import('../features/marketplace/pages/MarketplaceCategoryPage.jsx'), { path: /^\/marketplace\/(browse|category\/[^/]+)$/ });
+const MarketplaceListingDetailsPage = lazyPage(() => import('../features/marketplace/pages/MarketplaceListingDetailsPage.jsx'), { path: /^\/marketplace\/listing\/[^/]+$/ });
+const CreateListingPage = lazyPage(() => import('../features/marketplace/pages/CreateListingPage.jsx'), { path: /^\/marketplace\/create$/ });
+const MyListingsPage = lazyPage(() => import('../features/marketplace/pages/MyListingsPage.jsx'), { path: /^\/marketplace\/(my-listings|favourites)$/ });
+const AdminMarketplacePage = lazyPage(() => import('../features/marketplace/pages/AdminMarketplacePage.jsx'));
 
 const signedIn = (el) => <RequireAuth>{el}</RequireAuth>;
 const ownerOrAdmin = (el) => <RequireAuth roles={['owner', 'admin']}>{el}</RequireAuth>;
@@ -83,6 +89,15 @@ export const routes = [
       { path: 'community/:id/edit', element: signedIn(<PostEditorPage />) },
       { path: 'community/:id', element: <PostDetailPage /> },
       { path: 'search', element: <SearchPage /> },
+      // Marketplace (OLX-style local classifieds): one entry point, every category inside it.
+      { path: 'marketplace', element: <MarketplaceHomePage /> },
+      { path: 'marketplace/browse', element: <MarketplaceCategoryPage /> },
+      { path: 'marketplace/category/:category', element: <MarketplaceCategoryPage /> },
+      { path: 'marketplace/listing/:id', element: <MarketplaceListingDetailsPage /> },
+      { path: 'marketplace/listing/:id/edit', element: signedIn(<CreateListingPage />) },
+      { path: 'marketplace/create', element: signedIn(<CreateListingPage />) },
+      { path: 'marketplace/my-listings', element: signedIn(<MyListingsPage />) },
+      { path: 'marketplace/favourites', element: signedIn(<MyListingsPage initialTab="favourites" />) },
       { path: 'saved', element: signedIn(<SavedPage />) },
       { path: 'suggest', element: <SuggestPage /> },
       {
@@ -122,6 +137,7 @@ export const routes = [
       { path: 'admin/moderation', element: adminOnly(<AdminModerationPage />) },
       { path: 'admin/users', element: adminOnly(<AdminUsersPage />) },
       { path: 'admin/metrics', element: adminOnly(<AdminMetricsPage />) },
+      { path: 'admin/marketplace', element: adminOnly(<AdminMarketplacePage />) },
       { path: 'admin/news/new', element: adminOnly(<AdminNewsFormPage />) },
       { path: 'admin/news/imports', element: adminOnly(<AdminNewsImportsPage />) },
       { path: 'admin/news/:id/edit', element: adminOnly(<AdminNewsFormPage />) },

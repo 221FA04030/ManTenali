@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { BarChart3, CalendarCheck, CalendarDays, ClipboardCheck, Flag, FolderTree, Newspaper, ShieldCheck, Store, Users } from 'lucide-react';
+import { BarChart3, CalendarCheck, CalendarDays, ClipboardCheck, Flag, FolderTree, Newspaper, ShieldCheck, Store, Users, ShoppingBag } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { ListRow } from '../../../components/ui/ListRow.jsx';
 
@@ -18,6 +18,9 @@ export default function AdminHomePage() {
         </li>
         <li>
           <ListRow icon={ClipboardCheck} title={t('review.title')} subtitle={t('review.hint')} to="/admin/submissions" />
+        </li>
+        <li>
+          <ListRow icon={ShoppingBag} title={t('market.admin.title')} subtitle={t('market.admin.hint')} to="/admin/marketplace" />
         </li>
         <li>
           <ListRow icon={Store} title={t('admin.businesses')} subtitle={t('admin.businessesHint')} to="/admin/businesses" />

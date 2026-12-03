@@ -96,7 +96,7 @@ export async function cachedRead(key, loader) {
 }
 
 /** Paths whose writes never change public content (sign-in, analytics beacons, upload signatures, user reports). */
-const NO_INVALIDATE = [/^\/auth\//, /^\/analytics\//, /^\/media\//, /^\/reports\/?$/];
+const NO_INVALIDATE = [/^\/auth\//, /^\/analytics\//, /^\/media\//, /^\/reports\/?$/, /^\/marketplace\/listings\/[a-f\d]{24}\/contact$/i];
 
 /**
  * After every successful non-GET request (except the paths above), drop the

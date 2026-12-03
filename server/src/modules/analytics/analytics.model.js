@@ -5,7 +5,7 @@ export const ACTIVITY_TARGETS = Object.freeze({
   view: ['business', 'event', 'news'],
   offer_view: ['offer'],
   contact_click: ['business'],
-  share: ['business', 'offer', 'event', 'news', 'post'],
+  share: ['business', 'offer', 'event', 'news', 'post', 'listing'],
   search: [],
 });
 export const ACTIVITY_TYPES = Object.freeze(Object.keys(ACTIVITY_TARGETS));

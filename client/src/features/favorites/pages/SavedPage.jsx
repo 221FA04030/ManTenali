@@ -12,11 +12,23 @@ import { OfferCard } from '../../offers/components/OfferCard.jsx';
 import { EventCard } from '../../events/components/EventCard.jsx';
 import { PostCard } from '../../community/components/PostCard.jsx';
 import { useFavorites, useRemoveFavorite } from '../api.js';
+import { ListingCard } from '../../marketplace/components/ListingCard.jsx';
+import { useMarketCategories } from '../../marketplace/api.js';
 
-const TYPES = ['business', 'offer', 'event', 'post'];
+const TYPES = ['business', 'offer', 'event', 'post', 'listing'];
+
+function SavedListing({ listing }) {
+  const categories = useMarketCategories();
+  return (
+    <div className="max-w-[15rem]">
+      <ListingCard listing={listing} categories={categories.data} showFavourite={false} />
+    </div>
+  );
+}
 
 function SavedCard({ favorite }) {
   const f = favorite;
+  if (f.targetType === 'listing') return <SavedListing listing={f.item} />;
   if (f.targetType === 'business') return <BusinessListItem business={f.item} />;
   if (f.targetType === 'offer') return <OfferCard offer={f.item} />;
   if (f.targetType === 'post') return <PostCard post={f.item} />;

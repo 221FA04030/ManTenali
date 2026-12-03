@@ -3,6 +3,7 @@ import * as businessesService from '../businesses/businesses.service.js';
 import * as offersService from '../offers/offers.service.js';
 import * as eventsService from '../events/events.service.js';
 import * as communityService from '../community/community.service.js';
+import * as marketplaceService from '../marketplace/marketplace.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getEnv } from '../../config/env.js';
 
@@ -12,6 +13,7 @@ const PUBLIC_LOOKUP = {
   offer: (ids, now) => offersService.getPublicByIds(ids, now),
   event: (ids) => eventsService.getPublicByIds(ids),
   post: (ids) => communityService.getPublicByIds(ids),
+  listing: (ids, now) => marketplaceService.getPublicByIds(ids, now),
 };
 
 function toDTO(f, item) {
@@ -48,6 +50,7 @@ export async function add(user, { targetType, targetId }, now = new Date()) {
   }
   try {
     const f = await Favorite.create({ userId: user.id, targetType, targetId });
+    if (targetType === 'listing') await marketplaceService.adjustFavourites(targetId, 1);
     return toDTO(f.toObject(), item);
   } catch (err) {
     if (err?.code === 11000) throw AppError.conflict('Already saved.');
@@ -59,6 +62,7 @@ export async function add(user, { targetType, targetId }, now = new Date()) {
 export async function remove(user, id) {
   const f = await Favorite.findOneAndDelete({ _id: id, userId: user.id }).lean();
   if (!f) throw AppError.notFound('Saved item not found.');
+  if (f.targetType === 'listing') await marketplaceService.adjustFavourites(f.targetId, -1);
   return { id: String(f._id), deleted: true };
 }
 

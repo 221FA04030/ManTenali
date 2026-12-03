@@ -1,0 +1,90 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '../../lib/apiClient.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+
+export const marketKeys = {
+  all: ['market'],
+  categories: ['market', 'categories'],
+  home: (area) => ['market', 'home', area ?? ''],
+  list: (params) => ['market', 'list', params],
+  suggest: (q) => ['market', 'suggest', q],
+  detail: (id) => ['market', 'detail', id],
+  mine: ['market', 'mine'],
+  admin: (params) => ['market', 'admin', params],
+  adminCounts: ['market', 'admin', 'counts'],
+};
+
+export const marketApi = {
+  categories: () => api.get('/marketplace/categories').then((r) => r.data),
+  home: (area) => api.get('/marketplace/home', { query: { area } }).then((r) => r.data),
+  list: (query, opts) => api.get('/marketplace/listings', { query, ...opts }),
+  suggest: (q) => api.get('/marketplace/suggest', { query: { q } }).then((r) => r.data),
+  detail: (id) => api.get(`/marketplace/listings/${id}`).then((r) => r.data),
+  contact: (id) => api.post(`/marketplace/listings/${id}/contact`, {}).then((r) => r.data),
+  mine: () => api.get('/marketplace/mine').then((r) => r.data),
+  create: (body) => api.post('/marketplace/listings', body).then((r) => r.data),
+  update: (id, body) => api.patch(`/marketplace/listings/${id}`, body).then((r) => r.data),
+  setStatus: (id, status) => api.patch(`/marketplace/listings/${id}/status`, { status }).then((r) => r.data),
+  remove: (id) => api.delete(`/marketplace/listings/${id}`).then((r) => r.data),
+  adminList: (query) => api.get('/admin/marketplace', { query }),
+  adminCounts: () => api.get('/admin/marketplace/counts').then((r) => r.data),
+  approve: (id) => api.post(`/admin/marketplace/${id}/approve`, {}).then((r) => r.data),
+  reject: (id, reason) => api.post(`/admin/marketplace/${id}/reject`, { reason }).then((r) => r.data),
+  feature: (id, featured) => api.patch(`/admin/marketplace/${id}/feature`, { featured }).then((r) => r.data),
+};
+
+/** Category tree, fields and rules (marketplace.categories.js on the server). Rarely changes. */
+export function useMarketCategories() {
+  return useQuery({ queryKey: marketKeys.categories, queryFn: marketApi.categories, staleTime: 60 * 60_000 });
+}
+
+export function useMarketHome(area) {
+  return useQuery({ queryKey: marketKeys.home(area), queryFn: () => marketApi.home(area || undefined), placeholderData: (prev) => prev });
+}
+
+/** Browse / search with "load more" (server-side filters and pagination). */
+export function useMarketListings(params) {
+  return useInfiniteQuery({
+    queryKey: marketKeys.list(params),
+    queryFn: ({ pageParam, signal }) => marketApi.list({ ...params, page: pageParam, limit: 20 }, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.meta && last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined),
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useMarketSuggest(q) {
+  return useQuery({ queryKey: marketKeys.suggest(q), queryFn: () => marketApi.suggest(q), enabled: q.trim().length >= 2, staleTime: 60_000 });
+}
+
+export function useListing(id) {
+  return useQuery({ queryKey: marketKeys.detail(id), queryFn: () => marketApi.detail(id), enabled: Boolean(id) });
+}
+
+export function useMyListings() {
+  const { user } = useAuth();
+  return useQuery({ queryKey: marketKeys.mine, queryFn: marketApi.mine, enabled: Boolean(user) });
+}
+
+/** Any write refreshes the seller's list, the listing and the public lists. */
+function useMarketMutation(mutationFn) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn, onSuccess: () => qc.invalidateQueries({ queryKey: marketKeys.all }) });
+}
+
+export const useCreateListing = () => useMarketMutation(marketApi.create);
+export const useUpdateListing = () => useMarketMutation(({ id, body }) => marketApi.update(id, body));
+export const useListingStatus = () => useMarketMutation(({ id, status }) => marketApi.setStatus(id, status));
+export const useRemoveListing = () => useMarketMutation(marketApi.remove);
+export const useRevealContact = () => useMutation({ mutationFn: marketApi.contact });
+
+/* ---------- admin ---------- */
+export function useAdminListings(params) {
+  return useQuery({ queryKey: marketKeys.admin(params), queryFn: () => marketApi.adminList(params), placeholderData: (prev) => prev });
+}
+export function useAdminCounts() {
+  return useQuery({ queryKey: marketKeys.adminCounts, queryFn: marketApi.adminCounts });
+}
+export const useApproveListing = () => useMarketMutation(marketApi.approve);
+export const useRejectListing = () => useMarketMutation(({ id, reason }) => marketApi.reject(id, reason));
+export const useFeatureListing = () => useMarketMutation(({ id, featured }) => marketApi.feature(id, featured));
