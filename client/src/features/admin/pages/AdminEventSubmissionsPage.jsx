@@ -27,7 +27,7 @@ export default function AdminEventSubmissionsPage() {
     <>
       <PageHeader title={t('eventReview.title')} />
       <div className="flex flex-col gap-3 p-4">
-        <div role="tablist" aria-label={t('eventReview.title')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="tablist" aria-label={t('eventReview.title')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           {TABS.map((s) => (
             <button
               key={s}

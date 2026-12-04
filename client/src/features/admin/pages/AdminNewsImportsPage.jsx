@@ -173,7 +173,7 @@ export default function AdminNewsImportsPage() {
     <>
       <PageHeader title={t('newsImport.review.title')} subtitle={t('newsImport.review.subtitle')} />
       <div className="flex flex-col gap-3 p-4">
-        <div role="tablist" aria-label={t('newsImport.countsLabel')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="tablist" aria-label={t('newsImport.countsLabel')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           {IMPORT_STATUSES.map((s) => (
             <button
               key={s}

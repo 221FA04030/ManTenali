@@ -74,7 +74,22 @@ export default function MarketplaceCategoryPage() {
       <MarketplaceHeader title={title} area={effectiveArea}>
         <MarketplaceSearch key={filters.q ?? ''} defaultValue={filters.q ?? ''} onSearch={(q) => update({ q })} />
       </MarketplaceHeader>
-      <div className="page-wide flex flex-col gap-4 p-4 pb-28">
+      <div className="page-wide flex flex-col gap-3 p-4 pb-28">
+        {/* All ads: the same type pills as the Marketplace home, here as real filters (selected one highlighted). */}
+        {!cat && (
+          <ChipRow label={t('market.filters.type')}>
+            {[
+              [undefined, 'all'],
+              ['sale', 'sale'],
+              ['rent', 'rent'],
+              ['service', 'service'],
+            ].map(([value, key]) => (
+              <button key={key} type="button" aria-pressed={filters.listingType === value} className={chip(filters.listingType === value)} onClick={() => update({ listingType: value })}>
+                {t(`market.types.${key}`)}
+              </button>
+            ))}
+          </ChipRow>
+        )}
         <div className="flex items-center gap-2">
           <MarketplaceFilters value={{ ...filters, area: effectiveArea }} onApply={(f) => update(f, true)} category={category} categories={categories.data} />
           {cat && (

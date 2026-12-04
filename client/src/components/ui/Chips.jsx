@@ -4,16 +4,20 @@ import { cn } from '../../lib/cn.js';
 
 /**
  * The one chip style for inside pages (category tabs, filters, types): 36px
- * tall, filled green when selected, white with a light ring otherwise; hover,
- * pressed and keyboard-focus states included.
+ * tall pill, filled green when selected, white with a light grey border
+ * otherwise; hover, pressed and keyboard-focus states included.
+ *
+ * The outline is a real border (inside the box), not a ring or shadow: chips
+ * sit in sideways-scrolling rows, and a scrolling box clips anything drawn
+ * outside its children, which cut the top and bottom of ring outlines.
  */
 export const chip = (active) =>
   cn(
-    'inline-flex min-h-[36px] shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition duration-150 active:scale-[0.97]',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+    'inline-flex h-9 shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold leading-none transition-colors duration-150 active:scale-[0.97]',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40',
     active
-      ? 'bg-primary text-white shadow-sm ring-1 ring-primary hover:bg-primary-dark'
-      : 'bg-white text-label ring-1 ring-gray-200 hover:bg-primary-light/60 hover:ring-primary/40',
+      ? 'border-primary bg-primary text-white hover:border-primary-dark hover:bg-primary-dark'
+      : 'border-line bg-white text-heading hover:border-primary/40 hover:bg-primary-light/60',
   );
 
 /**
@@ -28,7 +32,7 @@ export function ChipRow({ label, children, className }) {
     active?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   });
   return (
-    <div ref={ref} role="group" aria-label={label} className={cn('no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5', className)}>
+    <div ref={ref} role="group" aria-label={label} className={cn('no-scrollbar -mx-4 flex items-center gap-1.5 overflow-x-auto px-4 py-1', className)}>
       {children}
     </div>
   );

@@ -115,6 +115,34 @@ describe('Marketplace', () => {
     await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query).toMatchObject({ area: 'Bose Road' }));
   });
 
+  it('home type pills link to the right lists', async () => {
+    mockApi(base({ 'GET /marketplace/home': () => ok({ featured: [], recent: [phone()], nearby: [], area: null }) }));
+    renderApp('/marketplace');
+    const row = await screen.findByRole('group', { name: 'Ad type' });
+    expect(within(row).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['All', '/marketplace/browse'],
+      ['For Sale', '/marketplace/browse?listingType=sale'],
+      ['For Rent', '/marketplace/browse?listingType=rent'],
+      ['Services', '/marketplace/category/services'],
+    ]);
+  });
+
+  it('on All ads the type pills filter by type and show which one is selected', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
+    renderApp('/marketplace/browse?listingType=sale');
+    const types = await screen.findByRole('group', { name: 'Ad type' });
+    expect(within(types).getByRole('button', { name: 'For Sale' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(types).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+    const last = () => calls.filter((c) => c.path === '/marketplace/listings').at(-1).query;
+    await waitFor(() => expect(last()).toMatchObject({ listingType: 'sale' }));
+    const user = userEvent.setup();
+    await user.click(within(types).getByRole('button', { name: 'For Rent' }));
+    await waitFor(() => expect(last()).toMatchObject({ listingType: 'rent' }));
+    expect(within(types).getByRole('button', { name: 'For Rent' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(types).getByRole('button', { name: 'All' }));
+    await waitFor(() => expect(last().listingType).toBeUndefined());
+  });
+
   it('with no place chosen, ads from all of Tenali are listed', async () => {
     const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
     renderApp('/marketplace/browse');

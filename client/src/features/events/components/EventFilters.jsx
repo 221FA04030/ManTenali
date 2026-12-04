@@ -9,7 +9,7 @@ export function EventFilters({ value, onChange }) {
   return (
     <div className="flex flex-col gap-3">
       {categories.length > 0 && (
-        <div role="group" aria-label={t('business.category')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label={t('business.category')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           <button type="button" className={chip(!value.categoryId)} aria-pressed={!value.categoryId} onClick={() => onChange({ categoryId: undefined })}>
             {t('business.allCategories')}
           </button>

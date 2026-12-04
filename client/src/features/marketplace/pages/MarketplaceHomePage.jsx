@@ -5,7 +5,7 @@ import { useLocationContext } from '../../../app/providers/LocationProvider.jsx'
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { CardGridSkeleton } from '../../../components/ui/Skeleton.jsx';
-import { chip } from '../../../components/ui/Chips.jsx';
+import { ChipRow, chip } from '../../../components/ui/Chips.jsx';
 import { MarketplaceHeader } from '../components/MarketplaceHeader.jsx';
 import { MarketplaceSearch } from '../components/MarketplaceSearch.jsx';
 import { MarketplaceCategories } from '../components/MarketplaceCategories.jsx';
@@ -58,8 +58,8 @@ export default function MarketplaceHomePage() {
       <MarketplaceHeader title={t('market.title')} area={area} subtitle={t('feature.marketplace.subtitle')}>
         <MarketplaceSearch />
       </MarketplaceHeader>
-      <div className="page-wide flex flex-col gap-6 p-4 pb-28">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="group" aria-label={t('market.filters.type')}>
+      <div className="page-wide flex flex-col gap-2 p-4 pb-28">
+        <ChipRow label={t('market.filters.type')}>
           <Link to="/marketplace/browse" className={chip(true)}>
             {t('market.types.all')}
           </Link>
@@ -72,9 +72,9 @@ export default function MarketplaceHomePage() {
           <Link to="/marketplace/category/services" className={chip(false)}>
             {t('market.types.service')}
           </Link>
-        </div>
+        </ChipRow>
 
-        <Section id="mk-cats" title={t('market.categoriesTitle')}>
+        <Section id="mk-cats" title={t('market.categoriesTitle')} band={false} className="pt-2">
           {categories.isError ? (
             <ErrorState error={categories.error} onRetry={() => categories.refetch()} />
           ) : (

@@ -121,7 +121,7 @@ export default function SearchPage() {
           <EmptyState icon={Search} title={t('search.tooShortTitle')} body={t('search.tooShortBody', { min: MIN_QUERY })} />
         ) : (
           <>
-            <div role="group" aria-label={t('search.typeLabel')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+            <div role="group" aria-label={t('search.typeLabel')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
               {SEARCH_TABS.map(({ key, icon: Icon }) => (
                 <button key={key} type="button" className={`${chip(type === key)} gap-1.5`} aria-pressed={type === key} onClick={() => update({ type: key })}>
                   {key !== 'all' && <Icon className="h-4 w-4" aria-hidden="true" />}

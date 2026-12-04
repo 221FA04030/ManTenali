@@ -47,7 +47,7 @@ export default function AdminReportsPage() {
     <>
       <PageHeader title={t('adminReports.title')} />
       <div className="flex flex-col gap-3 p-4">
-        <div role="group" aria-label={t('form.status')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label={t('form.status')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           {REPORT_STATUSES.map((s) => (
             <button key={s} type="button" className={chip(status === s)} aria-pressed={status === s} onClick={() => { setStatus(s); setPage(1); }}>
               {t(`adminReports.status.${s}`)}

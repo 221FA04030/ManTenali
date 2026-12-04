@@ -11,7 +11,7 @@ export function OffersFilters({ value, onChange }) {
   return (
     <div className="flex flex-col gap-3">
       {tree.length > 0 && (
-        <div role="group" aria-label={t('business.category')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label={t('business.category')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           <button
             type="button"
             className={chip(!value.categoryId)}
@@ -34,7 +34,7 @@ export function OffersFilters({ value, onChange }) {
         </div>
       )}
       {selectedMain?.children.length > 0 && (
-        <div role="group" aria-label={t('form.subcategory')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label={t('form.subcategory')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           <button type="button" className={chip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
             {t('business.allIn', { name: categoryName(selectedMain, i18n.language) })}
           </button>

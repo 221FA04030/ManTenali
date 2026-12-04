@@ -179,7 +179,7 @@ export default function AdminModerationPage() {
             </button>
           ))}
         </ChipRow>
-        <div role="group" aria-label={t('moderation.viewLabel')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <div role="group" aria-label={t('moderation.viewLabel')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           {MODERATION_STATUSES.map((s) => (
             <button
               key={s}
