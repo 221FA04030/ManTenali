@@ -20,3 +20,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# QA audit output (screenshots, results JSON)
+e2e/results/

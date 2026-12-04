@@ -1245,7 +1245,9 @@
     "likeName_other": "లైక్, {{count}} లైక్‌లు",
     "commentsName_one": "{{count}} వ్యాఖ్య",
     "commentsName_other": "{{count}} వ్యాఖ్యలు",
-    "commentAdded": "వ్యాఖ్య జోడించబడింది."
+    "commentAdded": "వ్యాఖ్య జోడించబడింది.",
+    "emptyAreaBody": "{{area}} నుండి ఇంకా పోస్టులు లేవు. మొదటి పోస్ట్ మీరే చేయండి, లేదా తెనాలి అంతటి పోస్టులు చూడండి.",
+    "showAllTenali": "తెనాలి అంతా చూపించు"
   },
   "map": {
     "label": "మ్యాప్: {{name}}",

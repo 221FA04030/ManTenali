@@ -1245,7 +1245,9 @@
     "likeName_other": "Like, {{count}} likes",
     "commentsName_one": "{{count}} comment",
     "commentsName_other": "{{count}} comments",
-    "commentAdded": "Comment added."
+    "commentAdded": "Comment added.",
+    "emptyAreaBody": "No posts from {{area}} yet. Be the first, or see posts from all of Tenali.",
+    "showAllTenali": "Show all of Tenali"
   },
   "map": {
     "label": "Map: {{name}}",

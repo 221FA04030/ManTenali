@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { storage, STORAGE_KEYS } from '../../lib/storage.js';
 import { renderApp } from '../../test/render.jsx';
 import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
 
@@ -39,6 +40,18 @@ describe('community feed', () => {
     await user.click(screen.getByRole('button', { name: 'Questions' }));
     expect(await screen.findByText('Where is a good tailor?')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/posts' && c.query.kind === 'question')).toBe(true);
+  });
+
+  it('the place chosen in the app filters the feed; an area without posts says so and offers all of Tenali', async () => {
+    storage.set(STORAGE_KEYS.AREA, 'Kothapeta');
+    const { calls } = mockApi({ 'GET /posts': ({ query }) => page(query.area === 'Kothapeta' ? [] : [post()]) });
+    renderApp('/community');
+    expect(await screen.findByText('No posts from Kothapeta yet. Be the first, or see posts from all of Tenali.')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/posts').at(-1).query).toMatchObject({ area: 'Kothapeta' });
+    expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull(); // posts have no map point
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Show all of Tenali' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/posts').at(-1).query.area).toBeUndefined());
+    expect(storage.get(STORAGE_KEYS.AREA, '')).toBe('');
   });
 
   it('visitors are sent to log in when they tap Like', async () => {

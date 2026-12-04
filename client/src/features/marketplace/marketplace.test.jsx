@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { storage, STORAGE_KEYS } from '../../lib/storage.js';
 import { renderApp } from '../../test/render.jsx';
 import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
 import { reasonsFor } from '../reports/api.js';
@@ -98,6 +99,27 @@ describe('Marketplace', () => {
     const call = calls.find((c) => c.path === '/marketplace/listings');
     expect(call.query).toMatchObject({ category: 'electronics', subcategory: 'mobile-phones', minPrice: '5000', page: '1', limit: '20' });
     expect(screen.getByText('1 ad')).toBeInTheDocument();
+  });
+
+  it('the place chosen in the app filters the ads (header, request, filter count); changing it in Filters changes it app-wide', async () => {
+    storage.set(STORAGE_KEYS.AREA, 'Kothapeta');
+    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
+    renderApp('/marketplace/category/electronics');
+    expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1).query).toMatchObject({ category: 'electronics', area: 'Kothapeta' });
+    expect(screen.getByText(/Kothapeta, Tenali/)).toBeInTheDocument();
+
+    // A shared link's ?area= wins over the chosen place.
+    calls.length = 0;
+    renderApp('/marketplace/browse?area=Bose%20Road');
+    await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query).toMatchObject({ area: 'Bose Road' }));
+  });
+
+  it('with no place chosen, ads from all of Tenali are listed', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
+    renderApp('/marketplace/browse');
+    expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
+    expect(calls.find((c) => c.path === '/marketplace/listings').query.area).toBeUndefined();
   });
 
   it('details hide the phone; visitors are sent to log in, signed-in people get Call and WhatsApp', async () => {

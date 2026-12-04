@@ -28,7 +28,7 @@ export default function MarketplaceCategoryPage() {
   const lang = i18n.language;
   const { category } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { area } = useLocationContext();
+  const { area, setArea } = useLocationContext();
   const categories = useMarketCategories();
   const cat = findCategory(categories.data, category);
 
@@ -40,12 +40,25 @@ export default function MarketplaceCategoryPage() {
     }
     return f;
   }, [searchParams]);
-  const params = useMemo(() => ({ ...filters, ...(category ? { category } : {}) }), [filters, category]);
+  // The place the person chose (Home or any list) applies here too; an ?area= in the
+  // address (a shared link, "Nearby" View all) wins. Ads have no map point, so with
+  // Near me on, the chosen area (if any) is used.
+  const effectiveArea = filters.area ?? (area || undefined);
+  const params = useMemo(
+    () => ({ ...filters, ...(category ? { category } : {}), ...(effectiveArea ? { area: effectiveArea } : {}) }),
+    [filters, category, effectiveArea],
+  );
   const query = useMarketListings(params);
   const items = query.data?.pages.flatMap((p) => p.data) ?? [];
   const total = query.data?.pages[0]?.meta?.total ?? 0;
 
   const update = (patch, replaceAll = false) => {
+    // The area is the app-wide chosen place: changing it here changes it everywhere.
+    if (replaceAll || 'area' in patch) {
+      const nextArea = patch.area ?? '';
+      if (nextArea !== area) setArea(nextArea);
+      patch = { ...patch, area: undefined };
+    }
     const next = replaceAll ? new URLSearchParams() : new URLSearchParams(searchParams);
     for (const [k, v] of Object.entries(patch)) {
       if (v === undefined || v === '' || v === null) next.delete(k);
@@ -58,12 +71,12 @@ export default function MarketplaceCategoryPage() {
 
   return (
     <>
-      <MarketplaceHeader title={title} area={area}>
+      <MarketplaceHeader title={title} area={effectiveArea}>
         <MarketplaceSearch key={filters.q ?? ''} defaultValue={filters.q ?? ''} onSearch={(q) => update({ q })} />
       </MarketplaceHeader>
       <div className="page-wide flex flex-col gap-4 p-4 pb-28">
         <div className="flex items-center gap-2">
-          <MarketplaceFilters value={filters} onApply={(f) => update(f, true)} category={category} categories={categories.data} />
+          <MarketplaceFilters value={{ ...filters, area: effectiveArea }} onApply={(f) => update(f, true)} category={category} categories={categories.data} />
           {cat && (
             <ChipRow label={t('market.subcategories')} className="mx-0 flex-1 px-0">
               <button type="button" aria-pressed={!filters.subcategory} className={chip(!filters.subcategory)} onClick={() => update({ subcategory: undefined })}>
