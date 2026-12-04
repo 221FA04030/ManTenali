@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Badge, SampleBadge } from '../../../components/ui/Badge.jsx';
 import { IconBubble } from '../../../components/ui/IconBubble.jsx';
 import { ContactActions } from './ContactActions.jsx';
-import { PriceRange, VegFriendlyBadge, useCuisineLabels } from '../../food/components/FoodBits.jsx';
 import { categoryName } from '../../categories/api.js';
 import { categoryIcon } from '../../../lib/categoryIcons.js';
 import { cldUrl } from '../../../lib/cloudinary.js';
@@ -13,7 +12,7 @@ import { track } from '../../../lib/analytics.js';
 import { cn } from '../../../lib/cn.js';
 
 /**
- * Business card for the inside pages (directory, food, search, saved). Built to
+ * Business card for the inside pages (directory, search, saved). Built to
  * scan quickly: name first, then what and where, then rating / price / distance,
  * then small status badges, and the contact actions in one row. (Home keeps
  * its own BusinessCard.)
@@ -21,10 +20,8 @@ import { cn } from '../../../lib/cn.js';
 export function BusinessListItem({ business: b }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const cuisineLabels = useCuisineLabels();
   const what = categoryName(b.subcategory ?? b.category, lang);
-  const cuisines = b.food?.cuisines?.length ? cuisineLabels(b.food.cuisines) : '';
-  const hasMeta = b.ratingCount > 0 || b.priceRange || b.distanceM !== undefined;
+  const hasMeta = b.ratingCount > 0 || b.distanceM !== undefined;
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.04] transition-shadow hover:shadow-lift">
@@ -52,7 +49,6 @@ export function BusinessListItem({ business: b }) {
               <span className="truncate">{[what, b.area].filter(Boolean).join(' • ')}</span>
             </p>
           )}
-          {cuisines && <p className="truncate text-[13px] text-meta">{cuisines}</p>}
           {hasMeta && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-label">
               {b.ratingCount > 0 && (
@@ -62,7 +58,6 @@ export function BusinessListItem({ business: b }) {
                   <span className="font-normal text-meta">({b.ratingCount})</span>
                 </span>
               )}
-              {b.priceRange && <PriceRange value={b.priceRange} className="text-[13px]" />}
               {b.distanceM !== undefined && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -78,7 +73,6 @@ export function BusinessListItem({ business: b }) {
                 {t(b.isOpenNow ? 'business.openNow' : 'business.closedNow')}
               </Badge>
             )}
-            {b.food?.isVegFriendly && <VegFriendlyBadge />}
             {b.isVerified && !b.isSeed && (
               <Badge tone="green" icon={BadgeCheck}>
                 {t('badge.verified')}

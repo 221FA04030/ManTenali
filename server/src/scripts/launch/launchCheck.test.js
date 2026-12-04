@@ -20,7 +20,7 @@ const prodEnv = (o = {}) =>
   });
 
 async function referenceData() {
-  const main = await createCategory({ type: 'business', slug: 'food-dining' });
+  const main = await createCategory({ type: 'business', slug: 'events-entertainment' });
   await createCategory({ type: 'business', slug: 'restaurants', parentId: main._id });
   await createCategory({ type: 'event', slug: 'festivals' });
   await createCategory({ type: 'news', slug: 'civic' });

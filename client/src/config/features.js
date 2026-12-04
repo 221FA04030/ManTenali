@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, ShoppingBag, Ticket, Users, Briefcase } from 'lucide-react';
+import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, ShoppingBag, Ticket, Users } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -23,7 +23,6 @@ export const HOME_FEATURES = [
   { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
   // Not on the default seven; reachable from More, and they move up when used.
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
-  { key: 'shopping', labelKey: 'tiles.localBusinesses', icon: Briefcase, categorySlug: 'shopping', businessDetail: true },
   { key: 'hotels', labelKey: 'tiles.hotels', icon: BedDouble, categorySlug: 'hotels-stay', businessDetail: true },
 ].map((f, i) => ({ ...f, descKey: `features.desc.${f.key}`, defaultRank: i, comingSoon: isComingSoon(f.key) }));
 

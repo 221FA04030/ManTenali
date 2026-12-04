@@ -15,22 +15,20 @@ import { useBusinessList, KINDS } from '../api.js';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
 import { allowedFilters, featureConfig, SERVICES, serviceGroups } from '../featureConfig.js';
 
-const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort', 'cuisine', 'priceRange', 'isVegFriendly'];
+const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort'];
 
 /**
  * Business directory: list with filters, near me / area, load more (FR-BUS-1/2).
- * `fixedKind` locks the kind (e.g. "food" for /food). `renderPrimary(value, onChange)`
- * replaces the category chips with the page's own main choice (cuisines on /food);
- * `sheetExtras` adds page-specific filters to the Filters sheet (price, veg-friendly).
+ * Used by Health & Medical, Education, Hotels, Services and the full directory.
  */
-export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIntro, renderPrimary, sheetExtras, emptyIcon = Store }) {
+export function BusinessDirectory() {
   const { t, i18n } = useTranslation();
   const { tree, isSuccess: categoriesReady, isError: categoriesFailed } = useCategoryTree('business');
   const [searchParams, setSearchParams] = useSearchParams();
   const { area, coords } = useLocationContext();
 
   // Services: providers and repair professionals only, browsed by group and type.
-  const servicesMode = !fixedKind && searchParams.get('kind') === 'service';
+  const servicesMode = searchParams.get('kind') === 'service';
   const groups = useMemo(() => (servicesMode ? serviceGroups(tree) : []), [servicesMode, tree]);
 
   const filters = useMemo(() => {
@@ -40,7 +38,6 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
       if (v) f[k] = v;
     }
     if (f.kind && !KINDS.includes(f.kind)) delete f.kind;
-    if (fixedKind) delete f.kind;
     if (f.sort === 'distance' && !coords) delete f.sort;
     if (servicesMode) {
       if (!tree.length) return f;
@@ -53,11 +50,10 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
     const main = tree.find((m) => m.id === f.categoryId);
     if (main && f.subcategoryId && !main.children.some((c) => c.id === f.subcategoryId)) delete f.subcategoryId;
     return main ? allowedFilters(f, featureConfig(main), Boolean(coords)) : f;
-  }, [searchParams, coords, fixedKind, tree, servicesMode, groups]);
+  }, [searchParams, coords, tree, servicesMode, groups]);
 
   const params = useMemo(() => {
     const p = { ...filters };
-    if (fixedKind) p.kind = fixedKind;
     // "All services": every Services group at once, never other kinds of business.
     if (servicesMode && !p.categoryId && groups.length) p.categoryIds = groups.map((g) => g.main.id).join(',');
     if (coords) {
@@ -69,7 +65,7 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
       p.area = area;
     }
     return p;
-  }, [filters, coords, area, fixedKind, servicesMode, groups]);
+  }, [filters, coords, area, servicesMode, groups]);
 
   // Services waits for the categories, so it never briefly lists other kinds of service.
   const query = useBusinessList(params, { enabled: !servicesMode || categoriesReady || categoriesFailed });
@@ -85,17 +81,16 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
     setSearchParams(next, { replace: true });
   };
 
-  // Name the page after what was chosen (e.g. "Local Businesses" from the Home tile).
+  // Name the page after what was chosen (e.g. "Health & Medical" from the Home tile).
   const main = servicesMode ? undefined : tree.find((m) => m.id === filters.categoryId);
   const feature = servicesMode ? SERVICES.config : featureConfig(main);
   const title =
-    fixedTitle ??
-    (main ? categoryName(main, i18n.language) : filters.kind === 'service' ? t('business.servicesTitle') : t('pages.businesses'));
+    main ? categoryName(main, i18n.language) : filters.kind === 'service' ? t('business.servicesTitle') : t('pages.businesses');
   const subtitle =
-    fixedIntro ?? (main ? t('intro.category', { name: categoryName(main, i18n.language) }) : filters.kind === 'service' ? t('intro.services') : t('intro.businesses'));
+    main ? t('intro.category', { name: categoryName(main, i18n.language) }) : filters.kind === 'service' ? t('intro.services') : t('intro.businesses');
   const loading = query.isPending;
   // Filters the person chose (not the feature itself), for "Clear filters" on an empty list.
-  const chosen = ['subcategoryId', 'openNow', 'isVerified', 'cuisine', 'priceRange', 'isVegFriendly'].filter((k) => filters[k]);
+  const chosen = ['subcategoryId', 'openNow', 'isVerified'].filter((k) => filters[k]);
 
   return (
     <>
@@ -111,9 +106,6 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
           value={filters}
           onChange={update}
           nearMe={Boolean(coords)}
-          fixedKind={fixedKind}
-          primary={renderPrimary?.(filters, update)}
-          sheetExtras={sheetExtras}
           total={query.isError ? undefined : total}
           loading={loading}
         />
@@ -124,7 +116,7 @@ export function BusinessDirectory({ fixedKind, title: fixedTitle, intro: fixedIn
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={emptyIcon}
+            icon={Store}
             title={t('business.emptyTitle')}
             body={t('business.emptyBody')}
             action={

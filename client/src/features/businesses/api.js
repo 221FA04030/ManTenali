@@ -99,4 +99,6 @@ export function useBusinessMutation(fn, options = {}) {
   });
 }
 
-export const KINDS = ['shop', 'food', 'service'];
+/** Kinds people can filter and choose. Existing food listings keep kind "food" (Food & Dining is retired). */
+export const KINDS = ['shop', 'service'];
+export const ALL_KINDS = ['shop', 'food', 'service'];

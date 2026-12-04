@@ -70,7 +70,7 @@ describe('GET /businesses (public list)', () => {
   it('filters by several main categories at once (Services groups), keeping kind', async () => {
     const home = await createCategory({ slug: 'home-repairs' });
     const vehicle = await createCategory({ slug: 'vehicles-transport' });
-    const shops = await createCategory({ slug: 'shopping' });
+    const shops = await createCategory({ slug: 'professional-services' });
     await createBusiness({ name: 'Ravi Plumbing', categoryId: home._id, kind: 'service' });
     await createBusiness({ name: 'Sai Bike Mechanic', categoryId: vehicle._id, kind: 'service' });
     await createBusiness({ name: 'Spare Parts Shop', categoryId: vehicle._id, kind: 'shop' });

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { SampleBadge } from '../../../components/ui/Badge.jsx';
 import { contactActions } from './ContactActions.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
-import { PriceRange, useCuisineLabels } from '../../food/components/FoodBits.jsx';
 import { categoryName } from '../../categories/api.js';
 import { categoryIcon } from '../../../lib/categoryIcons.js';
 import { cldUrl } from '../../../lib/cloudinary.js';
@@ -44,15 +43,13 @@ export function BusinessPhoto({ business: b, size, className, round = false }) {
   );
 }
 
-/** "Category • cuisines" line used under business names. */
+/** The business type (subcategory, else main category) shown under business names. */
 function useWhat(b) {
   const { i18n } = useTranslation();
-  const cuisineLabels = useCuisineLabels();
-  const what = categoryName(b.subcategory ?? b.category, i18n.language);
-  return b.food?.cuisines?.length ? cuisineLabels(b.food.cuisines) : what;
+  return categoryName(b.subcategory ?? b.category, i18n.language);
 }
 
-/** Status line: open/closed, then rating, price and distance; only the parts that exist. */
+/** Status line: open/closed, then rating and distance; only the parts that exist. */
 function StatusLine({ business: b }) {
   const { t } = useTranslation();
   const parts = [];
@@ -69,17 +66,7 @@ function StatusLine({ business: b }) {
         {b.ratingAvg.toFixed(1)}
       </span>,
     );
-  if (b.priceRange) parts.push(<PriceRange key="p" value={b.priceRange} />);
   if (b.distanceM !== undefined) parts.push(<span key="d">{formatDistance(b.distanceM)}</span>);
-  if (b.food?.isVegFriendly)
-    parts.push(
-      <span key="v" className="inline-flex items-center gap-1 font-semibold text-primary">
-        <span aria-hidden="true" className="flex h-3 w-3 items-center justify-center rounded-[2px] border border-primary">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-        </span>
-        {t('food.vegFriendly')}
-      </span>,
-    );
   if (b.isSeed) parts.push(<SampleBadge key="s" />);
   if (!parts.length) return null;
   return (

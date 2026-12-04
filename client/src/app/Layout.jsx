@@ -28,8 +28,8 @@ function PageFallback() {
 }
 
 /** App frame: mobile-first column, drawer, always-visible bottom navigation. */
-// Pages laid out flat on white, like the reference (Home, directory, food, offers, search).
-const FLAT_PAGES = /^\/($|food|businesses|offers|search)/;
+// Pages laid out flat on white, like the reference (Home, directory, offers, search).
+const FLAT_PAGES = /^\/($|businesses|offers|search)/;
 
 export function Layout() {
   const { t } = useTranslation();

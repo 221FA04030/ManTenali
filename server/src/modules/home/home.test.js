@@ -49,7 +49,7 @@ describe('GET /home', () => {
   it('works on an empty database (every section empty, banner hidden by the client)', async () => {
     const res = await home();
     expect(res.status).toBe(200);
-    expect(res.body.data).toEqual({ banner: [], today: { notices: [], nextEvent: null }, nearby: { mode: 'all', items: [] }, offers: [], events: [], news: [], food: [], featured: [], community: [] });
+    expect(res.body.data).toEqual({ banner: [], today: { notices: [], nextEvent: null }, offers: [], events: [], news: [], community: [] });
   });
 
   it('banner: pinned news first (max 3), then next events and offers ending soonest, alternating, up to 5', async () => {
@@ -91,27 +91,11 @@ describe('GET /home', () => {
     expect(today.nextEvent).toMatchObject({ title: 'Soonest event' });
   });
 
-  it('nearby businesses: near me by distance, else the chosen area, falling back to all of Tenali', async () => {
-    await createBusiness({ name: 'Far', location: point(16.40, 80.80), address: { line: 'x', area: 'Chinaravuru' } });
+  it('has no business lists (the directory and food left Home); the area query is still accepted', async () => {
     await createBusiness({ name: 'Near', location: point(16.2385, 80.6450), address: { line: 'x', area: 'Kothapeta' } });
-    await createBusiness({ name: 'Hidden near', status: 'hidden', location: point(16.2380, 80.6445) });
-    const near = (await home({ lat: 16.2379, lng: 80.6444 })).body.data.nearby;
-    expect(near.mode).toBe('near');
-    expect(near.items.map((b) => b.name)).toEqual(['Near']);
-    expect(near.items[0].distanceM).toBeLessThan(200);
-    const area = (await home({ area: 'Chinaravuru' })).body.data.nearby;
-    expect(area).toMatchObject({ mode: 'area', area: 'Chinaravuru' });
-    expect(area.items.map((b) => b.name)).toEqual(['Far']);
-    const fallback = (await home({ area: 'Nowhere' })).body.data.nearby;
-    expect(fallback.mode).toBe('all');
-    expect(fallback.items.map((b) => b.name).sort()).toEqual(['Far', 'Near']);
-    // At most 3 on Home (mobile page length); the full list stays one tap away ("View All" -> /businesses).
-    for (let i = 0; i < 3; i += 1) await createBusiness({ name: `Extra ${i}`, location: point(16.2381, 80.6446 + i * 0.0001) });
-    const capped = (await home({ lat: 16.2379, lng: 80.6444 })).body.data.nearby;
-    expect(HOME_LIMITS.nearby).toBe(3);
-    expect(capped.items).toHaveLength(3);
-    expect(capped.items[0].name).toBe('Extra 0'); // still nearest first
-    expect((await home({})).body.data.nearby.items).toHaveLength(3);
+    const d = (await home({ area: 'Kothapeta' })).body.data;
+    expect(Object.keys(d).sort()).toEqual(['banner', 'community', 'events', 'news', 'offers', 'today']);
+    expect((await home({ lat: 16.2379, lng: 80.6444 })).status).toBe(200);
     expect((await home({ lat: 16.2 })).status).toBe(400);
     expect((await home({ q: 'x' })).status).toBe(400);
   });
@@ -134,11 +118,7 @@ describe('GET /home', () => {
     expect(JSON.stringify(d)).not.toMatch(/moderationLog|createdBy|updatedBy|submittedBy|Hidden shop|Draft/);
   });
 
-  it('popular food places by rating, verified businesses, and the latest public community posts', async () => {
-    await createBusiness({ name: 'Tiffins A', kind: 'food', ratingAvg: 4.1, ratingCount: 5 });
-    await createBusiness({ name: 'Meals B', kind: 'food', ratingAvg: 4.8, ratingCount: 9 });
-    await createBusiness({ name: 'Hidden meals', kind: 'food', status: 'hidden', ratingAvg: 5, ratingCount: 9 });
-    await createBusiness({ name: 'Hardware', kind: 'shop', isVerified: true, ratingAvg: 3.9, ratingCount: 2 });
+  it('the latest public community posts, with the viewer likes marked', async () => {
     const { user, agent } = await loginAs(app, 'user');
     const [older, newer] = await Post.create([
       { authorId: user._id, kind: 'question', text: 'Older question here', createdAt: new Date(Date.now() - HOUR) },
@@ -147,12 +127,10 @@ describe('GET /home', () => {
     await Post.create({ authorId: user._id, kind: 'update', text: 'Hidden post here', status: 'hidden' });
     await agent.post(`/api/v1/posts/${older._id}/like`);
     const d = (await home()).body.data;
-    expect(d.food.map((b) => b.name)).toEqual(['Meals B', 'Tiffins A']);
-    expect(d.featured.map((b) => b.name)).toEqual(['Hardware']);
     expect(d.community.map((p) => p.id)).toEqual([String(newer._id), String(older._id)]);
     expect(d.community[1].likedByMe).toBe(false); // visitors
     const mine = (await agent.get('/api/v1/home')).body.data.community;
     expect(mine[1]).toMatchObject({ likedByMe: true, likeCount: 1 }); // signed in: their own likes
-    expect(JSON.stringify(d)).not.toMatch(/Hidden meals|Hidden post/);
+    expect(JSON.stringify(d)).not.toMatch(/Hidden post/);
   });
 });

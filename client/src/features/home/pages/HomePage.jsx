@@ -49,7 +49,7 @@ function SectionSkeleton({ label }) {
  * the Tenali banners, seven personalised feature shortcuts and More, then
  * Community Buzz, Today in Tenali (notices and news headlines), What's
  * Happening (events and offers) and the Business Support card. The business directory
- * and food sections were removed from Home (their pages and data remain).
+ * and food features were removed.
  *
  * The bar, banners and shortcuts need no data and show at once. Everything
  * below comes from one GET /home request (cached for a minute); while it loads

@@ -17,9 +17,9 @@ beforeAll(async () => {
 afterAll(disconnectTestDb);
 beforeEach(async () => {
   await clearTestDb();
-  food = await createCategory({ slug: 'food-dining', name: { en: 'Food & Dining' } });
+  food = await createCategory({ slug: 'events-entertainment', name: { en: 'Events & Entertainment' } });
   tiffin = await createCategory({ slug: 'tiffin-centres', name: { en: 'Tiffin Centres' }, parentId: food._id });
-  shopping = await createCategory({ slug: 'shopping', name: { en: 'Shopping' } });
+  shopping = await createCategory({ slug: 'professional-services', name: { en: 'Professional Services' } });
 });
 
 const photo = (id = 'p1') => ({
@@ -56,8 +56,8 @@ describe('user submission and ownership', () => {
       name: 'Lakshmi Tiffins',
       status: 'pending',
       canManage: true,
-      kind: 'food', // derived from the main category
-      category: { slug: 'food-dining' },
+      kind: 'service', // the default kind for a self-submitted listing
+      category: { slug: 'events-entertainment' },
       subcategory: { slug: 'tiffin-centres' },
       rejectionReason: null,
     });

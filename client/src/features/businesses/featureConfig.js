@@ -8,7 +8,7 @@
  * - filters: "Show only" toggles in the Sort / Filter sheet (openNow, isVerified).
  * - sorts:   sort options, in order. "distance" appears only with Near me on;
  *            without it the server's default order ("newest") is offered first.
- * - kindFilter: the Food / Shop / Service choice (only where kinds are mixed).
+ * - kindFilter: the Shop / Service choice (only where kinds are mixed).
  */
 const ALL_FILTERS = ['openNow', 'isVerified'];
 const ALL_SORTS = ['distance', 'rating', 'newest'];
@@ -21,8 +21,6 @@ export const FEATURE_CONFIG = Object.freeze({
   'health-medical': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   // Schools and colleges keep fixed timings; "open now" says little about them.
   education: { filters: ['isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
-  shopping: { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false }, // Local Businesses
-  'food-dining': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   'home-repairs': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   'vehicles-transport': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   'other-services': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
@@ -92,10 +90,3 @@ export function allowedFilters(filters, config, nearMe) {
   if (f.sort && !sortOptions(config, nearMe).includes(f.sort)) delete f.sort;
   return f;
 }
-
-/**
- * Main categories whose feature was removed from the app (Food). Their listings
- * stay in the data and open from direct links and search, but the directory no
- * longer offers them as a category chip.
- */
-export const HIDDEN_DIRECTORY_CATEGORIES = new Set(['food-dining']);

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import { BookOpen, Clock, Globe, ImagePlus, Mail, MapPin, MessageSquarePlus, Pencil, Star, Store } from 'lucide-react';
+import { Clock, Globe, ImagePlus, Mail, MapPin, MessageSquarePlus, Pencil, Star, Store } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Badge, TrustBadge } from '../../../components/ui/Badge.jsx';
@@ -12,9 +12,7 @@ import { IconBubble } from '../../../components/ui/IconBubble.jsx';
 import { categoryIcon } from '../../../lib/categoryIcons.js';
 import { ContactActions } from '../components/ContactActions.jsx';
 import { HoursTable } from '../components/HoursTable.jsx';
-import { MenuView } from '../../food/components/MenuView.jsx';
 import { BusinessOffersSection } from '../../offers/components/BusinessOffersSection.jsx';
-import { PriceRange, VegFriendlyBadge } from '../../food/components/FoodBits.jsx';
 import { useBusiness } from '../api.js';
 import { AdminModerationMenu, useLeaveAfterDelete } from '../../moderation/components/AdminModerationMenu.jsx';
 import { categoryName } from '../../categories/api.js';
@@ -144,8 +142,8 @@ export default function BusinessDetailPage() {
               </p>
             </div>
           </div>
-          {/* The reference's stats strip: rating | price | open now. Only what this business has. */}
-          {(b.ratingCount > 0 || b.priceRange || typeof b.isOpenNow === 'boolean') && (
+          {/* The reference's stats strip: rating | open now. Only what this business has. */}
+          {(b.ratingCount > 0 || typeof b.isOpenNow === 'boolean') && (
             <dl className="-mx-4 flex divide-x divide-gray-200 border-y border-gray-100 py-3 text-center">
               {b.ratingCount > 0 && (
                 <div className="flex flex-1 flex-col items-center gap-0.5 px-2">
@@ -155,15 +153,6 @@ export default function BusinessDetailPage() {
                     {b.ratingAvg.toFixed(1)}
                   </dd>
                   <dd className="text-[12px] text-meta">{t('business.ratings', { count: b.ratingCount })}</dd>
-                </div>
-              )}
-              {b.priceRange && (
-                <div className="flex flex-1 flex-col items-center gap-0.5 px-2">
-                  <dt className="sr-only">{t('food.priceRange')}</dt>
-                  <dd className="text-[15px]">
-                    <PriceRange value={b.priceRange} />
-                  </dd>
-                  <dd className="text-[12px] text-meta">{t(`food.price.${b.priceRange}`)}</dd>
                 </div>
               )}
               {typeof b.isOpenNow === 'boolean' && (
@@ -176,19 +165,9 @@ export default function BusinessDetailPage() {
             </dl>
           )}
           <div className="flex flex-wrap items-center gap-1.5">
-            {b.food?.isVegFriendly && <VegFriendlyBadge />}
             <TrustBadge isVerified={b.isVerified} isSeed={b.isSeed} />
             {b.status && b.status !== 'published' && <Badge tone="amber">{t(`status.${b.status}`)}</Badge>}
           </div>
-          {b.food?.cuisines.length > 0 && (
-            <ul className="flex flex-wrap gap-1.5" aria-label={t('food.cuisine')}>
-              {b.food.cuisines.map((c) => (
-                <li key={c} className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-label">
-                  {t(`cuisines.${c}`)}
-                </li>
-              ))}
-            </ul>
-          )}
           <ContactActions contact={b.contact} location={b.location} name={b.name} layout="tiles" onAction={() => isPublic && track('contact_click', 'business', b.id)} />
           <p className="text-xs text-ink-soft">
             {t('common.updated', { time: formatRelative(b.updatedAt, lang) })}
@@ -209,16 +188,6 @@ export default function BusinessDetailPage() {
         )}
 
         <BusinessOffersSection businessId={b.id} canManage={b.canManage && b.status === 'published'} />
-
-        {b.food && (
-          <Card>
-            <h2 className="mb-3 flex items-center gap-2 text-base font-bold">
-              <BookOpen className="h-5 w-5 text-brand-700" aria-hidden="true" />
-              {t('food.menu')}
-            </h2>
-            <MenuView menu={b.food.menu} />
-          </Card>
-        )}
 
         {b.description && (
           <Card>

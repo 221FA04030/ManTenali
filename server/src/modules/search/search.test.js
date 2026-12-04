@@ -23,9 +23,9 @@ let cats;
 let seq = 0;
 beforeEach(async () => {
   await clearTestDb();
-  const food = await createCategory({ type: 'business', slug: 'food-dining', name: { en: 'Food & Dining', te: 'ఆహారం' } });
+  const food = await createCategory({ type: 'business', slug: 'events-entertainment', name: { en: 'Food & Dining', te: 'ఆహారం' } });
   const restaurants = await createCategory({ type: 'business', slug: 'restaurants', name: { en: 'Restaurants', te: 'రెస్టారెంట్లు' }, parentId: food._id });
-  const shops = await createCategory({ type: 'business', slug: 'shopping', name: { en: 'Shopping' } });
+  const shops = await createCategory({ type: 'business', slug: 'professional-services', name: { en: 'Shopping' } });
   const festivals = await createCategory({ type: 'event', slug: 'festivals', name: { en: 'Festivals & Culture' } });
   const civic = await createCategory({ type: 'news', slug: 'civic', name: { en: 'Civic & Municipal' } });
   cats = { food, restaurants, shops, festivals, civic };

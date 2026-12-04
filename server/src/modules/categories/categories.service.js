@@ -63,6 +63,45 @@ async function allCategories() {
   return allLoading;
 }
 
+/* ----------------------------- business category rules ----------------------------- */
+
+/**
+ * Business main categories whose feature was removed from the app (Food &
+ * Dining, Local Businesses). Their categories and listings stay in the
+ * database untouched, but they are not offered publicly: not listed, not
+ * matched by search, not accepted for new listings, and their businesses are
+ * left out of every public read (see businessesService.publicFilter).
+ * Taking a slug out of this list brings the feature back as it was.
+ */
+export const RETIRED_MAIN_SLUGS = Object.freeze(['food-dining', 'shopping']);
+
+/**
+ * Business main categories that serve the whole town (Health & Medical:
+ * people go to a hospital anywhere in Tenali). The chosen area orders these
+ * listings (that area first) instead of hiding the rest, in the list and in
+ * search alike.
+ */
+export const TOWN_WIDE_MAIN_SLUGS = Object.freeze(['health-medical']);
+
+const businessMainIdsBySlug = (items, slugs) =>
+  items.filter((c) => c.type === 'business' && !c.parentId && slugs.includes(c.slug)).map((c) => c._id);
+
+/** True when a category is a retired business main category or one of its subcategories. */
+function isRetired(c, byId) {
+  if (!c || c.type !== 'business') return false;
+  const main = c.parentId ? byId.get(String(c.parentId)) : c;
+  return Boolean(main && !main.parentId && RETIRED_MAIN_SLUGS.includes(main.slug));
+}
+
+/** { retiredMainIds, townWideMainIds } as ObjectIds, from the in-memory category list. */
+export async function businessCategoryRules() {
+  const { items } = await allCategories();
+  return {
+    retiredMainIds: businessMainIdsBySlug(items, RETIRED_MAIN_SLUGS),
+    townWideMainIds: businessMainIdsBySlug(items, TOWN_WIDE_MAIN_SLUGS),
+  };
+}
+
 /** Load the category list into memory (server start-up warm-up). */
 export async function warmCategoryCache() {
   await allCategories();
@@ -75,8 +114,8 @@ export async function warmCategoryCache() {
  */
 export async function listCategories({ type, includeInactive }, user) {
   const admin = includeInactive && user?.role === 'admin';
-  const { items: all } = await allCategories(); // sorted by type, sortOrder, English name
-  const items = all.filter((c) => (!type || c.type === type) && (admin || c.isActive));
+  const { items: all, byId } = await allCategories(); // sorted by type, sortOrder, English name
+  const items = all.filter((c) => (!type || c.type === type) && (admin || (c.isActive && !isRetired(c, byId))));
   if (admin) return items.map(toDTO);
   const activeIds = new Set(items.map((c) => String(c._id)));
   return items.filter((c) => !c.parentId || activeIds.has(String(c.parentId))).map(toDTO);
@@ -157,7 +196,7 @@ export async function assertCategoryPair(categoryId, subcategoryId) {
     Category.findOne({ _id: subcategoryId, type: 'business', isActive: true }).lean(),
   ]);
   const details = [];
-  if (!main) details.push({ field: 'body.categoryId', message: 'Choose an active main category' });
+  if (!main || RETIRED_MAIN_SLUGS.includes(main.slug)) details.push({ field: 'body.categoryId', message: 'Choose an active main category' });
   if (!sub || !sub.parentId) details.push({ field: 'body.subcategoryId', message: 'Choose an active subcategory' });
   else if (main && String(sub.parentId) !== String(main._id)) {
     details.push({ field: 'body.subcategoryId', message: 'Subcategory does not belong to the chosen main category' });
@@ -192,8 +231,8 @@ export async function getSummariesByIds(ids) {
 export async function findMatching(type, tokens, { fuzzy = false, limit = 20 } = {}) {
   if (!tokens.length) return [];
   const filter = { type, isActive: true, ...matchFilter(tokens, ['name.en', 'name.te'], { fuzzy }) };
-  const items = await Category.find(filter).sort({ sortOrder: 1, 'name.en': 1 }).limit(limit).lean();
-  return items.map((c) => ({ ...toSummary(c), parentId: c.parentId ? String(c.parentId) : null }));
+  const [items, { byId }] = await Promise.all([Category.find(filter).sort({ sortOrder: 1, 'name.en': 1 }).limit(limit).lean(), allCategories()]);
+  return items.filter((c) => !isRetired(c, byId)).map((c) => ({ ...toSummary(c), parentId: c.parentId ? String(c.parentId) : null }));
 }
 
 /** Resolve a category slug (used by seed and friendly list filters). */

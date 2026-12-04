@@ -84,20 +84,16 @@
   },
   "tiles": {
     "news": "News & Updates",
-    "shops": "Local Shops",
-    "food": "Food & Dining",
     "bus": "Bus Tracking",
     "events": "Events",
     "jobs": "Jobs",
     "services": "Services",
     "more": "More",
     "offers": "Offers",
-    "localBusinesses": "Local Businesses",
     "health": "Health & Medical",
     "education": "Education",
     "hotels": "Hotels & Stay",
     "community": "Community",
-    "businesses": "Businesses",
     "marketplace": "Marketplace"
   },
   "home": {
@@ -124,7 +120,6 @@
       "event": "Event",
       "offer": "Offer"
     },
-    "foodTitle": "Popular restaurants",
     "featuredTitle": "Verified businesses",
     "communityTitle": "Community Buzz",
     "tenali": "Tenali",
@@ -147,7 +142,6 @@
       "news": "News"
     },
     "nearbySubtitle": "Shops, food and services around you",
-    "foodSubtitle": "Top-rated places to eat in Tenali",
     "featuredSubtitle": "Checked by the Mana Tenali team",
     "communitySubtitle": "People of Tenali • Share • Discuss • Connect",
     "communityEmpty": "No community posts yet. Be the first to share something.",
@@ -176,14 +170,6 @@
   "explore": {
     "title": "Discover Tenali",
     "subtitle": "All in one place",
-    "shops": {
-      "title": "Local Shops & Businesses",
-      "subtitle": "Stores, services, and offers near you"
-    },
-    "food": {
-      "title": "Food & Restaurants",
-      "subtitle": "Hotels, tiffins, cafés, and more"
-    },
     "offers": {
       "title": "Offers & Deals",
       "subtitle": "Discounts from local businesses"
@@ -263,8 +249,7 @@
     "goHome": "Go to Home"
   },
   "pages": {
-    "businesses": "Local Shops & Businesses",
-    "food": "Food & Restaurants",
+    "businesses": "Tenali Directory",
     "offers": "Offers & Deals",
     "events": "Events & Activities",
     "news": "News & Updates",
@@ -570,55 +555,6 @@
     "deactivated": "Category deactivated",
     "emptyTitle": "No categories yet",
     "emptyBody": "Run the seed script or add a main category."
-  },
-  "cuisines": {
-    "south-indian": "South Indian",
-    "andhra": "Andhra",
-    "north-indian": "North Indian",
-    "chinese": "Chinese",
-    "biryani": "Biryani",
-    "bakery-sweets": "Bakery & Sweets",
-    "snacks-chaat": "Snacks & Chaat",
-    "juices-beverages": "Juices & Beverages",
-    "cafe": "Café",
-    "multi-cuisine": "Multi-cuisine"
-  },
-  "food": {
-    "cuisine": "Cuisine",
-    "allCuisines": "All cuisines",
-    "priceRange": "Price range",
-    "price": {
-      "1": "Budget",
-      "2": "Moderate",
-      "3": "Premium"
-    },
-    "vegFriendly": "Veg-friendly",
-    "vegFriendlyLabel": "Good vegetarian options available",
-    "veg": "Veg",
-    "nonVeg": "Non-veg",
-    "menu": "Menu",
-    "noMenu": "Menu not added yet.",
-    "vegOnly": "Show veg items only",
-    "menuNote": "Prices are listed by the business and may change.",
-    "details": "Food details",
-    "cuisinesLabel": "Cuisines (up to {{max}})",
-    "menuHint": "Optional. Group items into sections like Tiffins, Meals or Beverages. Prices in rupees.",
-    "sectionName": "Section {{n}}",
-    "sectionPlaceholder": "e.g. Tiffins",
-    "itemPlaceholder": "Item name",
-    "itemName": "Item {{n}} name",
-    "itemPrice": "Item {{n}} price",
-    "addItem": "Add item",
-    "addSection": "Add menu section",
-    "removeSection": "Remove section {{n}}",
-    "removeItem": "Remove item {{n}}",
-    "v": {
-      "section": "Give each menu section a name.",
-      "items": "Add at least one item to each menu section.",
-      "itemName": "Give each menu item a name.",
-      "price": "Enter a valid price for each item (in rupees)."
-    },
-    "dietLabel": "Diet"
   },
   "offers": {
     "title": "Offers",
@@ -1329,7 +1265,7 @@
   },
   "intro": {
     "food": "Restaurants, tiffin centres, sweets and cafés in Tenali",
-    "businesses": "Shops, services and local businesses across Tenali",
+    "businesses": "Hospitals, schools, services and more across Tenali",
     "services": "Local service providers in Tenali",
     "category": "{{name}} in Tenali",
     "offers": "Current deals from local businesses",
@@ -1524,17 +1460,14 @@
     "moreSubtitle": "In the order you use them most.",
     "allShown": "Every feature is already on your Home screen.",
     "desc": {
-      "food": "Restaurants, tiffins and sweets",
       "offers": "Deals from local businesses",
       "news": "Local news and notices",
       "events": "What's on in Tenali",
-      "shopping": "Shops and stores in town",
       "healthMedical": "Hospitals, clinics and pharmacies",
       "community": "Posts and questions from neighbours",
       "services": "Local service providers",
       "educationCat": "Schools, colleges and coaching",
       "hotels": "Hotels and places to stay",
-      "businesses": "Every business in the directory",
       "marketplace": "Buy, sell and rent locally"
     },
     "moreShort": "More"

@@ -36,7 +36,7 @@ describe('Home screen and app shell', () => {
     const more = await screen.findByRole('dialog', { name: 'All features' });
     expect(within(grid).getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/businesses?kind=service');
     expect(within(more).getByRole('link', { name: /Education/ })).toBeInTheDocument();
-    expect(within(more).getByRole('link', { name: /Local Businesses/ })).toBeInTheDocument();
+    expect(within(more).queryByRole('link', { name: /Local Businesses/ })).toBeNull(); // feature removed
     expect(within(more).getByRole('link', { name: /Hotels & Stay/ })).toBeInTheDocument();
     expect(within(more).queryByRole('link', { name: /Food & Dining|^Businesses/ })).toBeNull();
   });
@@ -57,7 +57,7 @@ describe('Home screen and app shell', () => {
     await userEvent.setup().click(within(grid).getByRole('button', { name: /More features/ }));
     const more = await screen.findByRole('dialog', { name: 'All features' });
     expect(within(more).getByRole('link', { name: /Education/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu');
-    expect(within(more).getByRole('link', { name: /Local Businesses/ })).toHaveAttribute('href', '/businesses?categoryId=c-shop');
+    expect(within(more).queryByText(/Local Businesses|Shopping/)).toBeNull(); // feature removed
     expect(within(more).queryByRole('link', { name: /Hotels & Stay/ })).toBeNull(); // not in this category list
     expect(within(more).getByText('Hotels & Stay').closest('[data-coming-soon]')).toHaveAttribute('aria-disabled', 'true');
   });

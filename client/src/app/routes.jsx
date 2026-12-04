@@ -23,7 +23,6 @@ const AddBusinessPage = lazyPage(() => import('../features/manage/pages/AddBusin
 const AdminSubmissionsPage = lazyPage(() => import('../features/admin/pages/AdminSubmissionsPage.jsx'));
 const AdminSubmissionDetailPage = lazyPage(() => import('../features/admin/pages/AdminSubmissionDetailPage.jsx'));
 const AdminCategoriesPage = lazyPage(() => import('../features/admin/pages/AdminCategoriesPage.jsx'));
-const FoodListPage = lazyPage(() => import('../features/food/pages/FoodListPage.jsx'), { path: /^\/food\/?$/ });
 const OffersFeedPage = lazyPage(() => import('../features/offers/pages/OffersFeedPage.jsx'), { path: /^\/offers\/?$/ });
 const OfferDetailPage = lazyPage(() => import('../features/offers/pages/OfferDetailPage.jsx'));
 const ManageOffersPage = lazyPage(() => import('../features/offers/pages/ManageOffersPage.jsx'));
@@ -74,7 +73,6 @@ export const routes = [
       { path: 'explore', element: <Navigate to="/discover" replace /> }, // old address
       { path: 'businesses', element: <BusinessListPage /> },
       { path: 'businesses/:slug', element: <BusinessDetailPage /> },
-      { path: 'food', element: <FoodListPage /> },
       { path: 'offers', element: <OffersFeedPage /> },
       { path: 'offers/:id', element: <OfferDetailPage /> },
       { path: 'events', element: <EventsListPage /> },

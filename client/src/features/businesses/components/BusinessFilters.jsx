@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal } from 'lucide-react';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
-import { featureConfig, sortOptions, HIDDEN_DIRECTORY_CATEGORIES } from '../featureConfig.js';
+import { featureConfig, sortOptions } from '../featureConfig.js';
 import { KINDS } from '../api.js';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -42,7 +42,7 @@ function CategoryRows({ value, onChange, mainCategory, serviceGroups }) {
       <button type="button" className={chip(!value.categoryId)} aria-pressed={!value.categoryId} onClick={() => onChange({ categoryId: undefined, subcategoryId: undefined })}>
         {t('business.allCategories')}
       </button>
-      {tree.filter((c) => !HIDDEN_DIRECTORY_CATEGORIES.has(c.slug)).map((c) => (
+      {tree.map((c) => (
         <button key={c.id} type="button" className={chip(value.categoryId === c.id)} aria-pressed={value.categoryId === c.id} onClick={() => onChange({ categoryId: c.id, subcategoryId: undefined })}>
           {categoryName(c, i18n.language)}
         </button>
@@ -95,14 +95,14 @@ const subChip = (active) =>
   );
 
 /**
- * Directory controls (business list and /food). Two tiers: the main choices as
- * chips (categories, or cuisines via `primary`), and everything else in a
+ * Directory controls (business lists). Two tiers: the main choices as
+ * chips (categories), and everything else in a
  * "Filters" sheet, with the active ones shown as removable chips. `value` holds
  * the URL-backed filters; `onChange(patch)` updates them.
  */
-export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, sheetExtras = [], total, loading, mainCategory, serviceGroups, feature = featureConfig(mainCategory) }) {
+export function BusinessFilters({ value, onChange, nearMe, total, loading, mainCategory, serviceGroups, feature = featureConfig(mainCategory) }) {
   const { t } = useTranslation();
-  const showKind = !fixedKind && feature.kindFilter;
+  const showKind = feature.kindFilter;
   const sorts = sortOptions(feature, nearMe);
   const [open, setOpen] = useState(false);
 
@@ -111,13 +111,12 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
     ...(showKind && value.kind ? [{ key: 'kind', label: t(`business.kinds.${value.kind}`), clear: { kind: undefined } }] : []),
     ...(value.openNow ? [{ key: 'openNow', label: t('business.openNow'), clear: { openNow: undefined } }] : []),
     ...(value.isVerified ? [{ key: 'isVerified', label: t('badge.verified'), clear: { isVerified: undefined } }] : []),
-    ...sheetExtras.flatMap((x) => x.active(value)),
   ];
   const clearAll = Object.assign({}, ...sheetFilters.map((f) => f.clear));
 
   return (
     <div className="flex flex-col gap-2">
-      {primary ?? (!fixedKind && <CategoryRows value={value} onChange={onChange} mainCategory={mainCategory} serviceGroups={serviceGroups} />)}
+      <CategoryRows value={value} onChange={onChange} mainCategory={mainCategory} serviceGroups={serviceGroups} />
 
       {/* The reference's "ALL RESTAURANTS ... SORT/FILTER" bar. */}
       <div className="-mx-4 flex items-center justify-between gap-3 border-y border-gray-100 px-4">
@@ -215,12 +214,6 @@ export function BusinessFilters({ value, onChange, nearMe, fixedKind, primary, s
               </div>
             </section>
           )}
-          {sheetExtras.map((x) => (
-            <section key={x.key} className="flex flex-col gap-2">
-              <h3 className="text-sm font-bold text-heading">{x.title}</h3>
-              {x.render(value, onChange)}
-            </section>
-          ))}
         </div>
       </Modal>
     </div>

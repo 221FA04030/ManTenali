@@ -28,9 +28,12 @@ const OPEN_SUBMISSION_STATUSES = [S.DRAFT, S.PENDING, S.REJECTED];
 
 export const SUBMISSION_LIMITS = Object.freeze({ maxPending: 3, maxOpen: 10 });
 
-/** Default kind from the main category when the submitter doesn't choose one. */
-const KIND_BY_MAIN_SLUG = { 'food-dining': 'food', shopping: 'shop' };
-const kindFor = (mainCategory, explicit) => explicit ?? KIND_BY_MAIN_SLUG[mainCategory?.slug] ?? 'service';
+/**
+ * Kind of a new listing when none is given: "service". (Food and shop were
+ * derived from the Food & Dining and Local Businesses categories, which are
+ * retired; see categoriesService.RETIRED_MAIN_SLUGS.)
+ */
+const kindFor = (_mainCategory, explicit) => explicit ?? 'service';
 
 const CARD_FIELDS =
   'name slug kind categoryId subcategoryId address location contact.phone contact.whatsapp photos isVerified isSeed ratingAvg ratingCount openingHours updatedAt priceRange food.cuisines food.isVegFriendly';
@@ -248,26 +251,74 @@ async function loadOwnForWrite(user, id) {
 
 /* ----------------------------- public reads ----------------------------- */
 
+/**
+ * The one rule for what the public may see: published (approved) listings,
+ * outside the retired main categories (Food & Dining, Local Businesses; see
+ * categoriesService.RETIRED_MAIN_SLUGS). Lists, search, suggestions, detail
+ * pages, Saved, offers and reviews all start from this.
+ */
+async function publicFilter(extra = {}) {
+  const { retiredMainIds } = await categoriesService.businessCategoryRules();
+  return { status: S.PUBLISHED, ...(retiredMainIds.length ? { categoryId: { $nin: retiredMainIds } } : {}), ...extra };
+}
+
+/** Whether a business may be shown publicly (published and not in a retired category). */
+async function isPublic(b) {
+  if (b.status !== S.PUBLISHED) return false;
+  const { retiredMainIds } = await categoriesService.businessCategoryRules();
+  return !retiredMainIds.some((id) => String(id) === String(b.categoryId));
+}
+
+/**
+ * A category id matches a business when it is its main category OR its
+ * subcategory (so "Hospitals" works as a section as well as "Health &
+ * Medical"). Search uses the same rule for categories found by name.
+ */
+function categoryCondition(ids) {
+  const list = ids.map((id) => new mongoose.Types.ObjectId(id));
+  return list.length === 1
+    ? { $or: [{ categoryId: list[0] }, { subcategoryId: list[0] }] }
+    : { $or: [{ categoryId: { $in: list } }, { subcategoryId: { $in: list } }] };
+}
+
+/**
+ * The chosen area: listings in that area, plus every listing of a town-wide
+ * category (Health & Medical: a hospital in another part of Tenali still
+ * serves you). Used by the list and by search, so both agree.
+ */
+async function areaCondition(area) {
+  const { townWideMainIds } = await categoriesService.businessCategoryRules();
+  if (!townWideMainIds.length) return { cond: { 'address.area': area }, townWide: false };
+  return { cond: { $or: [{ 'address.area': area }, { categoryId: { $in: townWideMainIds } }] }, townWide: true };
+}
+
+/** CARD_FIELDS as an aggregation projection (first photo only, like .slice('photos', 1)). */
+const CARD_PROJECTION = Object.fromEntries(CARD_FIELDS.split(/\s+/).filter(Boolean).map((f) => [f, f === 'photos' ? { $slice: ['$photos', 1] } : 1]));
+
 /** FR-BUS-1/2: published (approved) businesses only, with filters, distance, pagination. */
 export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
-  const filter = { status: S.PUBLISHED };
-  if (query.categoryId) filter.categoryId = new mongoose.Types.ObjectId(query.categoryId);
-  else if (query.categoryIds?.length) filter.categoryId = { $in: query.categoryIds.map((id) => new mongoose.Types.ObjectId(id)) };
+  const filter = await publicFilter();
+  const and = [];
+  if (query.categoryId) and.push(categoryCondition([query.categoryId]));
+  else if (query.categoryIds?.length) and.push(categoryCondition(query.categoryIds));
   if (query.subcategoryId) filter.subcategoryId = new mongoose.Types.ObjectId(query.subcategoryId);
   if (query.kind) filter.kind = query.kind;
-  if (query.area) filter['address.area'] = query.area;
-  // Food filters (FR-FOOD-2) imply food businesses.
-  if (query.cuisine || query.isVegFriendly !== undefined) filter.kind = 'food';
-  if (query.cuisine) filter['food.cuisines'] = query.cuisine;
-  if (query.isVegFriendly !== undefined) filter['food.isVegFriendly'] = query.isVegFriendly;
-  if (query.priceRange) filter.priceRange = query.priceRange;
+  // With Near me on, distance decides; otherwise the chosen area (town-wide categories: that area first).
+  const nearMe = query.lat !== undefined && query.lng !== undefined;
+  let areaFirst = null;
+  if (query.area && !nearMe) {
+    const { cond, townWide } = await areaCondition(query.area);
+    and.push(cond);
+    if (townWide) areaFirst = query.area;
+  }
   if (query.isVerified !== undefined) filter.isVerified = query.isVerified;
   if (query.openNow) Object.assign(filter, openNowFilter(now));
+  if (and.length) filter.$and = and;
 
   let items;
   let total;
-  if (query.lat !== undefined && query.lng !== undefined) {
+  if (nearMe) {
     const sort =
       query.sort === 'rating'
         ? { ratingAvg: -1, ratingCount: -1, distanceM: 1 }
@@ -292,10 +343,18 @@ export async function listPublic(query, now = new Date()) {
     total = result.total[0]?.n ?? 0;
   } else {
     const sort = query.sort === 'rating' ? { ratingAvg: -1, ratingCount: -1, _id: 1 } : { updatedAt: -1, _id: 1 };
-    [items, total] = await Promise.all([
-      Business.find(filter).select(CARD_FIELDS).slice('photos', 1).sort(sort).skip(skip).limit(limit).lean(),
-      Business.countDocuments(filter),
-    ]);
+    const page$ = areaFirst
+      ? // The chosen area's listings first, then the rest of the town, each in the chosen order.
+        Business.aggregate([
+          { $match: filter },
+          { $addFields: { inArea: { $cond: [{ $eq: ['$address.area', areaFirst] }, 1, 0] } } },
+          { $sort: { inArea: -1, ...sort } },
+          { $skip: skip },
+          { $limit: limit },
+          { $project: CARD_PROJECTION },
+        ])
+      : Business.find(filter).select(CARD_FIELDS).slice('photos', 1).sort(sort).skip(skip).limit(limit).lean();
+    [items, total] = await Promise.all([page$, Business.countDocuments(filter)]);
   }
 
   const categories = await categoryMapFor(items);
@@ -304,7 +363,7 @@ export async function listPublic(query, now = new Date()) {
 
 /* ----------------------------- search (Step 8) ----------------------------- */
 
-const SEARCH_FIELDS = ['name', 'tags', 'description', 'address.area', 'food.cuisines'];
+const SEARCH_FIELDS = ['name', 'tags', 'description', 'address.area'];
 
 /**
  * FR-SRCH-1/2: published businesses matching every query word (name, tags,
@@ -315,9 +374,10 @@ const SEARCH_FIELDS = ['name', 'tags', 'description', 'address.area', 'food.cuis
 export async function searchPublic({ tokens, fuzzy = false, query = '', categoryIds = [], area, lat, lng, radiusKm, sort, page = 1, limit = 20 }, now = new Date()) {
   const catIds = categoryIds.map((id) => new mongoose.Types.ObjectId(id));
   const alsoMatch = catIds.length ? [{ categoryId: { $in: catIds } }, { subcategoryId: { $in: catIds } }] : [];
-  const filter = { status: S.PUBLISHED, ...matchFilter(tokens, SEARCH_FIELDS, { fuzzy, alsoMatch }) };
-  if (area) filter['address.area'] = area;
+  const filter = await publicFilter(matchFilter(tokens, SEARCH_FIELDS, { fuzzy, alsoMatch }));
   const here = lat !== undefined && lng !== undefined ? { lat, lng } : null;
+  // Same area rule as the list (town-wide categories are never hidden by the area).
+  if (area && !here) filter.$and = [...(filter.$and ?? []), (await areaCondition(area)).cond];
   if (here) filter.location = { $geoWithin: { $centerSphere: [[lng, lat], kmToMeters(clampRadiusKm(radiusKm)) / 6_378_100] } };
 
   const candidates = await Business.find(filter)
@@ -335,7 +395,7 @@ export async function searchPublic({ tokens, fuzzy = false, query = '', category
       tokens,
       {
         primary: b.name,
-        secondary: [...(b.tags ?? []), b.description, b.address?.area, ...(b.food?.cuisines ?? [])],
+        secondary: [...(b.tags ?? []), b.description, b.address?.area],
         categoryMatch: catSet.has(String(b.categoryId)) || catSet.has(String(b.subcategoryId)),
       },
       { fuzzy, query },
@@ -350,7 +410,7 @@ export async function searchPublic({ tokens, fuzzy = false, query = '', category
 /** FR-SRCH-3: names of published businesses for autocomplete (word-start match). */
 export async function suggestNames(tokens, { limit = 5 } = {}) {
   if (!tokens.length) return [];
-  const items = await Business.find({ status: S.PUBLISHED, ...matchFilter(tokens, ['name']) })
+  const items = await Business.find(await publicFilter(matchFilter(tokens, ['name'])))
     .select('name slug address.area')
     .sort({ isVerified: -1, ratingAvg: -1, name: 1 })
     .limit(limit)
@@ -367,7 +427,7 @@ export async function suggestNames(tokens, { limit = 5 } = {}) {
 export async function getBySlug(slug, user, now = new Date()) {
   const b = await Business.findOne({ slug }).lean();
   if (!b) throw AppError.notFound('Business not found.');
-  if (b.status !== S.PUBLISHED) {
+  if (!(await isPublic(b))) {
     const ownerCanSee = isOwnerOf(user, b) && b.status !== S.ARCHIVED;
     if (!isAdmin(user) && !ownerCanSee) throw AppError.notFound('Business not found.');
   }
@@ -656,13 +716,13 @@ export async function assertCanManage(user, businessId) {
  * (draft, pending, rejected, hidden, archived) is never public.
  */
 export async function assertPublished(businessId, field = 'body.businessId') {
-  const b = await Business.findOne({ _id: businessId, status: S.PUBLISHED }).lean();
+  const b = await Business.findOne(await publicFilter({ _id: businessId })).lean();
   if (!b) throw AppError.validation('The business must be published.', [{ field, message: 'Business is not published' }]);
   return b;
 }
 
 export async function getPublishedIds(ids) {
-  const found = await Business.find({ _id: { $in: ids }, status: S.PUBLISHED }).select('_id').lean();
+  const found = await Business.find(await publicFilter({ _id: { $in: ids } })).select('_id').lean();
   return new Set(found.map((b) => String(b._id)));
 }
 
@@ -688,11 +748,13 @@ export async function findPublishedSummaries(args = {}) {
 const toSummary = (b) => ({ id: String(b._id), name: b.name, slug: b.slug, area: b.address?.area ?? null, photo: b.photos?.[0] ?? null, isVerified: b.isVerified, isSeed: b.isSeed });
 
 async function findPublished({ ids, categoryId, subcategoryId, area, lat, lng, radiusKm } = {}, fields) {
-  const filter = { status: S.PUBLISHED };
+  const filter = await publicFilter();
+  const and = [];
   if (ids) filter._id = { $in: ids };
-  if (categoryId) filter.categoryId = categoryId;
+  if (categoryId) and.push(categoryCondition([categoryId]));
   if (subcategoryId) filter.subcategoryId = subcategoryId;
-  if (area) filter['address.area'] = area;
+  if (area && !(lat !== undefined && lng !== undefined)) and.push((await areaCondition(area)).cond);
+  if (and.length) filter.$and = and;
   if (lat !== undefined && lng !== undefined) {
     filter.location = {
       $geoWithin: { $centerSphere: [[lng, lat], kmToMeters(clampRadiusKm(radiusKm)) / 6_378_100] },
@@ -722,7 +784,7 @@ export async function isOwnedBy(businessId, userId) {
 /** Published businesses as list cards, by id (Saved page). Missing or non-public ids are absent. */
 export async function getPublicCardsByIds(ids, now = new Date()) {
   if (!ids.length) return new Map();
-  const items = await Business.find({ _id: { $in: ids }, status: S.PUBLISHED }).select(CARD_FIELDS).slice('photos', 1).lean();
+  const items = await Business.find(await publicFilter({ _id: { $in: ids } })).select(CARD_FIELDS).slice('photos', 1).lean();
   const categories = await categoryMapFor(items);
   return new Map(items.map((b) => [String(b._id), toCard(b, categories, now)]));
 }
@@ -759,8 +821,7 @@ export async function getIdsBySlugs(slugs) {
 
 /** Small summaries for cards in other modules (offers, favorites, events). */
 export async function getSummariesByIds(ids, { publishedOnly = true } = {}) {
-  const filter = { _id: { $in: ids } };
-  if (publishedOnly) filter.status = S.PUBLISHED;
+  const filter = publishedOnly ? await publicFilter({ _id: { $in: ids } }) : { _id: { $in: ids } };
   const items = await Business.find(filter).select('name slug address.area photos isVerified isSeed').slice('photos', 1).lean();
   return new Map(items.map((b) => [String(b._id), toSummary(b)]));
 }
