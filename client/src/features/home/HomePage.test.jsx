@@ -10,17 +10,22 @@ describe('Home screen and app shell', () => {
     renderApp('/');
     expect(await screen.findByText('Mana Tenali')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Mana Tenali' })).toBeInTheDocument();
-    expect(screen.getByText('Discover · Connect · Local')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Search Mana Tenali' })).toBeInTheDocument();
+    // The area selector under the name (whole town by default) and the search bar.
+    expect(screen.getByRole('combobox', { name: 'Choose your area' })).toHaveValue('');
+    expect(screen.getByText('Tenali')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Search Mana Tenali' })).toHaveTextContent('Search businesses, services, news...');
     expect(screen.getByRole('button', { name: 'Today in Tenali updates' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
 
-    // Exactly eight shortcuts in the default order (first visit), then More features.
+    // Seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Businesses', 'Food & Dining', 'Health & Medical', 'Events', 'Education', 'Offers', 'News & Updates', 'Marketplace']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Marketplace', 'Community', 'News & Updates', 'Services', 'Offers', 'Health & Medical', 'Events']);
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     expect(within(grid).getByRole('link', { name: 'News & Updates' })).toHaveAttribute('href', '/news');
-    expect(within(grid).getByRole('link', { name: 'Food & Dining' })).toHaveAttribute('href', '/food');
+    // The Business and Food features were removed.
+    expect(within(grid).queryByRole('link', { name: 'Food & Dining' })).toBeNull();
+    expect(within(grid).queryByRole('link', { name: 'Businesses' })).toBeNull();
     // Category shortcuts open the full list until categories load (none are mocked here).
     expect(within(grid).getByRole('link', { name: 'Health & Medical' })).toHaveAttribute('href', '/businesses');
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
@@ -29,9 +34,11 @@ describe('Home screen and app shell', () => {
     // More features lists everything else.
     await userEvent.setup().click(within(grid).getByRole('button', { name: /More features/ }));
     const more = await screen.findByRole('dialog', { name: 'All features' });
-    expect(within(more).getByRole('link', { name: /Services/ })).toHaveAttribute('href', '/businesses?kind=service');
+    expect(within(grid).getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/businesses?kind=service');
+    expect(within(more).getByRole('link', { name: /Education/ })).toBeInTheDocument();
     expect(within(more).getByRole('link', { name: /Local Businesses/ })).toBeInTheDocument();
     expect(within(more).getByRole('link', { name: /Hotels & Stay/ })).toBeInTheDocument();
+    expect(within(more).queryByRole('link', { name: /Food & Dining|^Businesses/ })).toBeNull();
   });
 
   it('category shortcuts open their real category; a category that does not exist stays "Coming soon"', async () => {
@@ -46,16 +53,16 @@ describe('Home screen and app shell', () => {
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
     await waitFor(() => expect(within(grid).getByRole('link', { name: 'Health & Medical' })).toHaveAttribute('href', '/businesses?categoryId=c-health'));
-    expect(within(grid).getByRole('link', { name: 'Education' })).toHaveAttribute('href', '/businesses?categoryId=c-edu');
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
     await userEvent.setup().click(within(grid).getByRole('button', { name: /More features/ }));
     const more = await screen.findByRole('dialog', { name: 'All features' });
+    expect(within(more).getByRole('link', { name: /Education/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu');
     expect(within(more).getByRole('link', { name: /Local Businesses/ })).toHaveAttribute('href', '/businesses?categoryId=c-shop');
     expect(within(more).queryByRole('link', { name: /Hotels & Stay/ })).toBeNull(); // not in this category list
     expect(within(more).getByText('Hotels & Stay').closest('[data-coming-soon]')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('signed-in people see their profile button; Home shows popular food, verified businesses and community posts', async () => {
+  it('signed-in people see their profile button; Home shows community posts and no business or food sections', async () => {
     const biz = (id, name) => ({
       id, slug: id, name, kind: 'food', category: null, subcategory: null, area: 'Kothapeta', location: null, photo: null,
       isVerified: true, isSeed: false, ratingAvg: 4.5, ratingCount: 3, isOpenNow: null, contact: {}, updatedAt: '2026-11-25T04:00:00.000Z',
@@ -77,16 +84,17 @@ describe('Home screen and app shell', () => {
     });
     renderApp('/');
     expect(await screen.findByRole('link', { name: 'Your profile (Ravi Kumar)' })).toHaveAttribute('href', '/profile');
-    const food = await screen.findByRole('region', { name: /Popular restaurants/ });
-    expect(within(food).getByText('Padma Meals')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: /Verified businesses/ })).getByText('Sri Hardware')).toBeInTheDocument();
-    const community = screen.getByRole('region', { name: /From the Community/ });
+    const community = await screen.findByRole('region', { name: /Community Buzz/ });
+    // The API still sends these lists; Home no longer shows them (Business and Food features removed).
+    expect(screen.queryByRole('region', { name: /Popular restaurants/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: /Verified businesses/ })).toBeNull();
+    expect(screen.queryByText('Padma Meals')).toBeNull();
     expect(within(community).getAllByText('Where is a good tailor?')[0]).toBeVisible();
     // A compact card: author and short text open the post; Like and Comment below.
-    const cards = within(community).getByRole('list', { name: /From the Community/ });
+    const cards = within(community).getByRole('list', { name: /Community Buzz/ });
     const card = within(cards).getByRole('link', { name: /Lakshmi.*Where is a good tailor\?/ });
     expect(card).toHaveAttribute('href', '/community/p1');
-    expect(within(card).getByText('Where is a good tailor?')).toHaveClass('line-clamp-2');
+    expect(within(card).getByText('Where is a good tailor?')).toHaveClass('line-clamp-5'); // no photo: more lines of text
     const visibleCard = card.closest('article');
     expect(within(visibleCard).getByRole('button', { name: /Like/ })).toBeInTheDocument();
     expect(within(visibleCard).getByRole('link', { name: /comment/i })).toHaveAttribute('href', '/community/p1#comments');
@@ -96,12 +104,24 @@ describe('Home screen and app shell', () => {
     const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
     expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
     expect(screen.queryByRole('region', { name: /Today in Tenali/ })).not.toHaveTextContent('Where is a good tailor?');
-    // Order: shortcuts, Community, Today in Tenali, then the rest.
-    const order = ['Browse categories', /From the Community/, /Today in Tenali/, /Popular restaurants/, /Verified businesses/].map((name) => screen.getByRole('region', { name }));
+    // Order: shortcuts, Community, Today in Tenali.
+    const order = ['Browse categories', /Community Buzz/, /Today in Tenali/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     expect(screen.queryByRole('region', { name: /Active offers/ })).toBeNull(); // empty sections are hidden
+  });
+
+  it('Business Support offers the contact page when no support number is configured; the area selector changes the area', async () => {
+    renderApp('/');
+    const support = await screen.findByRole('region', { name: 'Business Support' });
+    expect(within(support).getByText('Need help listing your business or updating your catalog?')).toBeInTheDocument();
+    expect(within(support).getByRole('link', { name: /Contact us/ })).toHaveAttribute('href', '/suggest');
+    expect(within(support).queryByRole('link', { name: /Call Us|WhatsApp/ })).toBeNull(); // no made-up numbers
+    // No speech recognition in this browser: no microphone button.
+    expect(screen.queryByRole('button', { name: 'Search by voice' })).toBeNull();
+    await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: 'Choose your area' }), 'Kothapeta');
+    expect(JSON.parse(window.localStorage.getItem('mt.area'))).toBe('Kothapeta');
   });
 
   it('the search button opens the search page', async () => {
@@ -132,7 +152,7 @@ describe('Home screen and app shell', () => {
     await user.click(await screen.findByRole('button', { name: 'Open menu' }));
     await user.click(screen.getByRole('button', { name: 'తెలుగు' }));
     expect(await screen.findAllByText('మన తెనాలి')).not.toHaveLength(0);
-    expect(screen.getByRole('link', { name: 'వ్యాపారాలు' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'కార్యక్రమాలు' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('te');
     expect(JSON.parse(window.localStorage.getItem('mt.lang'))).toBe('te');
   });
@@ -218,13 +238,8 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getAllByText('Library reading week')).toHaveLength(1);
     expect(screen.queryByText(/Free reading sessions/)).toBeNull();
 
-    const nearby = screen.getByRole('region', { name: /Businesses in Kothapeta/ });
-    const nearbyRow = within(nearby).getByRole('list');
-    expect(nearbyRow).toHaveClass('overflow-x-auto');
-    const nearbyCard = within(nearbyRow).getAllByRole('article')[0];
-    expect(within(nearbyCard).getAllByRole('link').filter((a) => a.getAttribute('aria-label')?.match(/^(Call|WhatsApp|Directions) - /)).map((a) => a.getAttribute('aria-label'))).toEqual(['Call - Padma Meals']);
-    // One "View All" for the section; no second "See all businesses" button.
-    expect(within(nearby).getAllByRole('link', { name: /View All|See all/ })).toHaveLength(1);
+    // No nearby-businesses section (Business feature removed), even when the API sends one.
+    expect(screen.queryByRole('region', { name: /Businesses in Kothapeta/ })).toBeNull();
     // No Mana Tenali sign-off at the bottom of Home.
     expect(screen.queryByText('Made in Tenali, for Tenali')).toBeNull();
     expect(document.querySelector('main')?.textContent ?? '').not.toMatch(/MANA\s*TENALI/);
@@ -259,13 +274,13 @@ describe('Home feed (GET /home)', () => {
     });
     mockApi({ 'GET /home': () => ok(feed({ community: [post('p1', 'Power back in Kothapeta'), post('p2', 'Lost dog near the bus stand', { url: 'https://res.cloudinary.com/demo/image/upload/dog.jpg' })] })) });
     const { unmount } = renderApp('/');
-    const community = await screen.findByRole('region', { name: /From the Community/ });
-    const row = within(community).getByRole('list', { name: /From the Community/ });
+    const community = await screen.findByRole('region', { name: /Community Buzz/ });
+    const row = within(community).getByRole('list', { name: /Community Buzz/ });
     expect(row).toHaveClass('overflow-x-auto');
     const links = within(row).getAllByRole('link').filter((a) => !a.getAttribute('href').includes('#'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/community/p1', '/community/p2']);
     expect(links[0].querySelector('img')).toBeNull();
-    expect(links[1].querySelector('img')).toHaveAttribute('width', '56'); // a small thumbnail, not a large photo
+    expect(links[1].querySelector('img')).toHaveClass('aspect-video'); // the post photo at one fixed ratio
     // A continuous ticker (hover or touch pauses it): no pause, play, previous or next buttons.
     expect(within(community).queryByRole('button', { name: /Pause|Play|More posts|Previous posts/ })).toBeNull();
     expect(within(row).getAllByRole('button', { name: /Like/ })).toHaveLength(2);
@@ -278,7 +293,7 @@ describe('Home feed (GET /home)', () => {
     mockApi({ 'GET /home': () => ok(feed({ community: [] })) });
     renderApp('/');
     // The last feed (with posts) shows first from this device; the fresh one replaces it.
-    const empty = await screen.findByRole('region', { name: /From the Community/ });
+    const empty = await screen.findByRole('region', { name: /Community Buzz/ });
     expect(await within(empty).findByText(/No community posts yet/)).toBeInTheDocument();
     expect(within(empty).queryByRole('list')).toBeNull();
   });
@@ -310,7 +325,7 @@ describe('Home feed (GET /home)', () => {
     renderApp('/');
     expect(await screen.findByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     expect(await screen.findByText(/taking longer than usual/, {}, { timeout: 7000 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Food & Dining' })).toHaveAttribute('href', '/food');
+    expect(screen.getByRole('link', { name: 'Offers' })).toHaveAttribute('href', '/offers');
   }, 12000);
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {
@@ -326,11 +341,7 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getByRole('region', { name: HAPPENING })).toBeInTheDocument();
   });
 
-  it('names the nearby section after the location mode, and has Telugu labels', async () => {
-    mockApi({ 'GET /home': () => ok(feed({ nearby: { mode: 'all', items: [businessItem()] } })) });
-    const { unmount } = renderApp('/');
-    expect(await screen.findByRole('region', { name: /Businesses in Tenali/ })).toBeInTheDocument();
-    unmount();
+  it('has Telugu labels', async () => {
     mockApi({ 'GET /home': () => ok(feed()) });
     await i18n.changeLanguage('te');
     renderApp('/');

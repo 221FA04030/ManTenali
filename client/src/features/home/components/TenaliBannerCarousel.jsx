@@ -15,14 +15,14 @@ import vinayakaStatue800 from '../../../assets/banners/vinayaka-statue-800.webp'
  * The three Tenali banners (DOCS/banners), in this order, as 2:1 WebP in three
  * widths: 480 px (about 28 KB), 800 px (about 67 KB) and 1200 px (about 130 KB).
  * The browser picks the smallest that is sharp on the screen (`sizes` matches
- * the banner's layout width: the screen minus 1.25rem, at most 48rem).
+ * the banner's layout width: the screen minus 2rem, at most 48rem).
  */
 const BANNERS = [
   { key: 'vaikuntapuram', src: vaikuntapuram, srcSet: `${vaikuntapuram480} 480w, ${vaikuntapuram800} 800w, ${vaikuntapuram} 1200w` },
   { key: 'railwayStation', src: railwayStation, srcSet: `${railwayStation480} 480w, ${railwayStation800} 800w, ${railwayStation} 1200w` },
   { key: 'vinayakaStatue', src: vinayakaStatue, srcSet: `${vinayakaStatue480} 480w, ${vinayakaStatue800} 800w, ${vinayakaStatue} 1200w` },
 ];
-const SIZES = '(min-width: 49.25rem) 48rem, calc(100vw - 1.25rem)';
+const SIZES = '(min-width: 50rem) 48rem, calc(100vw - 2rem)';
 const COUNT = BANNERS.length;
 const AUTO_MS = 3000;
 const SLIDE_MS = 600;
@@ -132,7 +132,7 @@ export function TenaliBannerCarousel() {
     <section
       aria-roledescription="carousel"
       aria-label={t('home.tenaliBanners.label')}
-      className="relative z-10 mx-auto -mt-10 w-[calc(100%-1.25rem)] max-w-[48rem]"
+      className="relative mx-auto mt-4 w-[calc(100%-2rem)] max-w-[48rem]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHolding(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHolding(false)}
       onFocus={() => setHolding(true)}
@@ -140,7 +140,7 @@ export function TenaliBannerCarousel() {
     >
       <div
         ref={frame}
-        className="aspect-[2/1] w-full touch-pan-y select-none overflow-hidden rounded-hero bg-appbar-green shadow-lg"
+        className="aspect-[2/1] w-full touch-pan-y select-none overflow-hidden rounded-hero bg-primary-light shadow-card ring-1 ring-line"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -184,7 +184,7 @@ export function TenaliBannerCarousel() {
           })}
         </ul>
       </div>
-      <div className="mt-2 flex justify-center" role="group" aria-label={t('home.slidesLabel')}>
+      <div className="mt-1.5 flex justify-center" role="group" aria-label={t('home.slidesLabel')}>
         {BANNERS.map((b, i) => (
           <button
             key={`dot-${b.key}`}

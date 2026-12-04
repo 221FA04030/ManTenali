@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HomeHeader } from '../../../components/ui/Header.jsx';
-import { Section, Rail } from '../../../components/ui/Section.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
-import { BusinessPickTile, BusinessRailCard, BusinessRoundTile } from '../../businesses/components/BusinessTiles.jsx';
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
 import { TenaliBannerCarousel } from '../components/TenaliBannerCarousel.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
+import { BusinessSupport } from '../components/BusinessSupport.jsx';
 import { useHomeFeed } from '../api.js';
 
 const NEAR_ME_KM = 10;
@@ -35,21 +34,22 @@ function useSlow(pending) {
 /** A section-sized placeholder while GET /home loads (heading bar and a row of cards). */
 function SectionSkeleton({ label }) {
   return (
-    <div className="border-t border-line px-4 pb-4 pt-4" aria-busy="true" aria-label={label}>
+    <div className="px-4 pb-4 pt-5" aria-busy="true" aria-label={label}>
       <Skeleton className="mb-3 h-5 w-40" />
       <div className="flex gap-3 overflow-hidden">
-        <Skeleton className="h-[112px] w-[72%] shrink-0 rounded-2xl" />
-        <Skeleton className="h-[112px] w-[72%] shrink-0 rounded-2xl" />
+        <Skeleton className="h-[150px] w-[70%] shrink-0 rounded-card" />
+        <Skeleton className="h-[150px] w-[70%] shrink-0 rounded-card" />
       </div>
     </div>
   );
 }
 
 /**
- * Home: compact app bar, the Tenali banners, eight personalised feature
- * shortcuts, then "From the Community", Today in Tenali (notices and news
- * headlines), nearby businesses, What's Happening (events and offers),
- * popular restaurants and verified businesses.
+ * Home: compact header (name, area, notices, account) with the search bar,
+ * the Tenali banners, seven personalised feature shortcuts and More, then
+ * Community Buzz, Today in Tenali (notices and news headlines), What's
+ * Happening (events and offers) and the Business Support card. The business directory
+ * and food sections were removed from Home (their pages and data remain).
  *
  * The bar, banners and shortcuts need no data and show at once. Everything
  * below comes from one GET /home request (cached for a minute); while it loads
@@ -67,8 +67,6 @@ export default function HomePage() {
   const feed = useHomeFeed(params);
   const slow = useSlow(feed.isPending);
   const d = feed.data;
-  const nearbyTitle =
-    d?.nearby.mode === 'near' ? t('home.nearbyTitle') : d?.nearby.mode === 'area' ? t('home.nearbyArea', { area: d.nearby.area }) : t('home.popularTitle');
   // News is shown once, as headlines in Today in Tenali; What's Happening is events and offers.
   const happening = useMemo(() => (d ? mixHappening({ events: d.events, offers: d.offers }) : []), [d]);
 
@@ -82,7 +80,7 @@ export default function HomePage() {
 
       <FeatureGrid />
 
-      <div className="page-wide mt-5 flex flex-col">
+      <div className="page-wide mt-2 flex flex-col">
         {feed.isPending ? (
           <>
             {slow && (
@@ -102,53 +100,18 @@ export default function HomePage() {
             {/* Community comes straight after the shortcuts. */}
             <CommunityCarousel posts={d.community ?? []} />
 
-            <div className="border-t border-line pb-4 pt-4">
+            <div className="pb-3 pt-5">
               <TodayInTenali today={d.today} news={d.news} />
             </div>
 
-            {d.nearby?.items?.length > 0 && (
-              <Section band="line" id="home-nearby" title={nearbyTitle} subtitle={t('home.nearbySubtitle')} to="/businesses">
-                <Rail label={nearbyTitle} className="pb-2">
-                  {d.nearby.items.map((b) => (
-                    <li key={b.id} className="w-[clamp(15rem,70vw,17rem)] shrink-0 snap-start">
-                      <BusinessRailCard business={b} />
-                    </li>
-                  ))}
-                </Rail>
-              </Section>
-            )}
-
             {happening.length > 0 && (
-              <div className="border-t border-line pb-4 pt-4">
+              <div className="pb-1 pt-5">
                 <HappeningSection items={happening} />
               </div>
             )}
-
-            {d.food?.length > 0 && (
-              <Section band="line" id="home-food" title={t('home.foodTitle')} subtitle={t('home.foodSubtitle')} to="/food?sort=rating">
-                <Rail label={t('home.foodTitle')}>
-                  {d.food.map((b) => (
-                    <li key={b.id} className="snap-start">
-                      <BusinessPickTile business={b} />
-                    </li>
-                  ))}
-                </Rail>
-              </Section>
-            )}
-
-            {d.featured?.length > 0 && (
-              <Section band="line" id="home-featured" title={t('home.featuredTitle')} subtitle={t('home.featuredSubtitle')} to="/businesses?isVerified=true">
-                <Rail label={t('home.featuredTitle')}>
-                  {d.featured.map((b) => (
-                    <li key={b.id} className="snap-start">
-                      <BusinessRoundTile business={b} />
-                    </li>
-                  ))}
-                </Rail>
-              </Section>
-            )}
           </>
         )}
+        <BusinessSupport />
       </div>
     </>
   );

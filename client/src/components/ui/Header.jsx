@@ -1,4 +1,4 @@
-import { Bell, ChevronLeft, LogIn, Menu, Search, Sprout } from 'lucide-react';
+import { Bell, ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search, Sprout } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMenu } from '../../app/MenuContext.jsx';
@@ -6,12 +6,13 @@ import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { cldUrl } from '../../lib/cloudinary.js';
 import { cn } from '../../lib/cn.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
+import { useLocationContext } from '../../app/providers/LocationProvider.jsx';
+import { TENALI_AREAS } from '../../config/areas.js';
+import { useVoiceSearch } from '../../features/home/hooks/useVoiceSearch.js';
+import { useToast } from './Toast.jsx';
 
 const iconBtn =
   'flex min-h-tap min-w-tap items-center justify-center rounded-full transition-colors focus-visible:ring-white';
-/** 44px white circle used by the Home header's search and account buttons. */
-const whiteCircle =
-  'flex h-[clamp(2.25rem,7.9vw,2.75rem)] w-[clamp(2.25rem,7.9vw,2.75rem)] shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-sm ring-1 ring-line transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-primary';
 
 /** Profile photo or first initial when signed in; a log-in button otherwise. */
 function AccountButton() {
@@ -19,17 +20,17 @@ function AccountButton() {
   const { user } = useAuth();
   if (!user) {
     return (
-      <Link to="/login" className={whiteCircle} aria-label={t('auth.login')}>
-        <LogIn className="h-[46%] w-[46%]" strokeWidth={2} aria-hidden="true" />
+      <Link to="/login" className={roundBtn} aria-label={t('auth.login')}>
+        <LogIn className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
       </Link>
     );
   }
   return (
-    <Link to="/profile" className={cn(whiteCircle, 'overflow-hidden')} aria-label={t('header.profile', { name: user.name })}>
+    <Link to="/profile" className={cn(roundBtn, 'overflow-hidden bg-primary-light p-0')} aria-label={t('header.profile', { name: user.name })}>
       {user.avatarUrl ? (
-        <img src={cldUrl(user.avatarUrl, { w: 88, h: 88 })} alt="" className="h-full w-full object-cover" />
+        <img src={cldUrl(user.avatarUrl, { w: 80, h: 80 })} alt="" className="h-full w-full object-cover" />
       ) : (
-        <span aria-hidden="true" className="text-[clamp(0.9375rem,3.2vw,1.125rem)] font-semibold">
+        <span aria-hidden="true" className="text-[15px] font-semibold text-primary">
           {user.name.trim().charAt(0).toUpperCase()}
         </span>
       )}
@@ -37,45 +38,127 @@ function AccountButton() {
   );
 }
 
+/** 40px round header button: white with a thin border, green icon. */
+const roundBtn =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary ring-1 ring-line transition-colors hover:bg-primary-light active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
+const NEAR_ME = '__near';
+
 /**
- * Home app bar (light theme): pale mint with dark text and green accents;
- * menu, "Mana Tenali" with a sprout and the tagline; search, notices and
- * account on the right. With `overlap`, the bottom ~40px is covered by the
- * banner carousel.
+ * "📍 Tenali ▾" under the name: the area Home is showing. A native select over
+ * the text, so it works with every keyboard and screen reader; choices are the
+ * whole town, Near me (asks for location only when picked) and each area.
  */
-export function HomeHeader({ overlap = true }) {
+function LocationSelector() {
+  const { t } = useTranslation();
+  const { area, setArea, coords, status, requestNearMe, clearNearMe } = useLocationContext();
+  const nearMeOn = Boolean(coords);
+  const current = nearMeOn ? t('location.nearMe') : area || t('home.header.town');
+  const onChange = (e) => {
+    const v = e.target.value;
+    if (v === NEAR_ME) {
+      requestNearMe();
+      return;
+    }
+    if (nearMeOn) clearNearMe();
+    setArea(v);
+  };
+  return (
+    <label className="relative -ml-0.5 flex min-w-0 max-w-full items-center gap-0.5 rounded-full text-[13px] text-meta focus-within:ring-2 focus-within:ring-primary">
+      <span className="sr-only">{t('home.header.chooseArea')}</span>
+      <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.25} aria-hidden="true" />
+      <span aria-hidden="true" className="truncate font-medium text-heading">
+        {status === 'locating' ? t('home.header.locating') : current}
+      </span>
+      <ChevronDown className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+      <select value={nearMeOn ? NEAR_ME : area} onChange={onChange} className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0">
+        <option value="">{t('home.header.allTenali')}</option>
+        <option value={NEAR_ME}>{t('location.nearMe')}</option>
+        {TENALI_AREAS.map((a) => (
+          <option key={a} value={a}>
+            {a}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/**
+ * The Home search bar: opens the search page; the microphone (only where the
+ * browser has speech recognition) searches for what was said.
+ */
+function HomeSearchBar() {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const voice = useVoiceSearch({
+    lang: i18n.language === 'te' ? 'te-IN' : 'en-IN',
+    onText: (q) => navigate(`/search?q=${encodeURIComponent(q)}`),
+    onError: (kind) => toast.error(t(kind === 'denied' ? 'home.header.micDenied' : 'home.header.micFailed')),
+  });
+  return (
+    <div className="relative mt-3 flex h-12 items-center rounded-input bg-white shadow-card ring-1 ring-line">
+      <button
+        type="button"
+        onClick={() => navigate('/search')}
+        aria-label={t('header.search')}
+        className="flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-input pl-4 pr-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <Search className="h-5 w-5 shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
+        <span className="truncate text-ui-body text-meta">{voice.listening ? t('home.header.listening') : t('home.header.searchPlaceholder')}</span>
+      </button>
+      {voice.supported && (
+        <button
+          type="button"
+          onClick={voice.start}
+          aria-label={t(voice.listening ? 'home.header.stopListening' : 'home.header.voiceSearch')}
+          aria-pressed={voice.listening}
+          className={cn(
+            'mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+            voice.listening ? 'bg-primary text-white motion-safe:animate-pulse' : 'text-primary hover:bg-primary-light',
+          )}
+        >
+          <Mic className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Home's compact header: menu, the Mana Tenali mark and name with the area
+ * selector under it, notices and account on the right; then the search bar.
+ */
+export function HomeHeader() {
   const { t } = useTranslation();
   usePageTitle(null);
   const navigate = useNavigate();
   const { openMenu } = useMenu();
   return (
-    <header className={cn('bg-surface-soft px-2 pt-[max(env(safe-area-inset-top),8px)] text-heading', overlap ? 'pb-12' : 'border-b border-line pb-2')}>
-      <div className="flex items-center gap-1 py-1 pr-1.5">
-        <button type="button" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light focus-visible:ring-primary" onClick={openMenu} aria-label={t('menu.open')}>
+    <header className="bg-surface-soft px-4 pb-1 pt-[max(env(safe-area-inset-top),10px)] text-heading">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          onClick={openMenu}
+          aria-label={t('menu.open')}
+        >
           <Menu className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
         </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-1 text-[clamp(1rem,4.8vw,1.5rem)] font-bold leading-tight tracking-tight text-primary-dark">
-            <span className="truncate">{t('app.name')}</span>
-            <Sprout className="h-[1.1em] w-[1.1em] shrink-0 text-primary" strokeWidth={2} aria-hidden="true" />
-          </h1>
-          <p className="truncate text-[clamp(0.6875rem,3vw,0.8125rem)] text-meta">{t('header.tagline')}</p>
+        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
+          <Sprout className="h-5 w-5" strokeWidth={2.1} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h1 className="truncate text-[17px] font-bold leading-tight tracking-tight text-primary-dark">{t('app.name')}</h1>
+          <LocationSelector />
         </div>
-        <div className="flex shrink-0 items-center gap-[clamp(0.125rem,1.2vw,0.625rem)]">
-          <button type="button" className={whiteCircle} onClick={() => navigate('/search')} aria-label={t('header.search')}>
-            <Search className="h-1/2 w-1/2" strokeWidth={2} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light focus-visible:ring-primary"
-            onClick={() => navigate('/news')}
-            aria-label={t('header.notifications')}
-          >
-            <Bell className="h-[clamp(1.375rem,4.6vw,1.625rem)] w-[clamp(1.375rem,4.6vw,1.625rem)]" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-          <AccountButton />
-        </div>
+        <button type="button" className={roundBtn} onClick={() => navigate('/news')} aria-label={t('header.notifications')}>
+          <Bell className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
+        </button>
+        <AccountButton />
       </div>
+      <HomeSearchBar />
     </header>
   );
 }

@@ -287,13 +287,13 @@ describe('business list', () => {
     });
   });
 
-  it('lists Local Businesses (not Shopping) among the main categories on the full directory', async () => {
+  it('lists Local Businesses (not Shopping) on the full directory, and no longer offers Food (feature removed)', async () => {
     const cat = (id, slug, en) => ({ id, slug, name: { en, te: null }, type: 'business', parentId: null, icon: null, sortOrder: 0, isActive: true });
     mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok([cat('c-food', 'food-dining', 'Food & Dining'), cat('c-shop', 'shopping', 'Shopping')]) });
     renderApp('/businesses');
     const row = await screen.findByRole('group', { name: 'Category' });
     expect(within(row).getByRole('button', { name: 'Local Businesses' })).toBeInTheDocument();
-    expect(within(row).getByRole('button', { name: 'Food & Dining' })).toBeInTheDocument();
+    expect(within(row).queryByRole('button', { name: 'Food & Dining' })).toBeNull();
     expect(within(row).queryByRole('button', { name: 'Shopping' })).toBeNull();
   });
 

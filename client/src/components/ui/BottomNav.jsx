@@ -4,43 +4,44 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn.js';
 
 const ITEMS = [
-  { to: '/', key: 'home', icon: House, end: true, fill: true },
+  { to: '/', key: 'home', icon: House, end: true },
   { to: '/discover', key: 'discover', icon: Compass },
   { to: '/suggest', key: 'post', icon: Plus, center: true },
-  { to: '/saved', key: 'saved', icon: Bookmark, fill: true },
+  { to: '/saved', key: 'saved', icon: Bookmark },
   { to: '/profile', key: 'profile', icon: User },
 ];
 
-/** Label size: 15px on most phones, a little smaller on narrow ones so five labels always fit. */
-const label = 'text-[clamp(0.6875rem,3vw,0.8125rem)] leading-tight';
+/** Label size: 12px on most phones, a touch smaller on narrow ones so five labels always fit. */
+const label = 'text-[clamp(0.625rem,2.8vw,0.75rem)] leading-tight';
 
 /**
- * Always-visible bottom navigation (DOCS/refrence.jpeg): Home, Discover, Post,
- * Saved, Profile. The active tab sits on a light-green pill with a filled
- * icon; the raised green Post button opens the "add something" hub.
+ * Floating bottom navigation: a white pill above the bottom edge (and the
+ * phone's home indicator) with Home, Discover, Post, Saved and Profile. The
+ * active item sits on a pale green pill with green icon and text; the rest are
+ * muted grey. Post is a round green button in the middle.
  */
 export function BottomNav() {
   const { t } = useTranslation();
   return (
-    <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-app rounded-t-[24px] border-t border-line bg-white shadow-bar safe-bottom">
-      <ul className="grid h-[clamp(4rem,16vw,4.5rem)] grid-cols-5 items-center px-1">
-        {ITEMS.map(({ to, key, icon: Icon, end, center, fill }) => (
-          <li key={key} className="flex h-full items-center justify-center">
+    <nav
+      aria-label={t('nav.main')}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-app px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+    >
+      <ul className="pointer-events-auto grid h-16 grid-cols-5 items-center rounded-full bg-white px-1.5 shadow-float ring-1 ring-line">
+        {ITEMS.map(({ to, key, icon: Icon, end, center }) => (
+          <li key={key} className="flex h-full min-w-0 items-center justify-center">
             {center ? (
-              <NavLink to={to} className="group -mt-[clamp(1rem,4.5vw,1.375rem)] flex flex-col items-center gap-0.5 rounded-2xl text-meta">
-                {({ isActive }) => (
-                  <>
-                    <span
-                      className={cn(
-                        'flex h-[clamp(2.875rem,12vw,3.375rem)] w-[clamp(2.875rem,12vw,3.375rem)] items-center justify-center rounded-full bg-primary text-white shadow-[0_4px_10px_rgba(22,131,68,0.3)] ring-4 ring-white transition-transform group-active:scale-95',
-                        isActive && 'bg-primary-dark',
-                      )}
-                    >
-                      <Icon className="h-[45%] w-[45%]" strokeWidth={2.5} aria-hidden="true" />
-                    </span>
-                    <span className={cn(label, isActive && 'font-semibold text-primary-dark')}>{t(`nav.${key}`)}</span>
-                  </>
-                )}
+              <NavLink
+                to={to}
+                aria-label={t(`nav.${key}`)}
+                className={({ isActive }) =>
+                  cn(
+                    'flex h-11 w-11 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(8,124,54,0.3)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                    isActive ? 'bg-primary-dark' : 'bg-primary',
+                  )
+                }
+              >
+                <Icon className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
               </NavLink>
             ) : (
               <NavLink
@@ -48,19 +49,15 @@ export function BottomNav() {
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[48px] min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl px-[clamp(0.375rem,3vw,1.25rem)] py-1 transition-colors',
-                    isActive ? 'bg-primary-light text-primary-dark' : 'text-meta hover:text-primary',
+                    'flex h-[52px] w-full max-w-[4.75rem] flex-col items-center justify-center gap-0.5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                    isActive ? 'bg-primary-light text-primary' : 'text-meta hover:text-primary',
                   )
                 }
               >
                 {({ isActive }) => (
                   <>
-                    <Icon
-                      className={cn('h-[clamp(1.25rem,5.4vw,1.5rem)] w-[clamp(1.25rem,5.4vw,1.5rem)]', isActive && 'text-primary-dark', isActive && fill && 'fill-primary-light')}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    <span className={cn(label, isActive && 'font-semibold')}>{t(`nav.${key}`)}</span>
+                    <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.2 : 1.8} aria-hidden="true" />
+                    <span className={cn(label, isActive ? 'font-semibold' : 'font-medium')}>{t(`nav.${key}`)}</span>
                   </>
                 )}
               </NavLink>

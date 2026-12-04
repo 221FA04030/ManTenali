@@ -4,13 +4,12 @@ import { z } from '../../../lib/zod.js';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, CalendarPlus, LogOut, Plus, ShieldCheck, Star, Store } from 'lucide-react';
+import { Bookmark, CalendarPlus, ChevronRight, Info, LogOut, Plus, ShieldCheck, Star, Store } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Badge } from '../../../components/ui/Badge.jsx';
-import { ListRow } from '../../../components/ui/ListRow.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { TENALI_AREAS } from '../../../config/areas.js';
@@ -41,6 +40,29 @@ export function Avatar({ user, size = 'h-16 w-16 text-xl' }) {
       {initials}
     </span>
   );
+}
+
+/** One row of a grouped list: icon in a pale green square, title and hint, arrow. */
+function MenuRow({ icon: Icon, title, subtitle, to }) {
+  return (
+    <li>
+      <Link to={to} className="flex min-h-[64px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
+          <Icon className="h-5 w-5" strokeWidth={1.9} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-ui-card text-heading">{title}</span>
+          {subtitle && <span className="line-clamp-1 text-[13px] leading-snug text-meta">{subtitle}</span>}
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
+
+/** A small section heading above a group of cards or rows. */
+function GroupTitle({ children }) {
+  return <h2 className="px-1 text-[13px] font-semibold uppercase tracking-wide text-meta">{children}</h2>;
 }
 
 export default function ProfilePage() {
@@ -88,8 +110,8 @@ export default function ProfilePage() {
         <Card className="flex items-center gap-4">
           <Avatar user={user} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-lg font-bold">{user.name}</p>
-            {user.email && <p className="truncate text-sm text-ink-muted">{user.email}</p>}
+            <p className="truncate text-[18px] font-bold leading-tight text-heading">{user.name}</p>
+            {user.email && <p className="truncate text-ui-body text-meta">{user.email}</p>}
             {user.role !== 'user' && (
               <Badge tone="solid" className="mt-1">
                 {t(`roles.${user.role}`)}
@@ -98,68 +120,68 @@ export default function ProfilePage() {
           </div>
         </Card>
 
-        <Card>
-          <h2 className="mb-3 text-base font-bold">{t('profile.photo')}</h2>
-          <AvatarField
-            value={user.avatarUrl}
-            onChange={(url) => avatarMutation.mutate(url)}
-            busy={avatarMutation.isPending}
-          />
-        </Card>
+        <section aria-labelledby="profile-activity" className="flex flex-col gap-2">
+          <GroupTitle>
+            <span id="profile-activity">{t('profile.activityTitle')}</span>
+          </GroupTitle>
+          <ul className="divide-y divide-line overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
+            <MenuRow icon={Bookmark} title={t('profile.saved')} subtitle={t('profile.savedHint')} to="/saved" />
+            <MenuRow icon={Star} title={t('profile.myReviews')} subtitle={t('profile.myReviewsHint')} to="/profile/reviews" />
+            <MenuRow icon={CalendarPlus} title={t('events.mySubmissions')} subtitle={t('events.mySubmissionsHint')} to="/events/submissions" />
+          </ul>
+        </section>
 
-        <Card>
-          <h2 className="mb-3 text-base font-bold">{t('profile.details')}</h2>
-          <form onSubmit={handleSubmit((v) => mutation.mutate(v))} className="flex flex-col gap-4" noValidate>
-            <Input label={t('auth.name')} autoComplete="name" error={err('name')} {...register('name')} />
-            <Input as="select" label={t('profile.area')} hint={t('profile.areaHint')} {...register('preferredArea')}>
-              <option value="">{t('profile.noArea')}</option>
-              {TENALI_AREAS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </Input>
-            <Input as="select" label={t('menu.language')} {...register('language')}>
-              <option value="en">English</option>
-              <option value="te">తెలుగు</option>
-            </Input>
-            <Button type="submit" loading={mutation.isPending} loadingText={t('loading.saving')} disabled={!isDirty}>
-              {t('common.save')}
-            </Button>
-          </form>
-        </Card>
+        <section aria-labelledby="profile-business" className="flex flex-col gap-2">
+          <GroupTitle>
+            <span id="profile-business">{t('profile.businessTitle')}</span>
+          </GroupTitle>
+          <ul className="divide-y divide-line overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
+            <MenuRow icon={Plus} title={t('submit.addYourBusiness')} subtitle={t('submit.addHint')} to="/manage/new" />
+            <MenuRow icon={Store} title={t('profile.myBusinesses')} subtitle={t('submit.myBusinessesHint')} to="/manage" />
+            {user.role === 'admin' && <MenuRow icon={ShieldCheck} title={t('menu.admin')} subtitle={t('profile.adminHint')} to="/admin" />}
+          </ul>
+        </section>
 
-        <ul className="flex flex-col gap-3">
-          <li>
-            <ListRow icon={Bookmark} title={t('profile.saved')} subtitle={t('profile.savedHint')} to="/saved" iconSize="md" />
-          </li>
-          <li>
-            <ListRow icon={Star} title={t('profile.myReviews')} subtitle={t('profile.myReviewsHint')} to="/profile/reviews" iconSize="md" />
-          </li>
-          <li>
-            <ListRow icon={Plus} title={t('submit.addYourBusiness')} subtitle={t('submit.addHint')} to="/manage/new" iconSize="md" />
-          </li>
-          <li>
-            <ListRow icon={CalendarPlus} title={t('events.mySubmissions')} subtitle={t('events.mySubmissionsHint')} to="/events/submissions" iconSize="md" />
-          </li>
-          <li>
-            <ListRow icon={Store} title={t('profile.myBusinesses')} subtitle={t('submit.myBusinessesHint')} to="/manage" iconSize="md" />
-          </li>
-          {user.role === 'admin' && (
-            <li>
-              <ListRow icon={ShieldCheck} title={t('menu.admin')} subtitle={t('profile.adminHint')} to="/admin" iconSize="md" />
-            </li>
-          )}
+        <section aria-labelledby="profile-settings" className="flex flex-col gap-2">
+          <GroupTitle>
+            <span id="profile-settings">{t('profile.settingsTitle')}</span>
+          </GroupTitle>
+          <Card>
+            <h3 className="mb-3 text-ui-card text-heading">{t('profile.photo')}</h3>
+            <AvatarField value={user.avatarUrl} onChange={(url) => avatarMutation.mutate(url)} busy={avatarMutation.isPending} />
+          </Card>
+          <Card>
+            <h3 className="mb-3 text-ui-card text-heading">{t('profile.details')}</h3>
+            <form onSubmit={handleSubmit((v) => mutation.mutate(v))} className="flex flex-col gap-4" noValidate>
+              <Input label={t('auth.name')} autoComplete="name" error={err('name')} {...register('name')} />
+              <Input as="select" label={t('profile.area')} hint={t('profile.areaHint')} {...register('preferredArea')}>
+                <option value="">{t('profile.noArea')}</option>
+                {TENALI_AREAS.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </Input>
+              <Input as="select" label={t('menu.language')} {...register('language')}>
+                <option value="en">English</option>
+                <option value="te">తెలుగు</option>
+              </Input>
+              <Button type="submit" loading={mutation.isPending} loadingText={t('loading.saving')} disabled={!isDirty}>
+                {t('common.save')}
+              </Button>
+            </form>
+          </Card>
+        </section>
+
+        <ul className="divide-y divide-line overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
+          <MenuRow icon={Info} title={t('menu.about')} to="/about" />
         </ul>
 
         <Button variant="secondary" onClick={logout} fullWidth>
           <LogOut className="h-4 w-4" aria-hidden="true" />
           {t('menu.logout')}
         </Button>
-        <p className="text-center text-xs text-ink-soft">{t('profile.deleteNote')}</p>
-        <Link to="/about" className="text-center text-xs text-brand-700 underline">
-          {t('menu.about')}
-        </Link>
+        <p className="text-center text-xs text-meta">{t('profile.deleteNote')}</p>
       </div>
     </>
   );

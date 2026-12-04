@@ -9,16 +9,12 @@ import {
   MessagesSquare,
   ShoppingBag,
   Newspaper,
-  Store,
   TicketPercent,
-  UtensilsCrossed,
 } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /** Discover list: every section of the app; later-phase ones dimmed "Coming soon". */
 export const EXPLORE_ROWS = [
-  { key: 'shops', icon: Store, to: '/businesses' },
-  { key: 'food', icon: UtensilsCrossed, to: '/food' },
   { key: 'offers', icon: TicketPercent, to: '/offers' },
   { key: 'news', icon: Newspaper, to: '/news' },
   { key: 'events', icon: CalendarDays, to: '/events' },

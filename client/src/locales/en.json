@@ -126,7 +126,7 @@
     },
     "foodTitle": "Popular restaurants",
     "featuredTitle": "Verified businesses",
-    "communityTitle": "From the Community",
+    "communityTitle": "Community Buzz",
     "tenali": "Tenali",
     "heroLabel": "Highlights in Tenali",
     "slideOf": "{{n}} of {{total}}",
@@ -149,9 +149,28 @@
     "nearbySubtitle": "Shops, food and services around you",
     "foodSubtitle": "Top-rated places to eat in Tenali",
     "featuredSubtitle": "Checked by the Mana Tenali team",
-    "communitySubtitle": "What your neighbours are sharing",
+    "communitySubtitle": "People of Tenali • Share • Discuss • Connect",
     "communityEmpty": "No community posts yet. Be the first to share something.",
-    "slowServer": "Still loading. The server is taking longer than usual; this can take up to a minute after a quiet period."
+    "slowServer": "Still loading. The server is taking longer than usual; this can take up to a minute after a quiet period.",
+    "header": {
+      "town": "Tenali",
+      "allTenali": "All of Tenali",
+      "chooseArea": "Choose your area",
+      "locating": "Finding you...",
+      "searchPlaceholder": "Search businesses, services, news...",
+      "voiceSearch": "Search by voice",
+      "stopListening": "Stop listening",
+      "listening": "Listening...",
+      "micDenied": "Microphone access is blocked. Allow it in your browser settings to search by voice.",
+      "micFailed": "Couldn't hear that. Please try again."
+    },
+    "support": {
+      "title": "Business Support",
+      "body": "Need help listing your business or updating your catalog?",
+      "call": "Call Us",
+      "whatsapp": "WhatsApp",
+      "contact": "Contact us"
+    }
   },
   "explore": {
     "title": "Discover Tenali",
@@ -308,7 +327,10 @@
     "myBusinessesHint": "Edit your business details and offers",
     "adminHint": "Moderation, content and users",
     "photo": "Profile photo",
-    "deleteNote": "To delete your account, contact the Mana Tenali team from the About page."
+    "deleteNote": "To delete your account, contact the Mana Tenali team from the About page.",
+    "activityTitle": "Your activity",
+    "businessTitle": "Your business",
+    "settingsTitle": "Profile settings"
   },
   "roles": {
     "user": "User",
@@ -1513,7 +1535,8 @@
       "hotels": "Hotels and places to stay",
       "businesses": "Every business in the directory",
       "marketplace": "Buy, sell and rent locally"
-    }
+    },
+    "moreShort": "More"
   },
   "toasts": {
     "failed": "That didn't work",

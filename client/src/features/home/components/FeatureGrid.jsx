@@ -27,10 +27,10 @@ function useRankedFeatures() {
 }
 
 /**
- * Home shortcuts: exactly ENGAGEMENT.visibleCount (8) features in a 4-column
- * grid, most used first (this device's own use; see features/home/engagement),
- * then a slim "More features" link that lists every other feature. Features
- * that cannot open yet go last, so the eight shown all work.
+ * Home shortcuts: ENGAGEMENT.visibleCount (7) features and a More tile, as
+ * one even 4 x 2 grid, most used first (this device's own use; see
+ * features/home/engagement). More opens a sheet with every other feature.
+ * Features that cannot open yet go last, so the ones shown all work.
  */
 export function FeatureGrid() {
   const { t } = useTranslation();
@@ -41,24 +41,30 @@ export function FeatureGrid() {
   const rest = sorted.slice(ENGAGEMENT.visibleCount);
 
   return (
-    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-4 w-full max-w-[40rem]">
+    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-5 w-full max-w-[40rem]">
       <ul>
         {visible.map((f) => (
           <li key={f.key}>
             <CategoryTile icon={f.icon} label={t(f.labelKey)} to={f.href} comingSoon={f.unavailable} />
           </li>
         ))}
+        <li>
+          <button
+            type="button"
+            onClick={() => setMoreOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={rest.length > 0 ? `${t('features.more')} (${t('features.moreCount', { count: rest.length })})` : t('features.more')}
+            className="cat-item group w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <span aria-hidden="true" className="cat-tile bg-primary-light text-primary ring-1 ring-inset ring-line">
+              <LayoutGrid className="cat-icon" strokeWidth={1.75} />
+            </span>
+            <span aria-hidden="true" className="cat-label">
+              {t('features.moreShort')}
+            </span>
+          </button>
+        </li>
       </ul>
-      <button
-        type="button"
-        onClick={() => setMoreOpen(true)}
-        aria-haspopup="dialog"
-        className="mx-auto mt-3 flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-primary-dark ring-1 ring-line transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <LayoutGrid className="h-4 w-4" strokeWidth={1.9} aria-hidden="true" />
-        {t('features.more')}
-        {rest.length > 0 && <span className="text-meta">{t('features.moreCount', { count: rest.length })}</span>}
-      </button>
       <MoreFeaturesSheet open={moreOpen} onClose={() => setMoreOpen(false)} features={rest} />
     </section>
   );

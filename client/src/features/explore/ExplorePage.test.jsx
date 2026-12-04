@@ -15,8 +15,10 @@ describe('Discover screen', () => {
     renderApp('/discover');
     expect(await screen.findByRole('heading', { name: 'Discover Tenali' })).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: /Local Shops & Businesses/ })).toHaveAttribute('href', '/businesses');
-    expect(screen.getByRole('link', { name: /Food & Restaurants/ })).toHaveAttribute('href', '/food');
+    // The Business and Food features were removed: no Discover rows for them.
+    expect(screen.queryByRole('link', { name: /Local Shops & Businesses/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Food & Restaurants/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Marketplace/ })).toHaveAttribute('href', '/marketplace');
     expect(screen.getByRole('link', { name: /Offers & Deals/ })).toHaveAttribute('href', '/offers');
     expect(screen.getByRole('link', { name: /News & Updates/ })).toHaveAttribute('href', '/news');
     expect(screen.getByRole('link', { name: /Events & Activities/ })).toHaveAttribute('href', '/events');

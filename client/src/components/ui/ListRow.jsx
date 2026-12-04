@@ -5,7 +5,7 @@ import { IconBubble } from './IconBubble.jsx';
 import { cn } from '../../lib/cn.js';
 
 const base =
-  'flex min-h-[72px] w-full items-center gap-3.5 rounded-card bg-white/95 px-4 py-3 text-left shadow-card ring-1 ring-brand-100';
+  'flex min-h-[72px] w-full items-center gap-3.5 rounded-card bg-white px-4 py-3 text-left shadow-card ring-1 ring-line';
 
 /**
  * Icon + title + one-line subtitle + chevron (Explore and Today in Tenali rows).
@@ -23,7 +23,7 @@ export function ListRow({ icon, tone = 'green', title, subtitle, meta, to, href,
       {comingSoon ? (
         <ComingSoonBadge />
       ) : (
-        <ChevronRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
+        <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />
       )}
     </>
   );

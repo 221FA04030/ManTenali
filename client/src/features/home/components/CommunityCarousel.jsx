@@ -8,7 +8,7 @@ import { formatRelative } from '../../../lib/format.js';
 import { Avatar, LikeButton } from '../../community/components/PostCard.jsx';
 
 /** Pixels per second: a slow, steady glide so every card can be read as it passes. */
-const SPEED_PX_PER_SEC = 22;
+const SPEED_PX_PER_SEC = 20;
 /** After a touch or drag ends, wait this long before gliding again. */
 const RESUME_AFTER_MS = 1500;
 /** A mouse drag longer than this is a drag, not a click on the card. */
@@ -18,52 +18,52 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * One compact post card: avatar, name and time, two lines of text and an
- * optional small thumbnail (opens the post), then Like and Comment.
+ * One Community Buzz card: photo, name and time, the post's text and its
+ * photo (16:9, when there is one) open the post; Like and Comment below.
+ * Cards in the row are the same height (the row stretches them).
  */
 function CommunityCard({ post, hidden }) {
   const { t, i18n } = useTranslation();
   const name = post.author?.name ?? t('community.someone');
+  const photo = post.photo?.url;
   return (
-    <article className="relative flex h-full select-none flex-col rounded-2xl bg-white p-3 pb-1.5 shadow-card ring-1 ring-line">
+    <article className="relative flex h-full w-full select-none flex-col rounded-card bg-white p-3 pb-1 shadow-card ring-1 ring-line">
       <Link
         to={`/community/${post.id}`}
         tabIndex={hidden ? -1 : undefined}
         draggable={false}
-        className="flex min-w-0 flex-1 gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-w-0 flex-1 flex-col gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="flex min-w-0 items-center gap-2">
-            <Avatar person={post.author} size="sm" />
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[14px] font-bold leading-tight text-heading">{name}</span>
-              <time dateTime={post.createdAt} className="truncate text-[12px] leading-tight text-meta">
-                {formatRelative(post.createdAt, i18n.language)}
-              </time>
-            </span>
+        <span className="flex min-w-0 items-center gap-2.5">
+          <Avatar person={post.author} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-ui-card text-heading">{name}</span>
+            <time dateTime={post.createdAt} className="truncate text-ui-small text-meta">
+              {formatRelative(post.createdAt, i18n.language)}
+            </time>
           </span>
-          <span className="line-clamp-2 whitespace-pre-line text-[14px] leading-snug text-heading">{post.text}</span>
         </span>
-        {post.photo?.url && (
+        <span className={`${photo ? 'line-clamp-2' : 'line-clamp-5'} whitespace-pre-line text-ui-body text-heading`}>{post.text}</span>
+        {photo && (
           <img
-            src={cldUrl(post.photo.url, { w: 128, h: 128 })}
+            src={cldUrl(photo, { w: 560, h: 315 })}
             alt=""
-            width={56}
-            height={56}
+            width={280}
+            height={158}
             loading="lazy"
             decoding="async"
             draggable={false}
-            className="h-14 w-14 shrink-0 self-center rounded-xl object-cover"
+            className="mt-auto aspect-video w-full rounded-xl bg-primary-light object-cover"
           />
         )}
       </Link>
       <div className="-ml-2 mt-1 flex items-center gap-0.5">
-        <LikeButton post={post} tabIndex={hidden ? -1 : undefined} className="min-h-[36px] px-2 text-[13px]" />
+        <LikeButton post={post} tabIndex={hidden ? -1 : undefined} className="min-h-[38px] px-2 text-[13px]" />
         <Link
           to={`/community/${post.id}#comments`}
           tabIndex={hidden ? -1 : undefined}
           draggable={false}
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-ink-muted hover:bg-brand-50"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-meta hover:bg-primary-light"
         >
           <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
           <span aria-hidden="true">{post.commentCount}</span>
@@ -212,9 +212,9 @@ export function CommunityCarousel({ posts = [] }) {
   };
 
   return (
-    <Section band="line" id="home-community" title={t('home.communityTitle')} subtitle={t('home.communitySubtitle')} to="/community" className="bg-surface-soft pb-4">
+    <Section band={false} id="home-community" title={t('home.communityTitle')} subtitle={t('home.communitySubtitle')} to="/community" className="pb-3">
       {count === 0 ? (
-        <p className="mx-4 flex items-center gap-2 rounded-2xl bg-white p-4 text-sm text-meta shadow-soft ring-1 ring-black/[0.04]">
+        <p className="mx-4 flex items-center gap-2 rounded-card bg-white p-4 text-ui-body text-meta shadow-card ring-1 ring-line">
           <Users className="h-5 w-5 shrink-0 text-primary/60" aria-hidden="true" />
           {t('home.communityEmpty')}
         </p>
@@ -259,11 +259,11 @@ export function CommunityCarousel({ posts = [] }) {
                 suppressClick.current = false;
               }
             }}
-            className="no-scrollbar flex cursor-grab gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 pt-1 active:cursor-grabbing"
+            className="no-scrollbar flex cursor-grab items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 pb-3 pt-1 active:cursor-grabbing"
           >
             {Array.from({ length: ticking ? copies : 1 }, (_, c) =>
               posts.map((post) => (
-                <li key={`${c}-${post.id}`} aria-hidden={c > 0 ? 'true' : undefined} className="w-[clamp(15rem,72vw,18rem)] shrink-0">
+                <li key={`${c}-${post.id}`} aria-hidden={c > 0 ? 'true' : undefined} className="flex w-[clamp(15rem,70vw,17rem)] shrink-0">
                   <CommunityCard post={post} hidden={c > 0} />
                 </li>
               )),

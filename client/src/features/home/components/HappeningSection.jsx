@@ -49,10 +49,10 @@ export function HappeningCard({ type, item }) {
   const Icon = PLACEHOLDER_ICON[type];
   return (
     <WithModeration type={type} id={item.id} title={item.title} className="h-full">
-    <Link to={c.to} className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.03] transition-shadow hover:shadow-lift">
-      <span className="relative block h-[82px] shrink-0">
+    <Link to={c.to} className="flex h-full flex-col overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line transition-shadow hover:shadow-lift">
+      <span className="relative block aspect-[16/9] shrink-0 bg-primary-light">
         {c.image?.url ? (
-          <img src={cldUrl(c.image.url, { w: 320, h: 164 })} alt="" width={320} height={164} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          <img src={cldUrl(c.image.url, { w: 368, h: 207 })} alt="" width={368} height={207} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <span aria-hidden="true" className="flex h-full w-full items-center justify-center bg-photo-placeholder">
             <Icon className="h-8 w-8 text-primary/40" strokeWidth={1.5} />
@@ -63,7 +63,7 @@ export function HappeningCard({ type, item }) {
         </span>
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-3">
-        <span className="line-clamp-2 text-[clamp(0.875rem,3.6vw,0.9375rem)] font-semibold leading-snug text-heading">{item.title}</span>
+        <span className="line-clamp-2 text-ui-card text-heading">{item.title}</span>
         <span className="mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-meta">
           {c.meta
             .filter((m) => m.text)
@@ -87,9 +87,9 @@ export function HappeningSection({ items }) {
   return (
     <section aria-labelledby="home-happening-title" className="px-4">
       <SectionHeader id="home-happening-title" title={t('home.bannerTitle')} to="/discover" />
-      <ul className="no-scrollbar -mr-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3 pr-4 pt-1">
+      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1">
         {items.map(({ type, item }) => (
-          <li key={`${type}-${item.id}`} className="w-[clamp(9rem,37vw,10rem)] shrink-0 snap-start">
+          <li key={`${type}-${item.id}`} className="w-[clamp(10rem,42vw,11.5rem)] shrink-0 snap-start">
             <HappeningCard type={type} item={item} />
           </li>
         ))}

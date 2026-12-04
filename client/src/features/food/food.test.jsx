@@ -60,13 +60,11 @@ describe('/food listing (FR-FOOD-2)', () => {
     });
   });
 
-  it('the Home "Food & Dining" tile opens /food', async () => {
+  it('Home no longer has a Food shortcut (feature removed), but /food still opens for old links', async () => {
     mockApi({ 'GET /businesses': () => page([]), 'GET /categories': () => ok([]) });
-    const { router } = renderApp('/');
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('link', { name: /Food & Dining/ }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/food'));
-    expect(await screen.findByText('No businesses found')).toBeInTheDocument();
+    renderApp('/');
+    expect(await screen.findByRole('link', { name: /Health & Medical|Events/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Food & Dining/ })).toBeNull();
   });
 });
 

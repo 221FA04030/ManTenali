@@ -92,3 +92,10 @@ export function allowedFilters(filters, config, nearMe) {
   if (f.sort && !sortOptions(config, nearMe).includes(f.sort)) delete f.sort;
   return f;
 }
+
+/**
+ * Main categories whose feature was removed from the app (Food). Their listings
+ * stay in the data and open from direct links and search, but the directory no
+ * longer offers them as a category chip.
+ */
+export const HIDDEN_DIRECTORY_CATEGORIES = new Set(['food-dining']);

@@ -12,13 +12,36 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens: the one palette and set of shapes for the whole app
+ * (Tailwind's primary, heading, meta, line, surface and shadow names read these).
+ * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
+ */
+:root {
+  --mt-green: 8 124 54; /* #087C36 primary: actions, icons, active states */
+  --mt-green-2: 21 148 71; /* #159447 secondary green */
+  --mt-green-dark: 6 94 41; /* #065E29 pressed and emphasised green text */
+  --mt-green-light: 234 246 235; /* #EAF6EB icon backgrounds, active pills */
+  --mt-bg: 250 252 250; /* #FAFCFA pale page background */
+  --mt-card: 255 255 255; /* #FFFFFF cards */
+  --mt-text: 23 34 27; /* #17221B primary text */
+  --mt-text-2: 104 116 107; /* #68746B secondary text */
+  --mt-border: 229 235 230; /* #E5EBE6 borders and dividers */
+  --mt-radius-card: 18px;
+  --mt-radius-tile: 18px;
+  --mt-radius-hero: 20px;
+  --mt-radius-input: 16px;
+  --mt-shadow-card: 0 1px 2px rgba(23, 34, 27, 0.04), 0 4px 14px rgba(23, 34, 27, 0.05);
+  --mt-shadow-float: 0 6px 24px rgba(23, 34, 27, 0.12), 0 1px 3px rgba(23, 34, 27, 0.06);
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
   body {
-    @apply bg-brand-50 font-sans text-ink antialiased;
+    @apply bg-surface-soft font-sans text-ink antialiased;
   }
   /* Telugu glyphs have tall vowel signs - give them more room. */
   html[lang='te'] body {
@@ -66,7 +89,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 0.5rem;
-    row-gap: 1rem;
+    row-gap: 1.125rem;
   }
   .cat-item {
     @apply flex h-full min-w-0 flex-col items-center gap-2 rounded-2xl text-center;
@@ -74,14 +97,16 @@
   .cat-tile {
     @apply relative flex shrink-0 items-center justify-center rounded-tile transition duration-150;
     width: 3.5rem; /* fallback without container units */
-    width: min(3.5rem, calc(100cqi / 4 * 0.66));
+    width: min(3.75rem, calc(100cqi / 4 * 0.68));
     aspect-ratio: 1;
   }
-  a.cat-item:hover .cat-tile {
-    @apply bg-[#DCEFE2];
+  a.cat-item:hover .cat-tile,
+  button.cat-item:hover .cat-tile {
+    @apply bg-[#DCEFDF];
   }
-  a.cat-item:active .cat-tile {
-    @apply bg-[#D0E9D8];
+  a.cat-item:active .cat-tile,
+  button.cat-item:active .cat-tile {
+    @apply bg-[#CFE8D3];
     transform: scale(0.95);
   }
   .cat-icon {
@@ -91,7 +116,7 @@
   .cat-label {
     @apply max-w-full font-medium leading-tight text-label;
     font-size: 0.75rem;
-    font-size: clamp(0.6875rem, calc(100cqi / 4 * 0.14), 0.8125rem);
+    font-size: clamp(0.6875rem, calc(100cqi / 4 * 0.145), 0.8125rem);
     letter-spacing: -0.01em;
     overflow-wrap: break-word; /* only a word too long for a line by itself is split (safety net) */
     text-wrap: balance;
@@ -122,7 +147,7 @@
 
 @layer utilities {
   .pb-nav {
-    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom)); /* clears the ~72px bar and the raised Post button */
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom)); /* clears the floating bar (64px + 12px gap) */
   }
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom);

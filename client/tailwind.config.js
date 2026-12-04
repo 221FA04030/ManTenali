@@ -15,28 +15,34 @@ export default {
           300: '#A9E0B0',
           400: '#6CC47A',
           500: '#2FA24A',
-          600: '#1E8E3E',
-          700: '#168344',
+          600: 'rgb(var(--mt-green-2) / <alpha-value>)',
+          700: 'rgb(var(--mt-green) / <alpha-value>)',
           800: '#166534',
           900: '#14532D',
         },
         ink: {
-          DEFAULT: '#1F2933',
+          DEFAULT: 'rgb(var(--mt-text) / <alpha-value>)',
           muted: '#4B5B50',
-          soft: '#6B7A70',
+          soft: 'rgb(var(--mt-text-2) / <alpha-value>)',
         },
         // Light theme: green for branding, icons and primary actions; white and pale mint surfaces.
         // Palette (2026-11 redesign): primary #168344, dark #14532D, light #EAF5EC,
         // soft sections #F6FAF7, text #1F2933 / #6B786F, borders #E4EBE6, page white.
-        primary: { DEFAULT: '#168344', dark: '#14532D', light: '#EAF5EC' },
-        surface: { soft: '#F6FAF7' }, // header and soft section backgrounds
-        line: '#E4EBE6', // subtle borders and dividers
+        // Values live in styles/index.css (:root, --mt-*), the one place the palette is set.
+        primary: {
+          DEFAULT: 'rgb(var(--mt-green) / <alpha-value>)',
+          2: 'rgb(var(--mt-green-2) / <alpha-value>)',
+          dark: 'rgb(var(--mt-green-dark) / <alpha-value>)',
+          light: 'rgb(var(--mt-green-light) / <alpha-value>)',
+        },
+        surface: { soft: 'rgb(var(--mt-bg) / <alpha-value>)', card: 'rgb(var(--mt-card) / <alpha-value>)' },
+        line: 'rgb(var(--mt-border) / <alpha-value>)', // subtle borders and dividers
         leaf: '#7BC043',
         offer: { DEFAULT: '#E8590C', text: '#C2410C' }, // text: AA contrast (4.5:1) for small text on white
         news: '#1565C0',
-        heading: '#1F2933',
-        label: '#1F2933',
-        meta: '#6B786F',
+        heading: 'rgb(var(--mt-text) / <alpha-value>)',
+        label: 'rgb(var(--mt-text) / <alpha-value>)',
+        meta: 'rgb(var(--mt-text-2) / <alpha-value>)',
         status: {
           traffic: '#EA580C',
           trafficBg: '#FFEDD5',
@@ -51,12 +57,22 @@ export default {
         sans: ['Poppins', '"Noto Sans Telugu"', '"Noto Sans"', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        card: '18px',
-        tile: '18px',
-        hero: '20px',
+        card: 'var(--mt-radius-card)',
+        tile: 'var(--mt-radius-tile)',
+        hero: 'var(--mt-radius-hero)',
+        input: 'var(--mt-radius-input)',
+      },
+      // Type scale (ui-*): page heading, section heading, card heading, body, secondary.
+      fontSize: {
+        'ui-page': ['1.375rem', { lineHeight: '1.75rem', fontWeight: '700' }],
+        'ui-section': ['1.1875rem', { lineHeight: '1.5rem', fontWeight: '600' }],
+        'ui-card': ['0.9375rem', { lineHeight: '1.3rem', fontWeight: '600' }],
+        'ui-body': ['0.875rem', { lineHeight: '1.3rem' }],
+        'ui-small': ['0.75rem', { lineHeight: '1rem' }],
       },
       boxShadow: {
-        card: '0 1px 6px rgba(22, 131, 68, 0.07), 0 1px 2px rgba(31, 41, 51, 0.04)',
+        card: 'var(--mt-shadow-card)',
+        float: 'var(--mt-shadow-float)',
         soft: '0 2px 10px rgba(0, 0, 0, 0.08)',
         bar: '0 -4px 16px rgba(0, 0, 0, 0.08)',
         post: '0 6px 16px rgba(30, 123, 58, 0.4)',

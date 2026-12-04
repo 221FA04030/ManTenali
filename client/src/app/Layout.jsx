@@ -35,18 +35,20 @@ export function Layout() {
   const { t } = useTranslation();
   const location = useLocation();
   const flat = FLAT_PAGES.test(location.pathname);
+  // Home sits on the pale page colour so its white cards stand out.
+  const page = location.pathname === '/' ? 'bg-surface-soft' : flat ? 'bg-white' : 'bg-mint-page';
   useEngagementTracking(); // personalised Home shortcuts: which features are used on this device
   // Wide screens get the reference's left sidebar instead of the bottom bar.
   const desktop = useMediaQuery('(min-width: 1024px)');
   return (
-    <div className={`${flat ? 'min-h-dvh bg-white' : 'min-h-dvh bg-mint-page'} ${desktop ? 'pl-64' : ''}`}>
+    <div className={`min-h-dvh ${page} ${desktop ? 'pl-64' : ''}`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2"
       >
         {t('app.skipToContent')}
       </a>
-      <div className={`mx-auto min-h-dvh max-w-app md:max-w-shell ${desktop ? 'pb-10' : 'pb-nav'} ${flat ? 'bg-white' : 'bg-mint-page'}`}>
+      <div className={`mx-auto min-h-dvh max-w-app md:max-w-shell ${desktop ? 'pb-10' : 'pb-nav'} ${page}`}>
         <main id="main">
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageFallback />}>

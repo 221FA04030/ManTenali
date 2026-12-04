@@ -12,7 +12,7 @@ import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatDistance } from '../../../lib/format.js';
 import { track } from '../../../lib/analytics.js';
 import { cn } from '../../../lib/cn.js';
-import { AdminModerationMenu, WithModeration } from '../../moderation/components/AdminModerationMenu.jsx';
+import { AdminModerationMenu } from '../../moderation/components/AdminModerationMenu.jsx';
 
 /**
  * A business photo at a fixed size and crop. Without a photo (or if it fails
@@ -189,73 +189,5 @@ export function BusinessRow({ business: b, actions = true }) {
       {actions && <BusinessActions business={b} />}
       <AdminModerationMenu type="business" id={b.id} title={b.name} className="-mr-2" />
     </article>
-  );
-}
-
-/**
- * Home's nearby business card for a sideways row: photo and name, type and
- * area, open status, and one main action. Opens the business page.
- */
-export function BusinessRailCard({ business: b }) {
-  const { t } = useTranslation();
-  const what = useWhat(b);
-  const [primary] = contactActions(b, t);
-  return (
-    <article className="flex h-full flex-col gap-2 rounded-2xl bg-white p-3 shadow-card ring-1 ring-line">
-      <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <BusinessPhoto business={b} size={48} className="h-12 w-12" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="line-clamp-1 text-[14px] font-bold leading-snug text-heading group-hover:text-primary-dark">
-            {b.name}
-            {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-3.5 w-3.5 align-[-2px] text-primary" aria-label={t('badge.verified')} />}
-          </span>
-          {what && <span className="truncate text-[12.5px] text-meta">{what}</span>}
-        </span>
-      </Link>
-      <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-meta">
-        {typeof b.isOpenNow === 'boolean' && (
-          <span className={cn('shrink-0 font-semibold', b.isOpenNow ? 'text-primary' : 'text-meta')}>{t(b.isOpenNow ? 'business.openNow' : 'business.closedNow')}</span>
-        )}
-        {typeof b.isOpenNow === 'boolean' && (b.area || b.distanceM !== undefined) && <span aria-hidden="true">•</span>}
-        <span className="truncate">{b.distanceM !== undefined ? formatDistance(b.distanceM) : b.area}</span>
-      </span>
-      {primary && (
-        <a
-          {...actionProps(b, primary)}
-          aria-label={`${primary.label} - ${b.name}`}
-          className="mt-auto inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-primary-light text-[13px] font-semibold text-primary-dark transition-colors hover:bg-[#d9eedf] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <primary.icon className="h-4 w-4" aria-hidden="true" />
-          {primary.label}
-        </a>
-      )}
-    </article>
-  );
-}
-
-/** The reference's "Top Picks" tile: a square photo with the name and area under it. */
-export function BusinessPickTile({ business: b }) {
-  return (
-    <WithModeration type="business" id={b.id} title={b.name} className="w-[112px]">
-    <Link to={`/businesses/${b.slug}`} className="group flex w-[112px] flex-col gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-      <BusinessPhoto business={b} size={112} className="h-[112px] w-[112px] shadow-sm transition-transform group-hover:scale-[1.02]" />
-      <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-heading">{b.name}</span>
-      {b.area && <span className="-mt-1 truncate text-[12px] text-meta">{b.area}</span>}
-    </Link>
-    </WithModeration>
-  );
-}
-
-/** The reference's "Popular Brands" tile: a round photo with the name under it. */
-export function BusinessRoundTile({ business: b }) {
-  const what = useWhat(b);
-  return (
-    <WithModeration type="business" id={b.id} title={b.name} className="w-[84px]">
-    <Link to={`/businesses/${b.slug}`} className="group flex w-[84px] flex-col items-center gap-1.5 rounded-xl text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-      <BusinessPhoto business={b} size={76} round className="h-[76px] w-[76px] ring-2 ring-white shadow-md transition-transform group-hover:scale-[1.04]" />
-      <span className="line-clamp-2 text-[13px] font-semibold leading-tight text-heading">{b.name}</span>
-      {what && <span className="-mt-1 line-clamp-1 text-[11px] text-meta">{what}</span>}
-    </Link>
-    </WithModeration>
   );
 }

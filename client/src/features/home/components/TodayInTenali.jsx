@@ -27,9 +27,9 @@ export function TodayInTenali({ today, news = [] }) {
         <SectionHeader title={t('home.todayTitle')} to="/news" />
       </div>
       {notices.length === 0 && headlines.length === 0 && !event ? (
-        <p className="rounded-card border border-line bg-white p-4 text-sm text-meta">{t('home.noUpdates')}</p>
+        <p className="rounded-card bg-white p-4 text-ui-body text-meta shadow-card ring-1 ring-line">{t('home.noUpdates')}</p>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
           {notices.map((n) => (
             <li key={n.id} className="flex items-center">
               <Link to={`/news/${n.slug}`} className={`${row} min-w-0 flex-1`}>

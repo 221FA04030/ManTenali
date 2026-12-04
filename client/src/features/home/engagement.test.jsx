@@ -17,8 +17,9 @@ describe('Home shortcuts ranked by use (this device)', () => {
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
     await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Hotels & Stay', 'Offers']));
-    expect(tileNames(grid)).toHaveLength(8);
-    expect(tileNames(grid)).not.toContain('Community'); // pushed to More by the used ones
+    expect(tileNames(grid)).toHaveLength(7); // plus the More cell
+    expect(tileNames(grid)).not.toContain('Events'); // pushed to More by the used ones
+    expect(tileNames(grid)).not.toContain('Businesses'); // feature removed
   });
 
   it('counts visits to a feature on this device, without any extra API call', async () => {
@@ -30,9 +31,11 @@ describe('Home shortcuts ranked by use (this device)', () => {
 
   it('one tap does not reshuffle: the default order is a small head start', () => {
     const now = Date.now();
-    const features = { community: { score: ENGAGEMENT.weights.open, updatedAt: new Date(now).toISOString(), lastSession: 's' } };
+    const features = { events: { score: ENGAGEMENT.weights.open, updatedAt: new Date(now).toISOString(), lastSession: 's' } };
     const order = rankFeatures(HOME_FEATURES, features, now, ENGAGEMENT);
-    expect(order[0]).toBe('businesses');
-    expect(order.indexOf('community')).toBeLessThan(8);
+    expect(order[0]).toBe('marketplace');
+    expect(order.indexOf('events')).toBeLessThan(ENGAGEMENT.visibleCount);
+    expect(order).not.toContain('businesses');
+    expect(order).not.toContain('food');
   });
 });

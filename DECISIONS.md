@@ -308,3 +308,20 @@ The owner approved community-submitted, admin-approved events. The spec changes 
 | MK.7 | **Reuse, not new infrastructure**: favourites use the favorites module (`targetType: listing`, count kept on the ad); reports use the reports module with ad reasons (`suspicious_seller`, `prohibited`); suspend/restore/delete use the moderation dashboard (archive = `suspended`); approve/reject/feature are recorded in the same append-only audit log; photos use signed Cloudinary uploads (`listing_photo`, up to 10, 5 MB, own folder). | One moderation, audit and upload path for all content. |
 | MK.8 | **Search and filters on the server**: word-start matching on title, description, brand/model/breed and subcategory names, category and type filters, price range, area, condition, bedrooms, furnishing, brand, fuel, year, breed; newest or price sorting; 20 per page. Public reads go through the read cache. | Fast lists without sending the collection to the browser. |
 | MK.9 | **No payments, escrow or delivery.** The detail page shows safety tips (meet in public, inspect first, never pay in advance or share OTPs, check papers). | Out of scope; local in-person deals. |
+
+## Business and Food features removed from the app's entry points (December 2026)
+
+| # | Decision | Reason |
+|---|----------|--------|
+| RM.1 | **Removed**: the Businesses and Food & Dining Home shortcuts (and from "More"), the "Local Shops & Businesses" and "Food & Restaurants" Discover rows, Home's nearby-businesses, popular-restaurants and verified-businesses sections, and the Food & Dining chip in the directory. Default Home shortcuts are now Health, Events, Education, Offers, News, Marketplace, Community, Services (4 x 2); Local Businesses and Hotels stay under More. | Owner request: remove the Business and Food features. |
+| RM.2 | **Kept**: the `/businesses` and `/food` routes, business detail pages, the APIs and data, and business ownership (add or manage a business, which Offers depend on). Services, Health, Education, Local Businesses and Hotels are category views of the same directory. | Do not break links, search results, Offers, or features built on the directory. |
+
+## Home UI refinement and design tokens (December 2026)
+
+| # | Decision | Reason |
+|---|----------|--------|
+| UI.1 | One palette and shape set as CSS variables (`--mt-*` in styles/index.css): primary #087C36, secondary #159447, light #EAF6EB, page #FAFCFA, text #17221B / #68746B, border #E5EBE6, card radius 18px, subtle card and float shadows; type scale `text-ui-page/section/card/body/small`. Tailwind names (primary, heading, meta, line, surface) read them, so the whole app follows. | A single consistent design system instead of per-component styles. |
+| UI.2 | Home: compact header (mark, name, area selector, notices, account), search bar with browser voice search (Web Speech API, hidden where unsupported; no library), banner, 7 shortcuts + More tile (4 x 2), Community Buzz, Today in Tenali, What's Happening, Business Support. Education moved to More (spec's set: Marketplace, Community, News, Services, Offers, Health, Events). | Owner's Home spec. |
+| UI.3 | Community Buzz keeps the scroll-position glide (requestAnimationFrame, no React re-renders, pauses on hover/touch/focus, off-screen stops, reduced motion = static) rather than a CSS transform marquee. | A transform marquee would break native swiping and keyboard scrolling of the row. |
+| UI.4 | Business Support shows Call Us / WhatsApp only when `VITE_SUPPORT_PHONE` / `VITE_SUPPORT_WHATSAPP` are set; otherwise a "Contact us" link to /suggest. | No support number exists; never invent one. |
+| UI.5 | Bottom bar is a floating white pill with the existing five destinations (Home, Discover, Post, Saved, Profile). | Owner chose to keep all five. |

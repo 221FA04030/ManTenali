@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, ShoppingBag, Store, Ticket, Users, UtensilsCrossed, Briefcase } from 'lucide-react';
+import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, ShoppingBag, Ticket, Users, Briefcase } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -14,19 +14,16 @@ import { isComingSoon } from './comingSoon.js';
 const BUSINESS_DETAIL = /^\/businesses\/(?!new$)[^/]+$/;
 
 export const HOME_FEATURES = [
-  { key: 'businesses', labelKey: 'tiles.businesses', icon: Store, to: '/businesses', listing: { path: '/businesses', params: {} }, businessDetail: true },
-  { key: 'food', labelKey: 'tiles.food', icon: UtensilsCrossed, to: '/food', listing: { path: '/food' }, businessDetail: true },
-  { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical', businessDetail: true },
-  { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
-  { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
-  { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
-  { key: 'news', labelKey: 'tiles.news', icon: Newspaper, to: '/news', listing: { path: '/news' }, detail: /^\/news\/[^/]+$/ },
-  // Buy, sell and rent locally: the one Marketplace entry (its categories live inside it).
   { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
   { key: 'community', labelKey: 'tiles.community', icon: Users, to: '/community', listing: { path: '/community' }, detail: /^\/community\/(?!new$)[^/]+$/ },
-  // Not on the default eight; reachable from More, and they move up when used.
-  { key: 'shopping', labelKey: 'tiles.localBusinesses', icon: Briefcase, categorySlug: 'shopping', businessDetail: true },
+  { key: 'news', labelKey: 'tiles.news', icon: Newspaper, to: '/news', listing: { path: '/news' }, detail: /^\/news\/[^/]+$/ },
   { key: 'services', labelKey: 'tiles.services', icon: Settings, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
+  { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
+  { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical', businessDetail: true },
+  { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
+  // Not on the default seven; reachable from More, and they move up when used.
+  { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
+  { key: 'shopping', labelKey: 'tiles.localBusinesses', icon: Briefcase, categorySlug: 'shopping', businessDetail: true },
   { key: 'hotels', labelKey: 'tiles.hotels', icon: BedDouble, categorySlug: 'hotels-stay', businessDetail: true },
 ].map((f, i) => ({ ...f, descKey: `features.desc.${f.key}`, defaultRank: i, comingSoon: isComingSoon(f.key) }));
 
@@ -35,8 +32,8 @@ export { BUSINESS_DETAIL };
 
 /** Engagement scoring for the personalised shortcut order. All weights and timings live here. */
 export const ENGAGEMENT = {
-  /** Shortcuts shown on Home; the rest are under More. */
-  visibleCount: 8,
+  /** Shortcuts shown on Home (the eighth grid cell is More); the rest are under More. */
+  visibleCount: 7,
   weights: {
     open: 1, // opening a feature (its main list)
     action: 2, // opening an item in it

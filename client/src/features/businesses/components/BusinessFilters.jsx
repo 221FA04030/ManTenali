@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SlidersHorizontal } from 'lucide-react';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
-import { featureConfig, sortOptions } from '../featureConfig.js';
+import { featureConfig, sortOptions, HIDDEN_DIRECTORY_CATEGORIES } from '../featureConfig.js';
 import { KINDS } from '../api.js';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -42,7 +42,7 @@ function CategoryRows({ value, onChange, mainCategory, serviceGroups }) {
       <button type="button" className={chip(!value.categoryId)} aria-pressed={!value.categoryId} onClick={() => onChange({ categoryId: undefined, subcategoryId: undefined })}>
         {t('business.allCategories')}
       </button>
-      {tree.map((c) => (
+      {tree.filter((c) => !HIDDEN_DIRECTORY_CATEGORIES.has(c.slug)).map((c) => (
         <button key={c.id} type="button" className={chip(value.categoryId === c.id)} aria-pressed={value.categoryId === c.id} onClick={() => onChange({ categoryId: c.id, subcategoryId: undefined })}>
           {categoryName(c, i18n.language)}
         </button>
