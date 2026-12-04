@@ -94,7 +94,7 @@ describe('Home screen and app shell', () => {
     const cards = within(community).getByRole('list', { name: /Community Buzz/ });
     const card = within(cards).getByRole('link', { name: /Lakshmi.*Where is a good tailor\?/ });
     expect(card).toHaveAttribute('href', '/community/p1');
-    expect(within(card).getByText('Where is a good tailor?')).toHaveClass('line-clamp-5'); // no photo: more lines of text
+    expect(within(card).getByText('Where is a good tailor?')).toHaveClass('line-clamp-3'); // no photo: up to three lines
     const visibleCard = card.closest('article');
     expect(within(visibleCard).getByRole('button', { name: /Like/ })).toBeInTheDocument();
     expect(within(visibleCard).getByRole('link', { name: /comment/i })).toHaveAttribute('href', '/community/p1#comments');
@@ -280,7 +280,7 @@ describe('Home feed (GET /home)', () => {
     const links = within(row).getAllByRole('link').filter((a) => !a.getAttribute('href').includes('#'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/community/p1', '/community/p2']);
     expect(links[0].querySelector('img')).toBeNull();
-    expect(links[1].querySelector('img')).toHaveClass('aspect-video'); // the post photo at one fixed ratio
+    expect(links[1].querySelector('img')).toHaveClass('aspect-video'); // a small 16:9 thumbnail
     // A continuous ticker (hover or touch pauses it): no pause, play, previous or next buttons.
     expect(within(community).queryByRole('button', { name: /Pause|Play|More posts|Previous posts/ })).toBeNull();
     expect(within(row).getAllByRole('button', { name: /Like/ })).toHaveLength(2);

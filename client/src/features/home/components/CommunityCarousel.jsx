@@ -17,55 +17,66 @@ const DRAG_THRESHOLD_PX = 6;
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Text longer than this (or on several lines) gets a "Read more". */
+const LONG_TEXT = 90;
+
 /**
- * One Community Buzz card: photo, name and time, the post's text and its
- * photo (16:9, when there is one) open the post; Like and Comment below.
- * Cards in the row are the same height (the row stretches them).
+ * One compact Community Buzz card: photo, name, time and area, up to three
+ * lines of text (with "Read more" when there is more) and the post's photo as
+ * a small 16:9 thumbnail beside it; Like and Comment below. The card body opens
+ * the post. Cards in the row are the same height.
  */
 function CommunityCard({ post, hidden }) {
   const { t, i18n } = useTranslation();
   const name = post.author?.name ?? t('community.someone');
   const photo = post.photo?.url;
+  const long = (post.text?.length ?? 0) > LONG_TEXT || (post.text ?? '').includes('\n');
   return (
-    <article className="relative flex h-full w-full select-none flex-col rounded-card bg-white p-3 pb-1 shadow-card ring-1 ring-line">
+    <article className="relative flex h-full w-full select-none flex-col rounded-2xl bg-white px-3 pb-0.5 pt-2.5 shadow-card ring-1 ring-line">
       <Link
         to={`/community/${post.id}`}
         tabIndex={hidden ? -1 : undefined}
         draggable={false}
-        className="flex min-w-0 flex-1 flex-col gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span className="flex min-w-0 items-center gap-2.5">
-          <Avatar person={post.author} />
+        <span className="flex min-w-0 items-center gap-2">
+          <Avatar person={post.author} size="sm" />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate text-ui-card text-heading">{name}</span>
-            <time dateTime={post.createdAt} className="truncate text-ui-small text-meta">
-              {formatRelative(post.createdAt, i18n.language)}
-            </time>
+            <span className="truncate text-[14px] font-semibold leading-tight text-heading">{name}</span>
+            <span className="truncate text-[11.5px] leading-tight text-meta">
+              <time dateTime={post.createdAt}>{formatRelative(post.createdAt, i18n.language)}</time>
+              {post.area && ` · ${post.area}`}
+            </span>
           </span>
         </span>
-        <span className={`${photo ? 'line-clamp-2' : 'line-clamp-5'} whitespace-pre-line text-ui-body text-heading`}>{post.text}</span>
-        {photo && (
-          <img
-            src={cldUrl(photo, { w: 560, h: 315 })}
-            alt=""
-            width={280}
-            height={158}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="mt-auto aspect-video w-full rounded-xl bg-primary-light object-cover"
-          />
-        )}
+        <span className="flex min-w-0 gap-2.5">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className={`${photo ? 'line-clamp-2' : 'line-clamp-3'} whitespace-pre-line text-[13.5px] leading-[1.3rem] text-heading`}>{post.text}</span>
+            {long && <span className="text-[12.5px] font-semibold leading-5 text-primary">{t('home.readMore')}</span>}
+          </span>
+          {photo && (
+            <img
+              src={cldUrl(photo, { w: 192, h: 108 })}
+              alt=""
+              width={96}
+              height={54}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="aspect-video w-24 shrink-0 self-start rounded-lg bg-primary-light object-cover"
+            />
+          )}
+        </span>
       </Link>
-      <div className="-ml-2 mt-1 flex items-center gap-0.5">
-        <LikeButton post={post} tabIndex={hidden ? -1 : undefined} className="min-h-[38px] px-2 text-[13px]" />
+      <div className="-ml-2 mt-auto flex items-center gap-0.5">
+        <LikeButton post={post} tabIndex={hidden ? -1 : undefined} className="min-h-[36px] px-2 text-[12.5px]" />
         <Link
           to={`/community/${post.id}#comments`}
           tabIndex={hidden ? -1 : undefined}
           draggable={false}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-meta hover:bg-primary-light"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-2 text-[12.5px] font-semibold text-meta hover:bg-primary-light"
         >
-          <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+          <MessageCircle className="h-[17px] w-[17px]" aria-hidden="true" />
           <span aria-hidden="true">{post.commentCount}</span>
           <span className="sr-only">{t('community.commentsName', { count: post.commentCount })}</span>
         </Link>
@@ -259,11 +270,11 @@ export function CommunityCarousel({ posts = [] }) {
                 suppressClick.current = false;
               }
             }}
-            className="no-scrollbar flex cursor-grab items-stretch gap-3 overflow-x-auto overscroll-x-contain px-4 pb-3 pt-1 active:cursor-grabbing"
+            className="no-scrollbar flex cursor-grab items-stretch gap-2.5 overflow-x-auto overscroll-x-contain px-4 pb-2 pt-0.5 active:cursor-grabbing"
           >
             {Array.from({ length: ticking ? copies : 1 }, (_, c) =>
               posts.map((post) => (
-                <li key={`${c}-${post.id}`} aria-hidden={c > 0 ? 'true' : undefined} className="flex w-[clamp(15rem,70vw,17rem)] shrink-0">
+                <li key={`${c}-${post.id}`} aria-hidden={c > 0 ? 'true' : undefined} className="flex w-[clamp(15rem,72vw,17.5rem)] shrink-0">
                   <CommunityCard post={post} hidden={c > 0} />
                 </li>
               )),
