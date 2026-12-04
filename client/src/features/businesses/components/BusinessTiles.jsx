@@ -67,11 +67,12 @@ function StatusLine({ business: b }) {
       </span>,
     );
   if (b.distanceM !== undefined) parts.push(<span key="d">{formatDistance(b.distanceM)}</span>);
-  if (b.isSeed) parts.push(<SampleBadge key="s" />);
-  if (!parts.length) return null;
+  if (!parts.length && !b.isSeed) return null;
+  // The "sample data" badge is not part of the status, so no separator before it.
   return (
     <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] text-meta">
       {parts.flatMap((p, i) => (i ? [<span key={`s${i}`} aria-hidden="true">•</span>, p] : [p]))}
+      {b.isSeed && <SampleBadge />}
     </p>
   );
 }

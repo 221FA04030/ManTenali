@@ -58,7 +58,7 @@ describe('/offers feed', () => {
     expect(within(card).getByText('Annapurna Tiffins')).toBeInTheDocument();
     expect(within(card).getByText('Market Area')).toBeInTheDocument();
     expect(within(card).getByText('Ends in 3 days')).toBeInTheDocument();
-    expect(screen.getByText('1 offer')).toBeInTheDocument();
+    expect(screen.getByText('1 result')).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: 'Food & Dining' }));
     await user.selectOptions(screen.getByLabelText('Sort'), 'newest');
@@ -87,7 +87,7 @@ describe('/offers feed', () => {
     expect(await screen.findByText('Something went wrong')).toBeInTheDocument();
     mode = 'empty';
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No offers right now')).toBeInTheDocument();
+    expect(await screen.findByText('No active offers right now.')).toBeInTheDocument();
     unmount();
 
     mode = 'pages';

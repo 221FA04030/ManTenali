@@ -1,4 +1,4 @@
-// Responsive check: no horizontal overflow at 4 viewports on the main pages; screenshots of key pages.
+// Responsive check: no horizontal overflow at 8 viewports (360-432 phones, tablet, desktop) on the main pages; screenshots of key pages.
 //   npm run demo, then: node e2e/responsive.mjs   (run on a freshly started stack: it loads many pages)
 import { api, check, go, launch, saveResults, session, shot } from './lib.mjs';
 
@@ -8,10 +8,11 @@ try {
   await go(anon, '/');
   const cats = (await api(anon, 'GET', '/categories?type=business')).body.data;
   const health = cats.find((c) => c.slug === 'health-medical');
+  const feat = ['hotels-stay', 'education'].map((slug) => cats.find((c) => c.slug === slug)).filter(Boolean);
   const ad = (await api(anon, 'GET', '/marketplace/listings?limit=1')).body.data?.[0];
   // ───────────────────────── 10. Responsive ─────────────────────────
-  const VIEWPORTS = [[360, 800], [390, 844], [768, 1024], [1440, 900]];
-  const RPAGES = ['/', '/discover', `/businesses?categoryId=${health.id}`, '/marketplace', ...(ad ? [`/marketplace/listing/${ad.id}`] : []), '/community', '/news', '/offers', '/events', '/search?q=a'];
+  const VIEWPORTS = [[360, 800], [375, 812], [390, 844], [393, 852], [412, 915], [432, 960], [768, 1024], [1440, 900]];
+  const RPAGES = ['/', '/discover', `/businesses?categoryId=${health.id}`, ...feat.map((c) => `/businesses?categoryId=${c.id}`), '/businesses?kind=service', '/marketplace', ...(ad ? [`/marketplace/listing/${ad.id}`] : []), '/community', '/news', '/offers', '/events', '/search?q=a'];
   for (const [w, h] of VIEWPORTS) {
     const p = await session(browser, { viewport: { width: w, height: h } });
     for (const path of RPAGES) {

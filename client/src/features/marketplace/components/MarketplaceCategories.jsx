@@ -23,7 +23,7 @@ export function MarketplaceCategories({ categories, loading }) {
           <li key={c.key}>
             <Link
               to={`/marketplace/category/${c.key}`}
-              className="flex h-full min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl bg-white p-2 text-center shadow-soft ring-1 ring-black/[0.05] transition-colors hover:bg-primary-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex h-full min-h-[92px] flex-col items-center justify-center gap-2 rounded-2xl bg-white p-2 text-center ring-1 ring-line transition-colors hover:bg-primary-light/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-light text-primary">
                 <Icon className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />

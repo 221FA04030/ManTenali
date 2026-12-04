@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TicketPercent, X } from 'lucide-react';
-import { PageHeader } from '../../../components/ui/Header.jsx';
+import { ListHeader } from '../../../components/ui/Header.jsx';
+import { ResultBar } from '../../../components/ui/ResultBar.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -58,9 +59,10 @@ export default function OffersFeedPage() {
 
   return (
     <>
-      <PageHeader title={t('pages.offers')} subtitle={t('intro.offers')} />
-      <div className="page-wide flex flex-col gap-4 p-4">
+      <ListHeader title={t('pages.offers')} subtitle={t('feature.offers.subtitle')}>
         <LocationBar />
+      </ListHeader>
+      <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
         {filters.businessId && (
           <button
             type="button"
@@ -79,15 +81,17 @@ export default function OffersFeedPage() {
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState icon={TicketPercent} title={t('offers.emptyTitle')} body={t('offers.emptyBody')} />
+          <EmptyState
+            icon={TicketPercent}
+            title={t('feature.offers.emptyTitle')}
+            body={filters.categoryId || filters.businessId ? t('feature.common.tryOtherFilters') : t('offers.emptyBody')}
+          />
         ) : (
           <>
-            <p className="-mx-4 border-y border-gray-100 px-4 py-2.5 text-[17px] font-bold text-heading" aria-live="polite">
-              {t('offers.count', { count: total })}
-            </p>
-            <ul className="-mt-4 grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
+            <ResultBar count={total} />
+            <ul className="-mt-3 grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
               {items.map((o) => (
-                <li key={o.id} className="min-w-0 border-b border-gray-100">
+                <li key={o.id} className="min-w-0 border-b border-line">
                   <OfferCard offer={o} />
                 </li>
               ))}

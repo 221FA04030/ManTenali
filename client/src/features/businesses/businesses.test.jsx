@@ -43,7 +43,7 @@ describe('business list', () => {
     expect(within(menu).getByRole('link', { name: /WhatsApp - Annapurna/ })).toHaveAttribute('href', 'https://wa.me/919000000004');
     expect(within(menu).getByRole('link', { name: /Directions - Annapurna/ }).getAttribute('href')).toContain('destination=16.24,80.64');
     expect(within(menu).getByRole('link', { name: 'View details' })).toHaveAttribute('href', '/businesses/annapurna-tiffins');
-    expect(screen.getByText('1 business')).toBeInTheDocument();
+    expect(screen.getByText('1 result')).toBeInTheDocument();
   });
 
   it('applies filters through the URL and API query', async () => {
@@ -153,8 +153,8 @@ describe('business list', () => {
       const top = heading.closest('header');
       expect(top).toHaveClass('bg-white');
       expect(top).not.toHaveClass('bg-brand-700');
-      expect(within(top).getByText('Health & Medical in Tenali')).toBeInTheDocument(); // short subtitle
-      expect(within(top).getByRole('button', { name: 'Search Mana Tenali' })).toBeInTheDocument();
+      expect(within(top).getByText('Find healthcare facilities near you.')).toBeInTheDocument(); // short subtitle
+      expect(within(top).getByRole('searchbox', { name: 'Search hospitals, clinics, pharmacies, labs' })).toBeInTheDocument();
       // Location controls live in the compact top.
       expect(within(top).getByRole('button', { name: 'Near me' })).toBeInTheDocument();
       expect(within(top).getByRole('combobox', { name: 'Area' })).toBeInTheDocument();
@@ -164,7 +164,7 @@ describe('business list', () => {
       expect(within(types).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Health & Medical', 'Hospitals', 'Clinics', 'Pharmacies']);
       expect(within(types).queryByRole('button', { name: 'Schools' })).toBeNull();
       // Count and Sort / Filter share one row; the sheet has only Health's options.
-      expect(screen.getByText('1 business')).toBeInTheDocument();
+      expect(screen.getByText('1 result')).toBeInTheDocument();
       const user = userEvent.setup();
       await user.click(screen.getByRole('button', { name: 'Sort / Filter' }));
       const sheet = screen.getByRole('dialog', { name: 'Sort and filter' });
@@ -173,6 +173,22 @@ describe('business list', () => {
       expect(within(sheet).queryByRole('button', { name: 'Food' })).toBeNull(); // no Food / Shop / Service choice
       await user.click(within(sheet).getByRole('button', { name: 'Open now' }));
       await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', openNow: 'true' }));
+    });
+
+    it('Health & Medical: in-page search sends q (debounced, once), and an empty result has its own message and link', async () => {
+      const { calls } = mockApi({ 'GET /businesses': ({ query }) => page(query.q === 'zzz' ? [] : [card()]), 'GET /categories': () => ok(categories) });
+      renderApp('/businesses?categoryId=c-health');
+      const box = await screen.findByRole('searchbox', { name: 'Search hospitals, clinics, pharmacies, labs' });
+      const user = userEvent.setup();
+      expect(await screen.findByRole('link', { name: /Add a healthcare facility/ })).toHaveAttribute('href', '/manage/new');
+      await user.type(box, 'zzz');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', q: 'zzz' }));
+      // One request for the whole word, not one per letter.
+      expect(calls.filter((c) => c.path === '/businesses' && c.query.q && c.query.q !== 'zzz')).toHaveLength(0);
+      expect(await screen.findByText('No healthcare facilities found in this area.')).toBeInTheDocument();
+      // The chosen search counts as a filter, so the empty state offers to clear it.
+      await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+      await waitFor(() => expect(lastQuery(calls).q).toBeUndefined());
     });
 
     it('Education: only education types, no "Open now"; filters from another feature are dropped', async () => {
@@ -295,7 +311,7 @@ describe('business list', () => {
   it('an empty list offers to clear the chosen filters', async () => {
     const { calls } = mockApi({ 'GET /businesses': () => page([]), 'GET /categories': () => ok([]) });
     renderApp('/businesses?openNow=true&isVerified=true');
-    expect(await screen.findByText('No businesses found')).toBeInTheDocument();
+    expect(await screen.findByText('No listings found.')).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Clear filters' }));
     await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ page: '1', limit: '20' }));
   });
@@ -312,7 +328,7 @@ describe('business list', () => {
     expect(await screen.findByText('Something went wrong', {}, { timeout: 4000 })).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No businesses found')).toBeInTheDocument();
+    expect(await screen.findByText('No listings found.')).toBeInTheDocument();
   });
 
   it('loads more pages', async () => {

@@ -1,5 +1,6 @@
 // Small helpers for the browser QA suite (puppeteer-core + the installed Chrome).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 export const BASE = process.env.QA_BASE ?? 'http://localhost:5174';
@@ -51,6 +52,8 @@ export async function session(browser, { email, password, viewport = { width: 39
   await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
   page.qa = { errors: [], api: [], dialogs: [] };
   page.on('pageerror', (e) => page.qa.errors.push(e.message));
+  // A renderer crash ("Aw, Snap") shows up later only as a detached frame, so log it when it happens.
+  page.on('error', (e) => console.log(`TAB CRASHED: ${e.message} (last url ${page.url()})`));
   page.on('dialog', async (d) => {
     page.qa.dialogs.push(d.message());
     await d.dismiss().catch(() => {});
@@ -155,5 +158,5 @@ export const callsSince = (page, from, match) => page.qa.api.slice(from).filter(
 export const params = (url) => Object.fromEntries(new URL(url, 'http://x').searchParams);
 
 export async function shot(page, name) {
-  await page.screenshot({ path: new URL(`./shots/${name}.png`, OUT) });
+  await page.screenshot({ path: fileURLToPath(new URL(`./shots/${name}.png`, OUT)) });
 }

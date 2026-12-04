@@ -122,7 +122,7 @@ export function PostCard({ post, headingLevel = 'h3' }) {
   const { t } = useTranslation();
   const Heading = headingLevel;
   return (
-    <article className="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+    <article className="flex flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line">
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <PostHeader post={post} />

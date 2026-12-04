@@ -3,13 +3,13 @@ import { X } from 'lucide-react';
 import { cn } from '../../lib/cn.js';
 
 /**
- * The one chip style for inside pages (filters, categories, types): 40px tall,
- * filled green when selected, white with a light ring otherwise; hover, pressed
- * and keyboard-focus states included.
+ * The one chip style for inside pages (category tabs, filters, types): 36px
+ * tall, filled green when selected, white with a light ring otherwise; hover,
+ * pressed and keyboard-focus states included.
  */
 export const chip = (active) =>
   cn(
-    'inline-flex min-h-[40px] shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition duration-150 active:scale-[0.97]',
+    'inline-flex min-h-[36px] shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition duration-150 active:scale-[0.97]',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
     active
       ? 'bg-primary text-white shadow-sm ring-1 ring-primary hover:bg-primary-dark'
@@ -28,7 +28,7 @@ export function ChipRow({ label, children, className }) {
     active?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   });
   return (
-    <div ref={ref} role="group" aria-label={label} className={cn('no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-1', className)}>
+    <div ref={ref} role="group" aria-label={label} className={cn('no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5', className)}>
       {children}
     </div>
   );

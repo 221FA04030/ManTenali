@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Plus } from 'lucide-react';
-import { PageHeader } from '../../../components/ui/Header.jsx';
+import { CalendarDays } from 'lucide-react';
+import { ListHeader } from '../../../components/ui/Header.jsx';
+import { EmptyAction, FeatureCta } from '../../../components/ui/FeatureCta.jsx';
+import { ResultBar } from '../../../components/ui/ResultBar.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -44,21 +46,25 @@ export default function EventsListPage() {
 
   return (
     <>
-      <PageHeader title={t('pages.events')} subtitle={t('intro.events')} />
-      <div className="page-wide flex flex-col gap-4 p-4">
+      <ListHeader title={t('pages.events')} subtitle={t('feature.events.subtitle')}>
         <LocationBar />
+      </ListHeader>
+      <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
         <EventFilters value={filters} onChange={update} />
+        <ResultBar count={total} loading={query.isPending || query.isError} />
         {query.isPending ? (
           <ListSkeleton rows={4} />
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState icon={CalendarDays} title={t('events.emptyTitle')} body={t('events.emptyBody')} />
+          <EmptyState
+            icon={CalendarDays}
+            title={filters.from || filters.to || filters.includePast ? t('feature.events.emptyPast') : t('feature.events.emptyTitle')}
+            body={filters.categoryId || filters.from || filters.to ? t('feature.common.tryOtherFilters') : null}
+            action={<EmptyAction to="/events/submit">{t('feature.events.cta')}</EmptyAction>}
+          />
         ) : (
           <>
-            <p className="text-sm text-ink-muted" aria-live="polite">
-              {t('events.count', { count: total })}
-            </p>
             <ul className="card-list">
               {items.map((e) => (
                 <li key={e.id}>
@@ -73,15 +79,9 @@ export default function EventsListPage() {
             )}
           </>
         )}
-        <Link to="/events/submit" className="mt-2 flex items-center gap-3 rounded-card bg-brand-50 p-4 ring-1 ring-brand-200 hover:bg-brand-100">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
-            <Plus className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-bold text-ink">{t('events.ctaTitle')}</span>
-            <span className="text-sm text-ink-muted">{t('events.ctaBody')}</span>
-          </span>
-        </Link>
+        {!query.isPending && !query.isError && items.length > 0 && (
+          <FeatureCta to="/events/submit" title={t('feature.events.cta')} body={t('feature.events.ctaBody')} />
+        )}
       </div>
     </>
   );

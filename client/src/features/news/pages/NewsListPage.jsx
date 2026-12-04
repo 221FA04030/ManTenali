@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Newspaper } from 'lucide-react';
-import { PageHeader } from '../../../components/ui/Header.jsx';
+import { ListHeader } from '../../../components/ui/Header.jsx';
+import { ResultBar } from '../../../components/ui/ResultBar.jsx';
+import { ChipRow } from '../../../components/ui/Chips.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
@@ -32,9 +34,9 @@ export default function NewsListPage() {
 
   return (
     <>
-      <PageHeader title={t('pages.news')} subtitle={t('intro.news')} />
-      <div className="page-wide flex flex-col gap-4 p-4">
-        <div role="group" aria-label={t('news.type')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+      <ListHeader title={t('pages.news')} subtitle={t('feature.news.subtitle')} />
+      <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
+        <ChipRow label={t('news.type')}>
           <button type="button" className={chip(!type)} aria-pressed={!type} onClick={() => setType(undefined)}>
             {t('news.allTypes')}
           </button>
@@ -44,19 +46,17 @@ export default function NewsListPage() {
               {t(`news.types.${key}`)}
             </button>
           ))}
-        </div>
+        </ChipRow>
+        <ResultBar count={total} loading={query.isPending || query.isError} />
 
         {query.isPending ? (
           <ListSkeleton rows={4} />
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
-          <EmptyState icon={Newspaper} title={t('news.emptyTitle')} body={type ? t('news.emptyTypeBody') : t('news.emptyBody')} />
+          <EmptyState icon={Newspaper} title={t('feature.news.emptyTitle')} body={type ? t('news.emptyTypeBody') : t('news.emptyBody')} />
         ) : (
           <>
-            <p className="text-sm text-ink-muted" aria-live="polite">
-              {t('news.count', { count: total })}
-            </p>
             <ul className="card-list">
               {items.map((n) => (
                 <li key={n.id}>

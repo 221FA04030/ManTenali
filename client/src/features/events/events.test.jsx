@@ -121,8 +121,8 @@ describe('/events list and detail', () => {
     expect(card).toHaveAttribute('href', '/events/kartika-deepotsavam');
     expect(within(card).getByText('Canal Ghat • Bose Road')).toBeInTheDocument();
     expect(within(screen.getByText('Rained out').closest('a')).getByText('Cancelled')).toBeInTheDocument();
-    expect(screen.getByText('2 events')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Know about an event/ })).toHaveAttribute('href', '/events/submit');
+    expect(screen.getByText('2 results')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Share an event/ })).toHaveAttribute('href', '/events/submit');
 
     await user.click(await screen.findByRole('button', { name: 'Festival' }));
     await user.click(screen.getByLabelText('Show past events (last 90 days)'));
@@ -133,7 +133,7 @@ describe('/events list and detail', () => {
   it('shows the empty state', async () => {
     mockApi({ 'GET /events': () => page([]), 'GET /categories': () => ok([]) });
     renderApp('/events');
-    expect(await screen.findByText('No upcoming events')).toBeInTheDocument();
+    expect(await screen.findByText('No upcoming events.')).toBeInTheDocument();
   });
 
   it('shows detail with booking link, organiser and cancellation reason', async () => {

@@ -55,7 +55,7 @@ export default function MarketplaceHomePage() {
 
   return (
     <>
-      <MarketplaceHeader title={t('market.title')} area={area}>
+      <MarketplaceHeader title={t('market.title')} area={area} subtitle={t('feature.marketplace.subtitle')}>
         <MarketplaceSearch />
       </MarketplaceHeader>
       <div className="page-wide flex flex-col gap-6 p-4 pb-28">

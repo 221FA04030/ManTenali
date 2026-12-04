@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Store } from 'lucide-react';
-import { ListHeader } from '../../../components/ui/Header.jsx';
+import { BedDouble, GraduationCap, HeartPulse, Store, Wrench } from 'lucide-react';
+import { ListHeader, ListSearch } from '../../../components/ui/Header.jsx';
+import { EmptyAction, FeatureCta } from '../../../components/ui/FeatureCta.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -15,7 +16,14 @@ import { useBusinessList, KINDS } from '../api.js';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
 import { allowedFilters, featureConfig, SERVICES, serviceGroups } from '../featureConfig.js';
 
-const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort'];
+const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort', 'q'];
+
+/** Each directory feature's own words (header, search, empty state, contribute link) and icon. */
+const FEATURE_COPY = {
+  'hotels-stay': { key: 'hotels', icon: BedDouble },
+  education: { key: 'education', icon: GraduationCap },
+  'health-medical': { key: 'health', icon: HeartPulse },
+};
 
 /**
  * Business directory: list with filters, near me / area, load more (FR-BUS-1/2).
@@ -84,18 +92,19 @@ export function BusinessDirectory() {
   // Name the page after what was chosen (e.g. "Health & Medical" from the Home tile).
   const main = servicesMode ? undefined : tree.find((m) => m.id === filters.categoryId);
   const feature = servicesMode ? SERVICES.config : featureConfig(main);
-  const title =
-    main ? categoryName(main, i18n.language) : filters.kind === 'service' ? t('business.servicesTitle') : t('pages.businesses');
-  const subtitle =
-    main ? t('intro.category', { name: categoryName(main, i18n.language) }) : filters.kind === 'service' ? t('intro.services') : t('intro.businesses');
+  const mainName = main ? categoryName(main, i18n.language) : '';
+  const title = main ? mainName : servicesMode ? t('business.servicesTitle') : t('pages.businesses');
+  const copy = servicesMode ? { key: 'services', icon: Wrench } : main ? FEATURE_COPY[main.slug] : { key: 'directory', icon: Store };
+  const text = (k) => (copy ? t(`feature.${copy.key}.${k}`) : k === 'subtitle' || k === 'search' ? t(`feature.category.${k}`, { name: mainName }) : t(`feature.directory.${k}`));
   const loading = query.isPending;
   // Filters the person chose (not the feature itself), for "Clear filters" on an empty list.
-  const chosen = ['subcategoryId', 'openNow', 'isVerified'].filter((k) => filters[k]);
+  const chosen = ['subcategoryId', 'openNow', 'isVerified', 'q'].filter((k) => filters[k]);
 
   return (
     <>
       {/* Compact top on every listing: back, title and a short line, search, then Near me / All areas. */}
-      <ListHeader title={title} subtitle={subtitle}>
+      <ListHeader title={title} subtitle={text('subtitle')} searchTo={null}>
+        <ListSearch value={filters.q ?? ''} placeholder={text('search')} onSearch={(q) => update({ q })} />
         <LocationBar />
       </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-2">
@@ -116,18 +125,16 @@ export function BusinessDirectory() {
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={Store}
-            title={t('business.emptyTitle')}
-            body={t('business.emptyBody')}
+            icon={copy?.icon ?? Store}
+            title={text('emptyTitle')}
+            body={chosen.length > 0 ? t('feature.common.tryOtherFilters') : area || coords ? t('feature.common.tryOtherArea') : null}
             action={
               chosen.length > 0 ? (
-                <Button variant="secondary" onClick={() => update(Object.fromEntries(chosen.map((k) => [k, undefined])))}>
+                <Button variant="secondary" size="sm" onClick={() => update(Object.fromEntries(chosen.map((k) => [k, undefined])))}>
                   {t('business.clearFilters')}
                 </Button>
               ) : (
-                <Link to="/manage/new" className="text-sm font-semibold text-primary-dark hover:underline">
-                  {t('submit.ctaBody')}
-                </Link>
+                <EmptyAction to="/manage/new">{text('cta')}</EmptyAction>
               )
             }
           />
@@ -148,18 +155,7 @@ export function BusinessDirectory() {
           </>
         )}
 
-        <Link
-          to="/manage/new"
-          className="mt-2 flex items-center gap-3 rounded-card bg-brand-50 p-4 ring-1 ring-brand-200 hover:bg-brand-100"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
-            <Plus className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-bold text-ink">{t('submit.ctaTitle')}</span>
-            <span className="text-sm text-ink-muted">{t('submit.ctaBody')}</span>
-          </span>
-        </Link>
+        {!loading && !query.isError && items.length > 0 && <FeatureCta to="/manage/new" title={text('cta')} body={text('ctaBody')} className="mt-1" />}
       </div>
     </>
   );

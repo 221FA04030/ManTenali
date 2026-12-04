@@ -7,7 +7,7 @@ import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { generateUniqueSlug } from '../../common/utils/slug.js';
 import { toPoint, fromPoint, kmToMeters, clampRadiusKm, distanceMeters } from '../../common/utils/geo.js';
-import { matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
+import { matchFilter, relevance, rankPage, tokenize, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { isOpenAt, openNowFilter } from '../../common/utils/hours.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { ROLES } from '../../config/constants.js';
@@ -304,6 +304,9 @@ export async function listPublic(query, now = new Date()) {
   else if (query.categoryIds?.length) and.push(categoryCondition(query.categoryIds));
   if (query.subcategoryId) filter.subcategoryId = new mongoose.Types.ObjectId(query.subcategoryId);
   if (query.kind) filter.kind = query.kind;
+  // In-page search on a feature list (Hospitals, Schools...): same word matching as search.
+  const words = query.q ? tokenize(query.q) : [];
+  if (words.length) and.push(matchFilter(words, SEARCH_FIELDS));
   // With Near me on, distance decides; otherwise the chosen area (town-wide categories: that area first).
   const nearMe = query.lat !== undefined && query.lng !== undefined;
   let areaFirst = null;

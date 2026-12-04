@@ -80,7 +80,7 @@ try {
         const wrong = res.filter((b) => b.subcategory?.id !== s.id);
         if (wrong.length) return `${s.name.en}: wrong records ${wrong.map((b) => b.name).join(', ')}`;
         const shown = await mainText(anon);
-        if (res.length === 0 && !/No (businesses|results)|Nothing|no listings/i.test(shown)) return `${s.name.en}: empty category has no empty state`;
+        if (res.length === 0 && !/No (businesses|results|stays|healthcare facilities|educational institutions|service providers|listings).*found|Nothing|no listings/i.test(shown)) return `${s.name.en}: empty category has no empty state`;
         for (const b of res.slice(0, 3)) if (!shown.includes(b.name)) return `${s.name.en}: ${b.name} not shown`;
       }
       return true;

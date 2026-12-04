@@ -59,7 +59,7 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
   const sub = findSubcategory(categories, listing.category, listing.subcategory);
   const Icon = iconFor(cat);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.05] transition-shadow hover:shadow-card">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition-colors hover:ring-primary/30">
       <Link to={to ?? `/marketplace/listing/${listing.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
         <div className="relative aspect-[4/3] w-full bg-primary-light">
           {listing.image ? (

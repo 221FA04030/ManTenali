@@ -1,4 +1,5 @@
 import { Bell, ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search, Sprout } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMenu } from '../../app/MenuContext.jsx';
@@ -208,36 +209,82 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
  * and the feature name as a modest heading, then whatever controls the screen
  * needs (location). Keeps the status-bar / safe-area spacing.
  */
-export function ListHeader({ title, subtitle, children }) {
+/**
+ * In-page search for a feature list ("Search hotels, lodges..."). Sends the
+ * words after a short pause (or on Enter), never once per keystroke.
+ */
+export function ListSearch({ value = '', placeholder, onSearch, label }) {
+  const [text, setText] = useState(value);
+  const last = useRef(value);
+  useEffect(() => {
+    setText(value);
+    last.current = value;
+  }, [value]);
+  useEffect(() => {
+    const v = text.trim();
+    if (v === last.current) return undefined;
+    const timer = setTimeout(() => {
+      last.current = v;
+      onSearch(v);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [text, onSearch]);
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        last.current = text.trim();
+        onSearch(text.trim());
+      }}
+      className="relative flex items-center"
+    >
+      <Search className="pointer-events-none absolute left-3.5 h-[18px] w-[18px] text-meta" aria-hidden="true" />
+      <input
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={placeholder}
+        aria-label={label ?? placeholder}
+        enterKeyHint="search"
+        maxLength={100}
+        className="h-10 w-full rounded-full border border-line bg-surface-soft pl-10 pr-4 text-[14px] text-heading placeholder:text-meta focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+      />
+    </form>
+  );
+}
+
+/**
+ * The one header for every feature list (Hotels, Services, Health, Events,
+ * Marketplace...): back, title and a short subtitle, a search icon (to the
+ * feature's own search when given), then the page's controls (in-page search,
+ * location). White, same height everywhere, safe-area aware.
+ */
+export function ListHeader({ title, subtitle, children, searchTo = '/search', actions }) {
   const { t } = useTranslation();
   usePageTitle(typeof title === 'string' ? title : null);
   const navigate = useNavigate();
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
+  const btn =
+    'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
   return (
     <header className="border-b border-line bg-white pt-[max(env(safe-area-inset-top),6px)]">
       <div className="page-wide flex items-center gap-1 px-2 py-1">
-        <button
-          type="button"
-          onClick={goBack}
-          aria-label={t('nav.back')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
+        <button type="button" onClick={goBack} aria-label={t('nav.back')} className={btn}>
           <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[17px] font-bold leading-tight text-heading">{title}</h1>
           {subtitle && <p className="truncate text-[12.5px] leading-snug text-meta">{subtitle}</p>}
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/search')}
-          aria-label={t('header.search')}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <Search className="h-5 w-5" aria-hidden="true" />
-        </button>
+        {actions}
+        {searchTo && (
+          <button type="button" onClick={() => navigate(searchTo)} aria-label={t('header.search')} className={btn}>
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
       </div>
-      {children && <div className="page-wide px-4 pb-2.5 pt-0.5">{children}</div>}
+      {children && <div className="page-wide flex flex-col gap-2 px-4 pb-2.5 pt-0.5">{children}</div>}
     </header>
   );
 }

@@ -149,6 +149,7 @@ export const listQuery = z
       .optional(),
     subcategoryId: objectId.optional(),
     kind: z.enum(BUSINESS_KINDS).optional(),
+    q: z.string().trim().max(100).optional(), // in-page search within the list
     area: z.string().trim().max(80).optional(),
     isVerified: queryBool.optional(),
     openNow: queryBool.optional(),

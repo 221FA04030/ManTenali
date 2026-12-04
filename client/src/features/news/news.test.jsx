@@ -72,7 +72,7 @@ describe('/news list and detail', () => {
     const rain = screen.getByText('Heavy rain this evening').closest('a');
     expect(within(rain).getByText('Sample data')).toBeInTheDocument();
     expect(within(rain).queryByText(/Until/)).not.toBeInTheDocument();
-    expect(screen.getByText('2 items')).toBeInTheDocument();
+    expect(screen.getByText('2 results')).toBeInTheDocument();
     // Not edited since publishing (same content time): no "Updated" on the cards.
     expect(screen.queryByText(/Updated/)).not.toBeInTheDocument();
 
@@ -85,7 +85,7 @@ describe('/news list and detail', () => {
   it('shows empty and error states with retry', async () => {
     mockApi({ 'GET /news': () => page([]) });
     const { unmount } = renderApp('/news?type=power');
-    expect(await screen.findByText('No news right now')).toBeInTheDocument();
+    expect(await screen.findByText('No updates available right now.')).toBeInTheDocument();
     expect(screen.getByText('Nothing of this type right now. Try All.')).toBeInTheDocument();
     unmount();
 

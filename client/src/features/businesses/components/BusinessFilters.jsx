@@ -8,6 +8,7 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { ChipRow, RemovableChip, chip } from '../../../components/ui/Chips.jsx';
 import { cn } from '../../../lib/cn.js';
+import { ResultBar } from '../../../components/ui/ResultBar.jsx';
 
 // Shared chip style (also used by the news, community, events and offers pages).
 export { chip };
@@ -26,11 +27,11 @@ function CategoryRows({ value, onChange, mainCategory, serviceGroups }) {
     if (!mainCategory.children.length) return null;
     return (
       <ChipRow label={t('business.businessType')}>
-        <button type="button" className={subChip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
+        <button type="button" className={chip(!value.subcategoryId)} aria-pressed={!value.subcategoryId} onClick={() => onChange({ subcategoryId: undefined })}>
           {t('business.allIn', { name: categoryName(mainCategory, i18n.language) })}
         </button>
         {mainCategory.children.map((c) => (
-          <button key={c.id} type="button" className={subChip(value.subcategoryId === c.id)} aria-pressed={value.subcategoryId === c.id} onClick={() => onChange({ subcategoryId: c.id })}>
+          <button key={c.id} type="button" className={chip(value.subcategoryId === c.id)} aria-pressed={value.subcategoryId === c.id} onClick={() => onChange({ subcategoryId: c.id })}>
             {categoryName(c, i18n.language)}
           </button>
         ))}
@@ -118,11 +119,7 @@ export function BusinessFilters({ value, onChange, nearMe, total, loading, mainC
     <div className="flex flex-col gap-2">
       <CategoryRows value={value} onChange={onChange} mainCategory={mainCategory} serviceGroups={serviceGroups} />
 
-      {/* The reference's "ALL RESTAURANTS ... SORT/FILTER" bar. */}
-      <div className="-mx-4 flex items-center justify-between gap-3 border-y border-gray-100 px-4">
-        <p className="min-w-0 truncate text-[12px] font-bold uppercase tracking-wide text-label" aria-live="polite">
-          {!loading && total !== undefined ? t('business.count', { count: total }) : ''}
-        </p>
+      <ResultBar count={total} loading={loading || total === undefined}>
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -138,7 +135,7 @@ export function BusinessFilters({ value, onChange, nearMe, total, loading, mainC
             </span>
           )}
         </button>
-      </div>
+      </ResultBar>
 
       {sheetFilters.length > 0 && (
         <div className="flex flex-wrap gap-2" aria-label={t('filters.active')} role="group">

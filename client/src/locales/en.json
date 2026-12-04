@@ -1558,7 +1558,7 @@
     "browseAds": "Browse ads",
     "seeAll": "See all",
     "searchLabel": "Search the Marketplace",
-    "searchPlaceholder": "Search phones, houses, cows, services...",
+    "searchPlaceholder": "Search phones, houses, vehicles, furniture...",
     "clearSearch": "Clear search",
     "categoriesTitle": "Categories",
     "featuredTitle": "Featured ads",
@@ -1896,6 +1896,84 @@
       "rejectReason": "Reason (the seller will see it)",
       "rejectHint": "At least 5 characters.",
       "suspendReasonLabel": "Reason (optional, kept in the audit log)"
+    }
+  },
+  "feature": {
+    "hotels": {
+      "subtitle": "Find accommodation in Tenali.",
+      "search": "Search hotels, lodges, guest houses",
+      "emptyTitle": "No stays found in this area.",
+      "cta": "List your property",
+      "ctaBody": "Add your hotel, lodge or guest house for free."
+    },
+    "services": {
+      "subtitle": "Find trusted local service providers.",
+      "search": "Search electricians, plumbers, mechanics...",
+      "emptyTitle": "No service providers found nearby.",
+      "cta": "Offer a service",
+      "ctaBody": "List your service in Tenali for free."
+    },
+    "education": {
+      "subtitle": "Schools, colleges and learning centres in Tenali.",
+      "search": "Search schools, colleges, tuition centres",
+      "emptyTitle": "No educational institutions found.",
+      "cta": "Add an institution",
+      "ctaBody": "List a school, college or tuition centre for free."
+    },
+    "health": {
+      "subtitle": "Find healthcare facilities near you.",
+      "search": "Search hospitals, clinics, pharmacies, labs",
+      "emptyTitle": "No healthcare facilities found in this area.",
+      "cta": "Add a healthcare facility",
+      "ctaBody": "List a hospital, clinic, pharmacy or lab for free."
+    },
+    "directory": {
+      "subtitle": "Hospitals, schools, services and more across Tenali",
+      "search": "Search the directory",
+      "emptyTitle": "No listings found.",
+      "cta": "Add a listing",
+      "ctaBody": "Add a place to Mana Tenali for free."
+    },
+    "category": {
+      "subtitle": "{{name}} in Tenali",
+      "search": "Search {{name}}"
+    },
+    "marketplace": {
+      "subtitle": "Buy, sell and rent in Tenali.",
+      "emptyTitle": "No ads available yet.",
+      "emptyArea": "No ads in {{area}} yet. Try All areas."
+    },
+    "events": {
+      "subtitle": "Discover what's happening in Tenali.",
+      "emptyTitle": "No upcoming events.",
+      "emptyPast": "No events in these dates.",
+      "cta": "Share an event",
+      "ctaBody": "Our team checks it before it appears."
+    },
+    "offers": {
+      "subtitle": "Discover current offers in Tenali.",
+      "emptyTitle": "No active offers right now."
+    },
+    "community": {
+      "subtitle": "Tenali people helping each other.",
+      "emptyTitle": "Be the first to share something."
+    },
+    "news": {
+      "subtitle": "Local news, alerts and updates.",
+      "emptyTitle": "No updates available right now."
+    },
+    "common": {
+      "tryOtherArea": "Try another area, or choose All areas.",
+      "tryOtherFilters": "Try other filters or another area.",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "dates": "Dates",
+      "viewDetails": "View details",
+      "viewOffer": "View offer",
+      "readMore": "Read more",
+      "perNight": "/ night"
     }
   }
 }

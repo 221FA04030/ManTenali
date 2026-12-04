@@ -18,15 +18,15 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
-  --mt-green: 8 124 54; /* #087C36 primary: actions, icons, active states */
+  --mt-green: 7 132 62; /* #07843E primary: actions, icons, active states */
   --mt-green-2: 21 148 71; /* #159447 secondary green */
-  --mt-green-dark: 6 94 41; /* #065E29 pressed and emphasised green text */
-  --mt-green-light: 234 246 235; /* #EAF6EB icon backgrounds, active pills */
-  --mt-bg: 250 252 250; /* #FAFCFA pale page background */
+  --mt-green-dark: 7 92 48; /* #075C30 pressed and emphasised green text */
+  --mt-green-light: 234 246 236; /* #EAF6EC icon backgrounds, active pills */
+  --mt-bg: 247 250 247; /* #F7FAF7 secondary background (surfaces, bands) */
   --mt-card: 255 255 255; /* #FFFFFF cards */
-  --mt-text: 23 34 27; /* #17221B primary text */
-  --mt-text-2: 104 116 107; /* #68746B secondary text */
-  --mt-border: 229 235 230; /* #E5EBE6 borders and dividers */
+  --mt-text: 23 35 27; /* #17231B primary text */
+  --mt-text-2: 104 118 109; /* #68766D secondary text */
+  --mt-border: 231 236 232; /* #E7ECE8 borders and dividers */
   --mt-radius-card: 18px;
   --mt-radius-tile: 18px;
   --mt-radius-hero: 20px;

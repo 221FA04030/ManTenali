@@ -95,6 +95,13 @@ describe('directory (Services, Education, Health): category x location', () => {
     expect(await s({ area: 'Sultanabad' })).toEqual([]);
   });
 
+  it('in-page search (q) works inside a category, type and area, and finds nothing outside it', async () => {
+    expect(names(await get('/businesses', { categoryId: String(cat.education._id), q: 'college' }))).toEqual(['Kothapeta College']);
+    expect(names(await get('/businesses', { categoryId: String(cat.education._id), q: 'school', area: 'Bose Road' }))).toEqual(['Bose Road School']);
+    expect(await get('/businesses', { categoryId: String(cat.health._id), q: 'school' })).toEqual([]);
+    expect(names(await get('/businesses', { categoryId: String(cat.health._id), subcategoryId: String(cat.hospitals._id), q: 'hosp' }))).toEqual(['Bose Road Hospital']);
+  });
+
   it('bad coordinates are refused', async () => {
     expect((await request(app).get('/api/v1/businesses').query({ lat: 120, lng: 80 })).status).toBe(400);
     expect((await request(app).get('/api/v1/businesses').query({ lat: 16.2 })).status).toBe(400);

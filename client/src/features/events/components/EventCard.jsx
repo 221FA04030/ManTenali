@@ -16,7 +16,7 @@ export function EventCard({ event: e }) {
     <WithModeration type="event" id={e.id} title={e.title}>
     <Link
       to={`/events/${e.slug}`}
-      className="flex gap-3 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-100 transition-shadow hover:shadow-lift"
+      className="flex gap-3 rounded-card bg-white p-3 ring-1 ring-line transition-colors hover:ring-primary/30"
     >
       <DateBlock startLocal={e.startLocal} muted={e.isCancelled} />
       <span className={`flex min-w-0 flex-1 flex-col gap-1 ${canModerate && !e.bannerImage ? 'pr-9' : ''}`}>

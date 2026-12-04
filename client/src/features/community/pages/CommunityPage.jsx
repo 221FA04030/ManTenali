@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MessagesSquare, PenLine } from 'lucide-react';
-import { PageHeader } from '../../../components/ui/Header.jsx';
+import { ListHeader } from '../../../components/ui/Header.jsx';
+import { ChipRow } from '../../../components/ui/Chips.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
@@ -34,18 +35,19 @@ export default function CommunityPage() {
 
   return (
     <>
-      <PageHeader title={t('pages.community')} subtitle={t('community.tagline')} />
-      <div className="page-wide flex flex-col gap-4 p-4">
+      <ListHeader title={t('pages.community')} subtitle={t('feature.community.subtitle')}>
+        <LocationBar nearMe={false} />
+      </ListHeader>
+      <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
         <Link
           to="/community/new"
-          className="flex min-h-[56px] items-center gap-3 rounded-card bg-white px-4 text-[15px] text-ink-muted shadow-card ring-1 ring-brand-100 hover:ring-brand-300"
+          className="flex min-h-[48px] items-center gap-3 rounded-full border border-line bg-surface-soft py-1 pl-4 pr-1 text-[14px] text-meta transition-colors hover:border-primary/40"
         >
           <PenLine className="h-5 w-5 text-brand-700" aria-hidden="true" />
-          <span className="flex-1">{t('community.prompt')}</span>
+          <span className="min-w-0 flex-1 truncate">{t('community.prompt')}</span>
           <span className="rounded-full bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white">{t('community.write')}</span>
         </Link>
-        <LocationBar nearMe={false} />
-        <div role="group" aria-label={t('community.kindLabel')} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        <ChipRow label={t('community.kindLabel')}>
           <button type="button" className={chip(!kind)} aria-pressed={!kind} onClick={() => setKind(undefined)}>
             {t('community.all')}
           </button>
@@ -55,7 +57,7 @@ export default function CommunityPage() {
               {t(`community.kindsPlural.${key}`)}
             </button>
           ))}
-        </div>
+        </ChipRow>
         {query.isPending ? (
           <ListSkeleton rows={3} />
         ) : query.isError ? (
@@ -63,7 +65,7 @@ export default function CommunityPage() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={MessagesSquare}
-            title={t('community.emptyTitle')}
+            title={kind || area ? t('community.emptyTitle') : t('feature.community.emptyTitle')}
             body={area ? t('community.emptyAreaBody', { area }) : t('community.emptyBody')}
             action={
               area ? (

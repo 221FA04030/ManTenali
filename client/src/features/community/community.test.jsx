@@ -90,7 +90,7 @@ describe('community feed', () => {
   it('shows an empty state when there are no posts', async () => {
     mockApi({ 'GET /posts': () => page([]) });
     renderApp('/community');
-    expect(await screen.findByText('No posts yet')).toBeInTheDocument();
+    expect(await screen.findByText('Be the first to share something.')).toBeInTheDocument();
   });
 });
 
