@@ -107,12 +107,17 @@ export function HappeningCard({ type, item }) {
 }
 
 /** "What's Happening in Tenali": a sideways row of real events and offers (news is in Today in Tenali). Hidden when empty. */
+/** With only offers in it (events lead Home), it is titled and linked as offers. */
 export function HappeningSection({ items }) {
   const { t } = useTranslation();
   if (!items?.length) return null;
   return (
     <section aria-labelledby="home-happening-title" className="px-4">
-      <SectionHeader id="home-happening-title" title={t('home.bannerTitle')} to="/discover" />
+      <SectionHeader
+        id="home-happening-title"
+        title={items.every((i) => i.type === 'offer') ? t('home.offersTitle') : t('home.bannerTitle')}
+        to={items.every((i) => i.type === 'offer') ? '/offers' : '/discover'}
+      />
       <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 pt-1">
         {items.map(({ type, item }) => (
           <li key={`${type}-${item.id}`} className="w-[clamp(10rem,42vw,11.5rem)] shrink-0 snap-start">

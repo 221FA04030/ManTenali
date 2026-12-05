@@ -59,23 +59,23 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
   const sub = findSubcategory(categories, listing.category, listing.subcategory);
   const Icon = iconFor(cat);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition-colors hover:ring-primary/30">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-white ring-1 ring-line transition-shadow duration-200 hover:shadow-lift">
       <Link to={to ?? `/marketplace/listing/${listing.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <div className="relative aspect-[4/3] w-full bg-primary-light">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-soft">
           {listing.image ? (
             <SmartImage
               src={cldUrl(listing.image.url, { w: 480, h: 360 })}
               width={480}
               height={360}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-primary/50">
+            <div className="flex h-full w-full items-center justify-center text-meta/50">
               <Icon className="h-10 w-10" aria-hidden="true" />
             </div>
           )}
           {listing.featured && (
-            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-amber-950">
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-white shadow-card">
               <Star className="h-3 w-3 fill-current" aria-hidden="true" />
               {t('market.featured')}
             </span>
@@ -83,9 +83,9 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
           {showStatus && listing.status !== 'active' && <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />}
         </div>
         <div className="flex flex-1 flex-col gap-0.5 p-3">
-          <p className="text-[16px] font-bold leading-tight text-heading">
+          <p className="font-display text-[20px] font-semibold leading-tight text-heading">
             {priceLabel(listing, t, lang)}
-            {listing.negotiable && <span className="ml-1 text-[11px] font-medium text-meta">{t('market.negotiable')}</span>}
+            {listing.negotiable && <span className="ml-1 font-sans text-[11px] font-medium text-meta">{t('market.negotiable')}</span>}
           </p>
           <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-heading">{listing.title}</h3>
           <p className="truncate text-[12px] text-meta">{nameOf(sub, lang) || nameOf(cat, lang)}</p>

@@ -5,7 +5,8 @@ import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
-import { TenaliBannerCarousel } from '../components/TenaliBannerCarousel.jsx';
+import { EventSpotlight, spotlightEvents } from '../components/EventSpotlight.jsx';
+import { Greeting } from '../components/Greeting.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
@@ -45,8 +46,9 @@ function SectionSkeleton({ label }) {
 }
 
 /**
- * Home: compact header (name, area, notices, account) with the search bar,
- * the Tenali banners, seven personalised feature shortcuts and More, then
+ * Home: compact header (name, area, notices, account) with the search bar, a
+ * greeting, seven personalised feature shortcuts and More, the lead section
+ * (upcoming events in Tenali, or the Tenali places when there are none), then
  * Community Buzz, Today in Tenali (notices and news headlines), What's
  * Happening (events and offers) and the Business Support card. The business directory
  * and food features were removed.
@@ -67,18 +69,28 @@ export default function HomePage() {
   const feed = useHomeFeed(params);
   const slow = useSlow(feed.isPending);
   const d = feed.data;
+  // Upcoming events lead Home (in place of the Tenali places) when there are any;
+  // then they are not repeated in What's Happening, which keeps the offers.
+  const leadEvents = useMemo(() => (d ? spotlightEvents(d.events) : []), [d]);
+  const banner = useMemo(
+    () => (d?.banner ?? []).filter((b) => !(leadEvents.length && b.type === 'event')),
+    [d, leadEvents],
+  );
   // News is shown once, as headlines in Today in Tenali; What's Happening is events and offers.
-  const happening = useMemo(() => (d ? mixHappening({ events: d.events, offers: d.offers }) : []), [d]);
+  const happening = useMemo(
+    () => (d ? mixHappening({ events: leadEvents.length ? [] : d.events, offers: d.offers }) : []),
+    [d, leadEvents],
+  );
 
   return (
     <>
-      {/* The Tenali banners overlap the bottom of the app bar. */}
       <HomeHeader />
-      <TenaliBannerCarousel />
-      {/* Pinned highlights, only when there are some (no placeholder, so nothing jumps). */}
-      {d?.banner?.length > 0 && <HeroCarousel items={d.banner} className="mt-3" />}
-
+      <Greeting />
       <FeatureGrid />
+      {/* Upcoming events when Tenali has some; otherwise the Tenali places postcard. */}
+      <EventSpotlight events={feed.isError ? [] : d?.events} loading={feed.isPending} />
+      {/* Pinned highlights, only when there are some (no placeholder, so nothing jumps). */}
+      {banner.length > 0 && <HeroCarousel items={banner} className="mt-5" />}
 
       <div className="page-wide mt-2 flex flex-col">
         {feed.isPending ? (
@@ -101,7 +113,7 @@ export default function HomePage() {
             <CommunityCarousel posts={d.community ?? []} />
 
             <div className="pb-3 pt-5">
-              <TodayInTenali today={d.today} news={d.news} />
+              <TodayInTenali today={leadEvents.length ? { ...d.today, nextEvent: null } : d.today} news={d.news} />
             </div>
 
             {happening.length > 0 && (

@@ -349,3 +349,40 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getByText('తదుపరి కార్యక్రమం')).toBeInTheDocument();
   });
 });
+
+describe('Home lead section: upcoming events, otherwise Tenali places', () => {
+  const future = (o = {}) =>
+    eventItem({
+      id: 'e9', slug: 'kite-festival', title: 'Sankranti Kite Festival', description: 'Kites, music and food stalls by the canal.',
+      startAt: '2030-01-14T03:30:00.000Z', endAt: '2030-01-14T12:30:00.000Z', startLocal: '2030-01-14T09:00', endLocal: '2030-01-14T18:00',
+      venue: { name: 'Canal Grounds', address: 'x', area: 'Kothapeta' }, ...o,
+    });
+
+  it('shows real upcoming events (name, date, time, venue, description) in place of the places', async () => {
+    mockApi({ 'GET /home': () => ok(feed({ events: [future()], banner: [{ type: 'event', item: future() }] })) });
+    renderApp('/');
+    const lead = await screen.findByRole('region', { name: 'Happening in Tenali' });
+    const card = within(lead).getByRole('link', { name: /Sankranti Kite Festival/ });
+    expect(card).toHaveAttribute('href', '/events/kite-festival');
+    expect(card).toHaveTextContent(/14 Jan 2030 · 9:00 am – 6:00 pm/);
+    expect(card).toHaveTextContent(/Canal Grounds, Kothapeta/);
+    expect(card).toHaveTextContent(/Kites, music and food stalls/);
+    expect(within(lead).getByRole('link', { name: /All events/ })).toHaveAttribute('href', '/events');
+    expect(screen.queryByRole('region', { name: 'Tenali landmarks' })).toBeNull();
+    // Not repeated in What's Happening or the highlights.
+    expect(screen.getAllByText('Sankranti Kite Festival')).toHaveLength(1);
+  });
+
+  it('shows the Tenali places when there are no upcoming events (ended and cancelled ones do not count)', async () => {
+    mockApi({ 'GET /home': () => ok(feed({ events: [eventItem(), future({ id: 'e8', isCancelled: true })] })) });
+    renderApp('/');
+    expect(await screen.findByRole('region', { name: 'Tenali landmarks' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Happening in Tenali' })).toBeNull();
+  });
+
+  it('shows the places when the feed fails', async () => {
+    mockApi({ 'GET /home': () => ({ status: 500, body: { error: { code: 'INTERNAL', message: 'x' } } }) });
+    renderApp('/');
+    expect(await screen.findByRole('region', { name: 'Tenali landmarks' })).toBeInTheDocument();
+  });
+});

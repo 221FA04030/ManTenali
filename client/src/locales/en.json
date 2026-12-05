@@ -109,7 +109,7 @@
     "viewNow": "View Now",
     "todayTitle": "Today in Tenali",
     "nearbyTitle": "Nearby Businesses",
-    "offersTitle": "Active offers",
+    "offersTitle": "Offers in Tenali",
     "eventsTitle": "Upcoming events",
     "newsTitle": "Latest news",
     "nearbyArea": "Businesses in {{area}}",
@@ -173,7 +173,19 @@
       "tenali-bose-road": "Bose Road",
       "tenali-fields": "Fields at Pinapadu"
     },
-    "photoBy": "Photo: {{name}}"
+    "photoBy": "Photo: {{name}}",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "named": "{{hello}}, {{name}}"
+    },
+    "spotlight": {
+      "kicker": "Upcoming events",
+      "title": "Happening in Tenali",
+      "all": "All events",
+      "now": "On now"
+    }
   },
   "explore": {
     "title": "Discover Tenali",

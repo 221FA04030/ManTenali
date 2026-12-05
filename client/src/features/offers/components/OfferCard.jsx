@@ -7,7 +7,7 @@ import { cldUrl } from '../../../lib/cloudinary.js';
 import { EndsIn } from './OfferBits.jsx';
 import { AdminModerationMenu } from '../../moderation/components/AdminModerationMenu.jsx';
 
-/** The offer's own image, else its business's photo, else a ticket icon tile. */
+/** The offer's own image, else its business's photo, else a coupon stub with the real discount. */
 function OfferPhoto({ offer: o }) {
   const [failed, setFailed] = useState(false);
   const url = o.image?.url ?? o.business?.photo?.url;
@@ -21,13 +21,18 @@ function OfferPhoto({ offer: o }) {
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className="h-[92px] w-[92px] shrink-0 rounded-xl bg-gray-100 object-cover shadow-sm"
+        className="h-[92px] w-[92px] shrink-0 rounded-xl bg-surface-soft object-cover"
       />
     );
   }
   return (
-    <span aria-hidden="true" className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-light to-[#d3ebdb] text-primary shadow-sm">
-      <TicketPercent className="h-9 w-9" strokeWidth={1.8} />
+    // A torn-off coupon: the discount itself, set large, with notches on its sides.
+    <span aria-hidden="true" className="coupon-stub relative flex h-[92px] w-[92px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-[#FBEEE2] px-2 text-center text-accent ring-1 ring-inset ring-[#F1D9C4]">
+      {o.discountLabel ? (
+        <span className="line-clamp-3 break-words font-display text-[19px] font-semibold leading-[1.05]">{o.discountLabel}</span>
+      ) : (
+        <TicketPercent className="h-8 w-8" strokeWidth={1.7} />
+      )}
     </span>
   );
 }

@@ -29,17 +29,21 @@ export function EventWhen({ startLocal, endLocal, allDay }) {
   );
 }
 
-/** Calendar-style date block: "30 / NOV" (IST date). */
+/** A printed calendar leaf: weekday, the day in the serif, the month in the accent (IST date). */
 export function DateBlock({ startLocal, muted = false, className = '' }) {
   const { i18n } = useTranslation();
   const [y, m, d] = startLocal.slice(0, 10).split('-').map(Number);
-  const month = new Intl.DateTimeFormat(i18n.language === 'te' ? 'te-IN' : 'en-IN', { month: 'short', timeZone: 'UTC' }).format(
-    new Date(Date.UTC(y, m - 1, d)),
-  );
+  const loc = i18n.language === 'te' ? 'te-IN' : 'en-IN';
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const month = new Intl.DateTimeFormat(loc, { month: 'short', timeZone: 'UTC' }).format(date);
+  const weekday = new Intl.DateTimeFormat(loc, { weekday: 'short', timeZone: 'UTC' }).format(date);
   return (
-    <span className={`flex h-[72px] w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl text-white ${muted ? 'bg-gray-500' : 'bg-brand-700'} ${className}`}>
-      <span className="text-2xl font-bold leading-none">{d}</span>
-      <span className="mt-1 text-xs font-semibold uppercase">{month}</span>
+    <span
+      className={`flex h-[76px] w-[62px] shrink-0 flex-col items-center overflow-hidden rounded-xl bg-white ring-1 ring-inset ${muted ? 'opacity-60 ring-line grayscale' : 'ring-line'} ${className}`}
+    >
+      <span className={`w-full py-0.5 text-center text-[10.5px] font-bold uppercase tracking-[0.1em] text-white ${muted ? 'bg-meta' : 'bg-primary-dark'}`}>{weekday}</span>
+      <span className="mt-1 font-display text-[28px] font-semibold leading-none text-heading">{d}</span>
+      <span className={`text-[11px] font-bold uppercase tracking-[0.12em] ${muted ? 'text-meta' : 'text-accent'}`}>{month}</span>
     </span>
   );
 }

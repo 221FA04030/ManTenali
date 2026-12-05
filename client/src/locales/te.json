@@ -109,7 +109,7 @@
     "viewNow": "ఇప్పుడే చూడండి",
     "todayTitle": "ఈ రోజు తెనాలిలో",
     "nearbyTitle": "సమీపంలోని వ్యాపారాలు",
-    "offersTitle": "ప్రస్తుత ఆఫర్లు",
+    "offersTitle": "తెనాలిలో ఆఫర్లు",
     "eventsTitle": "రాబోయే కార్యక్రమాలు",
     "newsTitle": "తాజా వార్తలు",
     "nearbyArea": "{{area}} లోని వ్యాపారాలు",
@@ -173,7 +173,19 @@
       "tenali-bose-road": "బోస్ రోడ్",
       "tenali-fields": "పినపాడు పొలాలు"
     },
-    "photoBy": "ఫోటో: {{name}}"
+    "photoBy": "ఫోటో: {{name}}",
+    "greeting": {
+      "morning": "శుభోదయం",
+      "afternoon": "నమస్కారం",
+      "evening": "శుభ సాయంత్రం",
+      "named": "{{hello}}, {{name}}"
+    },
+    "spotlight": {
+      "kicker": "రాబోయే కార్యక్రమాలు",
+      "title": "తెనాలిలో జరుగుతున్నవి",
+      "all": "అన్ని కార్యక్రమాలు",
+      "now": "ఇప్పుడు జరుగుతోంది"
+    }
   },
   "explore": {
     "title": "తెనాలిని కనుగొనండి",

@@ -25,7 +25,7 @@ export function EventCard({ event: e }) {
           {e.category && <Badge tone="gray">{categoryName(e.category, i18n.language)}</Badge>}
           {e.isSeed && <SampleBadge />}
         </span>
-        <span className={`line-clamp-2 font-bold leading-snug ${e.isCancelled ? 'text-ink-muted line-through' : ''}`}>{e.title}</span>
+        <span className={`line-clamp-2 font-display text-[18px] font-semibold leading-tight ${e.isCancelled ? 'text-ink-muted line-through' : 'text-heading'}`}>{e.title}</span>
         <span className="flex items-start gap-1 text-[13px] text-ink-muted">
           <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />

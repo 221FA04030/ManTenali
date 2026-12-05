@@ -54,7 +54,8 @@ describe('/offers feed', () => {
     const user = userEvent.setup();
     const card = (await screen.findByText('Free coffee with any dosa')).closest('a');
     expect(card).toHaveAttribute('href', '/offers/o1');
-    expect(within(card).getByText('Free coffee')).toBeInTheDocument();
+    // The deal line, and (no photo) the coupon stub showing the same discount.
+    expect(within(card).getAllByText('Free coffee')).toHaveLength(2);
     expect(within(card).getByText('Annapurna Tiffins')).toBeInTheDocument();
     expect(within(card).getByText('Market Area')).toBeInTheDocument();
     expect(within(card).getByText('Ends in 3 days')).toBeInTheDocument();

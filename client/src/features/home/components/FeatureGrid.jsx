@@ -42,7 +42,7 @@ export function FeatureGrid() {
   const rest = sorted.slice(ENGAGEMENT.visibleCount);
 
   return (
-    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-5 w-full max-w-[40rem]">
+    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-3 w-full max-w-[40rem]">
       <ul>
         {visible.map((f) => (
           <li key={f.key}>

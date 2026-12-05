@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BottomNav } from '../components/ui/BottomNav.jsx';
@@ -31,9 +31,32 @@ function PageFallback() {
 // Pages laid out flat on white, like the reference (Home, directory, offers, search).
 const FLAT_PAGES = /^\/($|businesses|offers|search)/;
 
+/**
+ * A short fade-and-rise as each new page arrives (Web Animations, so nothing
+ * remounts and no state is lost). Skipped for people who prefer reduced motion.
+ */
+function usePageEnter(pathname) {
+  const ref = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const el = ref.current;
+    if (!el?.animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], {
+      duration: 220,
+      easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+    });
+  }, [pathname]);
+  return ref;
+}
+
 export function Layout() {
   const { t } = useTranslation();
   const location = useLocation();
+  const mainRef = usePageEnter(location.pathname);
   const flat = FLAT_PAGES.test(location.pathname);
   // Home sits on the pale page colour so its white cards stand out.
   const page = location.pathname === '/' ? 'bg-surface-soft' : flat ? 'bg-white' : 'bg-mint-page';
@@ -49,7 +72,7 @@ export function Layout() {
         {t('app.skipToContent')}
       </a>
       <div className={`mx-auto min-h-dvh max-w-app md:max-w-shell ${desktop ? 'pb-10' : 'pb-nav'} ${page}`}>
-        <main id="main">
+        <main id="main" ref={mainRef}>
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageFallback />}>
               <Outlet />
