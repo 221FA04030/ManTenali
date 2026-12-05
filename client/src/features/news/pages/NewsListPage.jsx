@@ -34,7 +34,7 @@ export default function NewsListPage() {
 
   return (
     <>
-      <ListHeader title={t('pages.news')} subtitle={t('feature.news.subtitle')} />
+      <ListHeader title={t('pages.news')} subtitle={t('feature.news.subtitle')} photo="news" />
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
         <ChipRow label={t('news.type')}>
           <button type="button" className={chip(!type)} aria-pressed={!type} onClick={() => setType(undefined)}>
@@ -57,10 +57,10 @@ export default function NewsListPage() {
           <EmptyState icon={Newspaper} title={t('feature.news.emptyTitle')} body={type ? t('news.emptyTypeBody') : t('news.emptyBody')} />
         ) : (
           <>
-            <ul className="card-list">
+            <ul className="-mt-3 divide-y divide-line md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0">
               {items.map((n) => (
-                <li key={n.id}>
-                  <NewsCard item={n} />
+                <li key={n.id} className="min-w-0 md:border-b md:border-line">
+                  <NewsCard item={n} row />
                 </li>
               ))}
             </ul>

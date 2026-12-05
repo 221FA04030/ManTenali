@@ -11,7 +11,7 @@ import { offersApi, useManagedOffers, useOfferMutation, OFFER_GROUPS } from '../
 import { OfferStatusBadge, ValidityDates } from '../components/OfferBits.jsx';
 
 const actionCls =
-  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-50';
+  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50 disabled:opacity-50';
 
 /**
  * /manage/businesses/:businessId/offers - owner (own business) or admin (any)
@@ -47,7 +47,7 @@ export default function ManageOffersPage() {
           )
         ) : (
           <>
-            <div className="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+            <div className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
               <h2 className="text-base font-bold">{t('offers.manageTitle')}</h2>
               <p className="text-sm text-ink-muted">{t('offers.limitInfo', { count: data.activeOrScheduled, limit: data.limit })}</p>
               {!data.canCreate && <p className="mt-2 rounded-xl bg-amber-50 p-2 text-sm text-amber-900">{t('offers.notEligible')}</p>}
@@ -76,7 +76,7 @@ export default function ManageOffersPage() {
                     </h2>
                     <ul className="flex flex-col gap-3">
                       {groupItems.map((o) => (
-                        <li key={o.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+                        <li key={o.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <p className="font-bold leading-snug">{o.title}</p>

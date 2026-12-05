@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, MapPin, Newspaper, Pause, Play, TicketPercent } from 'lucide-react';
+import { CalendarDays, Newspaper, Pause, Play, TicketPercent } from 'lucide-react';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatIsoDate } from '../../../lib/dates.js';
 import { cn } from '../../../lib/cn.js';
@@ -98,7 +98,7 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
     <section
       aria-roledescription="carousel"
       aria-label={t('home.heroLabel')}
-      className={cn('relative z-10 mx-2.5 overflow-hidden rounded-hero shadow-lg', className)}
+      className={cn('relative z-10 mx-4 overflow-hidden rounded-hero bg-white ring-1 ring-line', className)}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHolding(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHolding(false)}
       onFocus={() => setHolding(true)}
@@ -106,10 +106,12 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <ul ref={scroller} className="no-scrollbar flex aspect-[2.6/1] max-h-[200px] min-h-[152px] w-full snap-x snap-mandatory overflow-x-auto">
+      <ul ref={scroller} className="no-scrollbar flex aspect-[2.6/1] max-h-[190px] min-h-[148px] w-full snap-x snap-mandatory overflow-x-auto">
         {items.map((entry, i) => {
           const s = heroSlide(entry, t, i18n.language);
           const Icon = s.icon;
+          // Without a photo the slide is a printed notice (paper, ink, a coloured rule), not a green poster.
+          const notice = !s.image?.url;
           return (
             <li
               key={`${entry.type}-${entry.item.id}`}
@@ -130,18 +132,18 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
                     className="absolute inset-0 h-full w-full object-cover"
                   />
                 ) : (
-                  <span aria-hidden="true" className="absolute inset-0 flex items-start justify-end bg-appbar-green p-5">
-                    <Icon className="h-24 w-24 text-white/15" strokeWidth={1.25} />
-                  </span>
+                  <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-accent" />
                 )}
-                <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.65),rgba(0,0,0,0.1)_60%,transparent)]" />
-                <span className="absolute inset-x-0 bottom-0 flex flex-col items-start px-4 pb-8 pr-12 text-white">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[clamp(0.75rem,3.1vw,0.8125rem)] font-medium leading-none">
-                    <MapPin className="h-3.5 w-3.5 fill-white text-primary" strokeWidth={2} aria-hidden="true" />
+                {!notice && <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.7),rgba(0,0,0,0.1)_60%,transparent)]" />}
+                <span className={cn('absolute inset-0 flex flex-col px-5 pb-9 pr-12', notice ? 'justify-start pt-4 text-heading' : 'justify-end text-white')}>
+                  <span className={cn('inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em]', notice ? 'text-accent' : 'text-white/85')}>
+                    <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                     {s.place}
                   </span>
-                  <span className="mt-1.5 line-clamp-1 text-[clamp(1.125rem,5vw,1.5rem)] font-bold leading-tight [text-shadow:0_1px_3px_rgba(0,0,0,0.35)]">{entry.item.title}</span>
-                  {s.subtitle && <span className="line-clamp-1 text-[clamp(0.8125rem,3.4vw,0.875rem)] text-white/90">{s.subtitle}</span>}
+                  <span className={cn('mt-1.5 line-clamp-2 font-display text-[clamp(1.25rem,5.4vw,1.625rem)] font-semibold leading-[1.15]', !notice && '[text-shadow:0_1px_3px_rgba(0,0,0,0.35)]')}>
+                    {entry.item.title}
+                  </span>
+                  {s.subtitle && <span className={cn('mt-1 line-clamp-1 text-[13.5px]', notice ? 'text-meta' : 'text-white/90')}>{s.subtitle}</span>}
                 </span>
               </Link>
             </li>
@@ -150,7 +152,7 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
       </ul>
       {count > 1 && (
         <>
-          <div className="absolute bottom-2 left-2.5 flex" role="group" aria-label={t('home.slidesLabel')}>
+          <div className="absolute bottom-2 left-3 flex rounded-full bg-white/85 px-1" role="group" aria-label={t('home.slidesLabel')}>
             {items.map((entry, i) => (
               <button
                 key={`dot-${entry.type}-${entry.item.id}`}
@@ -160,7 +162,7 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
                 aria-current={i === index ? 'true' : undefined}
                 className="flex h-6 w-[14px] items-center justify-center focus-visible:ring-white"
               >
-                <span aria-hidden="true" className={cn('h-2 w-2 rounded-full transition-colors', i === index ? 'bg-white' : 'bg-white/50')} />
+                <span aria-hidden="true" className={cn('h-2 w-2 rounded-full transition-colors', i === index ? 'bg-heading' : 'bg-heading/25')} />
               </button>
             ))}
           </div>
@@ -168,9 +170,9 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-label={t(paused ? 'home.playSlides' : 'home.pauseSlides')}
-            className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-sm hover:bg-black/45 focus-visible:ring-white"
+            className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-heading ring-1 ring-line hover:bg-white focus-visible:ring-primary"
           >
-            {paused ? <Play className="h-4 w-4 fill-white" aria-hidden="true" /> : <Pause className="h-4 w-4 fill-white" aria-hidden="true" />}
+            {paused ? <Play className="h-4 w-4 fill-current" aria-hidden="true" /> : <Pause className="h-4 w-4 fill-current" aria-hidden="true" />}
           </button>
         </>
       )}

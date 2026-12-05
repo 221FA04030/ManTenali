@@ -61,7 +61,7 @@ export default function OfferDetailPage() {
             <Link
               to={`/manage/offers/${o.id}/edit`}
               aria-label={t('offers.edit')}
-              className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15"
+              className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light"
             >
               <Pencil className="h-5 w-5" aria-hidden="true" />
             </Link>
@@ -74,9 +74,9 @@ export default function OfferDetailPage() {
         )}
 
         <article className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.04]">
-          <div className="flex items-center gap-3 bg-primary px-4 py-4 text-white">
+          <div className="flex items-center gap-3 bg-accent px-4 py-4 text-white">
             <TicketPercent className="h-7 w-7 shrink-0 opacity-90" aria-hidden="true" />
-            <p className="min-w-0 break-words text-2xl font-extrabold leading-tight">{o.discountLabel}</p>
+            <p className="min-w-0 break-words font-display text-[28px] font-semibold leading-tight">{o.discountLabel}</p>
           </div>
           <div aria-hidden="true" className="mx-4 border-t-2 border-dashed border-gray-200" />
           <div className="flex flex-col gap-2 p-4">
@@ -87,7 +87,7 @@ export default function OfferDetailPage() {
               </div>
             )}
             <div className="flex items-start gap-1">
-              <h2 className="min-w-0 flex-1 text-xl font-bold leading-snug text-heading">{o.title}</h2>
+              <h2 className="min-w-0 flex-1 font-display text-[24px] font-semibold leading-tight text-heading">{o.title}</h2>
               <AdminModerationMenu type="offer" id={o.id} title={o.title} onDone={leave} className="-mr-2 -mt-2" />
             </div>
             {o.description && <p className="whitespace-pre-line text-[15px] text-ink-muted">{o.description}</p>}
@@ -123,7 +123,7 @@ export default function OfferDetailPage() {
         {o.business && (
           <Link
             to={`/businesses/${o.business.slug}`}
-            className="flex min-h-[64px] items-center gap-3 rounded-card bg-white px-4 py-3 shadow-card ring-1 ring-brand-100 hover:shadow-lift"
+            className="flex min-h-[64px] items-center gap-3 rounded-card bg-white px-4 py-3 shadow-card ring-1 ring-line hover:shadow-lift"
           >
             <Store className="h-6 w-6 shrink-0 text-brand-700" aria-hidden="true" />
             <span className="flex min-w-0 flex-1 flex-col">

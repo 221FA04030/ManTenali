@@ -74,7 +74,7 @@ function PostForm({ post, business, onDone }) {
                 key={key}
                 className={cn(
                   'flex min-h-tap cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-[15px] font-semibold ring-1 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-700 sm:min-h-[64px] sm:flex-col sm:justify-center sm:gap-1 sm:px-2 sm:text-center sm:text-[13px]',
-                  s.kind === key ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-brand-200 hover:bg-brand-50',
+                  s.kind === key ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-line hover:bg-brand-50',
                 )}
               >
                 <input type="radio" name="post-kind" value={key} checked={s.kind === key} onChange={() => set({ kind: key })} className="sr-only" />

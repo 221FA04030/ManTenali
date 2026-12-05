@@ -4,7 +4,7 @@ import { ViewAllLink } from './Section.jsx';
 export function SectionHeader({ id, icon: Icon, title, to, actionLabel }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
-      <h2 id={id} className="flex items-center gap-2 text-ui-section text-heading">
+      <h2 id={id} className="flex items-center gap-2 font-display text-[21px] font-semibold leading-tight tracking-[-0.01em] text-heading">
         {Icon && <Icon className="h-5 w-5 text-primary" aria-hidden="true" strokeWidth={2.25} />}
         {title}
       </h2>

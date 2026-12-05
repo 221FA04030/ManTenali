@@ -115,7 +115,7 @@ export default function SubmissionPage() {
           {e.canEdit && activeEvidence.length < MAX_EVIDENCE && (
             <label className="flex flex-col gap-1 text-sm font-semibold">
               {t('evidence.kindForNew')}
-              <select value={newKind} onChange={(ev) => setNewKind(ev.target.value)} className="min-h-tap rounded-xl border border-brand-200 bg-white px-2 text-sm font-normal">
+              <select value={newKind} onChange={(ev) => setNewKind(ev.target.value)} className="min-h-tap rounded-xl border border-line bg-white px-2 text-sm font-normal">
                 {EVIDENCE_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {t(`evidence.kinds.${k}`)}

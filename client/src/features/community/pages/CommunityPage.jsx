@@ -35,7 +35,7 @@ export default function CommunityPage() {
 
   return (
     <>
-      <ListHeader title={t('pages.community')} subtitle={t('feature.community.subtitle')}>
+      <ListHeader title={t('pages.community')} subtitle={t('feature.community.subtitle')} photo="community">
         <LocationBar nearMe={false} />
       </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
@@ -78,10 +78,10 @@ export default function CommunityPage() {
         ) : (
           <>
             <h2 className="sr-only">{t('community.latest')}</h2>
-            <ul className="card-list">
+            <ul className="-mt-1 divide-y divide-line md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0">
               {items.map((p) => (
-                <li key={p.id}>
-                  <PostCard post={p} />
+                <li key={p.id} className="min-w-0 md:border-b md:border-line">
+                  <PostCard post={p} flat />
                 </li>
               ))}
             </ul>

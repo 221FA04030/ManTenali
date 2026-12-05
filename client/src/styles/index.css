@@ -1,9 +1,15 @@
-/* Only the Latin and Telugu subsets are bundled. Poppins is the UI font; Noto Sans Telugu
-   covers Telugu (Poppins has no Telugu glyphs). */
-@import '@fontsource/poppins/latin-400.css';
-@import '@fontsource/poppins/latin-500.css';
-@import '@fontsource/poppins/latin-600.css';
-@import '@fontsource/poppins/latin-700.css';
+/* Type: Figtree for the interface (Noto Sans Telugu for Telugu); Newsreader for headlines and
+   editorial text (Noto Serif Telugu for Telugu). Only the Latin and Telugu subsets are bundled. */
+@import '@fontsource/figtree/latin-400.css';
+@import '@fontsource/figtree/latin-500.css';
+@import '@fontsource/figtree/latin-600.css';
+@import '@fontsource/figtree/latin-700.css';
+@import '@fontsource/newsreader/latin-500.css';
+@import '@fontsource/newsreader/latin-600.css';
+@import '@fontsource/newsreader/latin-700.css';
+@import '@fontsource/noto-serif-telugu/telugu-500.css';
+@import '@fontsource/noto-serif-telugu/telugu-600.css';
+@import '@fontsource/noto-serif-telugu/telugu-700.css';
 @import '@fontsource/noto-sans-telugu/telugu-400.css';
 @import '@fontsource/noto-sans-telugu/telugu-600.css';
 @import '@fontsource/noto-sans-telugu/telugu-700.css';
@@ -18,21 +24,24 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
+  /* Paddy green for actions; a deep forest green for dark surfaces; warm paper neutrals
+     instead of mint, so photos and content carry the colour. */
   --mt-green: 7 132 62; /* #07843E primary: actions, icons, active states */
   --mt-green-2: 21 148 71; /* #159447 secondary green */
-  --mt-green-dark: 7 92 48; /* #075C30 pressed and emphasised green text */
-  --mt-green-light: 234 246 236; /* #EAF6EC icon backgrounds, active pills */
-  --mt-bg: 247 250 247; /* #F7FAF7 secondary background (surfaces, bands) */
+  --mt-green-dark: 9 74 41; /* #094A29 forest: pressed, dark bands, emphasised text */
+  --mt-green-light: 233 244 235; /* #E9F4EB selected chips, icon wells */
+  --mt-bg: 247 246 242; /* #F7F6F2 warm paper: page bands and soft surfaces */
   --mt-card: 255 255 255; /* #FFFFFF cards */
-  --mt-text: 23 35 27; /* #17231B primary text */
-  --mt-text-2: 104 118 109; /* #68766D secondary text */
-  --mt-border: 231 236 232; /* #E7ECE8 borders and dividers */
-  --mt-radius-card: 18px;
-  --mt-radius-tile: 18px;
-  --mt-radius-hero: 20px;
-  --mt-radius-input: 16px;
-  --mt-shadow-card: 0 1px 2px rgba(23, 34, 27, 0.04), 0 4px 14px rgba(23, 34, 27, 0.05);
-  --mt-shadow-float: 0 6px 24px rgba(23, 34, 27, 0.12), 0 1px 3px rgba(23, 34, 27, 0.06);
+  --mt-text: 26 29 27; /* #1A1D1B ink */
+  --mt-text-2: 107 111 105; /* #6B6F69 warm grey secondary text */
+  --mt-border: 232 230 224; /* #E8E6E0 warm hairlines */
+  --mt-accent: 196 98 24; /* #C46218 terracotta: prices on offers, live/alert marks */
+  --mt-radius-card: 14px;
+  --mt-radius-tile: 12px;
+  --mt-radius-hero: 16px;
+  --mt-radius-input: 12px;
+  --mt-shadow-card: 0 1px 2px rgba(26, 29, 27, 0.05);
+  --mt-shadow-float: 0 8px 28px rgba(26, 29, 27, 0.14), 0 1px 3px rgba(26, 29, 27, 0.06);
 }
 
 @layer base {
@@ -95,9 +104,9 @@
     @apply flex h-full min-w-0 flex-col items-center gap-2 rounded-2xl text-center;
   }
   .cat-tile {
-    @apply relative flex shrink-0 items-center justify-center rounded-tile transition duration-150;
-    width: 3.5rem; /* fallback without container units */
-    width: min(3.75rem, calc(100cqi / 4 * 0.68));
+    @apply relative flex shrink-0 items-center justify-center rounded-full transition duration-150;
+    width: 4rem; /* fallback without container units */
+    width: min(4.5rem, calc(100cqi / 4 * 0.78));
     aspect-ratio: 1;
   }
   a.cat-item:hover .cat-tile,

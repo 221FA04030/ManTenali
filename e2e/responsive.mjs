@@ -12,7 +12,7 @@ try {
   const ad = (await api(anon, 'GET', '/marketplace/listings?limit=1')).body.data?.[0];
   // ───────────────────────── 10. Responsive ─────────────────────────
   const VIEWPORTS = [[360, 800], [375, 812], [390, 844], [393, 852], [412, 915], [432, 960], [768, 1024], [1440, 900]];
-  const RPAGES = ['/', '/discover', `/businesses?categoryId=${health.id}`, ...feat.map((c) => `/businesses?categoryId=${c.id}`), '/businesses?kind=service', '/marketplace', ...(ad ? [`/marketplace/listing/${ad.id}`] : []), '/community', '/news', '/offers', '/events', '/search?q=a'];
+  const RPAGES = ['/', '/discover', `/businesses?categoryId=${health.id}`, ...feat.map((c) => `/businesses?categoryId=${c.id}`), '/businesses?kind=service', '/marketplace', ...(ad ? [`/marketplace/listing/${ad.id}`] : []), '/community', '/news', '/offers', '/events', '/search?q=a', '/about', '/login'];
   for (const [w, h] of VIEWPORTS) {
     const p = await session(browser, { viewport: { width: w, height: h } });
     for (const path of RPAGES) {

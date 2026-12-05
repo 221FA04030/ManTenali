@@ -15,7 +15,7 @@ export function SearchBar({ defaultValue = '', onSubmit, onChange, autoFocus, cl
     <form
       role="search"
       className={cn(
-        'flex min-h-[52px] items-center gap-3 rounded-full bg-white px-5 shadow-lift ring-1 ring-brand-100',
+        'flex min-h-[52px] items-center gap-3 rounded-full bg-white px-5 shadow-lift ring-1 ring-line',
         className,
       )}
       onSubmit={(e) => {

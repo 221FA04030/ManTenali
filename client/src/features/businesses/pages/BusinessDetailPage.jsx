@@ -31,11 +31,11 @@ import { ReviewsSection } from '../../reviews/components/ReviewsSection.jsx';
 function NoPhotosCover({ icon, manageTo }) {
   const { t } = useTranslation();
   return (
-    <div className="flex aspect-[21/9] max-h-48 w-full flex-col items-center justify-center gap-2 rounded-card bg-gradient-to-br from-brand-100 to-brand-50 ring-1 ring-brand-100">
+    <div className="flex aspect-[21/9] max-h-48 w-full flex-col items-center justify-center gap-2 rounded-card bg-gradient-to-br from-brand-100 to-brand-50 ring-1 ring-line">
       <IconBubble icon={icon} size="lg" />
       <p className="text-sm font-medium text-ink-muted">{t('business.noPhotos')}</p>
       {manageTo && (
-        <Link to={manageTo} className="inline-flex min-h-tap items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-brand-200 hover:bg-brand-50">
+        <Link to={manageTo} className="inline-flex min-h-tap items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50">
           <ImagePlus className="h-4 w-4" aria-hidden="true" /> {t('business.addPhotos')}
         </Link>
       )}
@@ -111,7 +111,7 @@ export default function BusinessDetailPage() {
             <Link
               to={user?.role === 'admin' ? `/admin/businesses/${b.slug}/edit` : `/manage/businesses/${b.id}`}
               aria-label={t('business.edit')}
-              className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15"
+              className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light"
             >
               <Pencil className="h-5 w-5" aria-hidden="true" />
             </Link>
@@ -133,7 +133,7 @@ export default function BusinessDetailPage() {
             {!b.photos?.length && <IconBubble icon={categoryIcon(b.subcategory?.icon ?? b.category?.icon)} size="lg" className="rounded-xl" />}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-start gap-1">
-                <h2 className="min-w-0 flex-1 text-xl font-bold leading-snug text-heading">{b.name}</h2>
+                <h2 className="min-w-0 flex-1 font-display text-[24px] font-semibold leading-tight text-heading">{b.name}</h2>
                 <AdminModerationMenu type="business" id={b.id} title={b.name} onDone={leave} className="-mr-2 -mt-2" />
               </div>
               <p className="text-sm text-meta">

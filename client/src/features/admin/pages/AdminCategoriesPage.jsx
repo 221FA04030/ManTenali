@@ -127,7 +127,7 @@ export default function AdminCategoriesPage() {
           type="button"
           onClick={() => toggle.mutate(c)}
           aria-label={`${c.isActive ? t('categoriesAdmin.deactivate') : t('categoriesAdmin.activate')} ${c.name.en}`}
-          className="min-h-tap shrink-0 rounded-full px-2.5 text-xs font-semibold text-brand-800 ring-1 ring-brand-200 hover:bg-brand-50"
+          className="min-h-tap shrink-0 rounded-full px-2.5 text-xs font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-50"
         >
           {c.isActive ? t('categoriesAdmin.deactivate') : t('categoriesAdmin.activate')}
         </button>
@@ -144,7 +144,7 @@ export default function AdminCategoriesPage() {
             type="button"
             onClick={() => openCreate(null)}
             aria-label={t('categoriesAdmin.newMain')}
-            className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15"
+            className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light"
           >
             <Plus className="h-6 w-6" aria-hidden="true" />
           </button>
@@ -169,7 +169,7 @@ export default function AdminCategoriesPage() {
             {tree.map((main) => (
               <li
                 key={main.id}
-                className="rounded-card bg-white px-3 py-1 shadow-card ring-1 ring-brand-100"
+                className="rounded-card bg-white px-3 py-1 shadow-card ring-1 ring-line"
               >
                 {renderRow(main)}
                 <ul className="border-t border-brand-50">

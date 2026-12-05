@@ -25,7 +25,7 @@ export function LocationBar({ className, nearMe = true }) {
             aria-pressed={nearMeOn}
             className={cn(
               'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ring-1 transition-colors',
-              nearMeOn ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-brand-800 ring-brand-200 hover:bg-brand-50',
+              nearMeOn ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-brand-800 ring-line hover:bg-brand-50',
             )}
           >
             {status === 'locating' ? (
@@ -44,7 +44,7 @@ export function LocationBar({ className, nearMe = true }) {
           <select
             value={nearMeOn ? '' : area}
             onChange={(e) => setArea(e.target.value)}
-            className="h-10 w-full appearance-none rounded-full bg-white pl-9 pr-4 text-[13px] font-medium text-ink ring-1 ring-brand-200 focus:outline-none focus:ring-2 focus:ring-brand-700"
+            className="h-10 w-full appearance-none rounded-full bg-white pl-9 pr-4 text-[13px] font-medium text-ink ring-1 ring-line focus:outline-none focus:ring-2 focus:ring-brand-700"
           >
             <option value="">{nearMeOn ? t('location.usingNearMe') : t('location.allAreas')}</option>
             {TENALI_AREAS.map((a) => (

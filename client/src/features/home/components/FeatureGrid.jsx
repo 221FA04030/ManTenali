@@ -7,6 +7,7 @@ import { ComingSoonBadge } from '../../../components/ui/Badge.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { ENGAGEMENT, HOME_FEATURES } from '../../../config/features.js';
 import { useBusinessCategoryLink } from '../../categories/api.js';
+import { FEATURE_PHOTO } from '../../../lib/photos.js';
 import { useFeatureOrder } from '../engagement/useFeatureEngagement.js';
 
 const BY_KEY = new Map(HOME_FEATURES.map((f) => [f.key, f]));
@@ -45,7 +46,7 @@ export function FeatureGrid() {
       <ul>
         {visible.map((f) => (
           <li key={f.key}>
-            <CategoryTile icon={f.icon} label={t(f.labelKey)} to={f.href} comingSoon={f.unavailable} />
+            <CategoryTile icon={f.icon} label={t(f.labelKey)} to={f.href} comingSoon={f.unavailable} photo={FEATURE_PHOTO[f.key]} />
           </li>
         ))}
         <li>

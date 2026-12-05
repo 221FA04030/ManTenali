@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn.js';
 export function Card({ as: Tag = 'div', className, padded = true, children, ...rest }) {
   return (
     <Tag
-      className={cn('rounded-card bg-white shadow-card ring-1 ring-line', padded && 'p-4', className)}
+      className={cn('rounded-card bg-white ring-1 ring-line', padded && 'p-4', className)}
       {...rest}
     >
       {children}

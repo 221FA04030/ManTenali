@@ -88,7 +88,7 @@ export function ActivityChart({ byDay }) {
           )}
         </svg>
         {hovered && (
-          <div role="status" className="pointer-events-none absolute right-0 top-0 rounded-xl bg-white px-3 py-2 text-xs shadow-lift ring-1 ring-brand-100">
+          <div role="status" className="pointer-events-none absolute right-0 top-0 rounded-xl bg-white px-3 py-2 text-xs shadow-lift ring-1 ring-line">
             <p className="font-bold text-ink">{label(hovered)}</p>
             {TYPES.map((tp) => (
               <p key={tp} className="flex justify-between gap-3 text-ink-muted">
@@ -99,7 +99,7 @@ export function ActivityChart({ byDay }) {
           </div>
         )}
       </div>
-      <details className="rounded-xl ring-1 ring-brand-100">
+      <details className="rounded-xl ring-1 ring-line">
         <summary className="flex min-h-tap cursor-pointer items-center px-3 text-sm font-semibold text-brand-800">{t('adminMetrics.showTable')}</summary>
         <div className="overflow-x-auto px-3 pb-3">
           <table className="w-full text-right text-xs tabular-nums">

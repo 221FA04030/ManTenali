@@ -11,6 +11,7 @@ import { useLocationContext } from '../../app/providers/LocationProvider.jsx';
 import { TENALI_AREAS } from '../../config/areas.js';
 import { useVoiceSearch } from '../../features/home/hooks/useVoiceSearch.js';
 import { useToast } from './Toast.jsx';
+import { Photo } from './Photo.jsx';
 
 const iconBtn =
   'flex min-h-tap min-w-tap items-center justify-center rounded-full transition-colors focus-visible:ring-white';
@@ -151,7 +152,7 @@ export function HomeHeader() {
           <Sprout className="h-5 w-5" strokeWidth={2.1} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="truncate text-[17px] font-bold leading-tight tracking-tight text-primary-dark">{t('app.name')}</h1>
+          <h1 className="truncate font-display text-[21px] font-semibold leading-tight tracking-[-0.01em] text-primary-dark">{t('app.name')}</h1>
           <LocationSelector />
         </div>
         <button type="button" className={roundBtn} onClick={() => navigate('/news')} aria-label={t('header.notifications')}>
@@ -175,10 +176,11 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
     <header
       className={cn(
         'sticky top-0 z-30 pt-[max(env(safe-area-inset-top),8px)]',
-        mint ? 'bg-explore-mint' : 'bg-brand-700 text-white shadow-sm',
+        // Inner pages: a white bar with a hairline and the serif title (no green slab).
+        mint ? 'bg-explore-mint' : 'border-b border-line bg-white/95 text-heading backdrop-blur supports-[backdrop-filter]:bg-white/85',
       )}
     >
-      <div className={cn('mx-auto flex max-w-app items-center gap-2 px-3 md:max-w-shell', mint ? 'min-h-[88px] py-3' : 'min-h-[60px]')}>
+      <div className={cn('mx-auto flex max-w-app items-center gap-1 px-2 md:max-w-shell', mint ? 'min-h-[88px] py-3' : 'min-h-[56px]')}>
         {back ? (
           <button
             type="button"
@@ -186,7 +188,7 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
             aria-label={t('nav.back')}
             className={cn(
               iconBtn,
-              mint ? 'h-12 w-12 bg-white/80 text-brand-800 shadow-card hover:bg-white' : 'text-white hover:bg-white/15',
+              mint ? 'h-12 w-12 bg-white/80 text-brand-800 shadow-card hover:bg-white' : 'text-primary-dark hover:bg-primary-light',
             )}
           >
             <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -195,8 +197,8 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
           <span className="w-11" />
         )}
         <div className={cn('flex min-w-0 flex-1 flex-col', mint ? 'items-center text-center' : '')}>
-          <h1 className={cn('font-bold', mint ? 'truncate text-2xl text-ink' : 'line-clamp-2 text-lg leading-tight')}>{title}</h1>
-          {subtitle && <p className={cn('text-sm', mint ? 'text-ink' : 'line-clamp-1 text-white/85')}>{subtitle}</p>}
+          <h1 className={cn('font-display font-semibold', mint ? 'truncate text-2xl text-ink' : 'line-clamp-2 text-[19px] leading-tight')}>{title}</h1>
+          {subtitle && <p className={cn('text-sm', mint ? 'text-ink' : 'line-clamp-1 text-[12.5px] text-meta')}>{subtitle}</p>}
         </div>
         <div className="flex min-w-11 items-center justify-end gap-1">{actions}</div>
       </div>
@@ -213,6 +215,41 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
  * In-page search for a feature list ("Search hotels, lodges..."). Sends the
  * words after a short pause (or on Enter), never once per keystroke.
  */
+const bandBtn =
+  'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
+
+/**
+ * A feature's landing header as a photograph of the thing itself (a Tenali
+ * hospital, a newspaper reader, a mechanic at work): the title in the headline
+ * serif over a dark fade, back on the left, the page's own buttons on the
+ * right. A fixed height, so nothing moves while the photo loads.
+ */
+export function PhotoBand({ photo, title, subtitle, onBack, actions, children }) {
+  const { t } = useTranslation();
+  return (
+    <div className="relative isolate h-[clamp(9.5rem,40vw,12.5rem)] overflow-hidden bg-primary-dark text-white">
+      <Photo name={photo} eager sizes="100vw" className="absolute inset-0 -z-10 h-full w-full" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/25 to-black/30" />
+      <div className="page-wide flex h-full flex-col justify-between px-3 pb-3.5 pt-[max(env(safe-area-inset-top),10px)]">
+        <div className="flex items-center gap-2">
+          {onBack && (
+            <button type="button" onClick={onBack} aria-label={t('nav.back')} className={bandBtn}>
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+            </button>
+          )}
+          <div className="flex-1" />
+          {actions}
+          {children}
+        </div>
+        <div className="px-1">
+          <h1 className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.01em] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">{title}</h1>
+          {subtitle && <p className="mt-1 text-[13.5px] leading-snug text-white/85">{subtitle}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ListSearch({ value = '', placeholder, onSearch, label }) {
   const [text, setText] = useState(value);
   const last = useRef(value);
@@ -260,13 +297,27 @@ export function ListSearch({ value = '', placeholder, onSearch, label }) {
  * feature's own search when given), then the page's controls (in-page search,
  * location). White, same height everywhere, safe-area aware.
  */
-export function ListHeader({ title, subtitle, children, searchTo = '/search', actions }) {
+export function ListHeader({ title, subtitle, children, searchTo = '/search', actions, photo }) {
   const { t } = useTranslation();
   usePageTitle(typeof title === 'string' ? title : null);
   const navigate = useNavigate();
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
   const btn =
     'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+  if (photo) {
+    return (
+      <header className="bg-white">
+        <PhotoBand photo={photo} title={title} subtitle={subtitle} onBack={goBack} actions={actions}>
+          {searchTo && (
+            <button type="button" onClick={() => navigate(searchTo)} aria-label={t('header.search')} className={bandBtn}>
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </button>
+          )}
+        </PhotoBand>
+        {children && <div className="page-wide flex flex-col gap-2 border-b border-line px-4 pb-2.5 pt-3">{children}</div>}
+      </header>
+    );
+  }
   return (
     <header className="border-b border-line bg-white pt-[max(env(safe-area-inset-top),6px)]">
       <div className="page-wide flex items-center gap-1 px-2 py-1">
@@ -274,7 +325,7 @@ export function ListHeader({ title, subtitle, children, searchTo = '/search', ac
           <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[17px] font-bold leading-tight text-heading">{title}</h1>
+          <h1 className="truncate font-display text-[19px] font-semibold leading-tight text-heading">{title}</h1>
           {subtitle && <p className="truncate text-[12.5px] leading-snug text-meta">{subtitle}</p>}
         </div>
         {actions}

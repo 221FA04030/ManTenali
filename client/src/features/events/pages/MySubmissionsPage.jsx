@@ -32,7 +32,7 @@ export default function MySubmissionsPage() {
           <ul className="flex flex-col gap-3">
             {data.map((e) => (
               <li key={e.id}>
-                <Link to={`/events/submissions/${e.id}`} className="block rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100 hover:shadow-lift">
+                <Link to={`/events/submissions/${e.id}`} className="block rounded-card bg-white p-4 shadow-card ring-1 ring-line hover:shadow-lift">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0">
                       <span className="block font-bold leading-snug">{e.title}</span>

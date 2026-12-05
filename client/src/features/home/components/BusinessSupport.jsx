@@ -18,22 +18,21 @@ export function BusinessSupport() {
   const hasContact = Boolean(phone || whatsapp);
   return (
     <section aria-labelledby="home-support-title" className="px-4 pb-2 pt-5">
-      <div className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
+      {/* Home's closing note: a quiet forest-green panel, not another white card. */}
+      <div className="rounded-card bg-primary-dark p-5 text-white">
         <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
-            <Store className="h-5 w-5" strokeWidth={1.9} />
-          </span>
+          <Store className="mt-1 h-5 w-5 shrink-0 text-white/70" strokeWidth={1.9} aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <h2 id="home-support-title" className="text-ui-card text-heading">
+            <h2 id="home-support-title" className="font-display text-[20px] font-semibold leading-tight">
               {t('home.support.title')}
             </h2>
-            <p className="mt-0.5 text-ui-body text-meta">{t('home.support.body')}</p>
+            <p className="mt-1 text-[14px] leading-snug text-white/80">{t('home.support.body')}</p>
           </div>
         </div>
         {hasContact ? (
           <div className="mt-4 flex gap-3">
             {phone && (
-              <a href={telUrl(phone)} className={`${btn} bg-primary text-white hover:bg-primary-dark`}>
+              <a href={telUrl(phone)} className={`${btn} bg-white text-primary-dark hover:bg-white/90`}>
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 {t('home.support.call')}
               </a>
@@ -43,7 +42,7 @@ export function BusinessSupport() {
                 href={whatsappUrl(whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${btn} bg-white text-primary ring-1 ring-inset ring-primary hover:bg-primary-light`}
+                className={`${btn} bg-transparent text-white ring-1 ring-inset ring-white/50 hover:bg-white/10`}
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 {t('home.support.whatsapp')}
@@ -51,7 +50,7 @@ export function BusinessSupport() {
             )}
           </div>
         ) : (
-          <Link to="/suggest" className="group mt-3 inline-flex min-h-tap items-center gap-0.5 text-[14px] font-semibold text-primary hover:text-primary-dark">
+          <Link to="/suggest" className="group ml-8 mt-2 inline-flex min-h-tap items-center gap-0.5 text-[14px] font-semibold text-white underline-offset-4 hover:underline">
             {t('home.support.contact')}
             <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" strokeWidth={2.25} />
           </Link>

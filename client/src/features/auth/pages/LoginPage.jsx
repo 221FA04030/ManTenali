@@ -5,8 +5,7 @@ import { z } from '../../../lib/zod.js';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '../../../components/ui/Header.jsx';
-import { Card } from '../../../components/ui/Card.jsx';
+import { PhotoBand } from '../../../components/ui/Header.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 import { PasswordInput } from '../../../components/ui/PasswordInput.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -115,10 +114,16 @@ export default function LoginPage() {
 
   return (
     <>
-      <PageHeader title={mode === 'register' ? t('auth.createAccount') : t('auth.login')} />
-      <div className="flex flex-col gap-4 p-4">
-        <Card className="p-5">
-          <div role="tablist" aria-label={t('auth.login')} className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-brand-50 p-1">
+      {/* A real Tenali photograph and a plain welcome, then the form on the page itself. */}
+      <PhotoBand
+        photo="tenali-station"
+        title={mode === 'register' ? t('auth.createAccount') : t('auth.login')}
+        subtitle={t('auth.welcomeLine')}
+        onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+      />
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-8 pt-5">
+        <div>
+          <div role="tablist" aria-label={t('auth.login')} className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-surface-soft p-1 ring-1 ring-inset ring-line">
             {['login', 'register'].map((m) => (
               <button
                 key={m}
@@ -128,7 +133,7 @@ export default function LoginPage() {
                 onClick={() => setMode(m)}
                 className={cn(
                   'min-h-tap rounded-full text-sm font-semibold transition-colors',
-                  mode === m ? 'bg-white text-brand-800 shadow-sm' : 'text-ink-muted hover:text-brand-800',
+                  mode === m ? 'bg-white text-heading shadow-card ring-1 ring-line' : 'text-meta hover:text-heading',
                 )}
               >
                 {m === 'login' ? t('auth.login') : t('auth.register')}
@@ -146,8 +151,8 @@ export default function LoginPage() {
               <GoogleSignInButton onCredential={(token) => googleMutation.mutate(token)} disabled={googleMutation.isPending} />
             </>
           )}
-        </Card>
-        <p className="px-2 text-center text-xs text-ink-soft">{t('auth.privacyNote')}</p>
+        </div>
+        <p className="px-2 text-center text-xs leading-relaxed text-ink-soft">{t('auth.privacyNote')}</p>
       </div>
     </>
   );

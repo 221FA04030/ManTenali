@@ -38,7 +38,7 @@ export default function MyReviewsPage() {
                   <span className="text-xs text-ink-soft">{formatDate(r.createdAt, i18n.language)}</span>
                 </>
               );
-              const cls = 'flex flex-col gap-1 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100';
+              const cls = 'flex flex-col gap-1 rounded-card bg-white p-4 shadow-card ring-1 ring-line';
               return (
                 <li key={r.id}>
                   {r.business ? (

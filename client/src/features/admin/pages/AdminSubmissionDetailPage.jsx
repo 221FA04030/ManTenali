@@ -75,7 +75,7 @@ export default function AdminSubmissionDetailPage() {
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone={STATUS_TONE[b.status]}>{t(OWNER_STATUS_KEY[b.status])}</Badge>
               </div>
-              <h2 className="text-xl font-bold leading-snug">{b.name}</h2>
+              <h2 className="font-display text-[24px] font-semibold leading-tight">{b.name}</h2>
               <p className="text-sm text-ink-muted">
                 {[categoryName(b.category, lang), categoryName(b.subcategory, lang)].filter(Boolean).join(' › ')}
               </p>
@@ -143,7 +143,7 @@ export default function AdminSubmissionDetailPage() {
             </Card>
 
             {b.status === 'pending' && (
-              <div className="sticky bottom-24 flex gap-2 rounded-card bg-white/95 p-3 shadow-lift ring-1 ring-brand-100">
+              <div className="sticky bottom-24 flex gap-2 rounded-card bg-white/95 p-3 shadow-lift ring-1 ring-line">
                 <Button variant="danger" fullWidth onClick={() => setRejectOpen(true)} disabled={approve.isPending}>
                   <X className="h-4 w-4" aria-hidden="true" /> {t('review.reject')}
                 </Button>

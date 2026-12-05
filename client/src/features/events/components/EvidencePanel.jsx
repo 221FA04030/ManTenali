@@ -33,7 +33,7 @@ export function EvidencePanel({ eventId, evidence, canRemove, onRemove, removing
     }
   }
 
-  const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-50';
+  const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50 disabled:opacity-50';
 
   return (
     <>

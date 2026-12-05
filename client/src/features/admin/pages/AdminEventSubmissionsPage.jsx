@@ -40,7 +40,7 @@ export default function AdminEventSubmissionsPage() {
               }}
               className={cn(
                 'min-h-[40px] shrink-0 rounded-full px-3.5 text-sm font-semibold ring-1',
-                status === s ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-brand-200',
+                status === s ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-line',
               )}
             >
               {t(`events.status.${s}`)}
@@ -57,7 +57,7 @@ export default function AdminEventSubmissionsPage() {
           <ul className="flex flex-col gap-3">
             {items.map((e) => (
               <li key={e.id}>
-                <Link to={`/admin/event-submissions/${e.id}`} className="flex items-center gap-3 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100 hover:shadow-lift">
+                <Link to={`/admin/event-submissions/${e.id}`} className="flex items-center gap-3 rounded-card bg-white p-4 shadow-card ring-1 ring-line hover:shadow-lift">
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold leading-snug">{e.title}</span>
                     <span className="block text-sm text-ink-muted">

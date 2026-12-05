@@ -127,7 +127,7 @@ export function EvidenceUploader({ items, onChange, max, onUploaded, disabled })
                   aria-label={`${t('evidence.kind')} - ${it.name}`}
                   value={it.kind}
                   onChange={(e) => patch(it.key, { kind: e.target.value })}
-                  className="min-h-tap rounded-xl border border-brand-200 bg-white px-2 text-sm"
+                  className="min-h-tap rounded-xl border border-line bg-white px-2 text-sm"
                 >
                   {EVIDENCE_KINDS.map((k) => (
                     <option key={k} value={k}>
@@ -141,7 +141,7 @@ export function EvidenceUploader({ items, onChange, max, onUploaded, disabled })
                   maxLength={200}
                   value={it.note}
                   onChange={(e) => patch(it.key, { note: e.target.value })}
-                  className="min-h-tap rounded-xl border border-brand-200 bg-white px-3 text-sm"
+                  className="min-h-tap rounded-xl border border-line bg-white px-3 text-sm"
                 />
               </div>
             )}

@@ -17,7 +17,7 @@ import { formatRelative } from '../../../lib/format.js';
 import { businessesApi, useAdminBusinesses, useBusinessMutation, STATUS_TONE } from '../../businesses/api.js';
 
 const actionBtn =
-  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-50';
+  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50 disabled:opacity-50';
 
 /** /admin/businesses - all businesses: search, status filter, publish/hide, verify, archive. */
 export default function AdminBusinessesPage() {
@@ -58,7 +58,7 @@ export default function AdminBusinessesPage() {
           <Link
             to="/admin/businesses/new"
             aria-label={t('admin.newBusiness')}
-            className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15"
+            className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light"
           >
             <Plus className="h-6 w-6" aria-hidden="true" />
           </Link>
@@ -77,7 +77,7 @@ export default function AdminBusinessesPage() {
                 setPage(1);
               }}
               placeholder={t('admin.searchBusinesses')}
-              className="min-h-tap w-full rounded-xl border border-brand-200 bg-white pl-9 pr-3 text-[15px]"
+              className="min-h-tap w-full rounded-xl border border-line bg-white pl-9 pr-3 text-[15px]"
             />
           </label>
           <Input
@@ -116,7 +116,7 @@ export default function AdminBusinessesPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((b) => (
-              <li key={b.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+              <li key={b.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate font-bold">{b.name}</p>

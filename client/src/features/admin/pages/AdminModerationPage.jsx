@@ -24,7 +24,7 @@ function ModerationRow({ row }) {
   const link = moderationLink(row);
   const archived = row.moderationStatus === 'archived';
   return (
-    <li className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+    <li className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card ring-1 ring-line">
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge tone="gray">{t(`moderation.types.${row.type}`)}</Badge>
         <ModerationStatusBadge row={row} />
@@ -121,7 +121,7 @@ function AuditLog({ type }) {
   if (items.length === 0) return <EmptyState icon={ShieldCheck} title={t('moderation.auditEmpty')} body={t('moderation.auditEmptyBody')} />;
   return (
     <>
-      <ul className="divide-y divide-brand-100 overflow-hidden rounded-card bg-white shadow-card ring-1 ring-brand-100">
+      <ul className="divide-y divide-brand-100 overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
         {items.map((a) => (
           <li key={a.id} className="flex flex-col gap-1 p-4">
             <span className="flex flex-wrap items-center gap-1.5">

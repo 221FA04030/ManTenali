@@ -76,7 +76,7 @@ export default function EventDetailPage() {
             {e.isSeed && <SampleBadge />}
           </div>
           <div className="flex items-start gap-1">
-            <h2 className={`min-w-0 flex-1 text-xl font-bold leading-snug ${e.isCancelled ? 'line-through' : ''}`}>{e.title}</h2>
+            <h2 className={`min-w-0 flex-1 font-display text-[24px] font-semibold leading-tight ${e.isCancelled ? 'line-through' : ''}`}>{e.title}</h2>
             <AdminModerationMenu type="event" id={e.id} title={e.title} onDone={leave} className="-mr-2 -mt-2" />
           </div>
           <p className="flex items-start gap-2 text-[15px]">
@@ -129,7 +129,7 @@ export default function EventDetailPage() {
         </Card>
 
         {e.business && (
-          <Link to={`/businesses/${e.business.slug}`} className="flex min-h-[64px] items-center gap-3 rounded-card bg-white px-4 py-3 shadow-card ring-1 ring-brand-100 hover:shadow-lift">
+          <Link to={`/businesses/${e.business.slug}`} className="flex min-h-[64px] items-center gap-3 rounded-card bg-white px-4 py-3 shadow-card ring-1 ring-line hover:shadow-lift">
             <Store className="h-6 w-6 shrink-0 text-brand-700" aria-hidden="true" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-xs text-ink-soft">{t('events.linkedBusiness')}</span>

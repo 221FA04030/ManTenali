@@ -22,7 +22,7 @@ export function SideNav() {
   return (
     <nav aria-label={t('nav.main')} className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-gray-100 bg-white px-5 py-7">
       <Link to="/" className="mb-8 rounded-lg px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <span className="block text-[22px] font-extrabold leading-tight text-primary">{t('app.name')}</span>
+        <span className="block font-display text-[26px] font-semibold leading-tight text-primary-dark">{t('app.name')}</span>
         <span className="block text-[12px] text-meta">{t('app.tagline')}</span>
       </Link>
       <ul className="flex flex-col gap-1">

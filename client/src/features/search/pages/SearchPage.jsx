@@ -31,7 +31,7 @@ function Suggestions({ text, onPick }) {
   if (!businesses.length && !categories.length) return null;
   const row = 'flex min-h-tap items-center gap-3 px-4 py-2 text-[15px] hover:bg-brand-50';
   return (
-    <nav aria-label={t('search.suggestions')} className="overflow-hidden rounded-card bg-white shadow-card ring-1 ring-brand-100">
+    <nav aria-label={t('search.suggestions')} className="overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
       <ul className="divide-y divide-brand-100">
         {categories.map((c) => (
           <li key={`c-${c.id}`}>

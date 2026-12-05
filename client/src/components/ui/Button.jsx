@@ -3,10 +3,10 @@ import { AppleIcon } from './GreenAppleLoader.jsx';
 import { cn } from '../../lib/cn.js';
 
 const VARIANTS = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 shadow-sm',
-  secondary: 'bg-white text-brand-800 ring-1 ring-brand-200 hover:bg-brand-50 active:bg-brand-100',
-  soft: 'bg-brand-100 text-brand-800 hover:bg-brand-200',
-  ghost: 'bg-transparent text-brand-800 hover:bg-brand-100',
+  primary: 'bg-primary text-white hover:bg-brand-800 active:bg-primary-dark',
+  secondary: 'bg-white text-heading ring-1 ring-inset ring-line hover:ring-primary/40 hover:bg-surface-soft active:bg-brand-100',
+  soft: 'bg-primary-light text-primary-dark hover:bg-brand-200',
+  ghost: 'bg-transparent text-primary-dark hover:bg-primary-light',
   danger: 'bg-red-600 text-white hover:bg-red-700 active:bg-red-800',
 };
 /** Variants with a filled colour background: the apple gets a soft white disc behind it. */

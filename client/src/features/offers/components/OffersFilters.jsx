@@ -56,7 +56,7 @@ export function OffersFilters({ value, onChange }) {
         <select
           value={value.sort ?? 'endingSoon'}
           onChange={(e) => onChange({ sort: e.target.value === 'endingSoon' ? undefined : e.target.value })}
-          className="min-h-[40px] rounded-full bg-white px-3 text-sm font-medium text-ink ring-1 ring-brand-200"
+          className="min-h-[40px] rounded-full bg-white px-3 text-sm font-medium text-ink ring-1 ring-line"
         >
           <option value="endingSoon">{t('offers.sort.endingSoon')}</option>
           <option value="newest">{t('offers.sort.newest')}</option>

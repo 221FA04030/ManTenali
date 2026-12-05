@@ -54,7 +54,7 @@ export function ImageUpload({ purpose, value, onChange, label, shape = 'wide', d
       <div className={cn('flex items-center gap-3', !round && 'flex-col items-stretch')}>
         <div
           className={cn(
-            'relative flex shrink-0 items-center justify-center overflow-hidden bg-brand-50 ring-1 ring-brand-200',
+            'relative flex shrink-0 items-center justify-center overflow-hidden bg-brand-50 ring-1 ring-line',
             round ? 'h-20 w-20 rounded-full' : 'aspect-[16/9] w-full rounded-2xl',
           )}
         >

@@ -46,10 +46,12 @@ export function Modal({ open, onClose, title, children, footer }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-lift sm:rounded-3xl"
+        className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-[20px] bg-white p-5 pt-3 shadow-float sm:rounded-[20px] sm:pt-5"
       >
+        {/* The sheet's grab handle (phones only), so it reads as a sheet from the bottom. */}
+        <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-line sm:hidden" />
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-bold text-ink">
+          <h2 id={titleId} className="font-display text-[21px] font-semibold leading-tight text-ink">
             {title}
           </h2>
           <button

@@ -59,7 +59,7 @@ export default function OffersFeedPage() {
 
   return (
     <>
-      <ListHeader title={t('pages.offers')} subtitle={t('feature.offers.subtitle')}>
+      <ListHeader title={t('pages.offers')} subtitle={t('feature.offers.subtitle')} photo="offers">
         <LocationBar />
       </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">

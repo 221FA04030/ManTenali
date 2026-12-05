@@ -73,7 +73,7 @@ export function LinkedBusiness({ business }) {
   return (
     <Link
       to={`/businesses/${business.slug}`}
-      className="flex min-h-tap items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 ring-1 ring-brand-100 hover:bg-brand-100"
+      className="flex min-h-tap items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-800 ring-1 ring-line hover:bg-brand-100"
     >
       <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span className="min-w-0 truncate">{business.name}</span>
@@ -118,11 +118,12 @@ export function LikeButton({ post, tabIndex, className }) {
 }
 
 /** Feed card: header, text (clamped), photo, linked business, like and comment counts. */
-export function PostCard({ post, headingLevel = 'h3' }) {
+/** `flat`: a feed item between dividers (the Community feed); otherwise a card (Saved). */
+export function PostCard({ post, headingLevel = 'h3', flat = false }) {
   const { t } = useTranslation();
   const Heading = headingLevel;
   return (
-    <article className="flex flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line">
+    <article className={flat ? 'flex flex-col gap-3 py-4' : 'flex flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line'}>
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <PostHeader post={post} />

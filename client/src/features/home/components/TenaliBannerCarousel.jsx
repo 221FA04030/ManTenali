@@ -1,27 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn.js';
-import vaikuntapuram from '../../../assets/banners/vaikuntapuram.webp';
-import vaikuntapuram480 from '../../../assets/banners/vaikuntapuram-480.webp';
-import vaikuntapuram800 from '../../../assets/banners/vaikuntapuram-800.webp';
-import railwayStation from '../../../assets/banners/tenali-railway-station.webp';
-import railwayStation480 from '../../../assets/banners/tenali-railway-station-480.webp';
-import railwayStation800 from '../../../assets/banners/tenali-railway-station-800.webp';
-import vinayakaStatue from '../../../assets/banners/vinayaka-statue.webp';
-import vinayakaStatue480 from '../../../assets/banners/vinayaka-statue-480.webp';
-import vinayakaStatue800 from '../../../assets/banners/vinayaka-statue-800.webp';
+import { TENALI_SCENES, photo } from '../../../lib/photos.js';
 
 /**
- * The three Tenali banners (DOCS/banners), in this order, as 2:1 WebP in three
- * widths: 480 px (about 28 KB), 800 px (about 67 KB) and 1200 px (about 130 KB).
- * The browser picks the smallest that is sharp on the screen (`sizes` matches
- * the banner's layout width: the screen minus 2rem, at most 48rem).
+ * Real photographs of Tenali (Wikimedia Commons, credited on the About page):
+ * the railway station, Gandhi Chowk, the Venugopala Swamy gopuram, Bose Road
+ * and the fields at Pinapadu. 480 and 960 px WebP; the browser picks the size.
  */
-const BANNERS = [
-  { key: 'vaikuntapuram', src: vaikuntapuram, srcSet: `${vaikuntapuram480} 480w, ${vaikuntapuram800} 800w, ${vaikuntapuram} 1200w` },
-  { key: 'railwayStation', src: railwayStation, srcSet: `${railwayStation480} 480w, ${railwayStation800} 800w, ${railwayStation} 1200w` },
-  { key: 'vinayakaStatue', src: vinayakaStatue, srcSet: `${vinayakaStatue480} 480w, ${vinayakaStatue800} 800w, ${vinayakaStatue} 1200w` },
-];
+const BANNERS = TENALI_SCENES.map((key) => ({ key, ...photo(key) })).filter((b) => b.src);
 const SIZES = '(min-width: 50rem) 48rem, calc(100vw - 2rem)';
 const COUNT = BANNERS.length;
 const AUTO_MS = 3000;
@@ -140,7 +127,7 @@ export function TenaliBannerCarousel() {
     >
       <div
         ref={frame}
-        className="aspect-[2/1] w-full touch-pan-y select-none overflow-hidden rounded-hero bg-primary-light shadow-card ring-1 ring-line"
+        className="aspect-[16/9] w-full touch-pan-y select-none overflow-hidden rounded-hero bg-primary-dark"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -162,7 +149,7 @@ export function TenaliBannerCarousel() {
                 aria-hidden={copy || i !== pos ? 'true' : undefined}
                 aria-roledescription={copy ? undefined : 'slide'}
                 aria-label={copy ? undefined : t('home.slideOf', { n: i, total: COUNT })}
-                className="h-full w-full shrink-0"
+                className="relative h-full w-full shrink-0"
               >
                 <img
                   src={i === 1 || i === COUNT + 1 || restReady ? b.src : undefined}
@@ -170,15 +157,20 @@ export function TenaliBannerCarousel() {
                   sizes={SIZES}
                   onLoad={i === 1 ? loadRest : undefined}
                   onError={i === 1 ? loadRest : undefined}
-                  alt={copy ? '' : t(`home.tenaliBanners.${b.key}`)}
-                  width={1200}
-                  height={600}
+                  alt={copy ? '' : t(`home.scenes.${b.key}`)}
+                  width={960}
+                  height={720}
                   loading={i === 1 ? 'eager' : 'lazy'}
                   fetchPriority={i === 1 ? 'high' : 'low'}
                   decoding="async"
                   draggable={false}
                   className="h-full w-full object-cover"
                 />
+                {/* The place, named plainly - a postcard caption, not a slogan. */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-4 pb-3 pt-10">
+                  <span className="block font-display text-[19px] font-semibold leading-tight text-white">{t(`home.scenes.${b.key}`)}</span>
+                  <span className="block text-[11.5px] text-white/75">{t('home.photoBy', { name: b.credit?.author ?? '' })}</span>
+                </span>
               </li>
             );
           })}

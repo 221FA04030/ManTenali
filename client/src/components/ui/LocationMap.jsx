@@ -33,7 +33,7 @@ export function LocationMap({ location, label }) {
         ref={ref}
         role="region"
         aria-label={t('map.label', { name: label })}
-        className="relative z-0 aspect-[16/9] w-full overflow-hidden rounded-xl bg-brand-50 ring-1 ring-brand-100"
+        className="relative z-0 aspect-[16/9] w-full overflow-hidden rounded-xl bg-brand-50 ring-1 ring-line"
       >
         {near && (
           <Suspense fallback={null}>

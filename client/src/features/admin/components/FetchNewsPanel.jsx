@@ -12,7 +12,7 @@ import { AppleIcon } from '../../../components/ui/GreenAppleLoader.jsx';
 
 const COUNT_TONE = {
   needs_review: 'bg-amber-50 text-amber-900 ring-amber-200',
-  published: 'bg-brand-50 text-brand-800 ring-brand-200',
+  published: 'bg-brand-50 text-brand-800 ring-line',
   rejected: 'bg-gray-50 text-gray-700 ring-gray-200',
   failed: 'bg-red-50 text-red-800 ring-red-200',
 };

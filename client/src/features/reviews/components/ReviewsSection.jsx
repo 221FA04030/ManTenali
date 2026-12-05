@@ -100,7 +100,7 @@ function MyReview({ businessId, review }) {
   });
   if (editing) return <ReviewForm businessId={businessId} review={review} onDone={() => setEditing(false)} />;
   return (
-    <div className="rounded-xl bg-brand-50 px-3 ring-1 ring-brand-100">
+    <div className="rounded-xl bg-brand-50 px-3 ring-1 ring-line">
       <p className="pt-3 text-xs font-bold uppercase tracking-wide text-brand-800">{t('reviews.yourReview')}</p>
       {review.status === 'hidden' && <p className="mt-1 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{t('reviews.hiddenNote')}</p>}
       <ul>

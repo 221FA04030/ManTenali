@@ -64,7 +64,7 @@ export default function AdminSubmissionsPage() {
               <li key={b.id}>
                 <Link
                   to={`/admin/submissions/${b.id}`}
-                  className="flex items-center gap-3 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-100 hover:shadow-lift"
+                  className="flex items-center gap-3 rounded-card bg-white p-3 shadow-card ring-1 ring-line hover:shadow-lift"
                 >
                   {b.photo ? (
                     <SmartImage src={cldUrl(b.photo.url, { w: 128, h: 128 })} width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl object-cover" />

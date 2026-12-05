@@ -21,7 +21,7 @@ function shift(isoDate, days) {
 /** Stat tile: label, value, optional caption (e.g. "12 of 40"). */
 function Tile({ label, value, caption }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-card bg-white p-3 shadow-card ring-1 ring-brand-100">
+    <div className="flex flex-col gap-0.5 rounded-card bg-white p-3 shadow-card ring-1 ring-line">
       <span className="text-xs font-semibold text-ink-muted">{label}</span>
       <span className="text-2xl font-bold tabular-nums text-ink">{value}</span>
       {caption && <span className="text-xs text-ink-soft">{caption}</span>}

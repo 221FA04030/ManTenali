@@ -46,7 +46,7 @@ export default function EventsListPage() {
 
   return (
     <>
-      <ListHeader title={t('pages.events')} subtitle={t('feature.events.subtitle')}>
+      <ListHeader title={t('pages.events')} subtitle={t('feature.events.subtitle')} photo="events">
         <LocationBar />
       </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">

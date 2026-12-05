@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BedDouble, GraduationCap, HeartPulse, Store, Wrench } from 'lucide-react';
 import { ListHeader, ListSearch } from '../../../components/ui/Header.jsx';
+import { CATEGORY_PHOTO } from '../../../lib/photos.js';
 import { EmptyAction, FeatureCta } from '../../../components/ui/FeatureCta.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
@@ -103,7 +104,7 @@ export function BusinessDirectory() {
   return (
     <>
       {/* Compact top on every listing: back, title and a short line, search, then Near me / All areas. */}
-      <ListHeader title={title} subtitle={text('subtitle')} searchTo={null}>
+      <ListHeader title={title} subtitle={text('subtitle')} searchTo={null} photo={servicesMode ? 'svc-mechanic' : main ? CATEGORY_PHOTO[main.slug] : undefined}>
         <ListSearch value={filters.q ?? ''} placeholder={text('search')} onSearch={(q) => update({ q })} />
         <LocationBar />
       </ListHeader>

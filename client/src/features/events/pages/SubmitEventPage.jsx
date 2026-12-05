@@ -50,7 +50,7 @@ export default function SubmitEventPage() {
     <>
       <PageHeader title={t('events.submitTitle')} />
       <div className="flex flex-col gap-4 p-4">
-        <div className="flex gap-3 rounded-card bg-brand-50 p-4 text-sm text-ink-muted ring-1 ring-brand-100">
+        <div className="flex gap-3 rounded-card bg-brand-50 p-4 text-sm text-ink-muted ring-1 ring-line">
           <Info className="h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
           <p>{t('events.submitIntro')}</p>
         </div>

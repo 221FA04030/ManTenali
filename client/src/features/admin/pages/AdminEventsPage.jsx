@@ -17,7 +17,7 @@ import { eventsApi, useAdminEvents, useEventMutation } from '../../events/api.js
 import { EventStatusBadge } from '../../events/components/EventBits.jsx';
 
 const STATUSES = ['draft', 'pending_review', 'changes_requested', 'published', 'cancelled', 'hidden', 'rejected', 'withdrawn', 'archived'];
-const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-50';
+const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50 disabled:opacity-50';
 
 /** /admin/events - all events: edit, publish, cancel (with reason), hide, restore, remove. */
 export default function AdminEventsPage() {
@@ -52,7 +52,7 @@ export default function AdminEventsPage() {
       <PageHeader
         title={t('eventAdmin.title')}
         actions={
-          <Link to="/admin/events/new" aria-label={t('eventAdmin.new')} className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15">
+          <Link to="/admin/events/new" aria-label={t('eventAdmin.new')} className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light">
             <Plus className="h-6 w-6" aria-hidden="true" />
           </Link>
         }
@@ -70,7 +70,7 @@ export default function AdminEventsPage() {
                 setPage(1);
               }}
               placeholder={t('eventAdmin.search')}
-              className="min-h-tap w-full rounded-xl border border-brand-200 bg-white pl-9 pr-3 text-[15px]"
+              className="min-h-tap w-full rounded-xl border border-line bg-white pl-9 pr-3 text-[15px]"
             />
           </label>
           <Input as="select" aria-label={t('form.status')} value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
@@ -92,7 +92,7 @@ export default function AdminEventsPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((e) => (
-              <li key={e.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+              <li key={e.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-bold leading-snug">{e.title}</p>

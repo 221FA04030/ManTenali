@@ -20,7 +20,7 @@ import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf
 
 const STEPS = ['category', 'subcategory', 'type', 'photos', 'details', 'preview'];
 const select =
-  'min-h-tap w-full rounded-xl border bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200';
+  'min-h-tap w-full rounded-xl border bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-line';
 
 const EMPTY = {
   category: '',
@@ -330,7 +330,7 @@ export default function CreateListingPage() {
               {s.listingType !== 'sale' && !fixedMonthly && (
                 <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
                   {t('market.form.per')}
-                  <select className={`${select} border-brand-200`} value={s.priceUnit || units[0]} onChange={(e) => set({ priceUnit: e.target.value })}>
+                  <select className={`${select} border-line`} value={s.priceUnit || units[0]} onChange={(e) => set({ priceUnit: e.target.value })}>
                     {units.map((u) => (
                       <option key={u} value={u}>
                         {t(`market.units.${u}`)}
@@ -363,7 +363,7 @@ export default function CreateListingPage() {
                 {t('market.form.area')} *
                 <input
                   list="mk-areas"
-                  className={`${select} ${errors.area ? 'border-red-500' : 'border-brand-200'}`}
+                  className={`${select} ${errors.area ? 'border-red-500' : 'border-line'}`}
                   value={s.area}
                   maxLength={80}
                   onChange={(e) => set({ area: e.target.value })}

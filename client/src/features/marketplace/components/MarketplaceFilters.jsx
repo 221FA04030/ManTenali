@@ -20,7 +20,7 @@ const EXTRA = {
 const CONDITION_CATEGORIES = new Set(['electronics', 'vehicles', 'furniture', 'agriculture', 'fashion', 'others']);
 
 const select =
-  'min-h-tap w-full rounded-xl border border-brand-200 bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200';
+  'min-h-tap w-full rounded-xl border border-line bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-line';
 
 /** "Sort / Filter" button that opens a sheet; applying writes the filters back. */
 export function MarketplaceFilters({ value, onApply, category, categories }) {

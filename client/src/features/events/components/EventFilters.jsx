@@ -33,7 +33,7 @@ export function EventFilters({ value, onChange }) {
             type="date"
             value={value.from ?? ''}
             onChange={(e) => onChange({ from: e.target.value || undefined })}
-            className="min-h-tap rounded-xl border border-brand-200 bg-white px-2 text-sm text-ink"
+            className="min-h-tap rounded-xl border border-line bg-white px-2 text-sm text-ink"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs font-semibold text-ink-muted">
@@ -43,7 +43,7 @@ export function EventFilters({ value, onChange }) {
             value={value.to ?? ''}
             min={value.from}
             onChange={(e) => onChange({ to: e.target.value || undefined })}
-            className="min-h-tap rounded-xl border border-brand-200 bg-white px-2 text-sm text-ink"
+            className="min-h-tap rounded-xl border border-line bg-white px-2 text-sm text-ink"
           />
         </label>
       </div>

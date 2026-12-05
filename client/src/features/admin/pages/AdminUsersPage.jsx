@@ -58,7 +58,7 @@ export default function AdminUsersPage() {
         <label className="relative flex items-center">
           <span className="sr-only">{t('adminUsers.search')}</span>
           <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-soft" aria-hidden="true" />
-          <input type="search" value={q} onChange={reset(setQ)} placeholder={t('adminUsers.search')} className="min-h-tap w-full rounded-xl border border-brand-200 bg-white pl-9 pr-3 text-[15px]" />
+          <input type="search" value={q} onChange={reset(setQ)} placeholder={t('adminUsers.search')} className="min-h-tap w-full rounded-xl border border-line bg-white pl-9 pr-3 text-[15px]" />
         </label>
         <div className="grid grid-cols-2 gap-2">
           <Input as="select" aria-label={t('adminUsers.role')} value={role} onChange={reset(setRole)}>
@@ -87,7 +87,7 @@ export default function AdminUsersPage() {
             {items.map((u) => {
               const self = u.id === me?.id;
               return (
-                <li key={u.id} className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+                <li key={u.id} className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-bold leading-snug">

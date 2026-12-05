@@ -74,7 +74,7 @@ export default function AdminReportsPage() {
             {items.map((r) => {
               const link = reportTargetLink(r);
               return (
-                <li key={r.id} className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+                <li key={r.id} className="flex flex-col gap-2 rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Badge tone="gray">{t(`adminReports.types.${r.targetType}`)}</Badge>
                     <Badge tone={r.targetType === 'suggestion' ? 'blue' : 'red'}>{t(`adminReports.reasons.${r.reason}`)}</Badge>

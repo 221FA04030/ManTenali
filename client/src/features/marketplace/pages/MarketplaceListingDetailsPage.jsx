@@ -142,7 +142,7 @@ export default function MarketplaceListingDetailsPage() {
               </div>
               {!l.isMine && !closed && <FavouriteButton listing={l} large />}
             </div>
-            <h1 className="text-[19px] font-bold leading-snug text-heading">{l.title}</h1>
+            <h1 className="font-display text-[23px] font-semibold leading-tight text-heading">{l.title}</h1>
             <div className="flex flex-wrap items-center gap-2">
               {l.status !== 'active' && <ListingStatusBadge status={l.status} />}
               <span className="rounded-full bg-primary-light px-2.5 py-0.5 text-xs font-semibold text-primary-dark">{t(`market.types.${l.listingType}`)}</span>

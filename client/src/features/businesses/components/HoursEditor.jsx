@@ -39,7 +39,7 @@ export function HoursEditor({ rows, onChange }) {
             value={r.open}
             disabled={r.closed}
             onChange={(e) => set(i, { open: e.target.value })}
-            className="min-h-tap min-w-0 rounded-xl border border-brand-200 px-2 text-sm disabled:opacity-50"
+            className="min-h-tap min-w-0 rounded-xl border border-line px-2 text-sm disabled:opacity-50"
           />
           <input
             type="time"
@@ -47,7 +47,7 @@ export function HoursEditor({ rows, onChange }) {
             value={r.close}
             disabled={r.closed}
             onChange={(e) => set(i, { close: e.target.value })}
-            className="min-h-tap min-w-0 rounded-xl border border-brand-200 px-2 text-sm disabled:opacity-50"
+            className="min-h-tap min-w-0 rounded-xl border border-line px-2 text-sm disabled:opacity-50"
           />
           <label className="flex min-h-tap items-center gap-1.5 text-sm">
             <input type="checkbox" checked={r.closed} onChange={(e) => set(i, { closed: e.target.checked })} className="h-4 w-4 accent-brand-700" />

@@ -60,7 +60,7 @@ export default function AdminEventReviewPage() {
         title={t('eventReview.detailTitle')}
         actions={
           !['rejected', 'withdrawn', 'archived'].includes(e.status) && (
-            <Link to={`/admin/events/${e.id}/edit`} aria-label={t('business.edit')} className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15">
+            <Link to={`/admin/events/${e.id}/edit`} aria-label={t('business.edit')} className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light">
               <Pencil className="h-5 w-5" aria-hidden="true" />
             </Link>
           )
@@ -72,7 +72,7 @@ export default function AdminEventReviewPage() {
             <EventStatusBadge status={e.status} />
             <span className="text-xs text-ink-soft">{t('events.revision', { n: e.revision })}</span>
           </div>
-          <h2 className="text-xl font-bold leading-snug">{e.title}</h2>
+          <h2 className="font-display text-[24px] font-semibold leading-tight">{e.title}</h2>
           <p className="text-sm text-ink-muted">{categoryName(e.category, lang)}</p>
           <p className="text-[15px]">
             <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />
@@ -108,7 +108,7 @@ export default function AdminEventReviewPage() {
           </h3>
           <ol className="flex flex-col gap-2">
             {e.moderationLog.map((l, i) => (
-              <li key={i} className="border-l-2 border-brand-200 pl-3 text-sm">
+              <li key={i} className="border-l-2 border-line pl-3 text-sm">
                 <span className="font-semibold">{t(`eventReview.actions.${l.action}`, { defaultValue: l.action })}</span>
                 <span className="text-ink-soft">
                   {' '}

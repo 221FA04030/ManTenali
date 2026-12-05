@@ -15,7 +15,7 @@ import { categoryName } from '../../categories/api.js';
 import { businessesApi, useBusinessMutation, useMyBusinesses, OWNER_STATUS_KEY, STATUS_TONE } from '../../businesses/api.js';
 
 const actionCls =
-  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-brand-200 hover:bg-brand-50';
+  'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50';
 
 /** /manage - "My Businesses": every listing the signed-in user owns, with review status. */
 export default function ManageHomePage() {
@@ -55,7 +55,7 @@ export default function ManageHomePage() {
               const editable = b.status !== 'archived';
               const canSubmit = b.status === 'draft' || b.status === 'rejected';
               return (
-                <li key={b.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+                <li key={b.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-bold leading-snug">{b.name}</p>

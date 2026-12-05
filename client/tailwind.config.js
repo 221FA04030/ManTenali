@@ -9,16 +9,17 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: '#F2FBF2',
-          100: '#ECF8EC',
-          200: '#D3F0D6',
-          300: '#A9E0B0',
-          400: '#6CC47A',
-          500: '#2FA24A',
+          // Tuned to the palette in styles/index.css (paddy green #07843E, forest #094A29).
+          50: '#F3F8F3',
+          100: '#E9F4EB',
+          200: '#D2E7D7',
+          300: '#A7D0B2',
+          400: '#5FAF7A',
+          500: '#2A9556',
           600: 'rgb(var(--mt-green-2) / <alpha-value>)',
           700: 'rgb(var(--mt-green) / <alpha-value>)',
-          800: '#166534',
-          900: '#14532D',
+          800: '#086C35',
+          900: 'rgb(var(--mt-green-dark) / <alpha-value>)',
         },
         ink: {
           DEFAULT: 'rgb(var(--mt-text) / <alpha-value>)',
@@ -37,6 +38,7 @@ export default {
         },
         surface: { soft: 'rgb(var(--mt-bg) / <alpha-value>)', card: 'rgb(var(--mt-card) / <alpha-value>)' },
         line: 'rgb(var(--mt-border) / <alpha-value>)', // subtle borders and dividers
+        accent: 'rgb(var(--mt-accent) / <alpha-value>)', // terracotta: offer prices, live marks
         leaf: '#7BC043',
         offer: { DEFAULT: '#E8590C', text: '#C2410C' }, // text: AA contrast (4.5:1) for small text on white
         news: '#1565C0',
@@ -53,8 +55,10 @@ export default {
         },
       },
       fontFamily: {
-        // Poppins for Latin text; Telugu text falls back to Noto Sans Telugu.
-        sans: ['Poppins', '"Noto Sans Telugu"', '"Noto Sans"', 'system-ui', 'sans-serif'],
+        // Figtree for the interface; Telugu falls back to Noto Sans Telugu.
+        sans: ['Figtree', '"Noto Sans Telugu"', 'system-ui', 'sans-serif'],
+        // Headlines and editorial text (News, page titles, Home sections).
+        display: ['Newsreader', '"Noto Serif Telugu"', 'Georgia', 'serif'],
       },
       borderRadius: {
         card: 'var(--mt-radius-card)',

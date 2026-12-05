@@ -17,7 +17,7 @@ function Section({ id, title, to, children }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
-        <h2 id={id} className="text-[17px] font-bold text-heading">
+        <h2 id={id} className="font-display text-[21px] font-semibold leading-tight tracking-[-0.01em] text-heading">
           {title}
         </h2>
         {to && (
@@ -55,7 +55,7 @@ export default function MarketplaceHomePage() {
 
   return (
     <>
-      <MarketplaceHeader title={t('market.title')} area={area} subtitle={t('feature.marketplace.subtitle')}>
+      <MarketplaceHeader title={t('market.title')} area={area} subtitle={t('feature.marketplace.subtitle')} photo="mk-others">
         <MarketplaceSearch />
       </MarketplaceHeader>
       <div className="page-wide flex flex-col gap-2 p-4 pb-28">

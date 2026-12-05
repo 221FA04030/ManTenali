@@ -120,7 +120,7 @@ function Menu({ type, id, title, onDone, variant, className }) {
         }}
         className={cn(
           'flex min-h-tap min-w-tap shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-brand-50 hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-          variant === 'overlay' && 'bg-white/95 text-ink shadow-card ring-1 ring-brand-100',
+          variant === 'overlay' && 'bg-white/95 text-ink shadow-card ring-1 ring-line',
           className,
         )}
       >

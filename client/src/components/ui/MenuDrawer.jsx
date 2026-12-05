@@ -80,7 +80,7 @@ export function MenuDrawer() {
                     onClick={() => changeLanguage(lng)}
                     className={cn(
                       'min-h-tap rounded-xl text-[15px] font-semibold ring-1 transition-colors',
-                      active ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-brand-200 hover:bg-brand-100',
+                      active ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white text-ink ring-line hover:bg-brand-100',
                     )}
                   >
                     {lng === 'en' ? t('common.english') : t('common.telugu')}

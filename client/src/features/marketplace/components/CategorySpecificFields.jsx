@@ -3,7 +3,7 @@ import { Input } from '../../../components/ui/Input.jsx';
 import { fieldApplies, isRequired } from '../marketUtils.js';
 
 const select =
-  'min-h-tap w-full rounded-xl border bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-200';
+  'min-h-tap w-full rounded-xl border bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-line';
 
 /**
  * The details a category asks for (from GET /marketplace/categories), with the
@@ -27,7 +27,7 @@ export function CategorySpecificFields({ category, subcategory, listingType, val
             <label key={f.key} className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
               {label}
               <select
-                className={`${select} ${error ? 'border-red-500' : 'border-brand-200'}`}
+                className={`${select} ${error ? 'border-red-500' : 'border-line'}`}
                 value={value[f.key] ?? ''}
                 onChange={(e) => set(f.key, e.target.value || null)}
                 aria-invalid={error ? true : undefined}

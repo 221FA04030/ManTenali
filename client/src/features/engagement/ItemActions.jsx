@@ -11,7 +11,7 @@ import { useSaved } from '../favorites/api.js';
 import { ReportDialog } from '../reports/components/ReportDialog.jsx';
 
 const btn =
-  'inline-flex min-h-tap flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1 ring-brand-200 transition-colors hover:bg-brand-50 disabled:opacity-60';
+  'inline-flex min-h-tap flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold ring-1 ring-line transition-colors hover:bg-brand-50 disabled:opacity-60';
 
 /** Signed-in actions send visitors to log in first and bring them back here. */
 export function useRequireLogin() {

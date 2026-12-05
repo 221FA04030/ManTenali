@@ -15,7 +15,7 @@ export function BusinessCard({ business: b }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   return (
-    <article className="flex flex-col overflow-hidden rounded-card bg-white shadow-card ring-1 ring-brand-100">
+    <article className="flex flex-col overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
       <Link to={`/businesses/${b.slug}`} className="flex gap-3 p-3 hover:bg-brand-50/60">
         {b.photo ? (
           <img

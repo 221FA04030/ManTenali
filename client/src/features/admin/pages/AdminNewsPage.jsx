@@ -19,7 +19,7 @@ import { NewsStatusBadge, NewsTypeBadge } from '../../news/components/NewsBits.j
 import { FetchNewsPanel } from '../components/FetchNewsPanel.jsx';
 
 const STATUSES = ['draft', 'published', 'hidden', 'archived'];
-const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-50';
+const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50 disabled:opacity-50';
 
 /** /admin/news - all news items: edit, publish, hide, pin/unpin, remove (FR-NEWS-3). */
 export default function AdminNewsPage() {
@@ -63,7 +63,7 @@ export default function AdminNewsPage() {
       <PageHeader
         title={t('newsAdmin.title')}
         actions={
-          <Link to="/admin/news/new" aria-label={t('newsAdmin.new')} className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-white hover:bg-white/15">
+          <Link to="/admin/news/new" aria-label={t('newsAdmin.new')} className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light">
             <Plus className="h-6 w-6" aria-hidden="true" />
           </Link>
         }
@@ -78,7 +78,7 @@ export default function AdminNewsPage() {
             value={q}
             onChange={resetPage(setQ)}
             placeholder={t('newsAdmin.search')}
-            className="min-h-tap w-full rounded-xl border border-brand-200 bg-white pl-9 pr-3 text-[15px]"
+            className="min-h-tap w-full rounded-xl border border-line bg-white pl-9 pr-3 text-[15px]"
           />
         </label>
         <div className="grid grid-cols-2 gap-2">
@@ -109,7 +109,7 @@ export default function AdminNewsPage() {
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((n) => (
-              <li key={n.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-brand-100">
+              <li key={n.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="flex flex-wrap gap-1.5">
