@@ -123,7 +123,7 @@ export default function LoginPage() {
       />
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-5 pb-8 pt-5">
         <div>
-          <div role="tablist" aria-label={t('auth.login')} className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-surface-soft p-1 ring-1 ring-inset ring-line">
+          <div role="tablist" aria-label={t('auth.login')} className="mb-5 grid grid-cols-2 gap-1 rounded-input bg-surface-soft p-1 ring-1 ring-inset ring-line">
             {['login', 'register'].map((m) => (
               <button
                 key={m}
@@ -132,7 +132,7 @@ export default function LoginPage() {
                 aria-selected={mode === m}
                 onClick={() => setMode(m)}
                 className={cn(
-                  'min-h-tap rounded-full text-sm font-semibold transition-colors',
+                  'min-h-tap rounded-control text-sm font-semibold transition-colors',
                   mode === m ? 'bg-white text-heading shadow-card ring-1 ring-line' : 'text-meta hover:text-heading',
                 )}
               >

@@ -51,7 +51,7 @@ export function Modal({ open, onClose, title, children, footer }) {
         {/* The sheet's grab handle (phones only), so it reads as a sheet from the bottom. */}
         <div aria-hidden="true" className="mx-auto mb-3 h-1 w-10 rounded-full bg-line sm:hidden" />
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} className="font-display text-[21px] font-semibold leading-tight text-ink">
+          <h2 id={titleId} className="font-display text-[20px] font-bold tracking-[-0.02em] leading-tight text-ink">
             {title}
           </h2>
           <button

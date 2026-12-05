@@ -36,7 +36,7 @@ export function BottomNav() {
                 aria-label={t(`nav.${key}`)}
                 className={({ isActive }) =>
                   cn(
-                    'flex h-11 w-11 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(8,124,54,0.3)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                    'flex h-11 w-11 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(40,35,50,0.3)] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
                     isActive ? 'bg-primary-dark' : 'bg-primary',
                   )
                 }

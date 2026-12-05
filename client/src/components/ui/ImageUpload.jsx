@@ -73,7 +73,7 @@ export function ImageUpload({ purpose, value, onChange, label, shape = 'wide', d
           <label
             htmlFor={inputId}
             className={cn(
-              'inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full bg-brand-100 px-4 text-sm font-semibold text-brand-800 hover:bg-brand-200',
+              'inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-input bg-brand-100 px-4 text-sm font-semibold text-brand-800 hover:bg-brand-200',
               (busy || disabled) && 'pointer-events-none opacity-60',
             )}
           >
@@ -94,7 +94,7 @@ export function ImageUpload({ purpose, value, onChange, label, shape = 'wide', d
               type="button"
               onClick={() => onChange?.(null)}
               disabled={disabled}
-              className="inline-flex min-h-tap items-center gap-2 rounded-full px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
+              className="inline-flex min-h-tap items-center gap-2 rounded-input px-3 text-sm font-semibold text-red-700 hover:bg-red-50"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               {t('upload.remove')}

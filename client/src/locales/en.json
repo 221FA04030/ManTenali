@@ -185,6 +185,10 @@
       "title": "Happening in Tenali",
       "all": "All events",
       "now": "On now"
+    },
+    "showcase": {
+      "placesKicker": "Tenali",
+      "placesTitle": "Explore Tenali"
     }
   },
   "explore": {

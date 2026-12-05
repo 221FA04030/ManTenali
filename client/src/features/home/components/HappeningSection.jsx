@@ -52,7 +52,7 @@ function NoPhotoTop({ type, item, icon: Icon, lang }) {
     const d = new Date(`${item.startLocal.slice(0, 10)}T00:00:00`);
     return (
       <span aria-hidden="true" className="flex h-full w-full flex-col items-center justify-center bg-surface-soft text-primary-dark">
-        <span className="font-display text-[40px] font-semibold leading-none">{d.getDate()}</span>
+        <span className="font-display text-[40px] font-bold leading-none">{d.getDate()}</span>
         <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.14em]">{d.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-IN', { month: 'short', weekday: 'short' })}</span>
       </span>
     );
@@ -60,7 +60,7 @@ function NoPhotoTop({ type, item, icon: Icon, lang }) {
   if (type === 'offer' && item.discountLabel) {
     return (
       <span aria-hidden="true" className="flex h-full w-full items-center justify-center bg-surface-soft px-4 text-center">
-        <span className="line-clamp-2 font-display text-[26px] font-semibold leading-tight text-accent">{item.discountLabel}</span>
+        <span className="line-clamp-2 font-display text-[26px] font-bold leading-tight text-accent">{item.discountLabel}</span>
       </span>
     );
   }
@@ -84,7 +84,7 @@ export function HappeningCard({ type, item }) {
         ) : (
           <NoPhotoTop type={type} item={item} icon={Icon} lang={i18n.language} />
         )}
-        <span className={`absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[clamp(0.75rem,3.1vw,0.8125rem)] font-semibold leading-5 shadow-sm ${BADGE[type]}`}>
+        <span className={`absolute left-2 top-2 rounded-md px-2 py-0.5 text-[clamp(0.75rem,3.1vw,0.8125rem)] font-semibold leading-5 shadow-sm ${BADGE[type]}`}>
           {t(`home.badge.${type}`)}
         </span>
       </span>

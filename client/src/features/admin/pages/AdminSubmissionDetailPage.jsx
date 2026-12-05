@@ -75,7 +75,7 @@ export default function AdminSubmissionDetailPage() {
               <div className="flex flex-wrap gap-1.5">
                 <Badge tone={STATUS_TONE[b.status]}>{t(OWNER_STATUS_KEY[b.status])}</Badge>
               </div>
-              <h2 className="font-display text-[24px] font-semibold leading-tight">{b.name}</h2>
+              <h2 className="font-display text-[24px] font-bold leading-tight">{b.name}</h2>
               <p className="text-sm text-ink-muted">
                 {[categoryName(b.category, lang), categoryName(b.subcategory, lang)].filter(Boolean).join(' › ')}
               </p>

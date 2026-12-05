@@ -1,6 +1,6 @@
 /**
- * Mana Tenali design tokens (spec section 11, sampled from the green UI reference).
- * Primary green ~#15803D, pressed ~#166534, mint surfaces ~#ECF8EC.
+ * Mana Tenali design tokens: midnight plum and warm ivory, copper and champagne
+ * accents (values in styles/index.css), Plus Jakarta Sans + Inter.
  * @type {import('tailwindcss').Config}
  */
 export default {
@@ -8,22 +8,31 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Tailwind's own scales, retuned so semantic colours (warnings, errors, info, neutrals)
+        // sit in the plum-and-ivory palette instead of stock bright hues.
+        gray: { 50: '#FAF8F6', 100: '#F1EDE9', 200: '#E6E1DB', 300: '#D3CCC5', 400: '#A8A1A8', 500: '#7F7884', 600: '#625C68', 700: '#4E4857', 800: '#36313D', 900: '#24212A' },
+        slate: { 100: '#EEEBF0', 800: '#36313D' },
+        amber: { 50: '#FBF6EC', 100: '#F5EAD3', 200: '#EAD7B0', 300: '#DCC08A', 400: '#C6A66B', 500: '#B08D4E', 600: '#8F703A', 700: '#745A2E', 800: '#5E4925', 900: '#4A3A1E', 950: '#2E2412' },
+        red: { 50: '#FBF1F0', 100: '#F5DFDF', 200: '#EBC3C3', 300: '#DC9E9F', 400: '#CB7577', 500: '#B74E50', 600: '#A54446', 700: '#8C393B', 800: '#733033', 900: '#5C282A' },
+        blue: { 50: '#F1F2F7', 100: '#E3E5EF', 200: '#C9CDE0', 300: '#A4AAC8', 400: '#7B83AC', 500: '#5C6593', 600: '#4A5279', 700: '#3D4463', 800: '#333950', 900: '#282C3E' },
+        sky: { 100: '#E6ECF0', 800: '#3B5262' },
+        orange: { 50: '#FBF1EC', 100: '#F7E1D7', 700: '#9E4C35', 800: '#833F2C' },
         brand: {
-          // Tuned to the palette in styles/index.css (paddy green #07843E, forest #094A29).
-          50: '#F3F8F3',
-          100: '#E9F4EB',
-          200: '#D2E7D7',
-          300: '#A7D0B2',
-          400: '#5FAF7A',
-          500: '#2A9556',
+          // Plum scale around the palette in styles/index.css (primary #393047, midnight #282332).
+          50: '#F7F5F9',
+          100: '#EFEBF3',
+          200: '#DDD6E5',
+          300: '#BFB4CC',
+          400: '#9184A4',
+          500: '#766B88',
           600: 'rgb(var(--mt-green-2) / <alpha-value>)',
           700: 'rgb(var(--mt-green) / <alpha-value>)',
-          800: '#086C35',
+          800: '#30283C',
           900: 'rgb(var(--mt-green-dark) / <alpha-value>)',
         },
         ink: {
           DEFAULT: 'rgb(var(--mt-text) / <alpha-value>)',
-          muted: '#4B5B50',
+          muted: '#4E4857',
           soft: 'rgb(var(--mt-text-2) / <alpha-value>)',
         },
         // Light theme: green for branding, icons and primary actions; white and pale mint surfaces.
@@ -38,33 +47,39 @@ export default {
         },
         surface: { soft: 'rgb(var(--mt-bg) / <alpha-value>)', card: 'rgb(var(--mt-card) / <alpha-value>)' },
         line: 'rgb(var(--mt-border) / <alpha-value>)', // subtle borders and dividers
-        accent: 'rgb(var(--mt-accent) / <alpha-value>)', // terracotta: offer prices, live marks
-        leaf: '#7BC043',
-        offer: { DEFAULT: '#E8590C', text: '#C2410C' }, // text: AA contrast (4.5:1) for small text on white
-        news: '#1565C0',
+        accent: 'rgb(var(--mt-accent) / <alpha-value>)', // copper (text-safe): offer prices, live marks
+        copper: 'rgb(var(--mt-copper) / <alpha-value>)', // copper fill: dots, rules, big figures
+        gold: 'rgb(var(--mt-gold) / <alpha-value>)', // champagne: featured
+        secondary: 'rgb(var(--mt-secondary) / <alpha-value>)',
+        success: 'rgb(var(--mt-success) / <alpha-value>)',
+        danger: 'rgb(var(--mt-error) / <alpha-value>)',
+        leaf: '#8E80A3',
+        offer: { DEFAULT: 'rgb(var(--mt-copper) / <alpha-value>)', text: 'rgb(var(--mt-accent) / <alpha-value>)' },
+        news: '#5B5170',
         heading: 'rgb(var(--mt-text) / <alpha-value>)',
         label: 'rgb(var(--mt-text) / <alpha-value>)',
         meta: 'rgb(var(--mt-text-2) / <alpha-value>)',
         status: {
-          traffic: '#EA580C',
-          trafficBg: '#FFEDD5',
-          weather: '#2563EB',
-          weatherBg: '#DBEAFE',
-          event: '#E11D48',
-          eventBg: '#FFE4E6',
+          traffic: '#B2583F',
+          trafficBg: '#F7E6DF',
+          weather: '#5C6593',
+          weatherBg: '#E3E5EF',
+          event: '#B74E50',
+          eventBg: '#F5DFDF',
         },
       },
       fontFamily: {
-        // Figtree for the interface; Telugu falls back to Noto Sans Telugu.
-        sans: ['Figtree', '"Noto Sans Telugu"', 'system-ui', 'sans-serif'],
-        // Headlines and editorial text (News, page titles, Home sections).
-        display: ['Newsreader', '"Noto Serif Telugu"', 'Georgia', 'serif'],
+        // Inter for reading and controls; Telugu falls back to Noto Sans Telugu.
+        sans: ['"Inter Variable"', 'Inter', '"Noto Sans Telugu"', 'system-ui', 'sans-serif'],
+        // Plus Jakarta Sans for headings, titles, prices and figures.
+        display: ['"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"', '"Noto Sans Telugu"', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         card: 'var(--mt-radius-card)',
         tile: 'var(--mt-radius-tile)',
         hero: 'var(--mt-radius-hero)',
         input: 'var(--mt-radius-input)',
+        control: 'var(--mt-radius-control)',
       },
       // Type scale (ui-*): page heading, section heading, card heading, body, secondary.
       fontSize: {
@@ -79,18 +94,17 @@ export default {
         float: 'var(--mt-shadow-float)',
         soft: '0 2px 10px rgba(0, 0, 0, 0.08)',
         bar: '0 -4px 16px rgba(0, 0, 0, 0.08)',
-        post: '0 6px 16px rgba(30, 123, 58, 0.4)',
-        lift: '0 8px 24px rgba(21, 128, 61, 0.18)',
-        nav: '0 -4px 20px rgba(15, 31, 20, 0.08)',
+        post: '0 6px 16px rgba(40, 35, 50, 0.32)',
+        lift: '0 8px 24px rgba(40, 35, 50, 0.12)',
+        nav: '0 -4px 20px rgba(40, 35, 50, 0.08)',
       },
       backgroundImage: {
-        'mint-page': 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)', // the page is plain white
-        'header-green':
-          'linear-gradient(180deg, #15803D 0%, #1E8E3E 45%, #4DB463 78%, #CDEFD2 100%)',
-        'banner-green': 'linear-gradient(100deg, #166534 0%, #15803D 45%, #2FA24A 100%)',
-        'appbar-green': 'linear-gradient(180deg, #1E7B3A 0%, #23924A 100%)',
-        'photo-placeholder': 'linear-gradient(135deg, #CFEBD6 0%, #E6F4EA 55%, #F3FAF5 100%)',
-        'explore-mint': 'linear-gradient(180deg, #DDF3DF 0%, #ECF8EC 40%, #E3F5E5 100%)',
+        'mint-page': 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
+        'header-green': 'linear-gradient(180deg, #393047 0%, #282332 100%)',
+        'banner-green': 'linear-gradient(100deg, #282332 0%, #393047 100%)',
+        'appbar-green': 'linear-gradient(180deg, #393047 0%, #393047 100%)',
+        'photo-placeholder': 'linear-gradient(135deg, #EFEBF3 0%, #F6F3EF 100%)',
+        'explore-mint': 'linear-gradient(180deg, #F6F3EF 0%, #F6F3EF 100%)',
       },
       minHeight: { tap: '44px' },
       minWidth: { tap: '44px' },

@@ -80,10 +80,10 @@ export default function NewsDetailPage() {
             {n.isSeed && <SampleBadge />}
           </div>
           <div className="flex items-start gap-1">
-            <h2 className="min-w-0 flex-1 font-display text-[28px] font-semibold leading-[1.15] tracking-[-0.01em]">{n.title}</h2>
+            <h2 className="min-w-0 flex-1 font-display text-[28px] font-bold leading-[1.15] tracking-[-0.01em]">{n.title}</h2>
             <AdminModerationMenu type="news" id={n.id} title={n.title} onDone={leave} className="-mr-2 -mt-2" />
           </div>
-          <p className="font-display text-[18px] leading-snug text-ink-muted">{n.summary}</p>
+          <p className="text-[17px] leading-snug text-ink-muted">{n.summary}</p>
           {n.validUntilLocal && !n.isExpired && (
             <p className="flex items-center gap-2 text-[15px]">
               <Clock className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
@@ -111,7 +111,7 @@ export default function NewsDetailPage() {
         {n.body && (
           <div className="px-1">
             {/* Plain text only (never HTML): line breaks are kept. Set for reading, like a newspaper column. */}
-            <p className="max-w-prose whitespace-pre-line font-display text-[17.5px] leading-[1.7] text-ink">{n.body}</p>
+            <p className="max-w-prose whitespace-pre-line text-[16.5px] leading-[1.7] text-ink">{n.body}</p>
           </div>
         )}
       </article>

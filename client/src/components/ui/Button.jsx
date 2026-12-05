@@ -34,7 +34,7 @@ export const Button = forwardRef(function Button(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'relative inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors',
+        'relative inline-flex items-center justify-center gap-2 rounded-input font-semibold transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98]',
         'disabled:cursor-not-allowed disabled:opacity-60',
         VARIANTS[variant],
         SIZES[size],

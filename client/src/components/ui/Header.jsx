@@ -152,7 +152,7 @@ export function HomeHeader() {
           <Sprout className="h-5 w-5" strokeWidth={2.1} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="truncate font-display text-[21px] font-semibold leading-tight tracking-[-0.01em] text-primary-dark">{t('app.name')}</h1>
+          <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-primary-dark">{t('app.name')}</h1>
           <LocationSelector />
         </div>
         <button type="button" className={roundBtn} onClick={() => navigate('/news')} aria-label={t('header.notifications')}>
@@ -197,7 +197,7 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
           <span className="w-11" />
         )}
         <div className={cn('flex min-w-0 flex-1 flex-col', mint ? 'items-center text-center' : '')}>
-          <h1 className={cn('font-display font-semibold', mint ? 'truncate text-2xl text-ink' : 'line-clamp-2 text-[19px] leading-tight')}>{title}</h1>
+          <h1 className={cn('font-display font-bold', mint ? 'truncate text-2xl text-ink' : 'line-clamp-2 text-[19px] leading-tight')}>{title}</h1>
           {subtitle && <p className={cn('text-sm', mint ? 'text-ink' : 'line-clamp-1 text-[12.5px] text-meta')}>{subtitle}</p>}
         </div>
         <div className="flex min-w-11 items-center justify-end gap-1">{actions}</div>
@@ -242,7 +242,7 @@ export function PhotoBand({ photo, title, subtitle, onBack, actions, children })
           {children}
         </div>
         <div className="px-1">
-          <h1 className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.01em] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">{title}</h1>
+          <h1 className="font-display text-[26px] font-bold leading-[1.1] tracking-[-0.01em] [text-shadow:0_1px_12px_rgba(0,0,0,0.35)]">{title}</h1>
           {subtitle && <p className="mt-1 text-[13.5px] leading-snug text-white/85">{subtitle}</p>}
         </div>
       </div>
@@ -285,7 +285,7 @@ export function ListSearch({ value = '', placeholder, onSearch, label }) {
         aria-label={label ?? placeholder}
         enterKeyHint="search"
         maxLength={100}
-        className="h-10 w-full rounded-full border border-line bg-surface-soft pl-10 pr-4 text-[14px] text-heading placeholder:text-meta focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+        className="h-10 w-full rounded-input border border-line bg-surface-soft pl-10 pr-4 text-[14px] text-heading placeholder:text-meta focus:border-primary focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
       />
     </form>
   );
@@ -325,7 +325,7 @@ export function ListHeader({ title, subtitle, children, searchTo = '/search', ac
           <ChevronLeft className="h-6 w-6" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-[19px] font-semibold leading-tight text-heading">{title}</h1>
+          <h1 className="truncate font-display text-[19px] font-bold leading-tight text-heading">{title}</h1>
           {subtitle && <p className="truncate text-[12.5px] leading-snug text-meta">{subtitle}</p>}
         </div>
         {actions}

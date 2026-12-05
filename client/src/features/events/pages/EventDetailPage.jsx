@@ -76,7 +76,7 @@ export default function EventDetailPage() {
             {e.isSeed && <SampleBadge />}
           </div>
           <div className="flex items-start gap-1">
-            <h2 className={`min-w-0 flex-1 font-display text-[24px] font-semibold leading-tight ${e.isCancelled ? 'line-through' : ''}`}>{e.title}</h2>
+            <h2 className={`min-w-0 flex-1 font-display text-[24px] font-bold leading-tight ${e.isCancelled ? 'line-through' : ''}`}>{e.title}</h2>
             <AdminModerationMenu type="event" id={e.id} title={e.title} onDone={leave} className="-mr-2 -mt-2" />
           </div>
           <p className="flex items-start gap-2 text-[15px]">

@@ -17,7 +17,7 @@ function Section({ id, title, to, children }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
-        <h2 id={id} className="font-display text-[21px] font-semibold leading-tight tracking-[-0.01em] text-heading">
+        <h2 id={id} className="font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-heading">
           {title}
         </h2>
         {to && (
@@ -37,7 +37,7 @@ export function PostAdButton() {
   return (
     <Link
       to="/marketplace/create"
-      className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(22,131,68,0.35)] transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:bottom-8 lg:right-8"
+      className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-white shadow-[0_8px_24px_rgba(40,35,50,0.32)] transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:bottom-8 lg:right-8"
     >
       <Plus className="h-5 w-5" aria-hidden="true" />
       {t('market.postAd')}

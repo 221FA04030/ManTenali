@@ -26,7 +26,7 @@ export function ListRow({ icon, tone = 'green', title, subtitle, meta, to, href,
         <IconBubble icon={icon} tone={comingSoon ? 'gray' : tone} size={iconSize} round={round} />
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn('leading-snug text-ink', flat ? 'font-display text-[18px] font-semibold group-hover:text-primary-dark' : 'text-[15px] font-bold sm:text-base')}>{title}</span>
+        <span className={cn('leading-snug text-ink', flat ? 'font-display text-[18px] font-bold group-hover:text-primary-dark' : 'text-[15px] font-bold sm:text-base')}>{title}</span>
         {subtitle && <span className="line-clamp-2 text-[13px] leading-snug text-ink-muted sm:text-sm">{subtitle}</span>}
         {meta && <span className="mt-0.5 text-xs text-ink-soft">{meta}</span>}
       </span>

@@ -83,7 +83,7 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
           {showStatus && listing.status !== 'active' && <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />}
         </div>
         <div className="flex flex-1 flex-col gap-0.5 p-3">
-          <p className="font-display text-[20px] font-semibold leading-tight text-heading">
+          <p className="font-display text-[20px] font-bold leading-tight text-heading">
             {priceLabel(listing, t, lang)}
             {listing.negotiable && <span className="ml-1 font-sans text-[11px] font-medium text-meta">{t('market.negotiable')}</span>}
           </p>

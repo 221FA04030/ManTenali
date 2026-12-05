@@ -22,11 +22,11 @@ export default function AboutPage() {
       />
       <div className="page-wide flex flex-col gap-8 px-4 pb-10 pt-5">
         <section>
-          <h2 className="font-display text-[21px] font-semibold text-heading">{t('app.name')}</h2>
+          <h2 className="font-display text-[20px] font-bold tracking-[-0.02em] text-heading">{t('app.name')}</h2>
           <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-ink-muted">{t('about.body')}</p>
         </section>
         <section aria-labelledby="photo-credits">
-          <h2 id="photo-credits" className="font-display text-[21px] font-semibold text-heading">
+          <h2 id="photo-credits" className="font-display text-[20px] font-bold tracking-[-0.02em] text-heading">
             {t('photoCredits.title')}
           </h2>
           <p className="mt-1 text-[13px] text-meta">{t('photoCredits.intro')}</p>

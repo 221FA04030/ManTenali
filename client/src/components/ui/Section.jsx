@@ -31,7 +31,7 @@ export function Section({ id, title, subtitle, to, seeAllLabel, band = true, chi
     <section aria-labelledby={id} className={cn(band === 'line' ? 'border-t border-line' : band && 'border-t-8 border-gray-100', 'pb-4 pt-5', className)}>
       <div className="mb-3 flex items-start justify-between gap-3 px-4">
         <div className="min-w-0">
-          <h2 id={id} className="font-display text-[21px] font-semibold leading-tight tracking-[-0.01em] text-heading">
+          <h2 id={id} className="font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-heading">
             {title}
           </h2>
           {subtitle && <p className="mt-0.5 text-[13px] leading-snug text-meta">{subtitle}</p>}

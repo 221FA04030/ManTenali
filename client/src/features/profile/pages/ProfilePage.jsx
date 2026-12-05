@@ -110,7 +110,7 @@ export default function ProfilePage() {
         <Card className="flex items-center gap-4">
           <Avatar user={user} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-[22px] font-semibold leading-tight text-heading">{user.name}</p>
+            <p className="truncate font-display text-[22px] font-bold leading-tight text-heading">{user.name}</p>
             {user.email && <p className="truncate text-ui-body text-meta">{user.email}</p>}
             {user.role !== 'user' && (
               <Badge tone="solid" className="mt-1">

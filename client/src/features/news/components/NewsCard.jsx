@@ -32,7 +32,7 @@ export function NewsCard({ item: n, row = false }) {
           {n.category && <Badge tone="gray">{categoryName(n.category, i18n.language)}</Badge>}
           {n.isSeed && <SampleBadge />}
         </span>
-        <span className={row ? 'font-display text-[19px] font-semibold leading-[1.2] text-heading group-hover:text-primary-dark' : 'line-clamp-2 font-bold leading-snug'}>{n.title}</span>
+        <span className={row ? 'font-display text-[18px] font-bold leading-[1.25] text-heading group-hover:text-primary-dark' : 'line-clamp-2 font-bold leading-snug'}>{n.title}</span>
         <span className={row ? 'line-clamp-3 text-[14.5px] leading-snug text-ink-muted' : 'line-clamp-2 text-[14px] text-ink-muted'}>{n.summary}</span>
         {n.validUntilLocal && (
           <span className="flex items-center gap-1 text-[13px] font-medium text-ink">

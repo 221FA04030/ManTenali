@@ -140,7 +140,7 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
                     <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                     {s.place}
                   </span>
-                  <span className={cn('mt-1.5 line-clamp-2 font-display text-[clamp(1.25rem,5.4vw,1.625rem)] font-semibold leading-[1.15]', !notice && '[text-shadow:0_1px_3px_rgba(0,0,0,0.35)]')}>
+                  <span className={cn('mt-1.5 line-clamp-2 font-display text-[clamp(1.25rem,5.4vw,1.625rem)] font-bold leading-[1.15]', !notice && '[text-shadow:0_1px_3px_rgba(0,0,0,0.35)]')}>
                     {entry.item.title}
                   </span>
                   {s.subtitle && <span className={cn('mt-1 line-clamp-1 text-[13.5px]', notice ? 'text-meta' : 'text-white/90')}>{s.subtitle}</span>}

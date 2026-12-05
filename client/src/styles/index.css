@@ -1,15 +1,8 @@
-/* Type: Figtree for the interface (Noto Sans Telugu for Telugu); Newsreader for headlines and
-   editorial text (Noto Serif Telugu for Telugu). Only the Latin and Telugu subsets are bundled. */
-@import '@fontsource/figtree/latin-400.css';
-@import '@fontsource/figtree/latin-500.css';
-@import '@fontsource/figtree/latin-600.css';
-@import '@fontsource/figtree/latin-700.css';
-@import '@fontsource/newsreader/latin-500.css';
-@import '@fontsource/newsreader/latin-600.css';
-@import '@fontsource/newsreader/latin-700.css';
-@import '@fontsource/noto-serif-telugu/telugu-500.css';
-@import '@fontsource/noto-serif-telugu/telugu-600.css';
-@import '@fontsource/noto-serif-telugu/telugu-700.css';
+/* Type: Inter for reading and controls, Plus Jakarta Sans for headings (variable fonts, one file
+   each; browsers fetch only the subsets a page uses). Telugu: Noto Sans Telugu, since neither
+   family has Telugu glyphs. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
 @import '@fontsource/noto-sans-telugu/telugu-400.css';
 @import '@fontsource/noto-sans-telugu/telugu-600.css';
 @import '@fontsource/noto-sans-telugu/telugu-700.css';
@@ -24,27 +17,46 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
-  /* Paddy green for actions; a deep forest green for dark surfaces; warm paper neutrals
-     instead of mint, so photos and content carry the colour. */
-  --mt-green: 7 132 62; /* #07843E primary: actions, icons, active states */
-  --mt-green-2: 21 148 71; /* #159447 secondary green */
-  --mt-green-dark: 9 74 41; /* #094A29 forest: pressed, dark bands, emphasised text */
-  --mt-green-light: 233 244 235; /* #E9F4EB selected chips, icon wells */
-  --mt-bg: 247 246 242; /* #F7F6F2 warm paper: page bands and soft surfaces */
-  --mt-card: 255 255 255; /* #FFFFFF cards */
-  --mt-text: 26 29 27; /* #1A1D1B ink */
-  --mt-text-2: 107 111 105; /* #6B6F69 warm grey secondary text */
-  --mt-border: 232 230 224; /* #E8E6E0 warm hairlines */
-  --mt-accent: 196 98 24; /* #C46218 terracotta: prices on offers, live/alert marks */
-  --mt-radius-card: 14px;
-  --mt-radius-tile: 12px;
+  /* Midnight plum on warm ivory, with copper and champagne used sparingly.
+     (Variable names keep their old "green" spelling so nothing that reads them breaks;
+     they hold the brand colour.) Text contrast: ink 15:1, secondary 5.1:1, copper text 4.7:1. */
+  --mt-green: 57 48 71; /* #393047 primary plum: actions, icons, active states */
+  --mt-green-2: 74 63 92; /* #4A3F5C hover */
+  --mt-green-dark: 40 35 50; /* #282332 midnight: pressed, dark bands */
+  --mt-green-light: 239 235 243; /* #EFEBF3 lavender mist: selected chips, icon wells */
+  --mt-secondary: 118 107 136; /* #766B88 muted lavender: secondary marks */
+  --mt-bg: 246 243 239; /* #F6F3EF warm ivory page */
+  --mt-card: 255 255 255; /* #FFFFFF surfaces */
+  --mt-text: 36 33 42; /* #24212A ink */
+  --mt-text-2: 111 105 117; /* #6F6975 secondary text */
+  --mt-border: 233 228 223; /* #E9E4DF hairlines */
+  --mt-accent: 178 88 63; /* #B2583F copper (text-safe): prices, offers, live marks */
+  --mt-copper: 212 119 93; /* #D4775D copper fill: dots, rules, large figures */
+  --mt-gold: 198 166 107; /* #C6A66B champagne: featured, highlights */
+  --mt-success: 57 123 104; /* #397B68 */
+  --mt-error: 183 78 80; /* #B74E50 */
+  /* Shapes: 8 for controls, 10 for inputs and tiles, 12 for cards, 16 for showcase media. */
+  --mt-radius-card: 12px;
+  --mt-radius-tile: 10px;
   --mt-radius-hero: 16px;
-  --mt-radius-input: 12px;
-  --mt-shadow-card: 0 1px 2px rgba(26, 29, 27, 0.05);
-  --mt-shadow-float: 0 8px 28px rgba(26, 29, 27, 0.14), 0 1px 3px rgba(26, 29, 27, 0.06);
+  --mt-radius-input: 10px;
+  --mt-radius-control: 8px;
+  --mt-shadow-card: 0 1px 2px rgba(36, 33, 42, 0.05);
+  --mt-shadow-float: 0 10px 30px rgba(40, 35, 50, 0.16), 0 1px 3px rgba(40, 35, 50, 0.06);
 }
 
 @layer base {
+  /* Headings in Plus Jakarta Sans run a touch tight; figures line up (prices, dates, counts). */
+  .font-display {
+    letter-spacing: -0.012em;
+    /* Jakarta's word space is narrow once tracked in; give words a little air. */
+    word-spacing: 0.06em;
+    font-feature-settings: 'tnum' 1;
+  }
+  /* Inter: the single-storey-a and open digits read better at small sizes. */
+  body {
+    font-feature-settings: 'cv11' 1, 'ss01' 1;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
@@ -111,11 +123,11 @@
   }
   a.cat-item:hover .cat-tile,
   button.cat-item:hover .cat-tile {
-    @apply bg-[#DCEFDF];
+    @apply bg-[#ECE7F1];
   }
   a.cat-item:active .cat-tile,
   button.cat-item:active .cat-tile {
-    @apply bg-[#CFE8D3];
+    @apply bg-[#DED6E7];
     transform: scale(0.95);
   }
   .cat-icon {

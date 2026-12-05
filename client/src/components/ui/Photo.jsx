@@ -20,7 +20,8 @@ export function Photo({ name, alt = '', sizes = '(min-width: 768px) 480px, 100vw
           sizes={sizes}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
-          fetchPriority={eager ? 'high' : undefined}
+          // React 18 knows only the lowercase attribute (fetchPriority warns); the spread keeps lint happy.
+          {...{ fetchpriority: eager ? 'high' : undefined }}
           decoding="async"
           draggable={false}
           onError={() => setFailed(true)}

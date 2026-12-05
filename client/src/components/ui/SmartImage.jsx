@@ -35,7 +35,7 @@ export function SmartImage({ src, alt = '', width, height, priority = false, cla
       width={width}
       height={height}
       loading={priority ? 'eager' : 'lazy'}
-      fetchPriority={priority ? 'high' : 'auto'}
+      {...{ fetchpriority: priority ? 'high' : 'auto' }}
       decoding="async"
       onError={() => setFailed(true)}
       className={cn('bg-primary-light', className, imgClassName)}

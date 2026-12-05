@@ -55,7 +55,7 @@ function Gallery({ photos, name }) {
           width={720}
           height={405}
           loading={i === 0 ? 'eager' : 'lazy'}
-          fetchPriority={i === 0 ? 'high' : 'auto'}
+          {...{ fetchpriority: i === 0 ? 'high' : 'auto' }}
           decoding="async"
           className="aspect-video bg-primary-light w-[88%] shrink-0 snap-center rounded-card object-cover shadow-card sm:w-[70%]"
         />
@@ -133,7 +133,7 @@ export default function BusinessDetailPage() {
             {!b.photos?.length && <IconBubble icon={categoryIcon(b.subcategory?.icon ?? b.category?.icon)} size="lg" className="rounded-xl" />}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex items-start gap-1">
-                <h2 className="min-w-0 flex-1 font-display text-[24px] font-semibold leading-tight text-heading">{b.name}</h2>
+                <h2 className="min-w-0 flex-1 font-display text-[24px] font-bold leading-tight text-heading">{b.name}</h2>
                 <AdminModerationMenu type="business" id={b.id} title={b.name} onDone={leave} className="-mr-2 -mt-2" />
               </div>
               <p className="text-sm text-meta">

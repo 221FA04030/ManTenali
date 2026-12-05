@@ -72,7 +72,7 @@ export default function AdminEventReviewPage() {
             <EventStatusBadge status={e.status} />
             <span className="text-xs text-ink-soft">{t('events.revision', { n: e.revision })}</span>
           </div>
-          <h2 className="font-display text-[24px] font-semibold leading-tight">{e.title}</h2>
+          <h2 className="font-display text-[24px] font-bold leading-tight">{e.title}</h2>
           <p className="text-sm text-ink-muted">{categoryName(e.category, lang)}</p>
           <p className="text-[15px]">
             <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />

@@ -8,14 +8,14 @@ const TONES = {
   amber: 'bg-amber-100 text-amber-900',
   red: 'bg-red-100 text-red-800',
   blue: 'bg-blue-100 text-blue-800',
-  solid: 'bg-brand-700 text-white',
+  solid: 'bg-primary text-white',
 };
 
 export function Badge({ tone = 'green', className, children, icon: Icon }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-4',
         TONES[tone],
         className,
       )}

@@ -43,7 +43,7 @@ export function MarketplaceHeader({ title, area, subtitle, back = true, photo, c
           </button>
         )}
         <div className="min-w-0 flex-1 px-1">
-          <h1 className="truncate font-display text-[19px] font-semibold leading-tight text-heading">{title}</h1>
+          <h1 className="truncate font-display text-[19px] font-bold leading-tight text-heading">{title}</h1>
           {/* A chosen area is shown (it filters the ads); otherwise the page's own subtitle. */}
           {area || !subtitle ? (
             <p className="flex items-center gap-1 truncate text-[12.5px] leading-snug text-meta">

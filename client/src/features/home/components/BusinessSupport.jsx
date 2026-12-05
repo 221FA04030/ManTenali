@@ -5,7 +5,7 @@ import { SUPPORT } from '../../../config/support.js';
 import { telUrl, whatsappUrl } from '../../../lib/geo.js';
 
 const btn =
-  'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+  'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-input px-4 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
 /**
  * Business Support card at the end of Home: help with listing a business or
@@ -23,7 +23,7 @@ export function BusinessSupport() {
         <div className="flex items-start gap-3">
           <Store className="mt-1 h-5 w-5 shrink-0 text-white/70" strokeWidth={1.9} aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <h2 id="home-support-title" className="font-display text-[20px] font-semibold leading-tight">
+            <h2 id="home-support-title" className="font-display text-[20px] font-bold leading-tight">
               {t('home.support.title')}
             </h2>
             <p className="mt-1 text-[14px] leading-snug text-white/80">{t('home.support.body')}</p>

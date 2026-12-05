@@ -14,7 +14,7 @@ const LEAVE_MS = 160;
 
 /** Soft tinted card, small round icon badge, per type. */
 const LOOK = {
-  success: { icon: CircleCheck, card: 'bg-[#F1F9F3] ring-[#CFE8D6]', badge: 'bg-primary text-white' },
+  success: { icon: CircleCheck, card: 'bg-[#F2F7F5] ring-[#CFE3DC]', badge: 'bg-primary text-white' },
   error: { icon: CircleAlert, card: 'bg-[#FDF3F2] ring-[#F3D3CF]', badge: 'bg-red-600 text-white' },
   warning: { icon: TriangleAlert, card: 'bg-[#FFF8EC] ring-[#F3E0BC]', badge: 'bg-amber-500 text-white' },
   info: { icon: Info, card: 'bg-white ring-line', badge: 'bg-primary-light text-primary-dark' },
@@ -128,7 +128,7 @@ export function ToastProvider({ children }) {
         key={toast.id}
         data-toast-type={toast.type}
         className={cn(
-          'pointer-events-auto flex w-full max-w-[22rem] items-start gap-3 rounded-2xl py-3 pl-3 pr-1.5 shadow-[0_8px_24px_rgba(31,41,51,0.10)] ring-1',
+          'pointer-events-auto flex w-full max-w-[22rem] items-start gap-3 rounded-2xl py-3 pl-3 pr-1.5 shadow-[0_8px_24px_rgba(40,35,50,0.10)] ring-1',
           look.card,
           toast.leaving ? 'toast-out' : 'toast-in',
         )}

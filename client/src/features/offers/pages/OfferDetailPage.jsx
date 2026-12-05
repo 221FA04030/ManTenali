@@ -76,7 +76,7 @@ export default function OfferDetailPage() {
         <article className="overflow-hidden rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.04]">
           <div className="flex items-center gap-3 bg-accent px-4 py-4 text-white">
             <TicketPercent className="h-7 w-7 shrink-0 opacity-90" aria-hidden="true" />
-            <p className="min-w-0 break-words font-display text-[28px] font-semibold leading-tight">{o.discountLabel}</p>
+            <p className="min-w-0 break-words font-display text-[28px] font-bold leading-tight">{o.discountLabel}</p>
           </div>
           <div aria-hidden="true" className="mx-4 border-t-2 border-dashed border-gray-200" />
           <div className="flex flex-col gap-2 p-4">
@@ -87,7 +87,7 @@ export default function OfferDetailPage() {
               </div>
             )}
             <div className="flex items-start gap-1">
-              <h2 className="min-w-0 flex-1 font-display text-[24px] font-semibold leading-tight text-heading">{o.title}</h2>
+              <h2 className="min-w-0 flex-1 font-display text-[24px] font-bold leading-tight text-heading">{o.title}</h2>
               <AdminModerationMenu type="offer" id={o.id} title={o.title} onDone={leave} className="-mr-2 -mt-2" />
             </div>
             {o.description && <p className="whitespace-pre-line text-[15px] text-ink-muted">{o.description}</p>}
