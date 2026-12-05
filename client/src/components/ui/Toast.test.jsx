@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider, useToast, TOAST_DURATION } from './Toast.jsx';
 
@@ -47,7 +47,7 @@ describe('Toast notifications', () => {
     expect(screen.getByText('Saved').closest('[data-toast-type]')).toHaveClass('toast-in');
     act(() => vi.advanceTimersByTime(1)); // 3 s: it starts to leave (a short fade), then is gone
     expect(screen.getByText('Saved').closest('[data-toast-type]')).toHaveClass('toast-out');
-    act(() => vi.advanceTimersByTime(160));
+    act(() => vi.advanceTimersByTime(220));
     expect(screen.queryByText('Saved')).toBeNull();
     expect(screen.getByText('Network problem')).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(2000));
@@ -110,6 +110,25 @@ describe('Toast notifications', () => {
     const region = screen.getByText('Profile updated').closest('[aria-live]').parentElement;
     expect(region).toHaveClass('pointer-events-none', 'fixed', 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]', 'lg:top-4', 'lg:right-4');
     expect(screen.getByText('Profile updated').closest('[data-toast-type]')).toHaveClass('pointer-events-auto');
+  });
+
+  it('pauses while pointed at, then finishes the time that was left', () => {
+    vi.useFakeTimers();
+    setup();
+    act(() => {
+      api.warning('Your session is about to expire', { description: 'Save your work.' });
+    });
+    const card = screen.getByText('Your session is about to expire').closest('[data-toast-type]').querySelector('.relative');
+    act(() => vi.advanceTimersByTime(4000));
+    fireEvent.mouseEnter(card);
+    expect(document.querySelector('[data-toast-timer]').style.animationPlayState).toBe('paused');
+    act(() => vi.advanceTimersByTime(10_000)); // paused: still there
+    expect(screen.getByText('Your session is about to expire')).toBeInTheDocument();
+    fireEvent.mouseLeave(card);
+    act(() => vi.advanceTimersByTime(999));
+    expect(screen.getByText('Your session is about to expire').closest('[data-toast-type]')).toHaveClass('toast-in');
+    act(() => vi.advanceTimersByTime(1 + 220)); // the last 1 s, then the leave animation
+    expect(screen.queryByText('Your session is about to expire')).toBeNull();
   });
 
   it('clears its timers when the app unmounts', () => {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { authApi, authKeys } from './api.js';
@@ -13,6 +13,7 @@ import { clearCaches } from '../../lib/persistedCache.js';
 const AuthContext = createContext({
   user: null,
   status: 'loading',
+  loggedOut: false,
   setSessionUser: () => {},
   logout: async () => {},
   refresh: async () => {},
@@ -38,9 +39,13 @@ export function AuthProvider({ children }) {
   });
 
   const user = meQuery.data ?? null;
+  // True right after the person logged out themselves: the login screen then
+  // opens plainly, not as "log in to get back to the page you were on".
+  const loggedOut = useRef(false);
 
   const setSessionUser = useCallback(
     (next) => {
+      if (next) loggedOut.current = false;
       queryClient.setQueryData(authKeys.me, next);
       if (next?.language && next.language !== i18n.language) i18n.changeLanguage(next.language);
     },
@@ -48,10 +53,15 @@ export function AuthProvider({ children }) {
   );
 
   // Any 401 from the API means the session ended: forget the user so guards redirect.
+  // If someone was signed in, say why they are back at the login screen.
   useEffect(() => {
-    setUnauthorizedHandler(() => queryClient.setQueryData(authKeys.me, null));
+    setUnauthorizedHandler(() => {
+      if (!queryClient.getQueryData(authKeys.me)) return;
+      queryClient.setQueryData(authKeys.me, null);
+      toast.warning(t('toasts.sessionEnded.title'), { description: t('toasts.sessionEnded.desc') });
+    });
     return () => setUnauthorizedHandler(null);
-  }, [queryClient]);
+  }, [queryClient, toast, t]);
 
   const logout = useCallback(async () => {
     try {
@@ -64,6 +74,7 @@ export function AuthProvider({ children }) {
         return false;
       }
     }
+    loggedOut.current = true;
     queryClient.setQueryData(authKeys.me, null);
     // Drop any user-specific cached data (favorites, own reviews, admin lists).
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' });
@@ -76,6 +87,7 @@ export function AuthProvider({ children }) {
     () => ({
       user,
       status: meQuery.isPending ? 'loading' : user ? 'authenticated' : 'anonymous',
+      loggedOut: loggedOut.current,
       setSessionUser,
       logout,
       refresh: () => meQuery.refetch(),

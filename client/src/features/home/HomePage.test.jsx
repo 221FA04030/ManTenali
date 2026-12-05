@@ -8,14 +8,13 @@ import i18n from '../../app/i18n.js';
 describe('Home screen and app shell', () => {
   it('renders header, search and tiles; later-phase tiles are not tappable', async () => {
     renderApp('/');
-    expect(await screen.findByText('Mana Tenali')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Mana Tenali' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mana Tenali' })).toBeInTheDocument();
     // The area selector under the name (whole town by default) and the search bar.
     expect(screen.getByRole('combobox', { name: 'Choose your area' })).toHaveValue('');
     expect(screen.getByText('Tenali')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Search Mana Tenali' })).toHaveTextContent('Search businesses, services, news...');
     expect(screen.getByRole('button', { name: 'Today in Tenali updates' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: /Ravi Kumar/ })).toHaveAttribute('href', '/profile'); // signed in: the account button
 
     // Seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });

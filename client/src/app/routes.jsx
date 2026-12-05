@@ -1,7 +1,9 @@
 import { lazyPage } from './lazyPage.js';
 import { Navigate } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
-import { RequireAuth } from '../features/auth/components/RequireAuth.jsx';
+import { RequireAuth, RequireSession } from '../features/auth/components/RequireAuth.jsx';
+// The login screen is the first thing a signed-out visitor sees, so it ships with the app too.
+import LoginPage from '../features/auth/pages/LoginPage.jsx';
 // Home is the first screen almost everyone sees, so it ships with the app
 // instead of waiting for a second download after the app starts.
 import HomePage from '../features/home/pages/HomePage.jsx';
@@ -10,7 +12,6 @@ import HomePage from '../features/home/pages/HomePage.jsx';
 const ExplorePage = lazyPage(() => import('../features/explore/pages/ExplorePage.jsx'), { path: /^\/discover\/?$/ });
 const AboutPage = lazyPage(() => import('../features/static/pages/AboutPage.jsx'));
 const NotFoundPage = lazyPage(() => import('../features/static/pages/NotFoundPage.jsx'));
-const LoginPage = lazyPage(() => import('../features/auth/pages/LoginPage.jsx'), { path: /^\/login\/?$/ });
 const ProfilePage = lazyPage(() => import('../features/profile/pages/ProfilePage.jsx'), { path: /^\/profile\/?$/ });
 const BusinessListPage = lazyPage(() => import('../features/businesses/pages/BusinessListPage.jsx'), { path: /^\/businesses\/?$/ });
 const BusinessDetailPage = lazyPage(() => import('../features/businesses/pages/BusinessDetailPage.jsx'), { path: /^\/businesses\/[^/]+$/ });
@@ -65,82 +66,89 @@ const adminOnly = (el) => <RequireAuth roles={['admin']}>{el}</RequireAuth>;
 
 /** Route table (spec section 10). Placeholders are replaced step by step. */
 export const routes = [
+  // Log in / sign up: the one screen open without a session, outside the app frame.
+  { path: 'login', element: <LoginPage /> },
   {
-    element: <Layout />,
+    // Everything else needs a session (see RequireSession).
+    element: <RequireSession />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: 'discover', element: <ExplorePage /> },
-      { path: 'explore', element: <Navigate to="/discover" replace /> }, // old address
-      { path: 'businesses', element: <BusinessListPage /> },
-      { path: 'businesses/:slug', element: <BusinessDetailPage /> },
-      { path: 'offers', element: <OffersFeedPage /> },
-      { path: 'offers/:id', element: <OfferDetailPage /> },
-      { path: 'events', element: <EventsListPage /> },
-      { path: 'events/submit', element: signedIn(<SubmitEventPage />) },
-      { path: 'events/submissions', element: signedIn(<MySubmissionsPage />) },
-      { path: 'events/submissions/:id', element: signedIn(<SubmissionPage />) },
-      { path: 'events/:slug', element: <EventDetailPage /> },
-      { path: 'news', element: <NewsListPage /> },
-      { path: 'news/:slug', element: <NewsDetailPage /> },
-      { path: 'community', element: <CommunityPage /> },
-      { path: 'community/new', element: signedIn(<PostEditorPage />) },
-      { path: 'community/:id/edit', element: signedIn(<PostEditorPage />) },
-      { path: 'community/:id', element: <PostDetailPage /> },
-      { path: 'search', element: <SearchPage /> },
-      // Marketplace (OLX-style local classifieds): one entry point, every category inside it.
-      { path: 'marketplace', element: <MarketplaceHomePage /> },
-      { path: 'marketplace/browse', element: <MarketplaceCategoryPage /> },
-      { path: 'marketplace/category/:category', element: <MarketplaceCategoryPage /> },
-      { path: 'marketplace/listing/:id', element: <MarketplaceListingDetailsPage /> },
-      { path: 'marketplace/listing/:id/edit', element: signedIn(<CreateListingPage />) },
-      { path: 'marketplace/create', element: signedIn(<CreateListingPage />) },
-      { path: 'marketplace/my-listings', element: signedIn(<MyListingsPage />) },
-      { path: 'marketplace/favourites', element: signedIn(<MyListingsPage initialTab="favourites" />) },
-      { path: 'saved', element: signedIn(<SavedPage />) },
-      { path: 'suggest', element: <SuggestPage /> },
       {
-        path: 'profile',
-        element: (
-          <RequireAuth>
-            <ProfilePage />
-          </RequireAuth>
-        ),
+        element: <Layout />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: 'discover', element: <ExplorePage /> },
+          { path: 'explore', element: <Navigate to="/discover" replace /> }, // old address
+          { path: 'businesses', element: <BusinessListPage /> },
+          { path: 'businesses/:slug', element: <BusinessDetailPage /> },
+          { path: 'offers', element: <OffersFeedPage /> },
+          { path: 'offers/:id', element: <OfferDetailPage /> },
+          { path: 'events', element: <EventsListPage /> },
+          { path: 'events/submit', element: signedIn(<SubmitEventPage />) },
+          { path: 'events/submissions', element: signedIn(<MySubmissionsPage />) },
+          { path: 'events/submissions/:id', element: signedIn(<SubmissionPage />) },
+          { path: 'events/:slug', element: <EventDetailPage /> },
+          { path: 'news', element: <NewsListPage /> },
+          { path: 'news/:slug', element: <NewsDetailPage /> },
+          { path: 'community', element: <CommunityPage /> },
+          { path: 'community/new', element: signedIn(<PostEditorPage />) },
+          { path: 'community/:id/edit', element: signedIn(<PostEditorPage />) },
+          { path: 'community/:id', element: <PostDetailPage /> },
+          { path: 'search', element: <SearchPage /> },
+          // Marketplace (OLX-style local classifieds): one entry point, every category inside it.
+          { path: 'marketplace', element: <MarketplaceHomePage /> },
+          { path: 'marketplace/browse', element: <MarketplaceCategoryPage /> },
+          { path: 'marketplace/category/:category', element: <MarketplaceCategoryPage /> },
+          { path: 'marketplace/listing/:id', element: <MarketplaceListingDetailsPage /> },
+          { path: 'marketplace/listing/:id/edit', element: signedIn(<CreateListingPage />) },
+          { path: 'marketplace/create', element: signedIn(<CreateListingPage />) },
+          { path: 'marketplace/my-listings', element: signedIn(<MyListingsPage />) },
+          { path: 'marketplace/favourites', element: signedIn(<MyListingsPage initialTab="favourites" />) },
+          { path: 'saved', element: signedIn(<SavedPage />) },
+          { path: 'suggest', element: <SuggestPage /> },
+          {
+            path: 'profile',
+            element: (
+              <RequireAuth>
+                <ProfilePage />
+              </RequireAuth>
+            ),
+          },
+          {
+            path: 'profile/reviews',
+            element: <RequireAuth><MyReviewsPage /></RequireAuth>,
+          },
+          { path: 'manage', element: signedIn(<ManageHomePage />) },
+          { path: 'manage/new', element: signedIn(<AddBusinessPage />) },
+          { path: 'manage/businesses/:id', element: signedIn(<ManageBusinessPage />) },
+          // Offers management: owners (own businesses) and admins (any); the server enforces ownership.
+          { path: 'manage/businesses/:businessId/offers', element: ownerOrAdmin(<ManageOffersPage />) },
+          { path: 'manage/businesses/:businessId/offers/new', element: ownerOrAdmin(<OfferEditorPage />) },
+          { path: 'manage/offers/:offerId/edit', element: ownerOrAdmin(<OfferEditorPage />) },
+          { path: 'admin', element: adminOnly(<AdminHomePage />) },
+          { path: 'admin/businesses', element: adminOnly(<AdminBusinessesPage />) },
+          { path: 'admin/businesses/new', element: adminOnly(<AdminBusinessFormPage />) },
+          { path: 'admin/businesses/:slug/edit', element: adminOnly(<AdminBusinessFormPage />) },
+          { path: 'admin/submissions', element: adminOnly(<AdminSubmissionsPage />) },
+          { path: 'admin/submissions/:id', element: adminOnly(<AdminSubmissionDetailPage />) },
+          { path: 'admin/categories', element: adminOnly(<AdminCategoriesPage />) },
+          { path: 'admin/event-submissions', element: adminOnly(<AdminEventSubmissionsPage />) },
+          { path: 'admin/event-submissions/:id', element: adminOnly(<AdminEventReviewPage />) },
+          { path: 'admin/events', element: adminOnly(<AdminEventsPage />) },
+          { path: 'admin/events/new', element: adminOnly(<AdminEventFormPage />) },
+          { path: 'admin/events/:id/edit', element: adminOnly(<AdminEventFormPage />) },
+          { path: 'admin/news', element: adminOnly(<AdminNewsPage />) },
+          { path: 'admin/reports', element: adminOnly(<AdminReportsPage />) },
+          { path: 'admin/moderation', element: adminOnly(<AdminModerationPage />) },
+          { path: 'admin/users', element: adminOnly(<AdminUsersPage />) },
+          { path: 'admin/metrics', element: adminOnly(<AdminMetricsPage />) },
+          { path: 'admin/marketplace', element: adminOnly(<AdminMarketplacePage />) },
+          { path: 'admin/news/new', element: adminOnly(<AdminNewsFormPage />) },
+          { path: 'admin/news/imports', element: adminOnly(<AdminNewsImportsPage />) },
+          { path: 'admin/news/:id/edit', element: adminOnly(<AdminNewsFormPage />) },
+          { path: 'about', element: <AboutPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
       },
-      {
-        path: 'profile/reviews',
-        element: <RequireAuth><MyReviewsPage /></RequireAuth>,
-      },
-      { path: 'manage', element: signedIn(<ManageHomePage />) },
-      { path: 'manage/new', element: signedIn(<AddBusinessPage />) },
-      { path: 'manage/businesses/:id', element: signedIn(<ManageBusinessPage />) },
-      // Offers management: owners (own businesses) and admins (any); the server enforces ownership.
-      { path: 'manage/businesses/:businessId/offers', element: ownerOrAdmin(<ManageOffersPage />) },
-      { path: 'manage/businesses/:businessId/offers/new', element: ownerOrAdmin(<OfferEditorPage />) },
-      { path: 'manage/offers/:offerId/edit', element: ownerOrAdmin(<OfferEditorPage />) },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'admin', element: adminOnly(<AdminHomePage />) },
-      { path: 'admin/businesses', element: adminOnly(<AdminBusinessesPage />) },
-      { path: 'admin/businesses/new', element: adminOnly(<AdminBusinessFormPage />) },
-      { path: 'admin/businesses/:slug/edit', element: adminOnly(<AdminBusinessFormPage />) },
-      { path: 'admin/submissions', element: adminOnly(<AdminSubmissionsPage />) },
-      { path: 'admin/submissions/:id', element: adminOnly(<AdminSubmissionDetailPage />) },
-      { path: 'admin/categories', element: adminOnly(<AdminCategoriesPage />) },
-      { path: 'admin/event-submissions', element: adminOnly(<AdminEventSubmissionsPage />) },
-      { path: 'admin/event-submissions/:id', element: adminOnly(<AdminEventReviewPage />) },
-      { path: 'admin/events', element: adminOnly(<AdminEventsPage />) },
-      { path: 'admin/events/new', element: adminOnly(<AdminEventFormPage />) },
-      { path: 'admin/events/:id/edit', element: adminOnly(<AdminEventFormPage />) },
-      { path: 'admin/news', element: adminOnly(<AdminNewsPage />) },
-      { path: 'admin/reports', element: adminOnly(<AdminReportsPage />) },
-      { path: 'admin/moderation', element: adminOnly(<AdminModerationPage />) },
-      { path: 'admin/users', element: adminOnly(<AdminUsersPage />) },
-      { path: 'admin/metrics', element: adminOnly(<AdminMetricsPage />) },
-      { path: 'admin/marketplace', element: adminOnly(<AdminMarketplacePage />) },
-      { path: 'admin/news/new', element: adminOnly(<AdminNewsFormPage />) },
-      { path: 'admin/news/imports', element: adminOnly(<AdminNewsImportsPage />) },
-      { path: 'admin/news/:id/edit', element: adminOnly(<AdminNewsFormPage />) },
-      { path: 'about', element: <AboutPage /> },
-      { path: '*', element: <NotFoundPage /> },
     ],
   },
 ];

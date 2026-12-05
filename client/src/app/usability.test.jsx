@@ -2,12 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../test/render.jsx';
-import { mockApi, ok } from '../test/mockApi.js';
+import { mockApi, ok, signedOut } from '../test/mockApi.js';
 import i18n from './i18n.js';
 
 describe('everyday usability', () => {
   it('password fields have a Show password button that does not submit the form', async () => {
-    const { calls } = mockApi();
+    const { calls } = mockApi({ 'GET /auth/me': signedOut });
     renderApp('/login');
     const user = userEvent.setup();
     const field = await screen.findByLabelText('Password');

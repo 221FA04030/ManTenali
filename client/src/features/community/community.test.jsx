@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { storage, STORAGE_KEYS } from '../../lib/storage.js';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 
 const post = (o = {}) => ({
   id: 'p1',
@@ -54,11 +54,9 @@ describe('community feed', () => {
     expect(storage.get(STORAGE_KEYS.AREA, '')).toBe('');
   });
 
-  it('visitors are sent to log in when they tap Like', async () => {
-    mockApi({ 'GET /posts': () => page([post()]) });
+  it('signed-out visitors are sent to the login screen first (and back afterwards)', async () => {
+    mockApi({ 'GET /auth/me': signedOut, 'GET /posts': () => page([post()]) });
     const { router } = renderApp('/community');
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Like, 2 likes' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(router.state.location.search).toBe('?next=%2Fcommunity');
   });
@@ -96,7 +94,7 @@ describe('community feed', () => {
 
 describe('writing a post', () => {
   it('needs sign-in', async () => {
-    mockApi();
+    mockApi({ 'GET /auth/me': signedOut });
     const { router } = renderApp('/community/new');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
@@ -175,11 +173,11 @@ describe('post page', () => {
     expect(document.querySelector('[data-toast-type="error"]')).toBeNull();
   });
 
-  it('visitors see a log-in link instead of the comment box', async () => {
-    mockApi({ 'GET /posts/p1': () => ok(post()), 'GET /posts/p1/comments': () => page([]) });
-    renderApp('/community/p1');
-    expect(await screen.findByRole('link', { name: 'Log in to comment' })).toHaveAttribute('href', '/login?next=%2Fcommunity%2Fp1');
-    expect(screen.getByText('No comments yet. Be the first to reply.')).toBeInTheDocument();
+  it('a shared post link asks signed-out visitors to log in, then opens the post', async () => {
+    mockApi({ 'GET /auth/me': signedOut, 'GET /posts/p1': () => ok(post()), 'GET /posts/p1/comments': () => page([]) });
+    const { router } = renderApp('/community/p1');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(router.state.location.search).toBe('?next=%2Fcommunity%2Fp1');
   });
 
   it('authors edit and delete their own post (after confirming), and cannot report it', async () => {

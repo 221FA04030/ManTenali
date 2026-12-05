@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 import { safeNext } from './pages/LoginPage.jsx';
 
 afterEach(() => vi.restoreAllMocks());
@@ -10,16 +10,18 @@ afterEach(() => vi.restoreAllMocks());
 describe('safeNext', () => {
   it('only allows same-app relative paths', () => {
     expect(safeNext('/events')).toBe('/events');
-    expect(safeNext('//evil.com')).toBe('/profile');
-    expect(safeNext('https://evil.com')).toBe('/profile');
-    expect(safeNext('/\\evil.com')).toBe('/profile');
-    expect(safeNext(null)).toBe('/profile');
+    expect(safeNext('//evil.com')).toBe('/');
+    expect(safeNext('https://evil.com')).toBe('/');
+    expect(safeNext('/\\evil.com')).toBe('/');
+    expect(safeNext(null)).toBe('/');
+    expect(safeNext('/login?next=%2F')).toBe('/');
   });
 });
 
 describe('login and profile', () => {
   it('redirects anonymous users from /profile to login, then back after logging in', async () => {
     const { calls } = mockApi({
+      'GET /auth/me': signedOut,
       'POST /auth/login': ({ body }) =>
         body.password === 'secret-pass' ? ok(sampleUser()) : { status: 401, body: { success: false, error: { code: 'UNAUTHENTICATED', message: 'x' } } },
     });
@@ -45,7 +47,7 @@ describe('login and profile', () => {
   });
 
   it('validates the sign-up form before calling the API', async () => {
-    const { calls } = mockApi();
+    const { calls } = mockApi({ 'GET /auth/me': signedOut });
     renderApp('/login?mode=register');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Create account' }));
@@ -57,6 +59,7 @@ describe('login and profile', () => {
 
   it('shows server field errors on sign-up (duplicate email)', async () => {
     mockApi({
+      'GET /auth/me': signedOut,
       'POST /auth/register': () => ({
         status: 409,
         body: { success: false, error: { code: 'CONFLICT', message: 'dup', details: [{ field: 'body.email', message: 'Email already registered' }] } },

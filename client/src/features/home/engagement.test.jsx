@@ -11,7 +11,7 @@ describe('Home shortcuts ranked by use (this device)', () => {
   it('the most used features come first; everything else stays under More', async () => {
     const now = new Date().toISOString();
     window.localStorage.setItem(
-      'mt.engagement.anon',
+      'mt.engagement.user.u1',
       JSON.stringify({ features: { hotels: { score: 40, updatedAt: now, lastSession: 'old' }, offers: { score: 20, updatedAt: now, lastSession: 'old' } } }),
     );
     renderApp('/');
@@ -25,7 +25,7 @@ describe('Home shortcuts ranked by use (this device)', () => {
   it('counts visits to a feature on this device, without any extra API call', async () => {
     const { calls } = mockApi({ 'GET /offers': () => ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }) });
     renderApp('/offers');
-    await waitFor(() => expect(JSON.parse(window.localStorage.getItem('mt.engagement.anon'))?.features?.offers?.score).toBeGreaterThan(0));
+    await waitFor(() => expect(JSON.parse(window.localStorage.getItem('mt.engagement.user.u1'))?.features?.offers?.score).toBeGreaterThan(0));
     expect(calls.some((c) => c.path.includes('engagement'))).toBe(false);
   });
 

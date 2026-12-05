@@ -4,7 +4,8 @@ import { vi } from 'vitest';
  * Route-based fetch mock. `handlers` maps "METHOD /path" (path without the
  * /api/v1 prefix and without query string) to a function returning
  * { status, body } or a plain envelope body. Unmatched calls -> 404 envelope.
- * GET /auth/me defaults to 401 (anonymous) unless overridden.
+ * GET /auth/me defaults to a signed-in user (sampleUser), since the whole app
+ * needs a session; a test for signed-out visitors overrides it with a 401.
  */
 export function mockApi(handlers = {}) {
   const calls = [];
@@ -26,7 +27,7 @@ export function mockApi(handlers = {}) {
       })?.[1];
     }
     if (!handler && key === 'GET /auth/me') {
-      handler = () => ({ status: 401, body: { success: false, error: { code: 'UNAUTHENTICATED', message: 'no' } } });
+      handler = () => ok(sampleUser());
     }
     if (!handler) {
       return json({ success: false, error: { code: 'NOT_FOUND', message: `No mock for ${key}` } }, 404);
@@ -37,6 +38,9 @@ export function mockApi(handlers = {}) {
   });
   return { fetchMock, calls };
 }
+
+/** GET /auth/me for someone who is not signed in. */
+export const signedOut = () => ({ status: 401, body: { success: false, error: { code: 'UNAUTHENTICATED', message: 'no' } } });
 
 export const ok = (data, meta) => ({ success: true, data, ...(meta ? { meta } : {}) });
 

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 import { validateForm } from '../businesses/components/BusinessForm.jsx';
 import { hoursToRows } from '../businesses/components/HoursEditor.jsx';
 import { buildCategoryTree } from '../categories/api.js';
@@ -91,6 +91,7 @@ describe('Add your business', () => {
   });
 
   it('requires sign-in', async () => {
+    mockApi({ 'GET /auth/me': signedOut });
     const { router } = renderApp('/manage/new');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });

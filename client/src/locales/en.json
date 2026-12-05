@@ -319,7 +319,7 @@
     "or": "or",
     "badCredentials": "Email or password is incorrect.",
     "welcome": "Welcome, {{name}}!",
-    "privacyNote": "We only use your account to save favorites, write reviews and report problems. Your location is never stored.",
+    "privacyNote": "Your account keeps your posts, saved items and settings. Your location is never stored.",
     "forbiddenTitle": "Not allowed",
     "v": {
       "email": "Enter a valid email address.",
@@ -330,7 +330,16 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "loggedOut": "You are logged out.",
-    "welcomeLine": "Your town, its news, people and market - in one place."
+    "welcomeLine": "Your town, its news, people and market - in one place.",
+    "heroTitle": "Everything Tenali, in one app.",
+    "loginTitle": "Welcome back",
+    "loginSub": "Log in to see what's happening in Tenali.",
+    "registerTitle": "Create your account",
+    "registerSub": "It's free and takes less than a minute.",
+    "chooseMode": "Log in or sign up",
+    "newHere": "New to Mana Tenali?",
+    "haveAccount": "Already have an account?",
+    "googleFailed": "Google sign-in didn't work"
   },
   "profile": {
     "details": "Your details",
@@ -1565,7 +1574,15 @@
       "desc": "See you soon."
     },
     "logoutFailed": "Couldn't log out",
-    "likeFailed": "Couldn't update the like"
+    "likeFailed": "Couldn't update the like",
+    "accountCreated": {
+      "title": "Account created",
+      "desc": "Welcome to Mana Tenali, {{name}}."
+    },
+    "sessionEnded": {
+      "title": "Your session has ended",
+      "desc": "Please log in again to continue."
+    }
   },
   "loading": {
     "session": "Checking your sign-in...",

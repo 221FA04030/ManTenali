@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 import i18n from '../../app/i18n.js';
 import { istNowLocal, formatLocalTime } from '../../lib/dates.js';
 import { validateEvent, eventPayload, eventToState } from './components/EventForm.jsx';
@@ -167,6 +167,7 @@ describe('/events list and detail', () => {
 
 describe('submitting an event', () => {
   it('requires sign-in', async () => {
+    mockApi({ 'GET /auth/me': signedOut });
     const { router } = renderApp('/events/submit');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });

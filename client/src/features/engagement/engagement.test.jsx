@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 import { setAnalyticsEnabled } from '../../lib/analytics.js';
 
 afterEach(() => {
@@ -31,11 +31,9 @@ const detailApi = (o = {}) => ({
 });
 
 describe('Save, Share and Report on a business page', () => {
-  it('visitors are sent to log in (and back) when they tap Save or Report', async () => {
-    mockApi(detailApi());
+  it('a shared business link asks signed-out visitors to log in, and comes back afterwards', async () => {
+    mockApi(detailApi({ 'GET /auth/me': signedOut }));
     const { router } = renderApp('/businesses/annapurna-tiffins');
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Save - Annapurna Tiffins' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(router.state.location.search).toBe('?next=%2Fbusinesses%2Fannapurna-tiffins');
   });
@@ -203,14 +201,13 @@ describe('Save, Share and Report on a business page', () => {
 });
 
 describe('reviews on a business page (FR-REV-1)', () => {
-  it('shows the average and reviews; visitors are invited to log in', async () => {
+  it('shows the average and reviews', async () => {
     mockApi(detailApi());
     renderApp('/businesses/annapurna-tiffins');
     const section = (await screen.findByRole('heading', { name: 'Reviews' })).closest('div').parentElement;
     expect(within(section).getByText('4.5')).toBeInTheDocument();
     expect(await within(section).findByText('Soft idlis.')).toBeInTheDocument();
     expect(within(section).getByRole('img', { name: '4 out of 5 stars' })).toBeInTheDocument();
-    expect(within(section).getByRole('link', { name: 'Log in to write a review' })).toHaveAttribute('href', '/login?next=%2Fbusinesses%2Fannapurna-tiffins');
   });
 
   it('writes a review: a star rating is required', async () => {
@@ -312,6 +309,7 @@ describe('Saved, My reviews and Suggest pages', () => {
   });
 
   it('Saved needs sign-in and has an empty state', async () => {
+    mockApi({ 'GET /auth/me': signedOut });
     const { router, unmount } = renderApp('/saved');
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     unmount();
@@ -339,7 +337,6 @@ describe('Saved, My reviews and Suggest pages', () => {
     const { unmount } = renderApp('/suggest');
     expect(await screen.findByRole('link', { name: /List your own business/ })).toHaveAttribute('href', '/manage/new');
     expect(screen.getByRole('link', { name: /Submit an event/ })).toHaveAttribute('href', '/events/submit');
-    expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login?next=%2Fsuggest');
     unmount();
 
     const { calls } = mockApi({ 'GET /auth/me': () => ok(sampleUser()), 'POST /reports': ({ body }) => ({ status: 201, body: ok({ id: 's1', ...body, status: 'open' }) }) });
