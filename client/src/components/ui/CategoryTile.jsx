@@ -13,9 +13,9 @@ export function CategoryTile({ icon: Icon, label, to, comingSoon, photo }) {
   const disabled = comingSoon || !to;
   const content = (
     <>
-      <span data-cat-tile="" aria-hidden="true" className={cn('cat-tile', disabled ? 'bg-gray-100 text-gray-500' : 'bg-primary-light text-primary ring-1 ring-inset ring-line', photo && 'overflow-hidden')}>
-        {/* A real photo of the feature (a Tenali hospital, a mechanic at work); the icon without one. */}
-        {photo ? <Photo name={photo} sizes="72px" className={cn('h-full w-full', disabled && 'grayscale')} /> : <Icon className="cat-icon" strokeWidth={1.75} />}
+      <span data-cat-tile="" aria-hidden="true" className={cn('cat-tile', disabled ? 'bg-gray-100 text-gray-500' : 'bg-primary-light text-primary', photo && 'overflow-hidden')}>
+        {/* The feature's icon (clearest at a glance); a photo only where a caller asks for one. */}
+        {photo ? <Photo name={photo} sizes="72px" className={cn('h-full w-full', disabled && 'grayscale')} /> : <Icon className="cat-icon" strokeWidth={1.9} />}
         {disabled && <ComingSoonBadge short className="absolute -bottom-2 left-1/2 -translate-x-1/2 ring-2 ring-white" />}
       </span>
       <span className="cat-label">{label}</span>

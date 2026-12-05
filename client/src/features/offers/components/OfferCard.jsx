@@ -27,7 +27,7 @@ function OfferPhoto({ offer: o }) {
   }
   return (
     // A torn-off coupon: the discount itself, set large, with notches on its sides.
-    <span aria-hidden="true" className="coupon-stub relative flex h-[92px] w-[92px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-[#FBEEE2] px-2 text-center text-accent ring-1 ring-inset ring-[#F1D9C4]">
+    <span aria-hidden="true" className="coupon-stub relative flex h-[92px] w-[92px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl bg-orange-50 px-2 text-center text-accent ring-1 ring-inset ring-orange-100">
       {o.discountLabel ? (
         <span className="line-clamp-3 break-words font-display text-[19px] font-bold leading-[1.05]">{o.discountLabel}</span>
       ) : (

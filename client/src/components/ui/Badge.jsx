@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn.js';
 
 const TONES = {
-  green: 'bg-brand-100 text-brand-800',
+  green: 'bg-secondary/10 text-secondary-text', // positive: verified, published, open
   gray: 'bg-gray-100 text-gray-700',
   amber: 'bg-amber-100 text-amber-900',
   red: 'bg-red-100 text-red-800',

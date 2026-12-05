@@ -22,7 +22,7 @@ export const Input = forwardRef(function Input(
       className={cn(
         'min-h-tap w-full rounded-xl border bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-soft',
         'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15',
-        error ? 'border-red-500' : 'border-line hover:border-[#D9D2CB]',
+        error ? 'border-red-500' : 'border-line hover:border-gray-300',
         as === 'textarea' && 'min-h-[96px]',
         endAdornment && 'pr-14',
       )}

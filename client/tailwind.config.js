@@ -1,6 +1,6 @@
 /**
- * Mana Tenali design tokens: midnight plum and warm ivory, copper and champagne
- * accents (values in styles/index.css), Plus Jakarta Sans + Inter.
+ * Mana Tenali design tokens: indigo and fresh teal on cool ivory, a warm orange used
+ * sparingly (values in styles/index.css), Plus Jakarta Sans + Inter.
  * @type {import('tailwindcss').Config}
  */
 export default {
@@ -10,29 +10,29 @@ export default {
       colors: {
         // Tailwind's own scales, retuned so semantic colours (warnings, errors, info, neutrals)
         // sit in the plum-and-ivory palette instead of stock bright hues.
-        gray: { 50: '#FAF8F6', 100: '#F1EDE9', 200: '#E6E1DB', 300: '#D3CCC5', 400: '#A8A1A8', 500: '#7F7884', 600: '#625C68', 700: '#4E4857', 800: '#36313D', 900: '#24212A' },
-        slate: { 100: '#EEEBF0', 800: '#36313D' },
-        amber: { 50: '#FBF6EC', 100: '#F5EAD3', 200: '#EAD7B0', 300: '#DCC08A', 400: '#C6A66B', 500: '#B08D4E', 600: '#8F703A', 700: '#745A2E', 800: '#5E4925', 900: '#4A3A1E', 950: '#2E2412' },
-        red: { 50: '#FBF1F0', 100: '#F5DFDF', 200: '#EBC3C3', 300: '#DC9E9F', 400: '#CB7577', 500: '#B74E50', 600: '#A54446', 700: '#8C393B', 800: '#733033', 900: '#5C282A' },
-        blue: { 50: '#F1F2F7', 100: '#E3E5EF', 200: '#C9CDE0', 300: '#A4AAC8', 400: '#7B83AC', 500: '#5C6593', 600: '#4A5279', 700: '#3D4463', 800: '#333950', 900: '#282C3E' },
-        sky: { 100: '#E6ECF0', 800: '#3B5262' },
-        orange: { 50: '#FBF1EC', 100: '#F7E1D7', 700: '#9E4C35', 800: '#833F2C' },
+        gray: { 50: '#F9FAFC', 100: '#F1F3F8', 200: '#E7EAF1', 300: '#D3D8E3', 400: '#A3AABB', 500: '#7C8497', 600: '#5F677B', 700: '#4A5165', 800: '#33394D', 900: '#20263A' },
+        slate: { 100: '#EEF0F6', 800: '#33394D' },
+        amber: { 50: '#FFF8EB', 100: '#FDEFD2', 200: '#F9DDA6', 300: '#F4C671', 400: '#F2B248', 500: '#D9952B', 600: '#B4761D', 700: '#8F5B18', 800: '#734917', 900: '#5E3C16', 950: '#331F0A' },
+        red: { 50: '#FDF2F3', 100: '#FBE2E4', 200: '#F5C3C7', 300: '#EC9AA0', 400: '#E26F77', 500: '#D94D57', 600: '#C23B45', 700: '#A2303A', 800: '#842A32', 900: '#6C252B' },
+        blue: { 50: '#F1F4FD', 100: '#E3E9FA', 200: '#C8D2F4', 300: '#A2B2EA', 400: '#7487D6', 500: '#4055B5', 600: '#3548A0', 700: '#2F3F8E', 800: '#293B8C', 900: '#1F2C66' },
+        sky: { 100: '#E1F4F2', 800: '#0E6B63' },
+        orange: { 50: '#FFF4ED', 100: '#FFE6D6', 700: '#B5561C', 800: '#954616' },
         brand: {
           // Plum scale around the palette in styles/index.css (primary #393047, midnight #282332).
-          50: '#F7F5F9',
-          100: '#EFEBF3',
-          200: '#DDD6E5',
-          300: '#BFB4CC',
-          400: '#9184A4',
-          500: '#766B88',
+          50: '#F4F6FD',
+          100: '#ECEFFB',
+          200: '#D6DCF5',
+          300: '#B1BCEA',
+          400: '#7D8DD6',
+          500: '#5A6DC6',
           600: 'rgb(var(--mt-green-2) / <alpha-value>)',
           700: 'rgb(var(--mt-green) / <alpha-value>)',
-          800: '#30283C',
+          800: '#2F4196',
           900: 'rgb(var(--mt-green-dark) / <alpha-value>)',
         },
         ink: {
           DEFAULT: 'rgb(var(--mt-text) / <alpha-value>)',
-          muted: '#4E4857',
+          muted: '#4A5165',
           soft: 'rgb(var(--mt-text-2) / <alpha-value>)',
         },
         // Light theme: green for branding, icons and primary actions; white and pale mint surfaces.
@@ -50,22 +50,22 @@ export default {
         accent: 'rgb(var(--mt-accent) / <alpha-value>)', // copper (text-safe): offer prices, live marks
         copper: 'rgb(var(--mt-copper) / <alpha-value>)', // copper fill: dots, rules, big figures
         gold: 'rgb(var(--mt-gold) / <alpha-value>)', // champagne: featured
-        secondary: 'rgb(var(--mt-secondary) / <alpha-value>)',
+        secondary: { DEFAULT: 'rgb(var(--mt-secondary) / <alpha-value>)', text: 'rgb(var(--mt-secondary-text) / <alpha-value>)' },
         success: 'rgb(var(--mt-success) / <alpha-value>)',
         danger: 'rgb(var(--mt-error) / <alpha-value>)',
-        leaf: '#8E80A3',
+        leaf: '#159D91',
         offer: { DEFAULT: 'rgb(var(--mt-copper) / <alpha-value>)', text: 'rgb(var(--mt-accent) / <alpha-value>)' },
-        news: '#5B5170',
+        news: '#4055B5',
         heading: 'rgb(var(--mt-text) / <alpha-value>)',
         label: 'rgb(var(--mt-text) / <alpha-value>)',
         meta: 'rgb(var(--mt-text-2) / <alpha-value>)',
         status: {
-          traffic: '#B2583F',
-          trafficBg: '#F7E6DF',
-          weather: '#5C6593',
-          weatherBg: '#E3E5EF',
-          event: '#B74E50',
-          eventBg: '#F5DFDF',
+          traffic: '#B5561C',
+          trafficBg: '#FFEDE1',
+          weather: '#4055B5',
+          weatherBg: '#E3E9FA',
+          event: '#C23B45',
+          eventBg: '#FBE2E4',
         },
       },
       fontFamily: {
@@ -94,17 +94,17 @@ export default {
         float: 'var(--mt-shadow-float)',
         soft: '0 2px 10px rgba(0, 0, 0, 0.08)',
         bar: '0 -4px 16px rgba(0, 0, 0, 0.08)',
-        post: '0 6px 16px rgba(40, 35, 50, 0.32)',
-        lift: '0 8px 24px rgba(40, 35, 50, 0.12)',
-        nav: '0 -4px 20px rgba(40, 35, 50, 0.08)',
+        post: '0 6px 16px rgba(41, 59, 140, 0.32)',
+        lift: '0 8px 24px rgba(41, 59, 140, 0.12)',
+        nav: '0 -4px 20px rgba(32, 38, 58, 0.08)',
       },
       backgroundImage: {
         'mint-page': 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
-        'header-green': 'linear-gradient(180deg, #393047 0%, #282332 100%)',
-        'banner-green': 'linear-gradient(100deg, #282332 0%, #393047 100%)',
-        'appbar-green': 'linear-gradient(180deg, #393047 0%, #393047 100%)',
-        'photo-placeholder': 'linear-gradient(135deg, #EFEBF3 0%, #F6F3EF 100%)',
-        'explore-mint': 'linear-gradient(180deg, #F6F3EF 0%, #F6F3EF 100%)',
+        'header-green': 'linear-gradient(180deg, #4055B5 0%, #293B8C 100%)',
+        'banner-green': 'linear-gradient(100deg, #293B8C 0%, #4055B5 100%)',
+        'appbar-green': 'linear-gradient(180deg, #4055B5 0%, #4055B5 100%)',
+        'photo-placeholder': 'linear-gradient(135deg, #ECEFFB 0%, #F7F8FC 100%)',
+        'explore-mint': 'linear-gradient(180deg, #F7F8FC 0%, #F7F8FC 100%)',
       },
       minHeight: { tap: '44px' },
       minWidth: { tap: '44px' },

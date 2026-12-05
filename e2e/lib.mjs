@@ -42,7 +42,10 @@ export function saveResults(extra = {}, file = 'qa-results.json') {
 
 export async function launch() {
   if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
-  return puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 60000 });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 60000 });
+  // If Chrome goes away mid-run, say so (and when) instead of leaving only "detached Frame" errors.
+  browser.on('disconnected', () => console.log(`BROWSER DISCONNECTED at ${new Date().toISOString()} (pid ${browser.process()?.pid ?? '?'}, exit ${browser.process()?.exitCode ?? '?'} ${browser.process()?.signalCode ?? ''})`));
+  return browser;
 }
 
 /** A fresh browser context (own cookies and storage), optionally signed in. */
@@ -54,6 +57,7 @@ export async function session(browser, { email, password, viewport = { width: 39
   page.on('pageerror', (e) => page.qa.errors.push(e.message));
   // A renderer crash ("Aw, Snap") shows up later only as a detached frame, so log it when it happens.
   page.on('error', (e) => console.log(`TAB CRASHED: ${e.message} (last url ${page.url()})`));
+  page.on('close', () => console.log(`page closed at ${new Date().toISOString()} (last url ${page.url()})`));
   page.on('dialog', async (d) => {
     page.qa.dialogs.push(d.message());
     await d.dismiss().catch(() => {});

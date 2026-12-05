@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, Settings, ShoppingBag, Ticket, Users } from 'lucide-react';
+import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, ShoppingBag, Ticket, Users, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -17,7 +17,7 @@ export const HOME_FEATURES = [
   { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
   { key: 'community', labelKey: 'tiles.community', icon: Users, to: '/community', listing: { path: '/community' }, detail: /^\/community\/(?!new$)[^/]+$/ },
   { key: 'news', labelKey: 'tiles.news', icon: Newspaper, to: '/news', listing: { path: '/news' }, detail: /^\/news\/[^/]+$/ },
-  { key: 'services', labelKey: 'tiles.services', icon: Settings, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
+  { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
   { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
   { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical', businessDetail: true },
   { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },

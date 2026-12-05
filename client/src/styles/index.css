@@ -17,32 +17,34 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
-  /* Midnight plum on warm ivory, with copper and champagne used sparingly.
-     (Variable names keep their old "green" spelling so nothing that reads them breaks;
-     they hold the brand colour.) Text contrast: ink 15:1, secondary 5.1:1, copper text 4.7:1. */
-  --mt-green: 57 48 71; /* #393047 primary plum: actions, icons, active states */
-  --mt-green-2: 74 63 92; /* #4A3F5C hover */
-  --mt-green-dark: 40 35 50; /* #282332 midnight: pressed, dark bands */
-  --mt-green-light: 239 235 243; /* #EFEBF3 lavender mist: selected chips, icon wells */
-  --mt-secondary: 118 107 136; /* #766B88 muted lavender: secondary marks */
-  --mt-bg: 246 243 239; /* #F6F3EF warm ivory page */
+  /* Indigo for actions and brand, fresh teal for positive and "open" states, a warm orange used
+     sparingly, on a cool ivory page. (Variable names keep their old "green" spelling so nothing
+     that reads them breaks; they hold the brand colour.)
+     Contrast on white: ink 15:1, secondary 5:1, primary 6.6:1, teal text 4.9:1, orange text 4.8:1. */
+  --mt-green: 64 85 181; /* #4055B5 primary indigo: actions, icons, active states */
+  --mt-green-2: 53 72 160; /* #3548A0 hover */
+  --mt-green-dark: 41 59 140; /* #293B8C pressed, dark bands */
+  --mt-green-light: 236 239 251; /* #ECEFFB selected chips, icon wells */
+  --mt-secondary: 21 157 145; /* #159D91 fresh teal: fills, icons, success marks */
+  --mt-secondary-text: 15 127 117; /* #0F7F75 teal for text */
+  --mt-bg: 247 248 252; /* #F7F8FC page */
   --mt-card: 255 255 255; /* #FFFFFF surfaces */
-  --mt-text: 36 33 42; /* #24212A ink */
-  --mt-text-2: 111 105 117; /* #6F6975 secondary text */
-  --mt-border: 233 228 223; /* #E9E4DF hairlines */
-  --mt-accent: 178 88 63; /* #B2583F copper (text-safe): prices, offers, live marks */
-  --mt-copper: 212 119 93; /* #D4775D copper fill: dots, rules, large figures */
-  --mt-gold: 198 166 107; /* #C6A66B champagne: featured, highlights */
-  --mt-success: 57 123 104; /* #397B68 */
-  --mt-error: 183 78 80; /* #B74E50 */
-  /* Shapes: 8 for controls, 10 for inputs and tiles, 12 for cards, 16 for showcase media. */
-  --mt-radius-card: 12px;
-  --mt-radius-tile: 10px;
-  --mt-radius-hero: 16px;
-  --mt-radius-input: 10px;
-  --mt-radius-control: 8px;
-  --mt-shadow-card: 0 1px 2px rgba(36, 33, 42, 0.05);
-  --mt-shadow-float: 0 10px 30px rgba(40, 35, 50, 0.16), 0 1px 3px rgba(40, 35, 50, 0.06);
+  --mt-text: 32 38 58; /* #20263A ink */
+  --mt-text-2: 104 112 133; /* #687085 secondary text */
+  --mt-border: 231 234 241; /* #E7EAF1 hairlines */
+  --mt-accent: 181 86 28; /* #B5561C orange (text-safe): prices, offers, live marks */
+  --mt-copper: 255 155 98; /* #FF9B62 orange fill: dots, rules, large figures */
+  --mt-gold: 242 178 72; /* #F2B248 featured */
+  --mt-success: 33 134 91; /* #21865B */
+  --mt-error: 217 77 87; /* #D94D57 */
+  /* Shapes: 8 for controls, 12 for inputs and tiles, 16 for cards and showcase media. */
+  --mt-radius-card: 16px;
+  --mt-radius-tile: 14px;
+  --mt-radius-hero: 18px;
+  --mt-radius-input: 12px;
+  --mt-radius-control: 10px;
+  --mt-shadow-card: 0 1px 2px rgba(32, 38, 58, 0.04), 0 1px 1px rgba(32, 38, 58, 0.03);
+  --mt-shadow-float: 0 10px 30px rgba(41, 59, 140, 0.14), 0 1px 3px rgba(32, 38, 58, 0.06);
 }
 
 @layer base {
@@ -116,23 +118,25 @@
     @apply flex h-full min-w-0 flex-col items-center gap-2 rounded-2xl text-center;
   }
   .cat-tile {
-    @apply relative flex shrink-0 items-center justify-center rounded-full transition duration-150;
-    width: 4rem; /* fallback without container units */
-    width: min(4.5rem, calc(100cqi / 4 * 0.78));
+    /* A soft rounded square with one indigo icon: the shape people know from GPay and PhonePe. */
+    @apply relative flex shrink-0 items-center justify-center transition duration-150;
+    border-radius: 30%;
+    width: 3.5rem; /* fallback without container units */
+    width: min(3.5rem, calc(100cqi / 4 * 0.66));
     aspect-ratio: 1;
   }
   a.cat-item:hover .cat-tile,
   button.cat-item:hover .cat-tile {
-    @apply bg-[#ECE7F1];
+    @apply bg-brand-100;
   }
   a.cat-item:active .cat-tile,
   button.cat-item:active .cat-tile {
-    @apply bg-[#DED6E7];
+    @apply bg-brand-200;
     transform: scale(0.95);
   }
   .cat-icon {
-    width: 47%;
-    height: 47%;
+    width: 46%;
+    height: 46%;
   }
   .cat-label {
     @apply max-w-full font-medium leading-tight text-label;

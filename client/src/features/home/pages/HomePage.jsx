@@ -7,6 +7,7 @@ import { useLocationContext } from '../../../app/providers/LocationProvider.jsx'
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
 import { EventSpotlight, spotlightEvents } from '../components/EventSpotlight.jsx';
 import { Greeting } from '../components/Greeting.jsx';
+import { QuickActions } from '../components/QuickActions.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
@@ -86,6 +87,7 @@ export default function HomePage() {
     <>
       <HomeHeader />
       <Greeting />
+      <QuickActions />
       <FeatureGrid />
       {/* Upcoming events when Tenali has some; otherwise the Tenali places postcard. */}
       <EventSpotlight events={feed.isError ? [] : d?.events} loading={feed.isPending} />

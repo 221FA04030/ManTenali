@@ -388,3 +388,17 @@ describe('Home showcase: upcoming events, otherwise the Tenali places (one carou
     expect(await screen.findByRole('region', { name: 'Explore Tenali' })).toBeInTheDocument();
   });
 });
+
+describe('Home quick actions', () => {
+  it('link plainly to existing pages: sell, ask, share an event, find a hospital', async () => {
+    mockApi({
+      'GET /categories': () => ok([{ id: 'c-health', slug: 'health-medical', parentId: null, name: { en: 'Health & Medical', te: null } }]),
+    });
+    renderApp('/');
+    const nav = await screen.findByRole('navigation', { name: 'Quick actions' });
+    expect(within(nav).getByRole('link', { name: 'Sell something' })).toHaveAttribute('href', '/marketplace/create');
+    expect(within(nav).getByRole('link', { name: 'Ask Tenali' })).toHaveAttribute('href', '/community/new');
+    expect(within(nav).getByRole('link', { name: 'Share an event' })).toHaveAttribute('href', '/events/submit');
+    await waitFor(() => expect(within(nav).getByRole('link', { name: 'Find a hospital' })).toHaveAttribute('href', '/businesses?categoryId=c-health'));
+  });
+});

@@ -7,7 +7,6 @@ import { ComingSoonBadge } from '../../../components/ui/Badge.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { ENGAGEMENT, HOME_FEATURES } from '../../../config/features.js';
 import { useBusinessCategoryLink } from '../../categories/api.js';
-import { FEATURE_PHOTO } from '../../../lib/photos.js';
 import { useFeatureOrder } from '../engagement/useFeatureEngagement.js';
 
 const BY_KEY = new Map(HOME_FEATURES.map((f) => [f.key, f]));
@@ -42,11 +41,12 @@ export function FeatureGrid() {
   const rest = sorted.slice(ENGAGEMENT.visibleCount);
 
   return (
-    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-3 w-full max-w-[40rem]">
+    // One white card holding every feature, as a grid of labelled icons: easy to scan, easy to tap.
+    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-4 w-[calc(100%-2rem)] max-w-[48rem] rounded-card bg-white py-4 shadow-card ring-1 ring-line">
       <ul>
         {visible.map((f) => (
           <li key={f.key}>
-            <CategoryTile icon={f.icon} label={t(f.labelKey)} to={f.href} comingSoon={f.unavailable} photo={FEATURE_PHOTO[f.key]} />
+            <CategoryTile icon={f.icon} label={t(f.labelKey)} to={f.href} comingSoon={f.unavailable} />
           </li>
         ))}
         <li>
@@ -57,7 +57,7 @@ export function FeatureGrid() {
             aria-label={rest.length > 0 ? `${t('features.more')} (${t('features.moreCount', { count: rest.length })})` : t('features.more')}
             className="cat-item group w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <span aria-hidden="true" className="cat-tile bg-primary-light text-primary ring-1 ring-inset ring-line">
+            <span aria-hidden="true" className="cat-tile bg-gray-100 text-heading">
               <LayoutGrid className="cat-icon" strokeWidth={1.75} />
             </span>
             <span aria-hidden="true" className="cat-label">

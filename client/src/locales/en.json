@@ -189,6 +189,13 @@
     "showcase": {
       "placesKicker": "Tenali",
       "placesTitle": "Explore Tenali"
+    },
+    "quick": {
+      "label": "Quick actions",
+      "sell": "Sell something",
+      "ask": "Ask Tenali",
+      "event": "Share an event",
+      "doctor": "Find a hospital"
     }
   },
   "explore": {

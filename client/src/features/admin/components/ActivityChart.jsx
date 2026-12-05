@@ -48,7 +48,7 @@ export function ActivityChart({ byDay }) {
           <title id={`${id}-sum`}>{summary}</title>
           {ticks.map((tk) => (
             <g key={tk}>
-              <line x1={PAD.left} x2={width - PAD.right} y1={y(tk)} y2={y(tk)} stroke="#ECE7E2" strokeWidth="1" />
+              <line x1={PAD.left} x2={width - PAD.right} y1={y(tk)} y2={y(tk)} className="stroke-line" strokeWidth="1" />
               <text x={PAD.left - 6} y={y(tk) + 4} textAnchor="end" className="fill-ink-soft text-[10px]">
                 {tk.toLocaleString('en-IN')}
               </text>
@@ -75,7 +75,7 @@ export function ActivityChart({ byDay }) {
               </g>
             );
           })}
-          <line x1={PAD.left} x2={width - PAD.right} y1={PAD.top + H} y2={PAD.top + H} stroke="#BFB4CC" strokeWidth="1" />
+          <line x1={PAD.left} x2={width - PAD.right} y1={PAD.top + H} y2={PAD.top + H} className="stroke-gray-300" strokeWidth="1" />
           {byDay.length > 0 && (
             <>
               <text x={PAD.left} y={PAD.top + H + 15} className="fill-ink-soft text-[10px]">
