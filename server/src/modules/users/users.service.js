@@ -6,6 +6,7 @@ import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { ROLES } from '../../config/constants.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { assertOwnImageUrl } from '../media/media.service.js';
+import { assertCanChangeAccount, findRole, permissionsOf, recordAccountChanges } from '../access/access.service.js';
 
 const BCRYPT_COST = 12;
 
@@ -28,14 +29,24 @@ export function toSelf(user) {
   };
 }
 
-/** Shape shown to admins in user management. */
+/** toSelf plus what the person may do in the admin area (from their server-side role). */
+export async function toSelfWithAccess(user) {
+  const self = toSelf(user);
+  if (!self) return null;
+  const role = await findRole(user.role);
+  return { ...self, roleName: role?.name ?? user.role, permissions: await permissionsOf(user.role) };
+}
+
+/** Shape shown to admins in user management. Never includes the password hash, Google id or tokens. */
 export function toAdminView(user) {
   return {
     id: String(user._id),
     name: user.name,
     email: user.email ?? null,
+    avatarUrl: user.avatarUrl ?? null,
     role: user.role,
     status: user.status,
+    lastActiveAt: user.lastActiveAt ?? null,
     preferredArea: user.preferredArea ?? null,
     signIn: [user.googleId ? 'google' : null, user.passwordHash ? 'password' : null].filter(Boolean),
     createdAt: user.createdAt,
@@ -84,12 +95,24 @@ export async function findAuthUser(id) {
     if (e && e.gen === sessionGen && Date.now() - e.at < SESSION_TTL_MS) return e.user;
   }
   const gen = sessionGen;
-  const user = (await User.findById(id).select('name role status').lean()) ?? null;
+  const user = (await User.findById(id).select('name role status lastActiveAt').lean()) ?? null;
   if (caching.enabled && gen === sessionGen) {
     if (sessionUsers.size >= 5000) sessionUsers.clear();
     sessionUsers.set(key, { user, at: Date.now(), gen });
   }
   return user;
+}
+
+/**
+ * "Last active": stamped at most once an hour per person, in the background,
+ * so it costs nothing on ordinary requests. Feeds the admin users table.
+ */
+const ACTIVE_STAMP_MS = 60 * 60_000;
+export function touchLastActive(user) {
+  const now = Date.now();
+  if (user.lastActiveAt && now - new Date(user.lastActiveAt).getTime() < ACTIVE_STAMP_MS) return;
+  user.lastActiveAt = new Date(now); // the cached copy too, so it is not written again soon
+  User.updateOne({ _id: user._id }, { $set: { lastActiveAt: user.lastActiveAt } }, { timestamps: false }).catch(() => {});
 }
 
 /** The full own record (with whether a password is set), for the profile. */
@@ -101,7 +124,7 @@ export async function findSessionUser(id) {
 export async function getSelf(id) {
   const user = await findSessionUser(id);
   if (!user) throw AppError.notFound('User not found.');
-  return toSelf(user);
+  return toSelfWithAccess(user);
 }
 
 export async function findByEmailWithPassword(email) {
@@ -165,11 +188,20 @@ async function updateSelfWrite(id, changes) {
     .select('+passwordHash')
     .lean();
   if (!user) throw AppError.notFound('User not found.');
-  return toSelf(user);
+  return toSelfWithAccess(user);
 }
 
-/** Admin: list and search users. */
-export async function listUsers({ q, role, status, page, limit }) {
+const SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
+  name: { name: 1, _id: 1 },
+  active: { lastActiveAt: -1, _id: -1 },
+};
+// Calendar days are India days (the app's town); "to" includes the whole day.
+const istDayStart = (d) => new Date(`${d}T00:00:00+05:30`);
+
+/** Admin: list, search, filter and sort users. */
+export async function listUsers({ q, role, status, joinedFrom, joinedTo, sort = 'newest', page, limit }) {
   const filter = {};
   if (role) filter.role = role;
   if (status) filter.status = status;
@@ -177,24 +209,35 @@ export async function listUsers({ q, role, status, page, limit }) {
     const rx = new RegExp(escapeRegex(q.trim()), 'i');
     filter.$or = [{ name: rx }, { email: rx }];
   }
+  if (joinedFrom || joinedTo) {
+    filter.createdAt = {};
+    if (joinedFrom) filter.createdAt.$gte = istDayStart(joinedFrom);
+    if (joinedTo) filter.createdAt.$lt = new Date(istDayStart(joinedTo).getTime() + 86_400_000);
+  }
   const p = getPagination({ page, limit });
   const [items, total] = await Promise.all([
-    User.find(filter).select('+passwordHash').sort({ createdAt: -1 }).skip(p.skip).limit(p.limit).lean(),
+    User.find(filter).select('+passwordHash').sort(SORTS[sort] ?? SORTS.newest).skip(p.skip).limit(p.limit).lean(),
     User.countDocuments(filter),
   ]);
   return { items: items.map(toAdminView), meta: buildMeta({ ...p, total }) };
 }
 
+/** Admin: one user's account (no secrets). Content and history are added by the admin module. */
+export async function getAdminUser(id) {
+  const user = await User.findById(id).select('+passwordHash').lean();
+  if (!user) throw AppError.notFound('User not found.');
+  return { ...toAdminView(user), language: user.language, hasAvatar: Boolean(user.avatarUrl) };
+}
+
 /**
- * Admin: change role or block status. Admins cannot demote or block
- * themselves, so the system can never lose its last working admin by accident.
+ * Admin: change someone's role or suspend/reactivate them. Who may do what is
+ * decided by access.service (own permissions, no self-changes, no acting on
+ * anyone with more access); refusals and changes go to the admin audit log.
  */
-async function adminUpdateUserWrite(actor, targetId, { role, status }) {
-  if (String(actor.id) === String(targetId)) {
-    if ((role && role !== ROLES.ADMIN) || status === USER_STATUS.BLOCKED) {
-      throw AppError.forbidden('You cannot remove your own admin role or block yourself.');
-    }
-  }
+async function adminUpdateUserWrite(actor, targetId, { role, status, reason }) {
+  const before = await User.findById(targetId).lean();
+  if (!before) throw AppError.notFound('User not found.');
+  await assertCanChangeAccount(actor, before, { role, status });
   const update = {};
   if (role) update.role = role;
   if (status) update.status = status;
@@ -202,6 +245,7 @@ async function adminUpdateUserWrite(actor, targetId, { role, status }) {
     .select('+passwordHash')
     .lean();
   if (!user) throw AppError.notFound('User not found.');
+  await recordAccountChanges(actor, before, user, reason);
   return toAdminView(user);
 }
 
@@ -226,12 +270,12 @@ export async function getSummariesByIds(ids) {
  * Local bootstrap only (npm run seed:admin): upsert one admin account.
  * Never reachable over HTTP.
  */
-async function upsertAdminWrite({ email, password, name = 'Mana Tenali Admin' }) {
+async function upsertAdminWrite({ email, password, name = 'Mana Tenali Admin', role = ROLES.ADMIN }) {
   const passwordHash = await hashPassword(password);
   const user = await User.findOneAndUpdate(
     { email: email.toLowerCase() },
     {
-      $set: { role: ROLES.ADMIN, status: USER_STATUS.ACTIVE, passwordHash },
+      $set: { role, status: USER_STATUS.ACTIVE, passwordHash },
       $setOnInsert: { name, email: email.toLowerCase(), language: 'en' },
     },
     { upsert: true, new: true, runValidators: true },
@@ -267,3 +311,18 @@ export const updateSelf = clearingSessions(updateSelfWrite);
 export const adminUpdateUser = clearingSessions(adminUpdateUserWrite);
 export const ensureOwnerRole = clearingSessions(ensureOwnerRoleWrite);
 export const upsertAdmin = clearingSessions(upsertAdminWrite);
+
+/**
+ * Deploy-time bootstrap (npm run make:super-admin -- <email>): make one
+ * existing account Super Admin. Never reachable over HTTP.
+ */
+async function promoteToSuperAdminWrite(email) {
+  const user = await User.findOneAndUpdate(
+    { email: String(email).toLowerCase() },
+    { $set: { role: ROLES.SUPER_ADMIN, status: USER_STATUS.ACTIVE } },
+    { new: true },
+  ).lean();
+  if (!user) return null;
+  return { id: String(user._id), email: user.email, role: user.role };
+}
+export const promoteToSuperAdmin = clearingSessions(promoteToSuperAdminWrite);

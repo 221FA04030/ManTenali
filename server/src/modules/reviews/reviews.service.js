@@ -5,11 +5,11 @@ import * as usersService from '../users/users.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import { listForModeration, moderationRow, markArchived, markRestored } from '../../common/utils/moderation.js';
+import { can } from '../access/access.service.js';
 
 const R = REVIEW_STATUS;
-const isAdmin = (user) => user?.role === ROLES.ADMIN;
+const isAdmin = (user) => can(user, 'community.manage');
 
 function toDTO(r, authors, { mine = false } = {}) {
   return {

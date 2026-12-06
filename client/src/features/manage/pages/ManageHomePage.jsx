@@ -13,6 +13,7 @@ import { formatRelative } from '../../../lib/format.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { categoryName } from '../../categories/api.js';
 import { businessesApi, useBusinessMutation, useMyBusinesses, OWNER_STATUS_KEY, STATUS_TONE } from '../../businesses/api.js';
+import { can } from '../../auth/access.js';
 
 const actionCls =
   'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50';
@@ -32,7 +33,7 @@ export default function ManageHomePage() {
     <>
       <PageHeader title={t('profile.myBusinesses')} />
       <div className="flex flex-col gap-3 p-4">
-        {user.role === 'admin' && (
+        {can(user, 'businesses.manage') && (
           <ListRow icon={ShieldCheck} title={t('admin.businesses')} subtitle={t('admin.businessesHint')} to="/admin/businesses" iconSize="md" />
         )}
         <Link
@@ -86,7 +87,7 @@ export default function ManageHomePage() {
                         <Send className="h-4 w-4" aria-hidden="true" /> {b.status === 'rejected' ? t('submit.resubmit') : t('submit.submitForReview')}
                       </button>
                     )}
-                    {b.status === 'published' && (user.role === 'owner' || user.role === 'admin') && (
+                    {b.status === 'published' && (user.role === 'owner' || can(user, 'offers.manage')) && (
                       <Link to={`/manage/businesses/${b.id}/offers`} className={actionCls}>
                         <TicketPercent className="h-4 w-4" aria-hidden="true" /> {t('offers.title')}
                       </Link>

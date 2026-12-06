@@ -10,8 +10,8 @@ import * as marketplaceService from '../marketplace/marketplace.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import * as auditService from '../moderation/audit.service.js';
+import { permissionsOf } from '../access/access.service.js';
 
 const ST = REPORT_STATUS;
 const FINAL = [ST.ACTIONED, ST.DISMISSED];
@@ -160,8 +160,8 @@ export async function act(admin, id, { action, note }) {
     const userId = report.targetType === 'suggestion' ? String(report.reporterId) : info?.responsibleUserId;
     if (!userId) throw AppError.conflict('There is no user to block for this content.');
     const target = await usersService.assertUserExists(userId);
-    if (target.role === ROLES.ADMIN) throw AppError.conflict('Admins cannot be blocked from a report.');
-    await usersService.adminUpdateUser(admin, userId, { status: 'blocked' });
+    if ((await permissionsOf(target.role)).length) throw AppError.conflict('Staff accounts cannot be blocked from a report.');
+    await usersService.adminUpdateUser(admin, userId, { status: 'blocked', reason: note || 'Blocked from a report' });
   }
 
   const status = action === 'dismiss' ? ST.DISMISSED : action === 'mark_reviewed' ? ST.REVIEWED : ST.ACTIONED;

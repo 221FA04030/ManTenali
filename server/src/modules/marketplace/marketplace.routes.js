@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler.js';
-import { authenticate, authorize, optionalAuthenticate } from '../../common/middleware/authenticate.js';
+import { authenticate, optionalAuthenticate, requirePermission } from '../../common/middleware/authenticate.js';
 import { validate } from '../../common/middleware/validate.js';
 import { createRateLimiter } from '../../common/middleware/rateLimit.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import {
   listQuery,
   suggestQuery,
@@ -44,7 +43,7 @@ export function buildMarketplaceRoutes() {
 /** Mounted at /admin/marketplace inside the admin router (authenticated admins only). */
 export function buildMarketplaceAdminRoutes() {
   const router = Router();
-  router.use(authenticate, authorize(ROLES.ADMIN)); // also enforced by the admin router
+  router.use(authenticate, requirePermission('marketplace.manage')); // also enforced by the admin router
   router.get('/', validate({ query: adminListQuery }), asyncHandler(c.adminList));
   router.get('/counts', asyncHandler(c.adminCounts));
   router.post('/:id/approve', validate({ params: idParams }), asyncHandler(c.approve));

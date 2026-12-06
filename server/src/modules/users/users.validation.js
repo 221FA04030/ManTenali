@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { ROLE_LIST } from '../../config/constants.js';
 import { paginationFields } from '../../common/utils/pagination.js';
 import { objectId } from '../../common/utils/validators.js';
 
@@ -12,17 +11,25 @@ export const updateMeSchema = z
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 
+/** A role key (built-in or custom); whether it exists is checked by the service. */
+const roleKey = z.string().trim().regex(/^[a-z][a-z0-9_]{1,39}$/);
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
 export const adminListUsersQuery = z.strictObject({
   q: z.string().trim().max(100).optional(),
-  role: z.enum(ROLE_LIST).optional(),
+  role: roleKey.optional(),
   status: z.enum(['active', 'blocked']).optional(),
+  joinedFrom: day.optional(),
+  joinedTo: day.optional(),
+  sort: z.enum(['newest', 'oldest', 'name', 'active']).optional(),
   ...paginationFields,
 });
 
 export const adminUpdateUserSchema = z
   .strictObject({
-    role: z.enum(ROLE_LIST).optional(),
+    role: roleKey.optional(),
     status: z.enum(['active', 'blocked']).optional(),
+    reason: z.string().trim().max(200).optional(),
   })
   .refine((v) => v.role || v.status, { message: 'Provide role or status' });
 

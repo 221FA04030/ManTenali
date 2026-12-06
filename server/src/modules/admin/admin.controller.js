@@ -5,7 +5,9 @@ import * as newsService from '../news/news.service.js';
 import * as reportsService from '../reports/reports.service.js';
 import * as analyticsService from '../analytics/analytics.service.js';
 import * as moderationService from '../moderation/moderation.service.js';
-import { ok } from '../../common/utils/response.js';
+import * as accessService from '../access/access.service.js';
+import * as overviewService from './overview.service.js';
+import { ok, created } from '../../common/utils/response.js';
 
 /**
  * Admin HTTP handlers. Each one calls exactly one service function of the
@@ -126,5 +128,38 @@ export async function deleteContent(req, res) {
 
 export async function moderationAudit(req, res) {
   const { items, meta } = await moderationService.listAudit(req.validated.query);
+  return ok(res, items, meta);
+}
+
+export async function overview(req, res) {
+  return ok(res, await overviewService.overview(req.user, req.validated.query));
+}
+
+export async function userDetail(req, res) {
+  return ok(res, await overviewService.userDetail(req.user, req.validated.params.id));
+}
+
+export async function permissions(_req, res) {
+  return ok(res, accessService.permissionCatalogue());
+}
+
+export async function listRoles(_req, res) {
+  return ok(res, await accessService.listRoles());
+}
+
+export async function createRole(req, res) {
+  return created(res, await accessService.createRole(req.user, req.validated.body));
+}
+
+export async function updateRole(req, res) {
+  return ok(res, await accessService.updateRole(req.user, req.validated.params.key, req.validated.body));
+}
+
+export async function deleteRole(req, res) {
+  return ok(res, await accessService.deleteRole(req.user, req.validated.params.key));
+}
+
+export async function adminAudit(req, res) {
+  const { items, meta } = await accessService.listAudit(req.validated.query);
   return ok(res, items, meta);
 }

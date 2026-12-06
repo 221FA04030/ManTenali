@@ -8,13 +8,13 @@ import { istDateTime, toIstDateTime } from '../../common/utils/dates.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
+import { can } from '../access/access.service.js';
 
 const S = NEWS_STATUS;
 const DAY_MS = 86_400_000;
 const MAX_VALIDITY_DAYS = 366;
-const isAdmin = (user) => user?.role === ROLES.ADMIN;
+const isAdmin = (user) => can(user, 'news.manage');
 const isExpired = (n, now = new Date()) => Boolean(n.validUntil) && n.validUntil <= now;
 
 /** Public "not expired" condition: no validUntil, or validUntil still ahead. */

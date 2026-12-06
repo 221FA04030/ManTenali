@@ -10,9 +10,9 @@ import { toPoint, fromPoint, kmToMeters, clampRadiusKm, distanceMeters } from '.
 import { matchFilter, relevance, rankPage, tokenize, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { isOpenAt, openNowFilter } from '../../common/utils/hours.js';
 import { escapeRegex } from '../../common/utils/validators.js';
-import { ROLES } from '../../config/constants.js';
 import { getEnv } from '../../config/env.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
+import { can } from '../access/access.service.js';
 
 const S = BUSINESS_STATUS;
 
@@ -76,7 +76,7 @@ function applyFoodFields(doc, input) {
   if (doc.kind !== 'food' && doc.food) doc.food = undefined;
 }
 
-const isAdmin = (user) => user?.role === ROLES.ADMIN;
+const isAdmin = (user) => can(user, 'businesses.manage');
 const isOwnerOf = (user, b) => Boolean(user && b.ownerId && String(b.ownerId) === String(user.id));
 
 /* ----------------------------- DTOs ----------------------------- */

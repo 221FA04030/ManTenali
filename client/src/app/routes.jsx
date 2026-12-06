@@ -2,6 +2,9 @@ import { lazyPage } from './lazyPage.js';
 import { Navigate } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
 import { RequireAuth, RequireSession } from '../features/auth/components/RequireAuth.jsx';
+import { can } from '../features/auth/access.js';
+import { AdminShell } from '../features/admin/console/AdminShell.jsx';
+import { AdminIndex } from '../features/admin/console/AdminIndex.jsx';
 // The login screen is the first thing a signed-out visitor sees, so it ships with the app too.
 import LoginPage from '../features/auth/pages/LoginPage.jsx';
 // Home is the first screen almost everyone sees, so it ships with the app
@@ -17,7 +20,6 @@ const BusinessListPage = lazyPage(() => import('../features/businesses/pages/Bus
 const BusinessDetailPage = lazyPage(() => import('../features/businesses/pages/BusinessDetailPage.jsx'), { path: /^\/businesses\/[^/]+$/ });
 const ManageHomePage = lazyPage(() => import('../features/manage/pages/ManageHomePage.jsx'));
 const ManageBusinessPage = lazyPage(() => import('../features/manage/pages/ManageBusinessPage.jsx'));
-const AdminHomePage = lazyPage(() => import('../features/admin/pages/AdminHomePage.jsx'));
 const AdminBusinessesPage = lazyPage(() => import('../features/admin/pages/AdminBusinessesPage.jsx'));
 const AdminBusinessFormPage = lazyPage(() => import('../features/admin/pages/AdminBusinessFormPage.jsx'));
 const AddBusinessPage = lazyPage(() => import('../features/manage/pages/AddBusinessPage.jsx'));
@@ -50,7 +52,6 @@ const SavedPage = lazyPage(() => import('../features/favorites/pages/SavedPage.j
 const SuggestPage = lazyPage(() => import('../features/reports/pages/SuggestPage.jsx'), { path: /^\/suggest\/?$/ });
 const MyReviewsPage = lazyPage(() => import('../features/reviews/pages/MyReviewsPage.jsx'));
 const AdminReportsPage = lazyPage(() => import('../features/admin/pages/AdminReportsPage.jsx'));
-const AdminUsersPage = lazyPage(() => import('../features/admin/pages/AdminUsersPage.jsx'));
 const AdminMetricsPage = lazyPage(() => import('../features/admin/pages/AdminMetricsPage.jsx'));
 const AdminModerationPage = lazyPage(() => import('../features/admin/pages/AdminModerationPage.jsx'));
 const MarketplaceHomePage = lazyPage(() => import('../features/marketplace/pages/MarketplaceHomePage.jsx'), { path: /^\/marketplace\/?$/ });
@@ -58,11 +59,18 @@ const MarketplaceCategoryPage = lazyPage(() => import('../features/marketplace/p
 const MarketplaceListingDetailsPage = lazyPage(() => import('../features/marketplace/pages/MarketplaceListingDetailsPage.jsx'), { path: /^\/marketplace\/listing\/[^/]+$/ });
 const CreateListingPage = lazyPage(() => import('../features/marketplace/pages/CreateListingPage.jsx'), { path: /^\/marketplace\/create$/ });
 const MyListingsPage = lazyPage(() => import('../features/marketplace/pages/MyListingsPage.jsx'), { path: /^\/marketplace\/(my-listings|favourites)$/ });
+const AdminDashboardPage = lazyPage(() => import('../features/admin/console/pages/DashboardPage.jsx'));
+const AdminConsoleUsersPage = lazyPage(() => import('../features/admin/console/pages/UsersPage.jsx'));
+const AdminUserDetailPage = lazyPage(() => import('../features/admin/console/pages/UserDetailPage.jsx'));
+const AdminRolesPage = lazyPage(() => import('../features/admin/console/pages/RolesPage.jsx'));
+const AdminAuditPage = lazyPage(() => import('../features/admin/console/pages/AuditPage.jsx'));
 const AdminMarketplacePage = lazyPage(() => import('../features/marketplace/pages/AdminMarketplacePage.jsx'));
 
 const signedIn = (el) => <RequireAuth>{el}</RequireAuth>;
-const ownerOrAdmin = (el) => <RequireAuth roles={['owner', 'admin']}>{el}</RequireAuth>;
-const adminOnly = (el) => <RequireAuth roles={['admin']}>{el}</RequireAuth>;
+// Business owners manage their own offers; offers.manage manages anyone's (the server checks ownership).
+const ownerOrAdmin = (el) => <RequireAuth allow={(u) => u.role === 'owner' || can(u, 'offers.manage')}>{el}</RequireAuth>;
+// Admin console screens: any one of the listed permissions (the server checks the same one).
+const needs = (perms, el) => <RequireAuth perms={perms}>{el}</RequireAuth>;
 
 /** Route table (spec section 10). Placeholders are replaced step by step. */
 export const routes = [
@@ -72,6 +80,38 @@ export const routes = [
     // Everything else needs a session (see RequireSession).
     element: <RequireSession />,
     children: [
+      {
+        // The admin console: its own frame, apart from the app's.
+        path: 'admin',
+        element: <AdminShell />,
+        children: [
+          { index: true, element: <AdminIndex dashboard={<AdminDashboardPage />} /> },
+          { path: 'users', element: needs(['users.view'], <AdminConsoleUsersPage />) },
+          { path: 'users/:id', element: needs(['users.view'], <AdminUserDetailPage />) },
+          { path: 'roles', element: needs(['users.view', 'users.assign_roles', 'roles.manage'], <AdminRolesPage />) },
+          { path: 'audit', element: needs(['audit.view', 'moderation.manage'], <AdminAuditPage />) },
+          { path: 'metrics', element: needs(['analytics.view'], <AdminMetricsPage />) },
+          { path: 'businesses', element: needs(['businesses.manage'], <AdminBusinessesPage />) },
+          { path: 'businesses/new', element: needs(['businesses.manage'], <AdminBusinessFormPage />) },
+          { path: 'businesses/:slug/edit', element: needs(['businesses.manage'], <AdminBusinessFormPage />) },
+          { path: 'submissions', element: needs(['businesses.manage'], <AdminSubmissionsPage />) },
+          { path: 'submissions/:id', element: needs(['businesses.manage'], <AdminSubmissionDetailPage />) },
+          { path: 'categories', element: needs(['categories.manage'], <AdminCategoriesPage />) },
+          { path: 'event-submissions', element: needs(['events.manage'], <AdminEventSubmissionsPage />) },
+          { path: 'event-submissions/:id', element: needs(['events.manage'], <AdminEventReviewPage />) },
+          { path: 'events', element: needs(['events.manage'], <AdminEventsPage />) },
+          { path: 'events/new', element: needs(['events.manage'], <AdminEventFormPage />) },
+          { path: 'events/:id/edit', element: needs(['events.manage'], <AdminEventFormPage />) },
+          { path: 'news', element: needs(['news.manage'], <AdminNewsPage />) },
+          { path: 'news/new', element: needs(['news.manage'], <AdminNewsFormPage />) },
+          { path: 'news/imports', element: needs(['news.manage'], <AdminNewsImportsPage />) },
+          { path: 'news/:id/edit', element: needs(['news.manage'], <AdminNewsFormPage />) },
+          { path: 'reports', element: needs(['reports.manage'], <AdminReportsPage />) },
+          { path: 'moderation', element: needs(['moderation.manage'], <AdminModerationPage />) },
+          { path: 'marketplace', element: needs(['marketplace.manage'], <AdminMarketplacePage />) },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
       {
         element: <Layout />,
         children: [
@@ -124,27 +164,6 @@ export const routes = [
           { path: 'manage/businesses/:businessId/offers', element: ownerOrAdmin(<ManageOffersPage />) },
           { path: 'manage/businesses/:businessId/offers/new', element: ownerOrAdmin(<OfferEditorPage />) },
           { path: 'manage/offers/:offerId/edit', element: ownerOrAdmin(<OfferEditorPage />) },
-          { path: 'admin', element: adminOnly(<AdminHomePage />) },
-          { path: 'admin/businesses', element: adminOnly(<AdminBusinessesPage />) },
-          { path: 'admin/businesses/new', element: adminOnly(<AdminBusinessFormPage />) },
-          { path: 'admin/businesses/:slug/edit', element: adminOnly(<AdminBusinessFormPage />) },
-          { path: 'admin/submissions', element: adminOnly(<AdminSubmissionsPage />) },
-          { path: 'admin/submissions/:id', element: adminOnly(<AdminSubmissionDetailPage />) },
-          { path: 'admin/categories', element: adminOnly(<AdminCategoriesPage />) },
-          { path: 'admin/event-submissions', element: adminOnly(<AdminEventSubmissionsPage />) },
-          { path: 'admin/event-submissions/:id', element: adminOnly(<AdminEventReviewPage />) },
-          { path: 'admin/events', element: adminOnly(<AdminEventsPage />) },
-          { path: 'admin/events/new', element: adminOnly(<AdminEventFormPage />) },
-          { path: 'admin/events/:id/edit', element: adminOnly(<AdminEventFormPage />) },
-          { path: 'admin/news', element: adminOnly(<AdminNewsPage />) },
-          { path: 'admin/reports', element: adminOnly(<AdminReportsPage />) },
-          { path: 'admin/moderation', element: adminOnly(<AdminModerationPage />) },
-          { path: 'admin/users', element: adminOnly(<AdminUsersPage />) },
-          { path: 'admin/metrics', element: adminOnly(<AdminMetricsPage />) },
-          { path: 'admin/marketplace', element: adminOnly(<AdminMarketplacePage />) },
-          { path: 'admin/news/new', element: adminOnly(<AdminNewsFormPage />) },
-          { path: 'admin/news/imports', element: adminOnly(<AdminNewsImportsPage />) },
-          { path: 'admin/news/:id/edit', element: adminOnly(<AdminNewsFormPage />) },
           { path: 'about', element: <AboutPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

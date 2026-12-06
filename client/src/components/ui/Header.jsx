@@ -12,6 +12,7 @@ import { TENALI_AREAS } from '../../config/areas.js';
 import { useVoiceSearch } from '../../features/home/hooks/useVoiceSearch.js';
 import { useToast } from './Toast.jsx';
 import { Photo } from './Photo.jsx';
+import { useInAdminShell } from './adminShell.js';
 
 const iconBtn =
   'flex min-h-tap min-w-tap items-center justify-center rounded-full transition-colors focus-visible:ring-white';
@@ -172,6 +173,19 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
   const navigate = useNavigate();
   const mint = variant === 'mint';
   const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
+  const inConsole = useInAdminShell();
+  if (inConsole) {
+    // Inside the admin console the console header carries navigation; the page just names itself.
+    return (
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-[22px] font-bold leading-tight tracking-[-0.01em] text-heading">{title}</h1>
+          {subtitle && <p className="mt-0.5 text-[13.5px] text-meta">{subtitle}</p>}
+        </div>
+        {actions && <div className="flex items-center gap-2">{actions}</div>}
+      </div>
+    );
+  }
   return (
     <header
       className={cn(

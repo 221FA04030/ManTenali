@@ -1,6 +1,6 @@
 export const API_PREFIX = '/api/v1';
 
-export const ROLES = Object.freeze({ USER: 'user', OWNER: 'owner', ADMIN: 'admin' });
+export const ROLES = Object.freeze({ USER: 'user', OWNER: 'owner', ADMIN: 'admin', SUPER_ADMIN: 'super_admin' });
 export const ROLE_LIST = Object.freeze(Object.values(ROLES));
 
 export const PAGINATION = Object.freeze({ DEFAULT_PAGE: 1, DEFAULT_LIMIT: 20, MAX_LIMIT: 50 });

@@ -18,6 +18,7 @@ import { authApi } from '../../auth/api.js';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { AvatarField } from '../components/AvatarField.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
+import { isStaff } from '../../auth/access.js';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'auth.v.name').max(80, 'auth.v.name'),
@@ -138,7 +139,7 @@ export default function ProfilePage() {
           <ul className="divide-y divide-line overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
             <MenuRow icon={Plus} title={t('submit.addYourBusiness')} subtitle={t('submit.addHint')} to="/manage/new" />
             <MenuRow icon={Store} title={t('profile.myBusinesses')} subtitle={t('submit.myBusinessesHint')} to="/manage" />
-            {user.role === 'admin' && <MenuRow icon={ShieldCheck} title={t('menu.admin')} subtitle={t('profile.adminHint')} to="/admin" />}
+            {isStaff(user) && <MenuRow icon={ShieldCheck} title={t('menu.admin')} subtitle={t('profile.adminHint')} to="/admin" />}
           </ul>
         </section>
 

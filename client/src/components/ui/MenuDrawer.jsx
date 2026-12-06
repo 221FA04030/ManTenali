@@ -7,6 +7,7 @@ import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { authApi } from '../../features/auth/api.js';
 import { LANGUAGES } from '../../app/i18n.js';
 import { cn } from '../../lib/cn.js';
+import { isStaff } from '../../features/auth/access.js';
 
 const linkCls =
   'flex min-h-tap items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-medium text-ink hover:bg-brand-50';
@@ -119,7 +120,7 @@ export function MenuDrawer() {
             <Info className="h-5 w-5 text-brand-700" aria-hidden="true" />
             {t('menu.about')}
           </Link>
-          {user?.role === 'admin' && (
+          {isStaff(user) && (
             <Link to="/admin" className={linkCls} onClick={closeMenu}>
               <ShieldCheck className="h-5 w-5 text-brand-700" aria-hidden="true" />
               {t('menu.admin')}

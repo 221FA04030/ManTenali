@@ -34,9 +34,11 @@ export async function launchReport(env) {
   ]);
   add('reference categories', mainBiz > 0 && subBiz > 0 && eventCats > 0 && newsCats > 0, `business ${mainBiz} main / ${subBiz} sub, event ${eventCats}, news ${newsCats}`);
 
-  // At least one active admin (npm run seed:admin)
-  const admins = await User.countDocuments({ role: 'admin', status: 'active' });
+  // At least one active admin (npm run seed:admin) and one Super Admin (npm run make:super-admin -- <email>)
+  const admins = await User.countDocuments({ role: { $in: ['admin', 'super_admin'] }, status: 'active' });
   add('active admin account', admins > 0, `${admins} active admin(s)`);
+  const supers = await User.countDocuments({ role: 'super_admin', status: 'active' });
+  add('super admin account', supers > 0, `${supers} active super admin(s)`, 'warn');
 
   // No sample data in production (it is refused there anyway; this proves it)
   const samples = Object.fromEntries(await Promise.all(Object.entries(SEEDABLE).map(async ([k, M]) => [k, await M.countDocuments({ isSeed: true })])));

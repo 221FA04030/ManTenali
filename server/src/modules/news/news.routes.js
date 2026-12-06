@@ -1,15 +1,14 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler.js';
-import { authenticate, authorize, optionalAuthenticate } from '../../common/middleware/authenticate.js';
+import { authenticate, optionalAuthenticate, requirePermission } from '../../common/middleware/authenticate.js';
 import { validate } from '../../common/middleware/validate.js';
-import { ROLES } from '../../config/constants.js';
 import { listQuery, createSchema, updateSchema, slugParams, idParams } from './news.validation.js';
 import * as c from './news.controller.js';
 
 /** /api/v1/news */
 export function buildNewsRoutes() {
   const router = Router();
-  const admin = [authenticate, authorize(ROLES.ADMIN)];
+  const admin = [authenticate, requirePermission('news.manage')];
 
   // Public (admins may preview non-public items by slug)
   router.get('/', validate({ query: listQuery }), asyncHandler(c.list));

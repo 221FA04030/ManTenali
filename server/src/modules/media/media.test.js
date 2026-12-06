@@ -95,7 +95,7 @@ describe('media rules', () => {
   });
 
   it('signUpload uses the current time in seconds', () => {
-    const r = signUpload({ role: 'admin' }, 'news_cover', 1_700_000_000_123);
+    const r = signUpload({ id: 'a1', role: 'admin', permissions: ['news.manage'] }, 'news_cover', 1_700_000_000_123);
     expect(r.params.timestamp).toBe(1_700_000_000);
     expect(r.params.folder).toBe('mana-tenali/news');
   });

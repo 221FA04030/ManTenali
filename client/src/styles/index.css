@@ -161,8 +161,8 @@
   /* From tablet size up the frame is wider; page bodies keep a comfortable reading width
      unless the page shows card lists (.page-wide). Phones are unaffected. */
   @media (min-width: 768px) {
-    main > div:not(.page-wide),
-    main > article {
+    main:not(.admin-main) > div:not(.page-wide),
+    main:not(.admin-main) > article {
       width: 100%;
       max-width: 44rem; /* = maxWidth.readable in tailwind.config.js */
       margin-inline: auto;

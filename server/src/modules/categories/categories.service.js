@@ -4,6 +4,7 @@ import { AppError } from '../../common/errors/index.js';
 import { slugify } from '../../common/utils/slug.js';
 import { matchFilter } from '../../common/utils/textSearch.js';
 import { caching } from '../../common/utils/cacheSwitch.js';
+import { can } from '../access/access.service.js';
 
 export function toDTO(c) {
   return {
@@ -113,7 +114,7 @@ export async function warmCategoryCache() {
  * Admins may ask for inactive ones (management screen).
  */
 export async function listCategories({ type, includeInactive }, user) {
-  const admin = includeInactive && user?.role === 'admin';
+  const admin = includeInactive && can(user, 'categories.manage');
   const { items: all, byId } = await allCategories(); // sorted by type, sortOrder, English name
   const items = all.filter((c) => (!type || c.type === type) && (admin || (c.isActive && !isRetired(c, byId))));
   if (admin) return items.map(toDTO);

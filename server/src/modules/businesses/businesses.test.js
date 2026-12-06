@@ -293,7 +293,7 @@ describe('service rules', () => {
     const owner = await createUser({ role: 'owner' });
     const b = await createBusiness({ ownerId: owner._id });
     await expect(assertCanManage({ id: String(owner._id), role: 'owner' }, b._id)).resolves.toBeTruthy();
-    await expect(assertCanManage({ id: 'x', role: 'admin' }, b._id)).resolves.toBeTruthy();
+    await expect(assertCanManage({ id: 'x', role: 'admin', permissions: ['businesses.manage'] }, b._id)).resolves.toBeTruthy();
     await expect(assertCanManage({ id: '64b000000000000000000000', role: 'owner' }, b._id)).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 

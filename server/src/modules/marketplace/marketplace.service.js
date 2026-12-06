@@ -18,11 +18,11 @@ import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { tokenize, matchFilter } from '../../common/utils/textSearch.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
-import { ROLES } from '../../config/constants.js';
+import { can } from '../access/access.service.js';
 
 const DAY_MS = 86_400_000;
 const RENEW_WINDOW_DAYS = 7;
-const isAdmin = (user) => user?.role === ROLES.ADMIN;
+const isAdmin = (user) => can(user, 'marketplace.manage');
 const isOwner = (user, l) => Boolean(user && String(l.sellerId) === String(user.id));
 
 /* ----------------------------- categories ----------------------------- */

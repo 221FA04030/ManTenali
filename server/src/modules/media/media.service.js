@@ -8,23 +8,28 @@ import {
   destroyAsset,
 } from '../../common/integrations/cloudinary.js';
 import { ROLES } from '../../config/constants.js';
+import { can } from '../access/access.service.js';
 
 export const ROOT_FOLDER = 'mana-tenali';
 const ALLOWED_FORMATS = ['jpg', 'jpeg', 'png', 'webp'];
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+// Who may upload: any signed-in account, a business owner, or a permission (modules/access).
+const anyone = (u) => Boolean(u?.id);
+const ownerOr = (permission) => (u) => u?.role === ROLES.OWNER || can(u, permission);
 
 /**
  * What each upload is for, who may request it, and its limits (FR-MED-1).
  * The incoming transformation caps stored dimensions on Cloudinary's side.
  */
 export const UPLOAD_PURPOSES = Object.freeze({
-  avatar: { folder: 'avatars', roles: [ROLES.USER, ROLES.OWNER, ROLES.ADMIN], maxBytes: 2 * 1024 * 1024, maxDim: 600 },
-  business_photo: { folder: 'businesses', roles: [ROLES.OWNER, ROLES.ADMIN], maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
-  offer_image: { folder: 'offers', roles: [ROLES.OWNER, ROLES.ADMIN], maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
-  event_banner: { folder: 'events', roles: [ROLES.ADMIN], maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
-  news_cover: { folder: 'news', roles: [ROLES.ADMIN], maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
-  post_photo: { folder: 'posts', roles: [ROLES.USER, ROLES.OWNER, ROLES.ADMIN], maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
-  listing_photo: { folder: 'marketplace', roles: [ROLES.USER, ROLES.OWNER, ROLES.ADMIN], maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  avatar: { folder: 'avatars', allow: anyone, maxBytes: 2 * 1024 * 1024, maxDim: 600 },
+  business_photo: { folder: 'businesses', allow: ownerOr('businesses.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  offer_image: { folder: 'offers', allow: ownerOr('offers.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  event_banner: { folder: 'events', allow: (u) => can(u, 'events.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  news_cover: { folder: 'news', allow: (u) => can(u, 'news.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  post_photo: { folder: 'posts', allow: anyone, maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  listing_photo: { folder: 'marketplace', allow: anyone, maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
 });
 /**
  * PRIVATE evidence for event submissions (Step 6). Stored with Cloudinary's
@@ -35,7 +40,7 @@ export const UPLOAD_PURPOSES = Object.freeze({
 export const EVIDENCE = Object.freeze({
   purpose: 'event_evidence',
   folder: 'evidence',
-  roles: [ROLES.USER, ROLES.OWNER, ROLES.ADMIN],
+  allow: anyone,
   formats: ['jpg', 'jpeg', 'png', 'webp', 'pdf'],
   types: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
   maxImageBytes: 5 * 1024 * 1024,
@@ -66,7 +71,7 @@ export function signUpload(user, purpose, now = Date.now()) {
   if (purpose === EVIDENCE.purpose) return signEvidenceUpload(user, now);
   const rule = UPLOAD_PURPOSES[purpose];
   if (!rule) throw AppError.validation('Unknown upload purpose.');
-  if (!rule.roles.includes(user.role)) throw AppError.forbidden('You cannot upload this kind of image.');
+  if (!rule.allow(user)) throw AppError.forbidden('You cannot upload this kind of image.');
   const { cloudName, apiKey, apiSecret } = requireConfig();
 
   const params = {
@@ -88,7 +93,7 @@ export function signUpload(user, purpose, now = Date.now()) {
 
 /** Signed parameters for a PRIVATE evidence upload into the caller's own folder. */
 function signEvidenceUpload(user, now) {
-  if (!EVIDENCE.roles.includes(user.role)) throw AppError.forbidden('You cannot upload evidence.');
+  if (!EVIDENCE.allow(user)) throw AppError.forbidden('You cannot upload evidence.');
   const { cloudName, apiKey, apiSecret } = requireConfig();
   const params = {
     timestamp: Math.floor(now / 1000),

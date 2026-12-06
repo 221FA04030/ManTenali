@@ -48,7 +48,22 @@ function json(body, status) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 }
 
+/** The server's built-in role permissions (server/src/modules/access/permissions.js), for test users. */
+const ALL_PERMS = [
+  'dashboard.view', 'analytics.view', 'users.view', 'users.manage', 'users.assign_roles', 'roles.manage', 'audit.view',
+  'reports.manage', 'moderation.manage', 'community.manage', 'marketplace.manage',
+  'news.manage', 'events.manage', 'offers.manage', 'businesses.manage', 'categories.manage',
+];
+export const ROLE_PERMISSIONS = {
+  super_admin: ALL_PERMS,
+  admin: ALL_PERMS.filter((p) => p !== 'roles.manage'),
+  moderator: ['dashboard.view', 'users.view', 'reports.manage', 'moderation.manage', 'community.manage', 'marketplace.manage'],
+  content_manager: ['dashboard.view', 'news.manage', 'events.manage', 'offers.manage', 'businesses.manage', 'categories.manage'],
+  support: ['dashboard.view', 'users.view'],
+};
+
 export const sampleUser = (overrides = {}) => ({
+  permissions: ROLE_PERMISSIONS[overrides.role] ?? [],
   id: 'u1',
   name: 'Ravi Kumar',
   email: 'ravi@example.com',

@@ -16,7 +16,10 @@
 // Fixed ids so demo evidence lives in a stable private folder (u_<userId>)
 // and re-running the demo never creates duplicates.
 export const DEMO_USERS = [
-  { key: 'admin', _id: '64d0de000000000000000001', name: 'Demo Admin', email: 'admin@demo.example', password: 'DemoAdmin#2026', role: 'admin', language: 'en' },
+  { key: 'admin', _id: '64d0de000000000000000001', name: 'Demo Admin', email: 'admin@demo.example', password: 'DemoAdmin#2026', role: 'super_admin', language: 'en' },
+  // Staff with narrower roles, to try role-based access in the demo.
+  { key: 'moderator', _id: '64d0de000000000000000007', name: 'Ravi Teja (Demo Moderator)', email: 'moderator@demo.example', password: 'DemoStaff#2026', role: 'moderator', language: 'en' },
+  { key: 'content', _id: '64d0de000000000000000008', name: 'Sravani (Demo Content Manager)', email: 'content@demo.example', password: 'DemoStaff#2026', role: 'content_manager', language: 'en' },
   { key: 'owner', _id: '64d0de000000000000000002', name: 'Padma Rao (Demo Owner)', email: 'owner@demo.example', password: 'DemoOwner#2026', role: 'owner', language: 'en', preferredArea: 'Ramalingeswarapet' },
   { key: 'owner2', _id: '64d0de000000000000000003', name: 'Suresh Babu (Demo Owner)', email: 'owner2@demo.example', password: 'DemoOwner#2026', role: 'owner', language: 'te' },
   { key: 'user', _id: '64d0de000000000000000004', name: 'Anil Kumar (Demo User)', email: 'user@demo.example', password: 'DemoUser#2026', role: 'user', language: 'en', preferredArea: 'Bose Road' },

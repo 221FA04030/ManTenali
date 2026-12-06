@@ -10,7 +10,7 @@ import { PageHeader } from '../../../components/ui/Header.jsx';
  * Route guard. The server enforces every permission; this only decides what
  * to show (login redirect / forbidden screen) for a better experience.
  */
-export function RequireAuth({ roles, children }) {
+export function RequireAuth({ roles, perms, allow, children }) {
   const { user, status } = useAuth();
   const location = useLocation();
   const { t } = useTranslation();
@@ -21,7 +21,10 @@ export function RequireAuth({ roles, children }) {
   if (!user) {
     return <Navigate to={loginPath(location)} replace />;
   }
-  if (roles && !roles.includes(user.role)) {
+  // perms: any one of these permissions opens the page; allow: a custom test.
+  const refused =
+    (roles && !roles.includes(user.role)) || (perms && !perms.some((p) => user.permissions?.includes(p))) || (allow && !allow(user));
+  if (refused) {
     return (
       <>
         <PageHeader title={t('auth.forbiddenTitle')} />

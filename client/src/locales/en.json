@@ -2030,5 +2030,345 @@
     "intro": "Photographs from Wikimedia Commons, used under their licences and cropped to fit.",
     "line": "{{title}} by {{author}}",
     "licence": "Licence"
+  },
+  "console": {
+    "badge": "Admin",
+    "navLabel": "Admin navigation",
+    "breadcrumb": "You are here",
+    "backToApp": "Open Mana Tenali",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "searchUsers": "Search users by name or email",
+    "viewAll": "View all",
+    "empty": "Nothing yet.",
+    "clearFilters": "Clear filters",
+    "reasonLabel": "Reason (optional)",
+    "reasonHint": "Saved in the audit log with this change.",
+    "groups": {
+      "overview": "Overview",
+      "people": "Users & access",
+      "content": "Content",
+      "moderation": "Moderation"
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "analytics": "Analytics",
+      "activity": "Activity logs",
+      "users": "All users",
+      "suspended": "Suspended users",
+      "roles": "Roles & permissions",
+      "community": "Community posts",
+      "classifieds": "Classifieds",
+      "news": "News",
+      "events": "Events",
+      "eventSubmissions": "Event submissions",
+      "listings": "Services & listings",
+      "submissions": "Listing submissions",
+      "offers": "Offers",
+      "categories": "Categories",
+      "reports": "Reported content",
+      "moderation": "Content review",
+      "history": "Moderation history"
+    },
+    "notifications": {
+      "label": "Work waiting",
+      "labelCount_one": "{{count}} item waiting",
+      "labelCount_other": "{{count}} items waiting",
+      "title": "Waiting for you",
+      "none": "All clear. Nothing is waiting.",
+      "reports": "Open reports",
+      "listings": "Ads to review",
+      "events": "Events to review",
+      "businesses": "Listings to review"
+    },
+    "profile": {
+      "label": "Account menu for {{name}}"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "dashboard": {
+      "title": "Hello, {{name}}",
+      "updated": "Live figures · updated {{time}}",
+      "range": "Date range",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "numbers": "Mana Tenali in numbers",
+      "registrations": "New registrations",
+      "reports": "Reports received",
+      "posts": "Community posts",
+      "listings": "New ads",
+      "perDay_one": "Per day, last {{count}} day",
+      "perDay_other": "Per day, last {{count}} days",
+      "latestPosts": "Latest posts",
+      "newPeople": "Newest members",
+      "moderation": "Recent moderation",
+      "accessChanges": "Recent access changes"
+    },
+    "metrics": {
+      "usersTotal": "Registered users",
+      "usersActive": "Active users",
+      "usersNew": "New registrations",
+      "suspended": "Suspended",
+      "reportsOpen": "Open reports",
+      "posts": "Community posts",
+      "listings": "Live ads",
+      "news": "Published news",
+      "events": "Upcoming events",
+      "offers": "Active offers",
+      "last30": "Last 30 days",
+      "newWeek_one": "+{{count}} this week",
+      "newWeek_other": "+{{count}} this week"
+    },
+    "users": {
+      "count_one": "{{n}} person",
+      "count_other": "{{n}} people",
+      "search": "Search by name or email",
+      "role": "Role",
+      "status": "Status",
+      "allRoles": "All roles",
+      "allStatuses": "Any status",
+      "joinedFrom": "Joined from",
+      "joinedTo": "Joined to",
+      "sort": "Sort",
+      "sorts": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "name": "Name A–Z",
+        "active": "Recently active"
+      },
+      "none": "No users match these filters.",
+      "person": "User",
+      "joined": "Joined",
+      "lastActive": "Last active",
+      "never": "Not yet",
+      "actions": "Actions",
+      "view": "View",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "suspendTitle": "Suspend {{name}}?",
+      "reactivateTitle": "Reactivate {{name}}?",
+      "suspendBody": "They are signed out at once and cannot use Mana Tenali until reactivated. Their posts and ads stay as they are.",
+      "reactivateBody": "They can sign in and use Mana Tenali again, with the same role as before.",
+      "suspended": "Account suspended",
+      "reactivated": "Account reactivated",
+      "email": "Email",
+      "signIn": "Signs in with",
+      "signInWith": {
+        "google": "Google",
+        "password": "Email & password"
+      },
+      "area": "Area",
+      "language": "Language",
+      "accountStatus": "Account status",
+      "contribution": "Activity on Mana Tenali",
+      "counts": {
+        "posts": "Posts",
+        "comments": "Comments",
+        "listings": "Ads",
+        "reviews": "Reviews",
+        "businesses": "Businesses",
+        "reportsFiled": "Reports filed"
+      },
+      "recentPosts": "Recent posts",
+      "recentListings": "Businesses & ads",
+      "business": "Business",
+      "whatTheyCanDo": "What a {{role}} can do",
+      "noAdminAccess": "No admin access. They use the app like everyone else.",
+      "history": "Account history",
+      "noHistory": "No role or status changes yet."
+    },
+    "roles": {
+      "subtitle": "Who can do what in the admin area. Every rule is enforced by the server.",
+      "newRole": "New role",
+      "chooseRole": "Role to give",
+      "builtIn": "Built-in",
+      "builtInHint": "Defined by Mana Tenali; cannot be changed.",
+      "permCount_one": "{{count}} permission",
+      "permCount_other": "{{count}} permissions",
+      "people_one": "{{n}} person",
+      "people_other": "{{n}} people",
+      "matrix": "Permission matrix",
+      "permission": "Permission",
+      "yes": "Allowed",
+      "no": "Not allowed",
+      "matrixNote": "Business owners and regular users have no admin permissions. Nobody can give a role with more access than their own, change their own role, or change someone with more access.",
+      "newTitle": "New role",
+      "editTitle": "Edit {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "name": "Name",
+      "description": "Description",
+      "permissions": "Permissions",
+      "onlyYours": "You can only give permissions you have yourself.",
+      "nameTooShort": "Give the role a name of at least 2 letters.",
+      "create": "Create role",
+      "save": "Save changes",
+      "created": "Role created",
+      "saved": "Role updated",
+      "delete": "Delete role",
+      "deleted": "Role deleted",
+      "deleteBody": "Nobody has this role. Deleting it cannot be undone.",
+      "deleteInUse_one": "{{count}} person has this role. Give them another role first.",
+      "deleteInUse_other": "{{count}} people have this role. Give them another role first.",
+      "assignTitle": "Role",
+      "current": "current",
+      "review": "Review change",
+      "samePermissions": "Same permissions as now.",
+      "gains": "Gains:",
+      "loses": "Loses:",
+      "confirmTitle": "Change the role of {{name}}?",
+      "confirm": "Make {{role}}",
+      "confirmBody": "From {{from}} to {{to}}. It applies immediately, and is recorded in the audit log.",
+      "confirmGains_one": "They gain {{count}} permission.",
+      "confirmGains_other": "They gain {{count}} permissions.",
+      "confirmLoses_one": "They lose {{count}} permission.",
+      "confirmLoses_other": "They lose {{count}} permissions.",
+      "assigned": "Role changed",
+      "assignedDesc": "{{name}} is now {{role}}.",
+      "notSelf": "You cannot change your own role. Another administrator has to.",
+      "aboveYou": "This person has more access than you, so only someone above them can change their role."
+    },
+    "permGroups": {
+      "overview": "Overview",
+      "users": "Users & access",
+      "moderation": "Moderation",
+      "content": "Content"
+    },
+    "perms": {
+      "dashboard_view": {
+        "label": "View dashboard",
+        "desc": "See the admin dashboard: counts, trends and recent activity."
+      },
+      "analytics_view": {
+        "label": "View analytics",
+        "desc": "See feature usage and activity analytics."
+      },
+      "users_view": {
+        "label": "View users",
+        "desc": "Search users and open their profile, email, role and activity."
+      },
+      "users_manage": {
+        "label": "Suspend & reactivate users",
+        "desc": "Suspend or reactivate accounts below your own level."
+      },
+      "users_assign_roles": {
+        "label": "Assign roles",
+        "desc": "Give users a role, never one with more access than your own."
+      },
+      "roles_manage": {
+        "label": "Manage roles",
+        "desc": "Create, edit and delete custom roles and their permissions."
+      },
+      "audit_view": {
+        "label": "View audit log",
+        "desc": "See who changed roles, permissions and account status, and when."
+      },
+      "reports_manage": {
+        "label": "Handle reports",
+        "desc": "Review reported content and users, and act on reports."
+      },
+      "moderation_manage": {
+        "label": "Moderate content",
+        "desc": "Archive, restore or permanently delete any content, and see the moderation history."
+      },
+      "community_manage": {
+        "label": "Moderate community",
+        "desc": "Edit or remove other people's posts, comments and reviews."
+      },
+      "marketplace_manage": {
+        "label": "Manage classifieds",
+        "desc": "Review, approve, reject and feature marketplace ads."
+      },
+      "news_manage": {
+        "label": "Manage news",
+        "desc": "Write, edit, publish and import news."
+      },
+      "events_manage": {
+        "label": "Manage events",
+        "desc": "Create and edit events, and review event submissions."
+      },
+      "offers_manage": {
+        "label": "Manage offers",
+        "desc": "Create and edit offers for any business."
+      },
+      "businesses_manage": {
+        "label": "Manage listings",
+        "desc": "Add, edit, verify and archive businesses, services and health listings, and review submissions."
+      },
+      "categories_manage": {
+        "label": "Manage categories",
+        "desc": "Add and edit categories and types."
+      }
+    },
+    "audit": {
+      "subtitle": "A permanent record. Entries cannot be edited or deleted.",
+      "accessTab": "Access changes",
+      "moderationTab": "Content moderation",
+      "action": "Action",
+      "allActions": "All actions",
+      "contentType": "Content",
+      "allTypes": "All content",
+      "note": "Refused attempts are recorded too. Passwords and sign-in tokens are never stored here.",
+      "none": "Nothing recorded yet.",
+      "when": "When",
+      "who": "By",
+      "what": "Change",
+      "target": "Affected",
+      "result": "Result",
+      "done": "Done",
+      "denied": "Refused",
+      "to": "to",
+      "content": "Content",
+      "reason": "Reason",
+      "fromReport": "from a report",
+      "detailsOnly": "Name or description changed",
+      "permCount_one": "{{count}} permission",
+      "permCount_other": "{{count}} permissions"
+    },
+    "auditActions": {
+      "user": {
+        "role_change": "Role changed",
+        "suspend": "Account suspended",
+        "reactivate": "Account reactivated"
+      },
+      "role": {
+        "create": "Role created",
+        "update": "Role edited",
+        "delete": "Role deleted"
+      }
+    },
+    "modActions": {
+      "archive": "Archived",
+      "restore": "Restored",
+      "delete": "Deleted",
+      "approve": "Approved",
+      "reject": "Rejected",
+      "feature": "Featured",
+      "unfeature": "Unfeatured"
+    },
+    "contentTypes": {
+      "business": "Business",
+      "offer": "Offer",
+      "event": "Event",
+      "news": "News",
+      "post": "Post",
+      "comment": "Comment",
+      "review": "Review",
+      "listing": "Ad"
+    },
+    "contentStatus": {
+      "published": "Published",
+      "hidden": "Hidden",
+      "removed": "Removed",
+      "draft": "Draft",
+      "pending": "Waiting for review",
+      "active": "Live",
+      "rejected": "Rejected",
+      "sold": "Sold",
+      "rented": "Rented",
+      "suspended": "Suspended",
+      "archived": "Archived"
+    }
   }
 }

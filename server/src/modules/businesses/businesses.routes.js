@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler.js';
-import { authenticate, authorize, optionalAuthenticate } from '../../common/middleware/authenticate.js';
+import { authenticate, optionalAuthenticate, requirePermission } from '../../common/middleware/authenticate.js';
 import { validate } from '../../common/middleware/validate.js';
 import { createRateLimiter } from '../../common/middleware/rateLimit.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import {
   listQuery,
   createSchema,
@@ -15,6 +14,7 @@ import {
   idParams,
 } from './businesses.validation.js';
 import * as controller from './businesses.controller.js';
+import { can } from '../access/access.service.js';
 
 export function buildBusinessesRoutes() {
   const router = Router();
@@ -22,7 +22,7 @@ export function buildBusinessesRoutes() {
 
   /** Admins may send any editable field; everyone else the owner schema (the service checks ownership and status). */
   const validateUpdate = (req, res, next) =>
-    validate({ params: idParams, body: req.user.role === ROLES.ADMIN ? adminUpdateSchema : ownerUpdateSchema })(req, res, next);
+    validate({ params: idParams, body: can(req.user, 'businesses.manage') ? adminUpdateSchema : ownerUpdateSchema })(req, res, next);
 
   // Public
   router.get('/', validate({ query: listQuery }), asyncHandler(controller.list));
@@ -37,8 +37,8 @@ export function buildBusinessesRoutes() {
   router.get('/:slug', optionalAuthenticate, validate({ params: slugParams }), asyncHandler(controller.detail));
 
   // Writes
-  router.post('/', authenticate, authorize(ROLES.ADMIN), validate({ body: createSchema }), asyncHandler(controller.create));
+  router.post('/', authenticate, requirePermission('businesses.manage'), validate({ body: createSchema }), asyncHandler(controller.create));
   router.patch('/:id', authenticate, validateUpdate, asyncHandler(controller.update));
-  router.delete('/:id', authenticate, authorize(ROLES.ADMIN), validate({ params: idParams }), asyncHandler(controller.archive));
+  router.delete('/:id', authenticate, requirePermission('businesses.manage'), validate({ params: idParams }), asyncHandler(controller.archive));
   return router;
 }

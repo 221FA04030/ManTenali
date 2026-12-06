@@ -17,6 +17,7 @@ import { ReportButton } from '../../engagement/ItemActions.jsx';
 import { reviewsApi, useBusinessReviews, useMyReviewFor, useReviewMutation } from '../api.js';
 import { StarInput, Stars } from './Stars.jsx';
 import { AdminModerationMenu } from '../../moderation/components/AdminModerationMenu.jsx';
+import { can } from '../../auth/access.js';
 
 const linkBtn = 'inline-flex min-h-tap items-center gap-1 px-1 text-[13px] font-semibold text-ink-muted hover:text-ink';
 
@@ -149,7 +150,7 @@ export function ReviewsSection({ business }) {
   const { t } = useTranslation();
   const location = useLocation();
   const { user } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = can(user, 'community.manage');
   const ownsIt = Boolean(user && business.canManage && !isAdmin);
   const mine = useMyReviewFor(business.id);
   const list = useBusinessReviews(business.id);

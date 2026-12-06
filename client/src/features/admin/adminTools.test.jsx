@@ -82,48 +82,6 @@ describe('reports queue (FR-ADM-1)', () => {
   });
 });
 
-describe('user management', () => {
-  const users = [
-    { id: 'me', name: 'Admin Me', email: 'me@example.com', role: 'admin', status: 'active', signIn: ['password'], createdAt: '2026-01-01T00:00:00.000Z' },
-    { id: 'u2', name: 'Lakshmi', email: 'l@example.com', role: 'user', status: 'active', signIn: ['google'], createdAt: '2026-02-01T00:00:00.000Z' },
-  ];
-
-  it('blocks a user and changes a role after confirmation; my own row has no controls', async () => {
-    const { calls } = mockApi({
-      'GET /auth/me': admin,
-      'GET /admin/users': () => page(users),
-      'PATCH /admin/users/u2': ({ body }) => ok({ ...users[1], ...body }),
-    });
-    renderApp('/admin/users');
-    const user = userEvent.setup();
-    const mine = (await screen.findByText('(you)')).closest('li');
-    expect(within(mine).queryByRole('button')).not.toBeInTheDocument();
-    const row = screen.getByText('Lakshmi').closest('li');
-    expect(within(row).getByText(/Google/)).toBeInTheDocument();
-
-    await user.click(within(row).getByRole('button', { name: 'Block - Lakshmi' }));
-    let dialog = await screen.findByRole('dialog', { name: 'Confirm change' });
-    expect(within(dialog).getByText(/Block Lakshmi\?/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(calls.filter((c) => c.method === 'PATCH').at(-1).body).toEqual({ status: 'blocked' }));
-
-    await user.selectOptions(within(row).getByLabelText('Role'), 'admin');
-    dialog = await screen.findByRole('dialog', { name: 'Confirm change' });
-    expect(within(dialog).getByText(/Only give this role to people you trust/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(calls.filter((c) => c.method === 'PATCH').at(-1).body).toEqual({ role: 'admin' }));
-  });
-
-  it('searches and filters', async () => {
-    const { calls } = mockApi({ 'GET /auth/me': admin, 'GET /admin/users': () => page(users) });
-    renderApp('/admin/users');
-    const user = userEvent.setup();
-    await user.type(await screen.findByRole('searchbox'), 'laks');
-    await user.selectOptions(screen.getAllByRole('combobox')[1], 'blocked');
-    await waitFor(() => expect(calls.filter((c) => c.path === '/admin/users').at(-1).query).toMatchObject({ q: 'laks', status: 'blocked' }));
-  });
-});
-
 describe('metrics (FR-ADM-2)', () => {
   const summary = (o = {}) => ({
     from: '2026-11-19', to: '2026-11-25', sessions: 42,

@@ -5,12 +5,12 @@ import { assertOwnImage } from '../media/media.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
+import { can } from '../access/access.service.js';
 
 const S = CONTENT_STATUS;
 const DAY_MS = 86_400_000;
-const isAdmin = (user) => user?.role === ROLES.ADMIN;
+const isAdmin = (user) => can(user, 'community.manage');
 
 /* ----------------------------- DTOs ----------------------------- */
 

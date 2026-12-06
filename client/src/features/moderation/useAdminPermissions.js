@@ -1,4 +1,5 @@
 import { useAuth } from '../auth/AuthContext.jsx';
+import { can } from '../auth/access.js';
 
 /**
  * Whether to SHOW admin-only controls. This is presentation only: the server
@@ -6,6 +7,6 @@ import { useAuth } from '../auth/AuthContext.jsx';
  */
 export function useAdminPermissions() {
   const { user } = useAuth();
-  const isAdmin = user?.role === 'admin' && user?.status !== 'blocked';
-  return { isAdmin, canModerate: isAdmin };
+  const canModerate = can(user, 'moderation.manage');
+  return { isAdmin: canModerate, canModerate };
 }

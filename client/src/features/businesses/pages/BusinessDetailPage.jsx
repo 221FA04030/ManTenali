@@ -22,6 +22,7 @@ import { LocationMap } from '../../../components/ui/LocationMap.jsx';
 import { track, useTrackOnce } from '../../../lib/analytics.js';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
 import { ReviewsSection } from '../../reviews/components/ReviewsSection.jsx';
+import { can } from '../../auth/access.js';
 
 /**
  * Shown instead of the gallery when a listing has no photos yet: the category
@@ -109,7 +110,7 @@ export default function BusinessDetailPage() {
         actions={
           b.canManage && (
             <Link
-              to={user?.role === 'admin' ? `/admin/businesses/${b.slug}/edit` : `/manage/businesses/${b.id}`}
+              to={can(user, 'businesses.manage') ? `/admin/businesses/${b.slug}/edit` : `/manage/businesses/${b.id}`}
               aria-label={t('business.edit')}
               className="flex min-h-tap min-w-tap items-center justify-center rounded-full text-primary-dark hover:bg-primary-light"
             >
@@ -124,7 +125,7 @@ export default function BusinessDetailPage() {
         ) : (
           b.canManage && <NoPhotosCover
             icon={categoryIcon(b.subcategory?.icon ?? b.category?.icon)}
-            manageTo={b.canManage ? (user?.role === 'admin' ? `/admin/businesses/${b.slug}/edit` : `/manage/businesses/${b.id}`) : null}
+            manageTo={b.canManage ? (can(user, 'businesses.manage') ? `/admin/businesses/${b.slug}/edit` : `/manage/businesses/${b.id}`) : null}
           />
         )}
 

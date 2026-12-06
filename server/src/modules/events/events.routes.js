@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler.js';
-import { authenticate, authorize, optionalAuthenticate } from '../../common/middleware/authenticate.js';
+import { authenticate, optionalAuthenticate, requirePermission } from '../../common/middleware/authenticate.js';
 import { validate } from '../../common/middleware/validate.js';
 import { createRateLimiter } from '../../common/middleware/rateLimit.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import {
   listQuery,
   submissionSchema,
@@ -24,7 +23,7 @@ export function buildEventsRoutes() {
   const test = getEnv().isTest;
   const submitLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, limit: test ? 1000 : 10 });
   const evidenceLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, limit: test ? 1000 : 60 });
-  const admin = [authenticate, authorize(ROLES.ADMIN)];
+  const admin = [authenticate, requirePermission('events.manage')];
 
   // Public
   router.get('/', validate({ query: listQuery }), asyncHandler(c.list));

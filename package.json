@@ -17,6 +17,7 @@
     "format": "prettier --write \"server/src/**/*.js\" \"client/src/**/*.{js,jsx,css,json}\"",
     "seed": "npm run seed -w server --",
     "seed:admin": "npm run seed:admin -w server --",
+    "make:super-admin": "npm run make:super-admin -w server --",
     "check:media": "npm run check:media -w server --",
     "migrate:categories": "npm run migrate:categories -w server --",
     "cleanup:evidence": "npm run cleanup:evidence -w server --",

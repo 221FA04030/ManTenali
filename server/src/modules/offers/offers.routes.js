@@ -7,8 +7,11 @@ import { getEnv } from '../../config/env.js';
 import { ROLES } from '../../config/constants.js';
 import { createSchema, updateSchema, listQuery, businessOffersQuery, manageQuery, idParams } from './offers.validation.js';
 import * as controller from './offers.controller.js';
+import { can } from '../access/access.service.js';
 
-const managers = authorize(ROLES.OWNER, ROLES.ADMIN);
+// Business owners (their own businesses, checked in the service) or anyone with offers.manage.
+const managers = (req, res, next) =>
+  can(req.user, 'offers.manage') ? next() : authorize(ROLES.OWNER)(req, res, next);
 
 /** /api/v1/offers */
 export function buildOffersRoutes() {

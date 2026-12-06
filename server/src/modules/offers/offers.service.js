@@ -6,8 +6,8 @@ import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { addOneYear, istEndOfDay, istStartOfDay, istToday, toIstDate } from '../../common/utils/dates.js';
 import { matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds, isArchived } from '../../common/utils/moderation.js';
+import { can } from '../access/access.service.js';
 
 const O = OFFER_STATUS;
 
@@ -39,7 +39,7 @@ async function manageableBusiness(user, businessId) {
 
 async function canManage(user, businessId) {
   if (!user) return false;
-  if (user.role === ROLES.ADMIN) return true;
+  if (can(user, 'offers.manage')) return true;
   try {
     await manageableBusiness(user, businessId);
     return true;
@@ -254,7 +254,7 @@ export async function updateOffer(user, id, input, now = new Date()) {
   const doc = await Offer.findById(id);
   if (!doc) throw AppError.notFound('Offer not found.');
   const business = await manageableBusiness(user, doc.businessId);
-  if (user.role !== ROLES.ADMIN && isArchived(doc, O.HIDDEN)) {
+  if (!can(user, 'offers.manage') && isArchived(doc, O.HIDDEN)) {
     throw AppError.conflict('An admin archived this offer. It can only be changed after an admin restores it.');
   }
   const before = doc.toObject();

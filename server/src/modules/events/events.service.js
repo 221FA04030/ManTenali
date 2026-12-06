@@ -12,8 +12,8 @@ import { matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/
 import { istDateTime, istStartOfDay, istEndOfDay, toIstDateTime } from '../../common/utils/dates.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { getEnv } from '../../config/env.js';
-import { ROLES } from '../../config/constants.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
+import { can } from '../access/access.service.js';
 
 const S = EVENT_STATUS;
 const DAY_MS = 86_400_000;
@@ -22,7 +22,7 @@ export const SUBMISSION_LIMITS = Object.freeze({ perDay: 3, open: 5 });
 const PAST_WINDOW_DAYS = 90;
 const LOG_CAP = 100;
 
-const isAdmin = (user) => user?.role === ROLES.ADMIN;
+const isAdmin = (user) => can(user, 'events.manage');
 
 /* ----------------------------- DTOs ----------------------------- */
 
