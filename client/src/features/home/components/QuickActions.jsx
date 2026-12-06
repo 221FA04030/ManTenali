@@ -19,7 +19,7 @@ export function QuickActions() {
     { key: 'doctor', icon: Stethoscope, to: health.to },
   ];
   return (
-    <nav aria-label={t('home.quick.label')} className="mx-auto mt-3 w-full max-w-[48rem]">
+    <nav aria-label={t('home.quick.label')} className="mx-auto mt-3 w-full">
       <ul className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-1">
         {actions.map(({ key, icon: Icon, to }) => (
           <li key={key} className="shrink-0">

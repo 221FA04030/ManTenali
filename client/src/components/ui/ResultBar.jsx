@@ -11,7 +11,7 @@ export function ResultBar({ count, label, loading, children, className }) {
   const text = label ?? (count !== undefined ? t('feature.common.results', { count }) : '');
   return (
     <div className={cn('-mx-4 flex min-h-[44px] items-center justify-between gap-3 border-y border-line px-4', className)}>
-      <p className="min-w-0 truncate text-[12px] font-bold uppercase tracking-wide text-label" aria-live="polite">
+      <p className="min-w-0 truncate text-[13px] font-semibold text-label" aria-live="polite">
         {loading ? '' : text}
       </p>
       {children && <div className="flex shrink-0 items-center gap-1">{children}</div>}

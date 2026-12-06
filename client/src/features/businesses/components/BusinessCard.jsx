@@ -38,7 +38,7 @@ export function BusinessCard({ business: b }) {
           </div>
           <h3 className="line-clamp-2 text-base font-bold leading-snug text-ink">{b.name}</h3>
           <p className="truncate text-[13px] text-ink-muted">
-            {[categoryName(b.subcategory ?? b.category, lang), b.area].filter(Boolean).join(' • ')}
+            {[categoryName(b.subcategory ?? b.category, lang), b.area].filter(Boolean).join(', ')}
           </p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ink-soft">
             {b.distanceM !== undefined && (

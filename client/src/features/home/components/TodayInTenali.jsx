@@ -37,7 +37,7 @@ export function TodayInTenali({ today, news = [] }) {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="line-clamp-2 font-semibold leading-snug text-heading">{n.title}</span>
                   <span className="truncate text-[13px] text-meta">
-                    {n.sourceName} • {t('common.updated', { time: formatRelative(n.updatedAt, i18n.language) })}
+                    {n.sourceName}, {formatRelative(n.updatedAt, i18n.language)}
                   </span>
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />

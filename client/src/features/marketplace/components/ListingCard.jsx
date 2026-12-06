@@ -84,7 +84,7 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
             <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />
           ) : (
             listing.listingType && (
-              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                 {t(`market.types.${listing.listingType}`)}
               </span>
             )

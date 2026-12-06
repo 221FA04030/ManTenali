@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cldUrl } from '../../../lib/cloudinary.js';
+import { TENALI_SCENES, photo } from '../../../lib/photos.js';
 import { formatLocalTime } from '../../../lib/dates.js';
 import { categoryName } from '../../categories/api.js';
 import { ShowcaseSkeleton, TenaliBannerCarousel, TenaliShowcase } from './TenaliBannerCarousel.jsx';
@@ -25,13 +26,20 @@ function dayParts(startLocal, lang) {
 }
 
 /** One event as a showcase slide: its own photo (never a stand-in), else its date as a poster. */
+/** A Tenali photograph for an event without its own: the same one for the same event every time. */
+function sceneFor(id = '') {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return photo(TENALI_SCENES[h % TENALI_SCENES.length]);
+}
+
 function eventSlide(e, t, lang) {
   const p = dayParts(e.startLocal, lang);
   const live = new Date(e.startAt).getTime() <= Date.now();
   const time = e.allDay ? t('events.allDay') : `${formatLocalTime(e.startLocal, lang)} – ${formatLocalTime(e.endLocal, lang)}`;
   const venue = [e.venue?.name, e.venue?.area].filter(Boolean).join(', ');
   const img = e.bannerImage?.url;
-  const meta = `${live ? t('home.spotlight.now') : p.short} · ${time}`;
+  const meta = `${live ? t('home.spotlight.now') : p.short}, ${time}`;
   return {
     key: e.id,
     to: `/events/${e.slug}`,
@@ -40,9 +48,11 @@ function eventSlide(e, t, lang) {
     alt: e.title,
     title: e.title,
     meta,
-    note: [venue, e.description].filter(Boolean).join(' — '),
+    note: [venue, e.description].filter(Boolean).join('. '),
     label: [e.title, meta, venue].filter(Boolean).join(', '),
-    poster: img ? undefined : { day: p.day, month: p.month, weekday: p.weekday, tag: e.category ? categoryName(e.category, lang) : e.organizerName },
+    poster: img
+      ? undefined
+      : { day: p.day, month: p.month, weekday: p.weekday, tag: e.category ? categoryName(e.category, lang) : e.organizerName, backdrop: sceneFor(e.id) },
   };
 }
 
@@ -62,7 +72,6 @@ export function EventSpotlight({ events, loading }) {
     <TenaliShowcase
       id="home-showcase-title"
       slides={upcoming.map((e) => eventSlide(e, t, i18n.language))}
-      kicker={t('home.spotlight.kicker')}
       title={t('home.spotlight.title')}
       link={{ to: '/events', label: t('home.spotlight.all') }}
     />

@@ -119,7 +119,7 @@ describe('/events list and detail', () => {
     const user = userEvent.setup();
     const card = (await screen.findByText('Kartika Deepotsavam')).closest('a');
     expect(card).toHaveAttribute('href', '/events/kartika-deepotsavam');
-    expect(within(card).getByText('Canal Ghat • Bose Road')).toBeInTheDocument();
+    expect(within(card).getByText('Canal Ghat, Bose Road')).toBeInTheDocument();
     expect(within(screen.getByText('Rained out').closest('a')).getByText('Cancelled')).toBeInTheDocument();
     expect(screen.getByText('2 results')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Share an event/ })).toHaveAttribute('href', '/events/submit');

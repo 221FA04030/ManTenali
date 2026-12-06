@@ -42,7 +42,7 @@ export function FeatureGrid() {
 
   return (
     // One white card holding every feature, as a grid of labelled icons: easy to scan, easy to tap.
-    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-4 w-[calc(100%-2rem)] max-w-[48rem] rounded-card bg-white py-4 shadow-card ring-1 ring-line">
+    <section aria-label={t('home.categoriesLabel')} className="cat-grid mx-auto mt-4 w-[calc(100%-2rem)] rounded-card bg-white py-4 shadow-card ring-1 ring-line">
       <ul>
         {visible.map((f) => (
           <li key={f.key}>

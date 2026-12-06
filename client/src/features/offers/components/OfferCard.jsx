@@ -39,37 +39,43 @@ function OfferPhoto({ offer: o }) {
 }
 
 /**
- * Offer row in the reference's offers layout: photo on the left, the business
- * name, the offer, the deal line in the offer colour (with the coupon code if
- * there is one) and how long it runs.
+ * Offer row: the picture (or a coupon stub carrying the discount) on the left;
+ * then what the deal is, who offers it and where, the coupon code as a dashed
+ * "ticket" to read out at the counter, and how long it runs. The discount is
+ * written once: on the stub when there is no photo, as a line when there is.
  */
 export function OfferCard({ offer: o, showBusiness = true, compact = false }) {
   const { t } = useTranslation();
+  const hasPhoto = Boolean(o.image?.url ?? o.business?.photo?.url);
+  const who = showBusiness && o.business ? [o.business.name, o.business.area].filter(Boolean).join(', ') : null;
   return (
     <div className={`flex items-start gap-1 ${endsIn(o.validToDate).ended ? 'opacity-60 grayscale' : ''}`}>
-    <Link
-      to={`/offers/${o.id}`}
-      className="group flex min-w-0 flex-1 gap-4 rounded-xl py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-    >
-      <OfferPhoto offer={o} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
-        {showBusiness && o.business && (
-          <span className="truncate text-[16px] font-bold leading-snug text-heading group-hover:text-primary-dark">{o.business.name}</span>
-        )}
-        <span className={`${compact || showBusiness ? 'line-clamp-1' : 'line-clamp-2 font-semibold text-heading'} text-[13px] text-meta`}>{o.title}</span>
-        <span className="truncate text-[13px] font-semibold text-offer-text">
-          {o.discountLabel}
-          {o.couponCode && ` | ${t('offers.useCode', { code: o.couponCode })}`}
+      <Link
+        to={`/offers/${o.id}`}
+        className="group flex min-w-0 flex-1 gap-4 rounded-xl py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <OfferPhoto offer={o} />
+        <span className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
+          {hasPhoto && o.discountLabel && <span className="font-display text-[15px] font-bold leading-tight text-offer-text">{o.discountLabel}</span>}
+          <span
+            className={`${compact ? 'line-clamp-1' : 'line-clamp-2'} font-display text-[16px] font-bold leading-snug text-heading group-hover:text-primary-dark`}
+          >
+            {o.title}
+          </span>
+          {who && <span className="line-clamp-1 text-[13px] text-meta">{who}</span>}
+          <span className="mt-1 flex flex-wrap items-center gap-2">
+            {o.couponCode && (
+              <span className="rounded-md border border-dashed border-copper px-1.5 py-0.5 text-[12.5px] font-semibold text-offer-text">
+                {t('offers.useCode', { code: o.couponCode })}
+              </span>
+            )}
+            <EndsIn validToDate={o.validToDate} />
+            {o.isSeed && <SampleBadge />}
+          </span>
+          <span className="sr-only">{t('offers.viewOffer')}</span>
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-2">
-          <EndsIn validToDate={o.validToDate} />
-          {o.isSeed && <SampleBadge />}
-        </span>
-        {showBusiness && o.business?.area && <span className="text-[12px] text-meta">{o.business.area}</span>}
-        <span className="sr-only">{t('offers.viewOffer')}</span>
-      </span>
-    </Link>
-    <AdminModerationMenu type="offer" id={o.id} title={o.title} className="-mr-2 mt-2" />
+      </Link>
+      <AdminModerationMenu type="offer" id={o.id} title={o.title} className="-mr-2 mt-2" />
     </div>
   );
 }

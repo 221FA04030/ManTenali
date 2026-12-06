@@ -46,7 +46,7 @@ for Google Play is the release signing key and the signed AAB (§11), which only
 | Check | Expected | Actual | Status |
 |---|---|---|---|
 | One central set of design tokens | Colours and shapes come from CSS variables in `styles/index.css` + `tailwind.config.js` | Yes: `--mt-*` variables, mapped in Tailwind; radius, shadow and spacing tokens shared | Pass |
-| Colour scheme | The prompt asked for light green everywhere | Green was built, tested on screen and deployed (`48657be`). **The owner then asked to go back to the previous colours.** The working copy is back to indigo (Home, navigation) + white/violet feature pages, with the layout fixes kept. This is not deployed yet. | Changed at the owner's request |
+| Colour scheme | Natural green everywhere, no violet | Final design system (frontend redesign, after this audit): paddy green `#1F7A4A`, leaf `#EAF4EE`, sprout `#3F9B67`, page `#FAFBFA`, charcoal `#1B2420`, muted `#5F6B65`, and marigold `#E9A21B` / `#8C5E06` as the one warm accent. Green-tinted greys; one typeface (Plus Jakarta Sans + Noto Sans Telugu). Checked on screen at 390 px and 1366 px. | Pass |
 | No stray colours | No leftover colours from older themes | Searched for purple/indigo/teal utility classes and hex codes: none outside the theme | Pass |
 
 ---

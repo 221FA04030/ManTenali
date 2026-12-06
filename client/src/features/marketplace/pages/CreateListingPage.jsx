@@ -216,7 +216,7 @@ export default function CreateListingPage() {
       <MarketplaceHeader title={t(editing ? 'market.form.editTitle' : 'market.form.title')} area={area} />
       <div className="page-wide flex max-w-2xl flex-col gap-5 p-4 pb-10">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t('market.form.stepOf', { n: step + 1, total: STEPS.length + 1 })}</p>
+          <p className="text-[13px] font-semibold text-primary">{t('market.form.stepOf', { n: step + 1, total: STEPS.length + 1 })}</p>
           <h2 className="text-[19px] font-bold text-heading">{t(`market.form.steps.${STEPS[step]}`)}</h2>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary-light" aria-hidden="true">
             <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${((step + 1) / (STEPS.length + 1)) * 100}%` }} />

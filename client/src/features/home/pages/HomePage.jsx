@@ -86,6 +86,8 @@ export default function HomePage() {
   return (
     <>
       <HomeHeader />
+      {/* One column under the top bar: every section shares the same edges on tablets and laptops. */}
+      <div className="page-wide home-column">
       <Greeting />
       <QuickActions />
       <FeatureGrid />
@@ -126,6 +128,7 @@ export default function HomePage() {
           </>
         )}
         <BusinessSupport />
+      </div>
       </div>
     </>
   );

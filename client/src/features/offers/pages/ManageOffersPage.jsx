@@ -71,7 +71,7 @@ export default function ManageOffersPage() {
                 if (!groupItems.length) return null;
                 return (
                   <section key={group} aria-labelledby={`offers-${group}`}>
-                    <h2 id={`offers-${group}`} className="mb-2 text-sm font-bold uppercase tracking-wide text-ink-muted">
+                    <h2 id={`offers-${group}`} className="mb-2 text-sm font-bold text-ink-muted">
                       {t(`offers.status.${group}`)} ({groupItems.length})
                     </h2>
                     <ul className="flex flex-col gap-3">

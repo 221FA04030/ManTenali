@@ -17,7 +17,20 @@ export function NewsTypeBadge({ type, className }) {
   );
 }
 
-/** Round icon bubble used on cards. */
+/** The type as coloured text with its icon (cards): lighter than a pill, same colour coding. */
+export function NewsTypeLabel({ type, className }) {
+  const { t } = useTranslation();
+  const { icon: Icon, tone } = typeInfo(type);
+  const text = tone.split(' ').find((c) => c.startsWith('text-'));
+  return (
+    <span className={cn('inline-flex items-center gap-1 font-semibold', text, className)}>
+      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+      {t(`news.types.${type}`)}
+    </span>
+  );
+}
+
+/** Round icon bubble. */
 export function NewsTypeIcon({ type, className }) {
   const { icon: Icon, tone } = typeInfo(type);
   return (

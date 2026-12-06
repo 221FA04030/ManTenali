@@ -61,7 +61,7 @@ export default function ManageHomePage() {
                     <div className="min-w-0">
                       <p className="font-bold leading-snug">{b.name}</p>
                       <p className="truncate text-sm text-ink-muted">
-                        {[categoryName(b.subcategory ?? b.category, i18n.language), b.area].filter(Boolean).join(' • ')}
+                        {[categoryName(b.subcategory ?? b.category, i18n.language), b.area].filter(Boolean).join(', ')}
                       </p>
                       <p className="text-xs text-ink-soft">{t('common.updated', { time: formatRelative(b.updatedAt, i18n.language) })}</p>
                     </div>

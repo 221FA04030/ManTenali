@@ -139,7 +139,7 @@ export default function BusinessDetailPage() {
               </div>
               <p className="text-sm text-meta">
                 {[categoryName(b.category, lang), categoryName(b.subcategory, lang)].filter(Boolean).join(' › ')}
-                {b.address?.area && ` • ${b.address.area}`}
+                {b.address?.area && `, ${b.address.area}`}
               </p>
             </div>
           </div>

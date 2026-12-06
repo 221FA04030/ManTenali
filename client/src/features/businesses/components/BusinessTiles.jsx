@@ -106,10 +106,11 @@ export function BusinessActions({ business: b, className }) {
         <a
           {...actionProps(b, primary)}
           aria-label={`${primary.label} - ${b.name}`}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary-light px-3 text-[13px] font-semibold text-primary-dark transition-colors hover:bg-[#d9eedf] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full bg-primary-light px-2.5 text-[13px] font-semibold text-primary-dark transition-colors hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-[400px]:h-9 min-[400px]:px-3"
         >
           <primary.icon className="h-4 w-4" aria-hidden="true" />
-          {primary.label}
+          {/* Narrow phones: the icon alone, so the business name gets the room. */}
+          <span className="max-[399px]:sr-only">{primary.label}</span>
         </a>
       )}
       <button
@@ -152,7 +153,7 @@ export function BusinessActions({ business: b, className }) {
 }
 
 /**
- * Compact business row: photo on the left; name, "type • area" and the
+ * Compact business row: photo on the left; name, "type, area" and the
  * open / rating / distance line in the middle; the main contact action and a
  * "more" menu on the right. Admins also get the moderation menu.
  */
@@ -160,17 +161,17 @@ export function BusinessRow({ business: b, actions = true }) {
   const { t } = useTranslation();
   const what = useWhat(b);
   // With a distance shown, the area is left out (the distance says where it is).
-  const where = [what, b.distanceM === undefined ? b.area : null].filter(Boolean).join(' • ');
+  const where = [what, b.distanceM === undefined ? b.area : null].filter(Boolean).join(', ');
   return (
     <article className="flex items-center gap-2 py-3">
       <Link to={`/businesses/${b.slug}`} className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4">
         <BusinessPhoto business={b} size={60} className="h-[60px] w-[60px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="line-clamp-1 text-[15px] font-bold leading-snug text-heading group-hover:text-primary-dark">
+          <h3 className="line-clamp-2 font-display text-[15.5px] font-bold leading-snug text-heading group-hover:text-primary-dark">
             {b.name}
             {b.isVerified && !b.isSeed && <BadgeCheck className="ml-1 inline h-4 w-4 align-[-3px] text-primary" aria-label={t('badge.verified')} />}
           </h3>
-          {where && <p className="truncate text-[13px] text-meta">{where}</p>}
+          {where && <p className="line-clamp-2 text-[13px] leading-snug text-meta">{where}</p>}
           <StatusLine business={b} />
         </div>
       </Link>

@@ -63,7 +63,7 @@ function MenuRow({ icon: Icon, title, subtitle, to }) {
 
 /** A small section heading above a group of cards or rows. */
 function GroupTitle({ children }) {
-  return <h2 className="px-1 text-[13px] font-semibold uppercase tracking-wide text-meta">{children}</h2>;
+  return <h2 className="px-1 text-[13px] font-semibold text-meta">{children}</h2>;
 }
 
 export default function ProfilePage() {

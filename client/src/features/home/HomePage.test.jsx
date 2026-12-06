@@ -97,7 +97,7 @@ describe('Home screen and app shell', () => {
     const visibleCard = card.closest('article');
     expect(within(visibleCard).getByRole('button', { name: /Like/ })).toBeInTheDocument();
     expect(within(visibleCard).getByRole('link', { name: /comment/i })).toHaveAttribute('href', '/community/p1#comments');
-    expect(within(community).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/community');
+    expect(within(community).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/community');
     // Once for people and screen readers: the ticker's repeated cards are hidden and not focusable.
     expect(screen.getAllByRole('link', { name: /Where is a good tailor\?/ })).toHaveLength(1);
     const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
@@ -113,10 +113,10 @@ describe('Home screen and app shell', () => {
 
   it('Business Support offers the contact page when no support number is configured; the area selector changes the area', async () => {
     renderApp('/');
-    const support = await screen.findByRole('region', { name: 'Support Local Businesses' });
+    const support = await screen.findByRole('region', { name: 'Support local businesses' });
     expect(within(support).getByText(/keeps Tenali's shops and services going/)).toBeInTheDocument();
-    expect(within(support).getByRole('link', { name: 'Explore Support' })).toHaveAttribute('href', '/suggest');
-    expect(within(support).queryByRole('link', { name: /Call Us|WhatsApp/ })).toBeNull(); // no made-up numbers
+    expect(within(support).getByRole('link', { name: 'Get help listing' })).toHaveAttribute('href', '/suggest');
+    expect(within(support).queryByRole('link', { name: /Call us|WhatsApp/ })).toBeNull(); // no made-up numbers
     // No speech recognition in this browser: no microphone button.
     expect(screen.queryByRole('button', { name: 'Search by voice' })).toBeNull();
     await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: 'Choose your area' }), 'Kothapeta');
@@ -247,8 +247,8 @@ describe('Home feed (GET /home)', () => {
     const slides = within(hero).getAllByRole('link');
     expect(slides.map((a) => a.getAttribute('href'))).toEqual(['/news/water-cut', '/events/food-festival', '/offers/o1']);
     expect(slides[0]).toHaveTextContent('Tenali');
-    expect(slides[1]).toHaveTextContent(/Bose Road.*Andhra Food Festival.*29 Nov 2026 • School Grounds/);
-    expect(slides[2]).toHaveTextContent(/Main Road.*Free sweet with family meals.*Free sweet • Padma Meals/);
+    expect(slides[1]).toHaveTextContent(/Bose Road.*Andhra Food Festival.*29 Nov 2026, School Grounds/);
+    expect(slides[2]).toHaveTextContent(/Main Road.*Free sweet with family meals.*Free sweet, Padma Meals/);
     expect(within(hero).getAllByRole('button', { name: /^Show highlight \d of 3$/ })).toHaveLength(3);
     expect(within(hero).getByRole('button', { name: 'Show highlight 1 of 3' })).toHaveAttribute('aria-current', 'true');
     await userEvent.setup().click(within(hero).getByRole('button', { name: 'Pause highlights' }));
@@ -261,13 +261,13 @@ describe('Home feed (GET /home)', () => {
     expect(cards[0]).toHaveTextContent(/Event.*Andhra Food Festival.*29 Nov 2026.*Bose Road/);
     expect(cards[1]).toHaveTextContent(/Offer.*Free sweet with family meals.*Padma Meals/);
     expect(within(happening).queryByText('Library reading week')).toBeNull();
-    expect(within(happening).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/discover');
+    expect(within(happening).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/discover');
 
     const today = screen.getByRole('region', { name: /Today in Tenali/ });
-    expect(within(today).getByRole('link', { name: /View All/ })).toHaveAttribute('href', '/news');
+    expect(within(today).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/news');
     const notice = within(today).getByRole('link', { name: /Road work on Bose Road/ });
     expect(notice).toHaveAttribute('href', '/news/road-work');
-    expect(within(notice).getByText(/Traffic Police • Updated/)).toBeInTheDocument();
+    expect(within(notice).getByText(/Traffic Police, /)).toBeInTheDocument();
     expect(within(today).getByRole('link', { name: /Next event/ })).toHaveAttribute('href', '/events/food-festival');
     // News appears once, here, as a headline only (no summary), linking to its page.
     const headline = within(today).getByRole('link', { name: 'Library reading week' });
@@ -402,8 +402,8 @@ describe('Home showcase: upcoming events, otherwise the Tenali places (one carou
     const lead = await screen.findByRole('region', { name: 'Happening in Tenali' });
     const card = within(lead).getByRole('link', { name: /Sankranti Kite Festival/ });
     expect(card).toHaveAttribute('href', '/events/kite-festival');
-    expect(card).toHaveTextContent(/Mon, 14 Jan · 9:00 am – 6:00 pm/);
-    expect(card).toHaveTextContent(/Canal Grounds, Kothapeta — Kites, music and food stalls/);
+    expect(card).toHaveTextContent(/Mon, 14 Jan, 9:00 am – 6:00 pm/);
+    expect(card).toHaveTextContent(/Canal Grounds, Kothapeta. Kites, music and food stalls/);
     // The same carousel as the places: a slide, in a carousel, with its heading.
     expect(lead).toHaveAttribute('aria-roledescription', 'carousel');
     expect(within(lead).getByRole('heading', { name: 'Happening in Tenali' })).toBeInTheDocument();

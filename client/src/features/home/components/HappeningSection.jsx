@@ -53,7 +53,7 @@ function NoPhotoTop({ type, item, icon: Icon, lang }) {
     return (
       <span aria-hidden="true" className="flex h-full w-full flex-col items-center justify-center bg-surface-soft text-primary-dark">
         <span className="font-display text-[40px] font-bold leading-none">{d.getDate()}</span>
-        <span className="mt-1 text-[12px] font-semibold uppercase tracking-[0.14em]">{d.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-IN', { month: 'short', weekday: 'short' })}</span>
+        <span className="mt-1 text-[13px] font-semibold">{d.toLocaleDateString(lang === 'te' ? 'te-IN' : 'en-IN', { month: 'short', weekday: 'short' })}</span>
       </span>
     );
   }

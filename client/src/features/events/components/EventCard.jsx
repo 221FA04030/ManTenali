@@ -32,7 +32,7 @@ export function EventCard({ event: e }) {
         </span>
         <span className="flex min-w-0 items-center gap-1 text-[13px] text-ink-muted">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{[e.venue.name, e.venue.area].join(' • ')}</span>
+          <span className="truncate">{[e.venue.name, e.venue.area].join(', ')}</span>
         </span>
       </span>
       {e.bannerImage && (

@@ -146,7 +146,7 @@ function RelatedNews({ current }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby="news-related" className="mt-2 flex flex-col gap-3">
-      <h2 id="news-related" className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
+      <h2 id="news-related" className="text-[13px] font-semibold text-primary">
         {t('news.related')}
       </h2>
       <ul className="flex flex-col gap-3">

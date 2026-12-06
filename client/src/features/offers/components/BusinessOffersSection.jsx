@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Settings, TicketPercent } from 'lucide-react';
+import { Settings, TicketPercent } from 'lucide-react';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { useBusinessOffers } from '../api.js';
@@ -52,7 +52,6 @@ export function BusinessOffersSection({ businessId, canManage }) {
           className="mt-3 inline-flex min-h-tap items-center gap-1 text-sm font-semibold text-brand-700 hover:underline"
         >
           {t('offers.viewAllCount', { count: total })}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
     </Card>

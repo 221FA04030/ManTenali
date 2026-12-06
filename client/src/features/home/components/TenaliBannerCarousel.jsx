@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
 import { cn } from '../../../lib/cn.js';
 import { TENALI_SCENES, photo } from '../../../lib/photos.js';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
+import { ViewAllLink } from '../../../components/ui/Section.jsx';
 
-const SIZES = '(min-width: 50rem) 48rem, calc(100vw - 2rem)';
+const SIZES = '(min-width: 58rem) 54rem, calc(100vw - 2rem)';
 const AUTO_MS = 3000;
 const SLIDE_MS = 600;
 /** A swipe longer than this share of the width moves to the next slide. */
@@ -34,14 +34,24 @@ export function usePlaceSlides() {
     }));
 }
 
-/** What a slide shows when it has no photograph: its date, set large (an event poster). */
+/**
+ * What a slide shows when it has no photograph of its own: its date, set large
+ * (an event poster), over a photograph of Tenali (`poster.backdrop`) darkened so
+ * the date stays readable. Brand green is only the fallback.
+ */
 function Poster({ poster }) {
   return (
-    <span aria-hidden="true" className="flex h-full w-full items-start justify-between bg-primary-dark px-4 pt-4 text-white md:px-8 md:pt-8">
+    <span aria-hidden="true" className="relative isolate flex h-full w-full items-start justify-between bg-primary-dark px-4 pt-4 text-white md:px-8 md:pt-8">
+      {poster.backdrop && (
+        <>
+          <img src={poster.backdrop.src} srcSet={poster.backdrop.srcSet} sizes={SIZES} alt="" draggable={false} className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <span className="absolute inset-0 -z-10 bg-black/50" />
+        </>
+      )}
       <span className="flex items-baseline gap-2">
         <span className="font-display text-[44px] font-bold leading-none tracking-[-0.03em] md:text-[104px]">{poster.day}</span>
         <span className="flex flex-col leading-tight">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-copper md:text-[22px]">{poster.month}</span>
+          <span className="text-[13px] font-semibold text-copper md:text-[22px]">{poster.month}</span>
           <span className="text-[12px] text-white/60 md:text-[16px]">{poster.weekday}</span>
         </span>
       </span>
@@ -63,7 +73,7 @@ function Poster({ poster }) {
  *
  * slide: { key, src?, srcSet?, alt, title, meta?, note?, to?, poster? }
  */
-export function TenaliShowcase({ slides, id, kicker, title, link }) {
+export function TenaliShowcase({ slides, id, title, link }) {
   const { t } = useTranslation();
   const COUNT = slides.length;
   const frame = useRef(null);
@@ -164,7 +174,7 @@ export function TenaliShowcase({ slides, id, kicker, title, link }) {
     <section
       aria-labelledby={id}
       aria-roledescription="carousel"
-      className="relative mx-auto mt-5 w-[calc(100%-2rem)] max-w-[48rem]"
+      className="relative mx-auto mt-5 w-[calc(100%-2rem)]"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHolding(true)}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHolding(false)}
       onFocus={() => setHolding(true)}
@@ -172,21 +182,17 @@ export function TenaliShowcase({ slides, id, kicker, title, link }) {
     >
       <div className="mb-2.5 flex min-h-tap items-end justify-between gap-3">
         <div className="min-w-0">
-          {kicker && <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">{kicker}</p>}
           <h2 id={id} className="font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-heading">
             {title}
           </h2>
         </div>
         {link && (
-          <Link to={link.to} className="group inline-flex min-h-tap shrink-0 items-center gap-1 text-[13.5px] font-semibold text-primary hover:text-primary-dark">
-            {link.label}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+          <ViewAllLink to={link.to} label={link.label} title={title} />
         )}
       </div>
       <div
         ref={frame}
-        className="aspect-[16/9] w-full touch-pan-y select-none overflow-hidden rounded-hero bg-primary-dark"
+        className="aspect-[16/9] w-full touch-pan-y select-none overflow-hidden rounded-hero bg-primary-dark md:aspect-[12/5]"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
@@ -291,7 +297,7 @@ export function TenaliShowcase({ slides, id, kicker, title, link }) {
 /** The showcase's placeholder while Home's data decides between events and places: same size, no jump. */
 export function ShowcaseSkeleton() {
   return (
-    <div className="mx-auto mt-5 w-[calc(100%-2rem)] max-w-[48rem]" aria-hidden="true">
+    <div className="mx-auto mt-5 w-[calc(100%-2rem)]" aria-hidden="true">
       <Skeleton className="mb-2.5 h-6 w-44" />
       <Skeleton className="aspect-[16/9] w-full rounded-hero" />
       <div className="h-[30px]" />
@@ -303,5 +309,5 @@ export function ShowcaseSkeleton() {
 export function TenaliBannerCarousel() {
   const { t } = useTranslation();
   const slides = usePlaceSlides();
-  return <TenaliShowcase id="home-showcase-title" slides={slides} kicker={t('home.showcase.placesKicker')} title={t('home.showcase.placesTitle')} />;
+  return <TenaliShowcase id="home-showcase-title" slides={slides} title={t('home.showcase.placesTitle')} />;
 }

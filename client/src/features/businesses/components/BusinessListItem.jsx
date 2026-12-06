@@ -46,7 +46,7 @@ export function BusinessListItem({ business: b }) {
           <h3 className="line-clamp-2 text-[16px] font-semibold leading-snug text-heading group-hover:text-primary-dark">{b.name}</h3>
           {(what || b.area) && (
             <p className="flex min-w-0 items-center gap-1 text-[13px] text-meta">
-              <span className="truncate">{[what, b.area].filter(Boolean).join(' • ')}</span>
+              <span className="truncate">{[what, b.area].filter(Boolean).join(', ')}</span>
             </p>
           )}
           {hasMeta && (

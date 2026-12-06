@@ -16,7 +16,7 @@ export function heroSlide({ type, item }, t, lang) {
     return {
       to: `/events/${item.slug}`,
       place: item.venue?.area || t('home.tenali'),
-      subtitle: [formatIsoDate(item.startLocal?.slice(0, 10), lang), item.venue?.name].filter(Boolean).join(' • '),
+      subtitle: [formatIsoDate(item.startLocal?.slice(0, 10), lang), item.venue?.name].filter(Boolean).join(', '),
       image: item.bannerImage,
       icon: CalendarDays,
     };
@@ -25,7 +25,7 @@ export function heroSlide({ type, item }, t, lang) {
     return {
       to: `/offers/${item.id}`,
       place: item.business?.area || t('home.tenali'),
-      subtitle: [item.discountLabel, item.business?.name].filter(Boolean).join(' • '),
+      subtitle: [item.discountLabel, item.business?.name].filter(Boolean).join(', '),
       image: item.image,
       icon: TicketPercent,
     };
@@ -136,7 +136,7 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
                 )}
                 {!notice && <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.7),rgba(0,0,0,0.1)_60%,transparent)]" />}
                 <span className={cn('absolute inset-0 flex flex-col px-5 pb-9 pr-12', notice ? 'justify-start pt-4 text-heading' : 'justify-end text-white')}>
-                  <span className={cn('inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.08em]', notice ? 'text-accent' : 'text-white/85')}>
+                  <span className={cn('inline-flex items-center gap-1.5 text-[13px] font-semibold', notice ? 'text-accent' : 'text-white/85')}>
                     <Icon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                     {s.place}
                   </span>

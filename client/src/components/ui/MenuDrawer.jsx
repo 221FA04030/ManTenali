@@ -76,7 +76,7 @@ function Item({ to, icon: Icon, label, section = false, onNavigate }) {
 function Group({ label, children }) {
   return (
     <section aria-label={label} className="border-t border-line px-3 py-3 first:border-t-0">
-      <p className="px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-meta">{label}</p>
+      <p className="px-3 pb-1.5 text-[13px] font-semibold text-meta">{label}</p>
       <ul className="flex flex-col gap-0.5">{children}</ul>
     </section>
   );

@@ -125,7 +125,7 @@ export function BusinessFilters({ value, onChange, nearMe, total, loading, mainC
           onClick={() => setOpen(true)}
           aria-haspopup="dialog"
           aria-label={sheetFilters.length ? t('filters.buttonCount', { count: sheetFilters.length }) : t('filters.button')}
-          className="inline-flex min-h-tap shrink-0 items-center gap-2 rounded-lg px-2 text-[12px] font-bold uppercase tracking-wide text-label transition hover:bg-gray-50 hover:text-primary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-tap shrink-0 items-center gap-2 rounded-lg px-2 text-[13px] font-semibold text-label transition hover:bg-gray-50 hover:text-primary active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           {t('filters.button')}

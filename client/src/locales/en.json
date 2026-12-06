@@ -54,7 +54,7 @@
   "header": {
     "notifications": "Today in Tenali updates",
     "profile": "Your profile ({{name}})",
-    "tagline": "Discover · Connect · Local",
+    "tagline": "News, ads and help from neighbours",
     "search": "Search Mana Tenali"
   },
   "search": {
@@ -140,7 +140,7 @@
     },
     "categoriesLabel": "Browse categories",
     "bannerTitle": "What's Happening in Tenali",
-    "bannerSubtitle": "Events • News • Offers • Updates",
+    "bannerSubtitle": "What's on in Tenali this week",
     "viewNow": "View Now",
     "todayTitle": "Today in Tenali",
     "nearbyTitle": "Nearby Businesses",
@@ -178,7 +178,7 @@
     },
     "nearbySubtitle": "Shops, food and services around you",
     "featuredSubtitle": "Checked by the Mana Tenali team",
-    "communitySubtitle": "People of Tenali • Share • Discuss • Connect",
+    "communitySubtitle": "What neighbours are asking and recommending",
     "communityEmpty": "No community posts yet. Be the first to share something.",
     "slowServer": "Still loading. The server is taking longer than usual; this can take up to a minute after a quiet period.",
     "header": {
@@ -194,12 +194,12 @@
       "micFailed": "Couldn't hear that. Please try again."
     },
     "support": {
-      "title": "Support Local Businesses",
+      "title": "Support local businesses",
       "body": "Buying local keeps Tenali's shops and services going. Need help listing or updating a business?",
-      "call": "Call Us",
+      "call": "Call us",
       "whatsapp": "WhatsApp",
       "contact": "Contact us",
-      "explore": "Explore Support"
+      "explore": "Get help listing"
     },
     "readMore": "Read more",
     "scenes": {
@@ -289,7 +289,7 @@
     "sample": "Sample data"
   },
   "common": {
-    "viewAll": "View All",
+    "viewAll": "See all",
     "loading": "Loading...",
     "retry": "Try again",
     "close": "Close",
@@ -816,7 +816,10 @@
       "organizer": "Enter the organiser’s name.",
       "bookingUrl": "Use a full link starting with https://",
       "location": "Enter both latitude and longitude, or leave both empty."
-    }
+    },
+    "dates": "Dates",
+    "anyDate": "Any date",
+    "withPast": "with past events"
   },
   "evidence": {
     "title": "Proof for verification",
