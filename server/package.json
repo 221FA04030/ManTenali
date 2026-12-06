@@ -13,6 +13,7 @@
     "seed": "node --env-file-if-exists=.env src/scripts/seed.js",
     "seed:admin": "node --env-file-if-exists=.env src/scripts/seedAdmin.js",
     "make:super-admin": "node --env-file-if-exists=.env src/scripts/makeSuperAdmin.js",
+    "listings:duplicates": "node --env-file-if-exists=.env src/scripts/duplicateListings.js",
     "check:media": "node --env-file-if-exists=.env src/scripts/checkMedia.js",
     "migrate:categories": "node --env-file-if-exists=.env src/scripts/migrateCategories.js",
     "cleanup:evidence": "node --env-file-if-exists=.env src/scripts/cleanupEvidence.js",

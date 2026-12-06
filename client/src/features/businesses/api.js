@@ -70,13 +70,13 @@ export function useSubmission(id) {
 /** Status shown to owners: "published" reads as "Approved". */
 export const OWNER_STATUS_KEY = {
   draft: 'status.draft',
-  pending: 'status.pending',
-  published: 'status.approved',
+  pending: 'status.draft', // listings left waiting from before approval was retired: not live; the owner publishes them
+  published: 'status.published',
   rejected: 'status.rejected',
   hidden: 'status.hidden',
   archived: 'status.archived',
 };
-export const STATUS_TONE = { draft: 'gray', pending: 'amber', published: 'green', rejected: 'red', hidden: 'gray', archived: 'red' };
+export const STATUS_TONE = { draft: 'gray', pending: 'gray', published: 'green', rejected: 'red', hidden: 'gray', archived: 'red' };
 
 export function useAdminBusinesses(params) {
   return useQuery({

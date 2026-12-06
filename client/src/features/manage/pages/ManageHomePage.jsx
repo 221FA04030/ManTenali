@@ -18,7 +18,7 @@ import { can } from '../../auth/access.js';
 const actionCls =
   'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50';
 
-/** /manage - "My Businesses": every listing the signed-in user owns, with review status. */
+/** /manage - "My Businesses": every listing the signed-in user owns, with its status. */
 export default function ManageHomePage() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -54,7 +54,7 @@ export default function ManageHomePage() {
           <ul className="flex flex-col gap-3">
             {data.map((b) => {
               const editable = b.status !== 'archived';
-              const canSubmit = b.status === 'draft' || b.status === 'rejected';
+              const canSubmit = ['draft', 'pending', 'rejected'].includes(b.status);
               return (
                 <li key={b.id} className="rounded-card bg-white p-4 shadow-card ring-1 ring-line">
                   <div className="flex items-start justify-between gap-2">

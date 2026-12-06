@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Business, BUSINESS_STATUS, MAX_PHOTOS, normaliseName } from './businesses.model.js';
+import { Business, BUSINESS_STATUS, MAX_PHOTOS, NON_BLOCKING_STATUSES, dupKeys, normaliseName, phoneKey } from './businesses.model.js';
 import * as categoriesService from '../categories/categories.service.js';
 import * as usersService from '../users/users.service.js';
 import { assertOwnImages } from '../media/media.service.js';
@@ -26,7 +26,8 @@ const OWNER_DRAFT_STATUSES = [S.DRAFT, S.PENDING, S.REJECTED];
 /** Statuses that are "in progress" submissions of a user. */
 const OPEN_SUBMISSION_STATUSES = [S.DRAFT, S.PENDING, S.REJECTED];
 
-export const SUBMISSION_LIMITS = Object.freeze({ maxPending: 3, maxOpen: 10 });
+// maxOpen: unfinished drafts per person; maxPerDay: listings one person can publish in 24 hours (anti-spam).
+export const SUBMISSION_LIMITS = Object.freeze({ maxOpen: 10, maxPerDay: 10 });
 
 /**
  * Kind of a new listing when none is given: "service". (Food and shop were
@@ -208,31 +209,100 @@ async function prepareOwner(ownerId) {
 }
 
 /**
- * Duplicate guard: the same (normalised) name in the same area may exist only
- * once among listings that are live or in progress. Rejected and archived
- * listings don't block a new one.
+ * Duplicate guard. A listing is a duplicate when
+ *  - the same owner already lists the same (normalised) name in the same
+ *    subcategory, or
+ *  - anyone already lists the same name in the same area with the same phone.
+ * Two people offering the same kind of service under different names or
+ * numbers are not duplicates. Archived and rejected listings never block.
+ * The same rules are unique indexes on the model (ownerDupKey, placeDupKey),
+ * so two racing requests cannot both be saved; this check gives the clear
+ * answer first and also covers listings saved before the keys existed.
  */
-async function assertNotDuplicate(name, area, excludeId) {
-  const filter = {
-    nameKey: normaliseName(name),
-    'address.area': area,
-    status: { $nin: [S.ARCHIVED, S.REJECTED] },
-  };
-  if (excludeId) filter._id = { $ne: excludeId };
-  if (await Business.exists(filter)) {
-    throw AppError.conflict('A business with this name is already listed in this area.', [
-      { field: 'body.name', message: 'Already listed in this area' },
-    ]);
+async function findDuplicate(candidate, excludeId) {
+  const nameKey = normaliseName(candidate.name);
+  const keys = dupKeys({ ...candidate, nameKey, status: candidate.status ?? S.PUBLISHED });
+  const active = { status: { $nin: NON_BLOCKING_STATUSES } };
+  const notSelf = excludeId ? { _id: { $ne: excludeId } } : {};
+  const select = 'name slug status ownerId contact.phone';
+  if (keys.ownerDupKey) {
+    const subcategoryId = candidate.subcategoryId ?? candidate.categoryId;
+    const mine = await Business.findOne({
+      ...notSelf,
+      $or: [
+        { ownerDupKey: keys.ownerDupKey },
+        { ...active, ownerDupKey: { $exists: false }, ownerId: candidate.ownerId, nameKey, subcategoryId },
+      ],
+    })
+      .select(select)
+      .lean();
+    if (mine) return { kind: 'owner', doc: mine };
+  }
+  if (keys.placeDupKey) {
+    const phone = phoneKey(candidate.contact?.phone);
+    const area = String(candidate.address?.area ?? '').trim();
+    const same = await Business.find({
+      ...notSelf,
+      $or: [
+        { placeDupKey: keys.placeDupKey },
+        { ...active, placeDupKey: { $exists: false }, nameKey, 'address.area': new RegExp(`^${escapeRegex(area)}$`, 'i') },
+      ],
+    })
+      .select(select)
+      .limit(20)
+      .lean();
+    const hit = same.find((b) => phoneKey(b.contact?.phone) === phone);
+    if (hit) return { kind: 'place', doc: hit };
+  }
+  return null;
+}
+
+const DUPLICATE_MESSAGES = {
+  owner: 'You have already listed this service.',
+  place: 'This service is already listed with the same name, area and phone number.',
+};
+
+/** 409 with a pointer to the existing listing (only details the asker may see). */
+function duplicateError(kind, doc, user) {
+  const visible = doc && (doc.status === S.PUBLISHED || (user && String(doc.ownerId) === String(user.id)));
+  return AppError.conflict(DUPLICATE_MESSAGES[kind], [
+    {
+      field: 'body.name',
+      message: DUPLICATE_MESSAGES[kind],
+      duplicate: kind,
+      ...(visible ? { existing: { id: String(doc._id), slug: doc.slug, name: doc.name, status: doc.status } } : {}),
+    },
+  ]);
+}
+
+async function assertNoDuplicate(candidate, user, excludeId) {
+  const dup = await findDuplicate(candidate, excludeId);
+  if (dup) throw duplicateError(dup.kind, dup.doc, user);
+}
+
+/**
+ * Save, turning a lost race on a duplicate key into the same clear 409.
+ * A submissionKey clash is rethrown as is: the caller replays the saved listing.
+ */
+async function saveListing(doc, user) {
+  try {
+    await doc.save();
+  } catch (err) {
+    if (err?.code !== 11000) throw err;
+    const field = Object.keys(err.keyPattern ?? {}).find((k) => k !== 'ownerId') ?? '';
+    if (field === 'submissionKey') throw err;
+    const kind = field === 'ownerDupKey' ? 'owner' : 'place';
+    const existing = await Business.findOne({ [field]: doc[field], _id: { $ne: doc._id } }).select('name slug status ownerId').lean();
+    throw duplicateError(kind, existing, user);
   }
 }
 
-async function assertPendingLimit(userId, excludeId) {
-  const filter = { ownerId: userId, status: S.PENDING };
+/** Anti-spam: how many listings one person can publish in 24 hours. */
+async function assertDailyLimit(userId, excludeId) {
+  const filter = { ownerId: userId, submittedAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, status: S.PUBLISHED };
   if (excludeId) filter._id = { $ne: excludeId };
-  if ((await Business.countDocuments(filter)) >= SUBMISSION_LIMITS.maxPending) {
-    throw AppError.conflict(
-      `You already have ${SUBMISSION_LIMITS.maxPending} businesses waiting for review. Please wait for a decision first.`,
-    );
+  if ((await Business.countDocuments(filter)) >= SUBMISSION_LIMITS.maxPerDay) {
+    throw AppError.conflict(`You can add up to ${SUBMISSION_LIMITS.maxPerDay} listings a day. Please try again tomorrow.`);
   }
 }
 
@@ -457,17 +527,37 @@ export async function getMine(user, id) {
 }
 
 /**
- * A signed-in user submits their own business. The server sets owner, status
- * and audit fields - nothing of that is accepted from the client.
+ * A signed-in user adds their own service. With `submit` it goes live at once
+ * (no admin approval) and the submitter becomes its owner; without, it is a
+ * draft. The server sets owner, status and audit fields - nothing of that is
+ * accepted from the client.
+ *
+ * `submissionKey` (one per filled-in form) makes the call safe to repeat: a
+ * double click or a network retry returns the listing already saved, with
+ * `created: false`, instead of saving it twice.
  */
 export async function submitBusiness(user, input) {
+  const replay = async () => {
+    if (!input.submissionKey) return null;
+    const saved = await Business.findOne({ ownerId: user.id, submissionKey: input.submissionKey }).lean();
+    return saved ? { business: toDetail(saved, await categoryMapFor([saved]), user, { includeReview: true }), created: false } : null;
+  };
+  const earlier = await replay();
+  if (earlier) return earlier;
   const openCount = await Business.countDocuments({ ownerId: user.id, status: { $in: OPEN_SUBMISSION_STATUSES } });
-  if (openCount >= SUBMISSION_LIMITS.maxOpen) {
-    throw AppError.conflict('You have too many unfinished submissions. Finish or wait for the existing ones first.');
+  if (!input.submit && openCount >= SUBMISSION_LIMITS.maxOpen) {
+    throw AppError.conflict('You have too many unfinished drafts. Finish or delete some first.');
   }
-  if (input.submit) await assertPendingLimit(user.id);
+  if (input.submit) await assertDailyLimit(user.id);
   const { category, subcategory } = await categoriesService.assertCategoryPair(input.categoryId, input.subcategoryId);
-  await assertNotDuplicate(input.name, input.address.area);
+  try {
+    await assertNoDuplicate({ ...input, ownerId: user.id }, user);
+  } catch (err) {
+    // A copy of this very request saved it a moment ago: answer with that listing.
+    const same = await replay();
+    if (same) return same;
+    throw err;
+  }
 
   const now = new Date();
   const doc = new Business({
@@ -485,28 +575,43 @@ export async function submitBusiness(user, input) {
     photos: assertOwnImages(input.photos ?? [], 'business_photo', { max: MAX_PHOTOS }),
     ownerId: user.id,
     createdBy: user.id,
-    status: input.submit ? S.PENDING : S.DRAFT,
+    submissionKey: input.submissionKey,
+    status: input.submit ? S.PUBLISHED : S.DRAFT,
     submittedAt: input.submit ? now : undefined,
   });
   applyFoodFields(doc, input);
-  await doc.save();
-  return toDetail(doc.toObject(), new Map([[String(category.id), category], [String(subcategory.id), subcategory]]), user, {
-    includeReview: true,
-  });
+  try {
+    await saveListing(doc, user);
+  } catch (err) {
+    // Two copies of the same request raced: return the one that won.
+    const same = await replay();
+    if (same) return same;
+    throw err;
+  }
+  if (input.submit) await prepareOwner(user.id);
+  return {
+    business: toDetail(doc.toObject(), new Map([[String(category.id), category], [String(subcategory.id), subcategory]]), user, { includeReview: true }),
+    created: true,
+  };
 }
 
-/** Draft or rejected -> pending (resubmission clears the old rejection reason). */
+/**
+ * Publish the owner's draft (or a listing an admin rejected before approval
+ * was retired). Publishing twice is harmless: a live listing is returned as is.
+ */
 export async function submitForReview(user, id) {
   const doc = await loadOwnForWrite(user, id);
-  if (![S.DRAFT, S.REJECTED].includes(doc.status)) {
-    throw AppError.conflict('Only a draft or rejected listing can be submitted for review.');
+  if (doc.status === S.PUBLISHED) return toDetail(doc.toObject(), await categoryMapFor([doc]), user, { includeReview: true });
+  if (![S.DRAFT, S.REJECTED, S.PENDING].includes(doc.status)) {
+    throw AppError.conflict('Only a draft can be published.');
   }
-  await assertPendingLimit(user.id, doc._id);
-  await assertNotDuplicate(doc.name, doc.address.area, doc._id);
-  doc.status = S.PENDING;
+  await assertDailyLimit(user.id, doc._id);
+  await assertNoDuplicate(doc.toObject(), user, doc._id);
+  doc.status = S.PUBLISHED;
   doc.submittedAt = new Date();
   doc.rejectionReason = undefined;
-  await doc.save();
+  await saveListing(doc, user);
+  await prepareOwner(user.id);
   return toDetail(doc.toObject(), await categoryMapFor([doc]), user, { includeReview: true });
 }
 
@@ -562,20 +667,16 @@ export async function updateBusiness(user, id, input) {
   }
 
   await applyCategoryChange(doc, input);
-  const nameOrAreaChanges =
-    (input.name !== undefined && input.name !== doc.name) ||
-    (input.address !== undefined && input.address.area !== doc.address.area);
-  if (nameOrAreaChanges) {
-    await assertNotDuplicate(input.name ?? doc.name, input.address?.area ?? doc.address.area, doc._id);
-  }
   applyCommonFields(doc, input);
   applyFoodFields(doc, input);
   if (admin) {
     if (input.status !== undefined) doc.status = input.status;
     if (input.ownerId !== undefined) doc.ownerId = input.ownerId === null ? undefined : await prepareOwner(input.ownerId);
   }
+  const identityChanged = ['name', 'address', 'contact', 'categoryId', 'subcategoryId', 'ownerId', 'status'].some((f) => doc.isModified(f));
+  if (identityChanged) await assertNoDuplicate(doc.toObject(), user, doc._id);
 
-  await doc.save();
+  await saveListing(doc, user);
   return toDetail(doc.toObject(), await categoryMapFor([doc]), user, { includeReview: !admin });
 }
 
@@ -658,7 +759,7 @@ export async function rejectSubmission(admin, id, reason) {
 /** FR-BUS-4: admin creates a business (draft by default), optionally assigning an owner. */
 export async function createBusiness(user, input) {
   const { category } = await categoriesService.assertCategoryPair(input.categoryId, input.subcategoryId);
-  await assertNotDuplicate(input.name, input.address.area);
+  await assertNoDuplicate({ ...input, status: input.status ?? S.DRAFT }, user);
   const doc = new Business({
     name: input.name,
     slug: await slugFor(input.name),
@@ -677,7 +778,7 @@ export async function createBusiness(user, input) {
   });
   applyFoodFields(doc, input);
   if (input.ownerId) doc.ownerId = await prepareOwner(input.ownerId);
-  await doc.save();
+  await saveListing(doc, user);
   return toDetail(doc.toObject(), await categoryMapFor([doc]), user);
 }
 
@@ -911,7 +1012,7 @@ export async function adminArchive(admin, id, reason) {
 export async function adminRestore(admin, id) {
   const doc = await loadForWrite(id);
   markRestored(doc, { hiddenStatus: S.HIDDEN, fallbackStatus: S.PUBLISHED, allowedStatuses: RESTORABLE });
-  await doc.save();
+  await saveListing(doc, admin);
   return modRow(doc.toObject());
 }
 

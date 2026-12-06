@@ -107,7 +107,7 @@ export function toPayload(s, mode, original) {
 
 /**
  * Shared create/edit form. `onSubmit(payload, { submit })` - in submission
- * mode `submit` is true when the user chose "Submit for review".
+ * mode `submit` is true when the user chose "Publish now" (it goes live at once).
  */
 export function BusinessForm({ mode, business, onSubmit, submitting, serverErrors = {}, canSubmitForReview = false }) {
   const { t } = useTranslation();

@@ -32,7 +32,9 @@ export async function getMine(req, res) {
 }
 
 export async function submit(req, res) {
-  return created(res, await businessesService.submitBusiness(req.user, req.validated.body));
+  // A repeated request (same submissionKey) returns the saved listing with 200, not a second 201.
+  const { business, created: isNew } = await businessesService.submitBusiness(req.user, req.validated.body);
+  return isNew ? created(res, business) : ok(res, business);
 }
 
 export async function submitForReview(req, res) {

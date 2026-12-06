@@ -159,11 +159,12 @@
       "micFailed": "Couldn't hear that. Please try again."
     },
     "support": {
-      "title": "Business Support",
-      "body": "Need help listing your business or updating your catalog?",
+      "title": "Support Local Businesses",
+      "body": "Buying local keeps Tenali's shops and services going. Need help listing or updating a business?",
       "call": "Call Us",
       "whatsapp": "WhatsApp",
-      "contact": "Contact us"
+      "contact": "Contact us",
+      "explore": "Explore Support"
     },
     "readMore": "Read more",
     "scenes": {
@@ -536,18 +537,23 @@
     "addYourBusiness": "Add your business",
     "addHint": "List your shop or service on Mana Tenali",
     "myBusinessesHint": "Your listings and their review status",
-    "intro": "Your listing is checked by the Mana Tenali team before it appears in the app. You can save a draft and submit it when ready.",
+    "intro": "Your listing appears in Mana Tenali as soon as you publish it. You can also save a draft and publish it later.",
     "saveDraft": "Save draft",
-    "submitForReview": "Submit for review",
-    "resubmit": "Resubmit",
-    "sentForReview": "Sent for review. We will check it soon.",
+    "submitForReview": "Publish now",
+    "resubmit": "Publish",
+    "sentForReview": "Published. It is live in Mana Tenali now.",
     "draftSaved": "Draft saved",
-    "pendingNote": "Waiting for review. It will appear in the app once approved.",
+    "pendingNote": "Not live yet. Publish it to show it in the app.",
     "rejectedBecause": "Not approved:",
-    "fixAndResubmit": "Update the listing below and resubmit it for review.",
+    "fixAndResubmit": "Update the listing below and publish it again.",
     "emptyBody": "Add your shop or service and the Mana Tenali team will review it.",
     "ctaTitle": "Own a business in Tenali?",
-    "ctaBody": "Add it to Mana Tenali for free."
+    "ctaBody": "Add it to Mana Tenali for free.",
+    "duplicate": {
+      "owner": "You have already listed this service.",
+      "place": "This service is already listed with the same name, area and phone number.",
+      "view": "View the existing listing"
+    }
   },
   "review": {
     "title": "Business submissions",
@@ -1545,12 +1551,12 @@
     },
     "profileFailed": "Couldn't update your profile",
     "businessSent": {
-      "title": "Sent for review",
-      "desc": "The Mana Tenali team will check it before it appears in the app."
+      "title": "Your listing is live",
+      "desc": "People can find it in Mana Tenali now."
     },
     "businessDraft": {
       "title": "Draft saved",
-      "desc": "Submit it for review when it is ready."
+      "desc": "Publish it when it is ready."
     },
     "businessSaved": {
       "title": "Changes saved"

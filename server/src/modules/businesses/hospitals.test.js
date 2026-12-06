@@ -61,29 +61,23 @@ const names = (body) => body.data.map((b) => b.name);
 const searchNames = async (query) => (await request(app).get('/api/v1/search').query({ type: 'business', ...query })).body.data.groups.business.map((b) => b.name);
 
 describe('hospital uploads: Hospital section and search agree', () => {
-  it('an upload is saved with its category, is hidden while pending or rejected, and appears in the section and search once approved', async () => {
+  it('an upload goes live at once under its category, in the section, search and suggestions', async () => {
     const sai = await upload(hospital('Sai Hospital', 'Bose Road'));
-    const ravi = await upload(hospital('Ravi Hospital', 'Kothapeta'));
-    expect(sai).toMatchObject({ status: 'pending', category: { slug: 'health-medical' }, subcategory: { slug: 'hospitals' } });
+    expect(sai).toMatchObject({ status: 'published', category: { slug: 'health-medical' }, subcategory: { slug: 'hospitals' } });
 
-    // Pending: nowhere public.
-    expect(names(await list({ categoryId: String(health._id) }))).toEqual([]);
-    expect(await searchNames({ q: 'sai hospital' })).toEqual([]);
-    expect((await request(app).get(`/api/v1/businesses/${sai.slug}`)).status).toBe(404);
-
-    const admin = await loginAs(app, 'admin');
-    expect((await admin.agent.post(`/api/v1/admin/submissions/${sai.id}/approve`)).status).toBe(200);
-    expect((await admin.agent.post(`/api/v1/admin/submissions/${ravi.id}/reject`).send({ reason: 'Could not verify the phone number' })).status).toBe(200);
-
-    // Approved: in the Health & Medical section, its Hospitals section, search and suggestions. Rejected: nowhere.
     expect(names(await list({ categoryId: String(health._id) }))).toEqual(['Sai Hospital']);
     expect(names(await list({ categoryId: String(health._id), subcategoryId: String(hospitals._id) }))).toEqual(['Sai Hospital']);
     expect(await searchNames({ q: 'sai hospital' })).toEqual(['Sai Hospital']);
-    expect(await searchNames({ q: 'ravi hospital' })).toEqual([]);
     const suggest = (await request(app).get('/api/v1/search/suggest').query({ q: 'sai' })).body.data.businesses;
     expect(suggest.map((b) => b.name)).toEqual(['Sai Hospital']);
     const detail = (await request(app).get(`/api/v1/businesses/${sai.slug}`)).body.data;
     expect(detail).toMatchObject({ name: 'Sai Hospital', category: { slug: 'health-medical' }, subcategory: { slug: 'hospitals' } });
+
+    // An admin can still take a listing down; it then disappears everywhere.
+    const admin = await loginAs(app, 'admin');
+    expect((await admin.agent.post(`/api/v1/admin/moderation/business/${sai.id}/archive`).send({ reason: 'Could not verify the phone number' })).status).toBe(200);
+    expect(names(await list({ categoryId: String(health._id) }))).toEqual([]);
+    expect(await searchNames({ q: 'sai hospital' })).toEqual([]);
   });
 
   it('the chosen area never hides a hospital (town-wide): that area comes first, in the list and in search alike', async () => {

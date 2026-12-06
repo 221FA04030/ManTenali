@@ -17,7 +17,7 @@ const BEFORE_APPROVAL = ['draft', 'pending', 'rejected'];
 
 /**
  * /manage/businesses/:id - the owner edits their own listing.
- * Before approval: all listing fields (and submit for review).
+ * Before it is live: all listing fields (and publish).
  * After approval: only description, tags, contact, hours and photos.
  */
 export default function ManageBusinessPage() {
@@ -88,7 +88,7 @@ export default function ManageBusinessPage() {
               key={`${b.id}-${b.status}`}
               mode={beforeApproval ? 'submission' : 'owner'}
               business={b}
-              canSubmitForReview={b.status === 'draft' || b.status === 'rejected'}
+              canSubmitForReview={['draft', 'pending', 'rejected'].includes(b.status)}
               onSubmit={save}
               submitting={saving}
               serverErrors={serverErrors}

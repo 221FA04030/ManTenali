@@ -129,6 +129,16 @@ const businessSchema = new mongoose.Schema(
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     // Self-submission review trail (never exposed on public endpoints).
     submittedAt: { type: Date },
+    // Duplicate prevention (self-submitted listings go live without review):
+    // submissionKey - one id per filled-in form, so a retried or double-clicked
+    //   submit returns the listing already saved instead of creating another;
+    // ownerDupKey   - one owner lists a name once per subcategory;
+    // placeDupKey   - a name, area and phone together are listed once, by anyone.
+    // The dup keys are derived below and exist only while the listing is
+    // active, so archived or rejected listings never block a new one.
+    submissionKey: { type: String, maxlength: 64 },
+    ownerDupKey: { type: String },
+    placeDupKey: { type: String },
     rejectionReason: { type: String, trim: true, maxlength: 500 },
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     reviewedAt: { type: Date },
@@ -145,9 +155,32 @@ export function normaliseName(name) {
     .replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
+/** Last 10 digits of a phone number ("+91 90000 10001" -> "9000010001"), or null. */
+export function phoneKey(phone) {
+  const digits = String(phone ?? '').replace(/\D/g, '');
+  return digits.length >= 6 ? digits.slice(-10) : null;
+}
+
+/** Listings in these statuses do not block a new listing with the same details. */
+export const NON_BLOCKING_STATUSES = Object.freeze(['archived', 'rejected']);
+
+/** The duplicate keys for a listing (see the schema); null where they don't apply. */
+export function dupKeys({ ownerId, nameKey, subcategoryId, categoryId, address, contact, status }) {
+  if (NON_BLOCKING_STATUSES.includes(status) || !nameKey) return { ownerDupKey: null, placeDupKey: null };
+  const area = String(address?.area ?? '').trim().toLowerCase();
+  const phone = phoneKey(contact?.phone);
+  return {
+    ownerDupKey: ownerId ? `${ownerId}|${nameKey}|${subcategoryId ?? categoryId}` : null,
+    placeDupKey: area && phone ? `${nameKey}|${area}|${phone}` : null,
+  };
+}
+
 businessSchema.pre('validate', function derive(next) {
   for (const slot of this.openingHours ?? []) slot.overnight = !slot.closed && isOvernight(slot);
   if (this.isModified('name') || !this.nameKey) this.nameKey = normaliseName(this.name);
+  const keys = dupKeys(this);
+  this.ownerDupKey = keys.ownerDupKey ?? undefined;
+  this.placeDupKey = keys.placeDupKey ?? undefined;
   next();
 });
 
@@ -167,6 +200,11 @@ businessSchema.index({ status: 1, subcategoryId: 1, 'address.area': 1 });
 businessSchema.index({ nameKey: 1, 'address.area': 1 });
 businessSchema.index({ ownerId: 1, status: 1 });
 businessSchema.index({ status: 1, submittedAt: 1 });
+// Database-level duplicate guards: two identical submissions racing each other
+// cannot both be saved. Partial, so listings without a key are not affected.
+businessSchema.index({ ownerId: 1, submissionKey: 1 }, { unique: true, partialFilterExpression: { submissionKey: { $exists: true } }, name: 'business_submission_once' });
+businessSchema.index({ ownerDupKey: 1 }, { unique: true, partialFilterExpression: { ownerDupKey: { $exists: true } }, name: 'business_owner_dup' });
+businessSchema.index({ placeDupKey: 1 }, { unique: true, partialFilterExpression: { placeDupKey: { $exists: true } }, name: 'business_place_dup' });
 // Food filters (FR-FOOD-2): cuisine, price range, veg-friendly within published food businesses.
 businessSchema.index({ status: 1, kind: 1, 'food.cuisines': 1 });
 businessSchema.index({ status: 1, kind: 1, priceRange: 1 });

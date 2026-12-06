@@ -46,18 +46,18 @@ describe('category tree', () => {
 });
 
 describe('Add your business', () => {
-  it('filters subcategories by main category, validates, and submits for review without owner/status', async () => {
+  it('filters subcategories by main category, validates, and publishes at once with a one-time submission key', async () => {
     const { calls } = mockApi({
       'GET /auth/me': () => ok(sampleUser()),
       'GET /categories': () => ok(categories),
-      'POST /businesses/submissions': ({ body }) => ({ status: 201, body: ok({ id: 'b1', status: body.submit ? 'pending' : 'draft' }) }),
+      'POST /businesses/submissions': ({ body }) => ({ status: 201, body: ok({ id: 'b1', status: body.submit ? 'published' : 'draft' }) }),
       'GET /businesses/mine': () => ok([row()]),
     });
     const { router } = renderApp('/manage/new');
     const user = userEvent.setup();
 
     // client validation first
-    await user.click(await screen.findByRole('button', { name: 'Submit for review' }));
+    await user.click(await screen.findByRole('button', { name: 'Publish now' }));
     expect(await screen.findByText('Please fix the highlighted fields.')).toBeInTheDocument();
     expect(screen.getByText('Choose a subcategory.')).toBeInTheDocument();
     expect(screen.getByText('Enter a valid phone number.')).toBeInTheDocument();
@@ -75,9 +75,10 @@ describe('Add your business', () => {
     await user.type(screen.getByLabelText('Street / landmark'), 'Near Clock Tower');
     await user.selectOptions(screen.getByLabelText('Area'), 'Bose Road');
     await user.type(screen.getByLabelText('Phone *'), '+91 98765 43210');
-    await user.click(screen.getByRole('button', { name: 'Submit for review' }));
+    await user.click(screen.getByRole('button', { name: 'Publish now' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/manage'));
+    expect(await screen.findByText('Your listing is live')).toBeInTheDocument();
     const body = calls.find((c) => c.path === '/businesses/submissions').body;
     expect(body).toMatchObject({
       name: 'Lakshmi Tiffins',
@@ -86,8 +87,46 @@ describe('Add your business', () => {
       address: { line: 'Near Clock Tower', area: 'Bose Road', pincode: '' },
       contact: { phone: '+91 98765 43210' },
       submit: true,
+      submissionKey: expect.stringMatching(/^[A-Za-z0-9_-]{8,64}$/),
     });
     for (const forbidden of ['status', 'ownerId', 'kind', 'isVerified']) expect(body).not.toHaveProperty(forbidden);
+  });
+
+  it('a duplicate is explained with a link to the listing that already exists; nothing new is shown as saved', async () => {
+    const { calls } = mockApi({
+      'GET /auth/me': () => ok(sampleUser()),
+      'GET /categories': () => ok(categories),
+      'POST /businesses/submissions': () => ({
+        status: 409,
+        body: {
+          success: false,
+          error: {
+            code: 'CONFLICT',
+            message: 'You have already listed this service.',
+            details: [{ field: 'body.name', message: 'You have already listed this service.', duplicate: 'owner', existing: { id: 'b9', slug: 'lakshmi-tiffins', name: 'Lakshmi Tiffins', status: 'published' } }],
+          },
+        },
+      }),
+    });
+    const { router } = renderApp('/manage/new');
+    const user = userEvent.setup();
+    const main = await screen.findByLabelText('Main category');
+    await waitFor(() => expect(within(main).getAllByRole('option').length).toBeGreaterThan(1));
+    await user.selectOptions(main, 'food');
+    await user.selectOptions(screen.getByLabelText('Subcategory'), 'tiffin');
+    await user.type(screen.getByLabelText('Business name'), 'Lakshmi Tiffins');
+    await user.type(screen.getByLabelText('Street / landmark'), 'Near Clock Tower');
+    await user.selectOptions(screen.getByLabelText('Area'), 'Bose Road');
+    await user.type(screen.getByLabelText('Phone *'), '+91 98765 43210');
+    await user.click(screen.getByRole('button', { name: 'Publish now' }));
+    const box = (await screen.findAllByText('You have already listed this service.')).map((n) => n.closest('[role="alert"]')).find(Boolean);
+    expect(within(box).getByRole('link', { name: 'View the existing listing' })).toHaveAttribute('href', '/businesses/lakshmi-tiffins');
+    expect(router.state.location.pathname).toBe('/manage/new');
+    // a retry from the same form sends the same key, so the server can return the saved listing
+    await user.click(screen.getByRole('button', { name: 'Publish now' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses/submissions')).toHaveLength(2));
+    const [k1, k2] = calls.filter((c) => c.path === '/businesses/submissions').map((c) => c.body.submissionKey);
+    expect(k1).toBe(k2);
   });
 
   it('requires sign-in', async () => {
@@ -98,7 +137,7 @@ describe('Add your business', () => {
 });
 
 describe('My Businesses', () => {
-  it('shows status, the rejection reason and lets the owner resubmit', async () => {
+  it('shows status, the rejection reason, and lets the owner publish drafts and old waiting listings', async () => {
     const { calls } = mockApi({
       'GET /auth/me': () => ok(sampleUser()),
       'GET /businesses/mine': () =>
@@ -108,7 +147,8 @@ describe('My Businesses', () => {
           row({ id: 'b3', name: 'Live Place', status: 'published' }),
           row({ id: 'b4', name: 'Waiting Place', status: 'pending' }),
         ]),
-      'POST /businesses/b1/submit': () => ok(row({ status: 'pending' })),
+      'POST /businesses/b1/submit': () => ok(row({ status: 'published' })),
+      'POST /businesses/b4/submit': () => ok(row({ id: 'b4', status: 'published' })),
     });
     renderApp('/manage');
     const user = userEvent.setup();
@@ -116,13 +156,15 @@ describe('My Businesses', () => {
     expect(within(rejected).getByText('Rejected')).toBeInTheDocument();
     expect(within(rejected).getByText('Please add a shop front photo.')).toBeInTheDocument();
     expect(within(screen.getByText('Draft Place').closest('li')).getByText('Draft')).toBeInTheDocument();
-    expect(within(screen.getByText('Live Place').closest('li')).getByText('Approved')).toBeInTheDocument();
+    expect(within(screen.getByText('Live Place').closest('li')).getByText('Published')).toBeInTheDocument();
     const waiting = screen.getByText('Waiting Place').closest('li');
-    expect(within(waiting).getByText('Pending review')).toBeInTheDocument();
-    expect(within(waiting).queryByRole('button', { name: /Submit|Resubmit/ })).toBeNull();
+    expect(within(waiting).getByText('Draft')).toBeInTheDocument();
+    expect(within(waiting).getByText('Not live yet. Publish it to show it in the app.')).toBeInTheDocument();
 
-    await user.click(within(rejected).getByRole('button', { name: /Resubmit/ }));
+    await user.click(within(rejected).getByRole('button', { name: 'Publish' }));
     await waitFor(() => expect(calls.some((c) => c.path === '/businesses/b1/submit')).toBe(true));
+    await user.click(within(waiting).getByRole('button', { name: 'Publish now' }));
+    await waitFor(() => expect(calls.some((c) => c.path === '/businesses/b4/submit')).toBe(true));
   });
 
   it('approved listings lock name, category and address for the owner', async () => {

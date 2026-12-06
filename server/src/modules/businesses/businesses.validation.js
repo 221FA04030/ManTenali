@@ -112,8 +112,8 @@ export const adminUpdateSchema = z
 
 /**
  * New submission. Owner, status and review fields are NEVER accepted from the
- * client (strict schema); the server sets them. `submit: true` sends it for
- * review, otherwise it is saved as a draft.
+ * client (strict schema); the server sets them. `submit: true` publishes it
+ * straight away (no review), otherwise it is saved as a draft.
  */
 export const submissionCreateSchema = z.strictObject({
   ...ownerEditable,
@@ -121,6 +121,8 @@ export const submissionCreateSchema = z.strictObject({
   kind: listingFields.kind.optional(),
   contact: submissionContact,
   submit: z.boolean().optional(),
+  // One id per filled-in form (a UUID from the app): repeating the request returns the saved listing.
+  submissionKey: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional(),
 });
 
 /**
