@@ -51,7 +51,24 @@ export async function launch() {
 /** A fresh browser context (own cookies and storage), optionally signed in. */
 export async function session(browser, { email, password, viewport = { width: 390, height: 844 } } = {}) {
   const ctx = await browser.createBrowserContext();
-  const page = await ctx.newPage();
+  const page = await preparePage(await ctx.newPage(), viewport);
+  page.ctx = ctx;
+  if (email) await login(page, email, password);
+  return page;
+}
+
+/**
+ * Another tab in the same browser profile as `signedIn` (same cookies, so same
+ * account, without another login: the API allows 20 logins per 15 minutes).
+ * Its `ctx.close()` closes just this tab.
+ */
+export async function tabOf(signedIn, { viewport = { width: 390, height: 844 } } = {}) {
+  const page = await preparePage(await signedIn.ctx.newPage(), viewport);
+  page.ctx = { close: () => page.close(), overridePermissions: (...args) => signedIn.ctx.overridePermissions(...args) };
+  return page;
+}
+
+async function preparePage(page, viewport) {
   await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
   page.qa = { errors: [], api: [], dialogs: [] };
   page.on('pageerror', (e) => page.qa.errors.push(e.message));
@@ -66,8 +83,6 @@ export async function session(browser, { email, password, viewport = { width: 39
     const u = r.url();
     if (u.includes('/api/v1/')) page.qa.api.push({ method: r.method(), url: u.slice(u.indexOf('/api/v1') + 7) });
   });
-  page.ctx = ctx;
-  if (email) await login(page, email, password);
   return page;
 }
 

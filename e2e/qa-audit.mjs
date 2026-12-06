@@ -3,7 +3,7 @@
 //   node e2e/qa-audit.mjs   (writes e2e/results/qa-results.json and screenshots)
 // Creates its own records with a unique suffix; never deletes data it did not create.
 import {
-  BASE, api, bodyText, callsSince, check, clickText, fillLabel, go, launch, mainText, params, record, results, saveResults, selectByLabel, session, shot, wait,
+  BASE, api, bodyText, tabOf, callsSince, check, clickText, fillLabel, go, launch, mainText, params, record, results, saveResults, selectByLabel, session, shot, wait,
 } from './lib.mjs';
 
 const RUN = String(Date.now()).slice(-6);
@@ -21,7 +21,9 @@ const data = (r) => r.body?.data;
 
 const browser = await launch();
 try {
-  const anon = await session(browser);
+  // The app sits behind a session, so browsing checks run signed in (one login, reused through tabOf).
+  // Signed-out behaviour is checked separately (section 8: fresh / other / nobody).
+  const anon = await as(browser, 'user');
   await go(anon, '/');
   const admin = await as(browser, 'admin');
   const user = await as(browser, 'user');
@@ -40,12 +42,14 @@ try {
       return t.trim().length > 20 || 'empty page';
     });
   }
-  for (const p of ['/saved', '/profile', '/marketplace/create', '/community/new', '/manage']) {
-    await check('inventory', `signed-in page ${p} asks anonymous people to sign in`, async () => {
-      await go(anon, p);
-      return anon.url().includes('/login') || /sign in|log in/i.test(await mainText(anon)) || `stayed on ${anon.url()}`;
+  const guest = await session(browser); // signed out
+  for (const p of ['/', '/news', '/saved', '/profile', '/marketplace/create', '/community/new', '/manage']) {
+    await check('inventory', `${p} asks signed-out people to sign in`, async () => {
+      await go(guest, p);
+      return guest.url().includes('/login') || /sign in|log in/i.test(await mainText(guest)) || `stayed on ${guest.url()}`;
     });
   }
+  await guest.ctx.close();
   await check('inventory', 'admin pages are refused to a normal user', async () => {
     await go(user, '/admin');
     return !/Dashboard|Pending submissions/i.test(await mainText(user)) || 'user saw the admin dashboard';
@@ -245,7 +249,7 @@ try {
   });
 
   // Frontend: the chosen area reaches every applicable feature, changes refresh, clearing works.
-  const loc = await session(browser);
+  const loc = await tabOf(anon);
   const setHomeArea = async (value) => {
     await go(loc, '/');
     await selectByLabel(loc, 'Choose your area', value);
@@ -326,7 +330,7 @@ try {
   });
   for (const [label, code, msg] of [['denied', 1, /permission was denied/i], ['unavailable', 2, /Couldn't get your location/i]]) {
     await check('location', `Near me with GPS ${label}: a clear message, area choice still works`, async () => {
-      const p = await session(browser);
+      const p = await tabOf(anon);
       await p.evaluateOnNewDocument((code) => {
         const fail = (_ok, err) => setTimeout(() => err({ code, message: 'x', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }), 50);
         Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: fail, watchPosition: fail, clearWatch() {} } });
@@ -418,7 +422,10 @@ try {
   });
   await check('marketplace', 'Contact seller: phone only for signed-in buyers', async () => {
     const ad = Object.values(ads)[1];
-    const a = await api(anon, 'POST', `/marketplace/listings/${ad.id}/contact`);
+    const guest = await session(browser); // signed out
+    await go(guest, '/login');
+    const a = await api(guest, 'POST', `/marketplace/listings/${ad.id}/contact`);
+    await guest.ctx.close();
     const u = await api(user2, 'POST', `/marketplace/listings/${ad.id}/contact`);
     return (a.status === 401 && u.status === 200 && JSON.stringify(u.body).includes('98765')) || `${a.status}/${u.status}`;
   });
@@ -527,16 +534,16 @@ try {
     const expired = feed.filter((o) => new Date(o.validTo) < new Date());
     return (feed.some((o) => o.id === data(live).id) && expired.length === 0) || `listed ${feed.some((o) => o.id === data(live).id)}, expired ${expired.length}`;
   });
-  await check('health', 'Hospital journey: upload -> pending hidden -> approve -> section, Hospitals type, search, detail', async () => {
+  await check('health', 'Hospital journey: submit -> published at once (no approval step, by decision) -> section, Hospitals type, search, detail', async () => {
     const hosp = subsOf(health).find((s) => s.slug === 'hospitals');
     const r = await api(user, 'POST', '/businesses/submissions', {
       name: `QA Care Hospital ${RUN}`, categoryId: health.id, subcategoryId: hosp.id, description: 'General and emergency care',
       address: { line: 'Main Road', area: 'Ithanagar', pincode: '522201' }, location: { lat: 16.239, lng: 80.645 }, contact: { phone: '+91 98765 43210' }, submit: true,
     });
     if (r.status !== 201) return `${r.status} ${JSON.stringify(r.body?.error)}`;
-    const hidden = !data(await api(anon, 'GET', `/businesses?categoryId=${health.id}&limit=50`)).some((b) => b.id === data(r).id);
-    await api(admin, 'POST', `/admin/submissions/${data(r).id}/approve`);
-    const loc2 = await session(browser);
+    // Services publish on submit (owner's decision, commit 4a50a46): listed straight away, no admin approval.
+    const published = data(await api(anon, 'GET', `/businesses?categoryId=${health.id}&limit=50`)).some((b) => b.id === data(r).id);
+    const loc2 = await tabOf(anon);
     await go(loc2, '/');
     await selectByLabel(loc2, 'Choose your area', 'Kothapeta');
     await go(loc2, `/businesses?categoryId=${health.id}&subcategoryId=${hosp.id}`);
@@ -546,7 +553,7 @@ try {
     await go(loc2, `/businesses/${data(r).slug}`);
     const detail = (await mainText(loc2)).includes('Hospitals');
     await loc2.ctx.close();
-    return (hidden && inSection && inSearch && detail) || JSON.stringify({ hidden, inSection, inSearch, detail });
+    return (published && inSection && inSearch && detail) || JSON.stringify({ published, inSection, inSearch, detail });
   });
 
   // ───────────────────────── 8. Auth and security ─────────────────────────

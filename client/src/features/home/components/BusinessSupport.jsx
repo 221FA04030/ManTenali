@@ -12,13 +12,13 @@ function Shopfront() {
   return (
     <svg viewBox="0 0 56 56" className="h-14 w-14 shrink-0" aria-hidden="true" focusable="false">
       <rect x="0" y="0" width="56" height="56" rx="14" fill="#FFFFFF" />
-      <rect x="12" y="24" width="32" height="20" rx="2" fill="#E6F6EC" />
-      <path d="M10 17h36l-2.5 8a3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0Z" fill="#2E9E5E" />
+      <rect x="12" y="24" width="32" height="20" rx="2" fill="#E1F4F2" />
+      <path d="M10 17h36l-2.5 8a3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0 3 3 0 0 1-5.6 0Z" fill="#159D91" />
       <path d="M17.3 17l-1 8M24.6 17l-.4 8M31.4 17l.4 8M38.7 17l1 8" stroke="#FFFFFF" strokeWidth="2" />
-      <rect x="24" y="31" width="8" height="13" rx="1.5" fill="#157A43" />
+      <rect x="24" y="31" width="8" height="13" rx="1.5" fill="#0F7F75" />
       <rect x="15" y="29" width="6" height="5" rx="1" fill="#FFFFFF" />
       <rect x="35" y="29" width="6" height="5" rx="1" fill="#FFFFFF" />
-      <path d="M8 44h40" stroke="#157A43" strokeWidth="2" strokeLinecap="round" />
+      <path d="M8 44h40" stroke="#0F7F75" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

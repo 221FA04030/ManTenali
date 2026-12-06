@@ -30,7 +30,7 @@ function PageFallback() {
 /** App frame: mobile-first column, drawer, always-visible bottom navigation. */
 // Pages laid out flat on white, like the reference (Home, directory, offers, search).
 const FLAT_PAGES = /^\/($|businesses|offers|search)/;
-// Feature pages sit on plain white (styles/index.css, .mt-feature). Home,
+// Feature pages on the white + violet theme (styles/index.css, .mt-feature). Home,
 // the drawer, the desktop rail and the bottom bar sit outside it.
 const FEATURE_PAGES = /^\/(marketplace|community|news|businesses|offers|manage)(\/|$)/;
 
