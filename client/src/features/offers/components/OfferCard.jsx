@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { endsIn } from '../../../lib/dates.js';
 import { Link } from 'react-router-dom';
 import { TicketPercent } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +46,7 @@ function OfferPhoto({ offer: o }) {
 export function OfferCard({ offer: o, showBusiness = true, compact = false }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-start gap-1">
+    <div className={`flex items-start gap-1 ${endsIn(o.validToDate).ended ? 'opacity-60 grayscale' : ''}`}>
     <Link
       to={`/offers/${o.id}`}
       className="group flex min-w-0 flex-1 gap-4 rounded-xl py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"

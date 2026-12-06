@@ -98,16 +98,20 @@ export default function MarketplaceListingDetailsPage() {
     <>
       <MarketplaceHeader title={nameOf(sub, lang) || t('market.title')} area={l.location?.area} />
       <div className="page-wide grid gap-5 p-4 pb-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
-        <div className="flex flex-col gap-4">
-          <ListingImageGallery images={l.images} title={l.title} category={cat} />
-          <section aria-labelledby="mk-desc" className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+        {/* Phones: photos, then price and contact, then the description (the column
+            dissolves into the grid so its parts can be ordered); wide screens: two columns. */}
+        <div className="contents lg:flex lg:flex-col lg:gap-4">
+          <div className="order-1 min-w-0">
+            <ListingImageGallery images={l.images} title={l.title} category={cat} />
+          </div>
+          <section aria-labelledby="mk-desc" className="order-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
             <h2 id="mk-desc" className="mb-2 text-[16px] font-bold text-heading">
               {t('market.description')}
             </h2>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-heading">{l.description}</p>
           </section>
           {details.length > 0 && (
-            <section aria-labelledby="mk-details" className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+            <section aria-labelledby="mk-details" className="order-4 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
               <h2 id="mk-details" className="mb-2 text-[16px] font-bold text-heading">
                 {t('market.details')}
               </h2>
@@ -129,8 +133,8 @@ export default function MarketplaceListingDetailsPage() {
           )}
         </div>
 
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
-          <section className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+        <aside className="contents lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-4">
+          <section className="order-2 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[24px] font-extrabold leading-tight text-heading">{priceLabel(l, t, lang)}</p>
@@ -172,7 +176,7 @@ export default function MarketplaceListingDetailsPage() {
 
           {l.isMine && <SellerActions listing={l} />}
 
-          <section aria-labelledby="mk-seller" className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+          <section aria-labelledby="mk-seller" className="order-5 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
             {l.seller?.avatarUrl ? (
               <img src={l.seller.avatarUrl} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
             ) : (
@@ -188,7 +192,7 @@ export default function MarketplaceListingDetailsPage() {
             </div>
           </section>
 
-          <section aria-labelledby="mk-safety" className="rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+          <section aria-labelledby="mk-safety" className="order-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
             <h2 id="mk-safety" className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-900">
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
               {t('market.safety.title')}

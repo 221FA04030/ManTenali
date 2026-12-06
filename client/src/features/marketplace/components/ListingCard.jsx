@@ -59,9 +59,9 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
   const sub = findSubcategory(categories, listing.category, listing.subcategory);
   const Icon = iconFor(cat);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-white ring-1 ring-line transition-shadow duration-200 hover:shadow-lift">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-white ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift hover:ring-primary/40">
       <Link to={to ?? `/marketplace/listing/${listing.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-        <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-soft">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
           {listing.image ? (
             <SmartImage
               src={cldUrl(listing.image.url, { w: 480, h: 360 })}
@@ -71,7 +71,7 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-meta/50">
-              <Icon className="h-10 w-10" aria-hidden="true" />
+              <Icon className="h-10 w-10" strokeWidth={1.5} aria-hidden="true" />
             </div>
           )}
           {listing.featured && (
@@ -80,23 +80,32 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
               {t('market.featured')}
             </span>
           )}
-          {showStatus && listing.status !== 'active' && <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />}
+          {showStatus && listing.status !== 'active' ? (
+            <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />
+          ) : (
+            listing.listingType && (
+              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-white">
+                {t(`market.types.${listing.listingType}`)}
+              </span>
+            )
+          )}
         </div>
-        <div className="flex flex-1 flex-col gap-0.5 p-3">
-          <p className="font-display text-[20px] font-bold leading-tight text-heading">
+        <div className="flex flex-1 flex-col p-3">
+          <p className="flex flex-wrap items-baseline gap-x-1.5 font-display text-[19px] font-bold leading-tight text-heading">
             {priceLabel(listing, t, lang)}
-            {listing.negotiable && <span className="ml-1 font-sans text-[11px] font-medium text-meta">{t('market.negotiable')}</span>}
+            {listing.negotiable && <span className="font-sans text-[11px] font-medium text-meta">{t('market.negotiable')}</span>}
           </p>
-          <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-heading">{listing.title}</h3>
-          <p className="truncate text-[12px] text-meta">{nameOf(sub, lang) || nameOf(cat, lang)}</p>
-          <p className="mt-auto flex items-center gap-1 pt-1 text-[12px] text-meta">
-            <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-            <span className="truncate">{listing.location?.area}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={listing.postedAt} className="shrink-0">
+          <h3 className="mt-1 line-clamp-2 text-[14px] font-medium leading-snug text-heading">{listing.title}</h3>
+          <p className="mt-0.5 truncate text-[12px] text-primary">{nameOf(sub, lang) || nameOf(cat, lang)}</p>
+          <div className="mt-auto pt-2">
+            <p className="mt-1 flex items-center gap-1 border-t border-line pt-2 text-[12px] text-meta">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{listing.location?.area}</span>
+            </p>
+            <time dateTime={listing.postedAt} className="block pl-4 text-[11.5px] text-meta">
               {formatRelative(listing.postedAt, lang)}
             </time>
-          </p>
+          </div>
         </div>
       </Link>
       {showFavourite && <FavouriteButton listing={listing} className="absolute right-2 top-2" />}

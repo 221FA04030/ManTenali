@@ -709,7 +709,8 @@
       "maxYear": "An offer can run for at most one year.",
       "endPast": "The end date is already in the past."
     },
-    "useCode": "Use {{code}}"
+    "useCode": "Use {{code}}",
+    "ended": "Offer ended"
   },
   "events": {
     "allDay": "All day",
@@ -957,7 +958,8 @@
       "validUntil": "Choose a date and time.",
       "validUntilPast": "Choose a time in the future.",
       "validUntilFar": "Choose a time within one year."
-    }
+    },
+    "related": "More from Tenali"
   },
   "newsAdmin": {
     "title": "News & notices",

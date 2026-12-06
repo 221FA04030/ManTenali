@@ -50,12 +50,16 @@ function SaveButton({ targetType, targetId, title }) {
   );
 }
 
-/** Web Share sheet when available, otherwise copy the link. Records a `share` event either way. */
-function ShareButton({ targetType, targetId, title }) {
+/**
+ * Web Share sheet when available, otherwise copy the link. Records a `share` event either way.
+ * `path` shares another page than the current one (a feed card sharing its post);
+ * `className` and `iconOnly` let a card use a quieter button.
+ */
+export function ShareButton({ targetType, targetId, title, path, className, iconOnly = false }) {
   const { t } = useTranslation();
   const toast = useToast();
   const onClick = async () => {
-    const url = window.location.href;
+    const url = path ? new URL(path, window.location.origin).href : window.location.href;
     try {
       if (navigator.share) await navigator.share({ title, url });
       else {
@@ -68,9 +72,9 @@ function ShareButton({ targetType, targetId, title }) {
     }
   };
   return (
-    <button type="button" className={btn} onClick={onClick} aria-label={`${t('share.share')} - ${title}`}>
-      <Share2 className="h-4 w-4" aria-hidden="true" />
-      {t('share.share')}
+    <button type="button" className={className ?? btn} onClick={onClick} aria-label={`${t('share.share')} - ${title}`}>
+      <Share2 className={iconOnly ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden="true" />
+      {!iconOnly && t('share.share')}
     </button>
   );
 }

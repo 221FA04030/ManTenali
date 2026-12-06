@@ -38,6 +38,7 @@ describe('date helpers (IST)', () => {
     expect(endsIn('2026-11-25', now)).toEqual({ key: 'offers.endsToday', count: 0 });
     expect(endsIn('2026-11-26', now)).toEqual({ key: 'offers.endsTomorrow', count: 1 });
     expect(endsIn('2026-11-30', now)).toEqual({ key: 'offers.endsInDays', count: 5 });
+    expect(endsIn('2026-11-24', now)).toEqual({ key: 'offers.ended', count: 0, ended: true });
     expect(istToday(new Date('2026-11-25T19:00:00Z'))).toBe('2026-11-26'); // 00:30 IST next day
     expect(formatIsoDate('2026-11-30', 'en')).toBe('30 Nov 2026');
   });

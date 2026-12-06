@@ -9,6 +9,7 @@ import { cn } from '../../../lib/cn.js';
 import { formatRelative } from '../../../lib/format.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { kindInfo, useLike } from '../api.js';
+import { ShareButton } from '../../engagement/ItemActions.jsx';
 import { AdminModerationMenu } from '../../moderation/components/AdminModerationMenu.jsx';
 import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 
@@ -123,7 +124,13 @@ export function PostCard({ post, headingLevel = 'h3', flat = false }) {
   const { t } = useTranslation();
   const Heading = headingLevel;
   return (
-    <article className={flat ? 'flex flex-col gap-3 py-4' : 'flex flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line'}>
+    <article
+      className={
+        flat
+          ? 'flex h-full flex-col gap-3 rounded-card bg-surface-card p-4 ring-1 ring-line transition-colors hover:ring-primary/30'
+          : 'flex flex-col gap-3 rounded-card bg-white p-4 ring-1 ring-line'
+      }
+    >
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           <PostHeader post={post} />
@@ -132,13 +139,13 @@ export function PostCard({ post, headingLevel = 'h3', flat = false }) {
       </div>
       <Link to={`/community/${post.id}`} className="group flex flex-col gap-3">
         <Heading className="sr-only">{t('community.cardHeading', { kind: t(`community.kinds.${post.kind}`), name: post.author?.name ?? t('community.someone') })}</Heading>
-        <p className="line-clamp-5 whitespace-pre-line text-[15px] leading-relaxed text-ink group-hover:text-brand-900">{post.text}</p>
+        <p className="line-clamp-5 whitespace-pre-line text-[15px] leading-relaxed text-ink">{post.text}</p>
         {post.photo && (
-          <SmartImage src={cldUrl(post.photo.url, { w: 720, h: 405 })} width={720} height={405} className="aspect-video w-full rounded-xl object-cover" />
+          <SmartImage src={cldUrl(post.photo.url, { w: 720, h: 405 })} width={720} height={405} className="aspect-video w-full rounded-xl object-cover ring-1 ring-line" />
         )}
       </Link>
       <LinkedBusiness business={post.business} />
-      <div className="-mx-2 -mb-2 flex items-center gap-1 border-t border-brand-50 pt-1">
+      <div className="-mx-2 -mb-2 mt-auto flex items-center gap-1 border-t border-line pt-1">
         <LikeButton post={post} />
         <Link
           to={`/community/${post.id}#comments`}
@@ -148,6 +155,16 @@ export function PostCard({ post, headingLevel = 'h3', flat = false }) {
           <span aria-hidden="true">{post.commentCount}</span>
           <span className="sr-only">{t('community.commentsName', { count: post.commentCount })}</span>
         </Link>
+        {flat && (
+          <ShareButton
+            targetType="post"
+            targetId={post.id}
+            title={post.text.slice(0, 80)}
+            path={`/community/${post.id}`}
+            iconOnly
+            className="ml-auto inline-flex min-h-tap min-w-tap items-center justify-center rounded-full text-ink-muted hover:bg-brand-50"
+          />
+        )}
       </div>
     </article>
   );

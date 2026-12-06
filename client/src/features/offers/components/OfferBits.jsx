@@ -10,8 +10,10 @@ import { OFFER_STATUS_TONE } from '../api.js';
 export function EndsIn({ validToDate, className }) {
   const { t } = useTranslation();
   const e = endsIn(validToDate);
+  // Ended: grey; last two days: amber; otherwise running: green.
+  const tone = e.ended ? 'text-meta' : e.count <= 2 ? 'text-amber-800' : 'text-success';
   return (
-    <span className={className ?? 'inline-flex items-center gap-1 text-xs font-semibold text-amber-800'}>
+    <span className={className ?? `inline-flex items-center gap-1 text-xs font-semibold ${tone}`}>
       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
       {t(e.key, { count: e.count })}
     </span>

@@ -3,14 +3,14 @@ import { AdminModerationMenu, useLeaveAfterDelete } from '../../moderation/compo
 import { useTranslation } from 'react-i18next';
 import { Clock, ExternalLink, Newspaper, Pin } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
-import { Card } from '../../../components/ui/Card.jsx';
 import { Badge, SampleBadge } from '../../../components/ui/Badge.jsx';
 import { Skeleton, ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { categoryName } from '../../categories/api.js';
-import { useNewsItem } from '../api.js';
+import { useNewsItem, useNewsList } from '../api.js';
+import { NewsCard } from '../components/NewsCard.jsx';
 import { NewsMeta, NewsStatusBadge, NewsTypeBadge, formatUntil } from '../components/NewsBits.jsx';
 import { useTrackOnce } from '../../../lib/analytics.js';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
@@ -65,10 +65,8 @@ export default function NewsDetailPage() {
             <p className="mt-1 text-sm">{t('news.expiredBody', { time: formatUntil(n.validUntilLocal, i18n.language) })}</p>
           </div>
         )}
-        {n.coverImage && (
-          <SmartImage src={cldUrl(n.coverImage.url, { w: 720, h: 405 })} width={720} height={405} priority className="aspect-video w-full rounded-card object-cover shadow-card" />
-        )}
-        <Card className="flex flex-col gap-2">
+        {/* Editorial order: kicker, headline, standfirst, byline, picture, story. */}
+        <header className="flex flex-col gap-3 pt-1">
           <div className="flex flex-wrap gap-1.5">
             {n.isPinned && (
               <Badge tone="solid" icon={Pin}>
@@ -80,41 +78,84 @@ export default function NewsDetailPage() {
             {n.isSeed && <SampleBadge />}
           </div>
           <div className="flex items-start gap-1">
-            <h2 className="min-w-0 flex-1 font-display text-[28px] font-bold leading-[1.15] tracking-[-0.01em]">{n.title}</h2>
-            <AdminModerationMenu type="news" id={n.id} title={n.title} onDone={leave} className="-mr-2 -mt-2" />
+            <h2 className="min-w-0 flex-1 text-balance font-display text-[28px] font-extrabold leading-[1.12] tracking-[-0.015em] text-heading sm:text-[34px]">
+              {n.title}
+            </h2>
+            <AdminModerationMenu type="news" id={n.id} title={n.title} onDone={leave} className="-mr-2 -mt-1" />
           </div>
-          <p className="text-[17px] leading-snug text-ink-muted">{n.summary}</p>
-          {n.validUntilLocal && !n.isExpired && (
-            <p className="flex items-center gap-2 text-[15px]">
-              <Clock className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
-              <span>
-                {t('news.until', { time: formatUntil(n.validUntilLocal, i18n.language) })}
-                <span className="block text-xs text-ink-soft">{t('events.istNote')}</span>
-              </span>
-            </p>
-          )}
-          <NewsMeta item={n} detailed className="border-t border-brand-100 pt-2" />
-          {n.sourceUrl && (
-            <a
-              href={n.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer nofollow"
-              className="inline-flex min-h-tap items-center gap-1.5 self-start text-sm font-semibold text-brand-700 hover:underline"
-            >
-              <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t('news.openSource')}
-            </a>
-          )}
-        </Card>
+          {n.summary && <p className="text-[17.5px] leading-[1.5] text-ink-muted">{n.summary}</p>}
+          <NewsMeta item={n} detailed className="border-y border-line py-2.5" />
+        </header>
 
-        {!n.status && <ItemActions targetType="news" targetId={n.id} title={n.title} canSave={false} />}
+        {n.validUntilLocal && !n.isExpired && (
+          <p className="flex items-start gap-2.5 rounded-xl bg-primary-light p-3 text-[15px] text-heading">
+            <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>
+              {t('news.until', { time: formatUntil(n.validUntilLocal, i18n.language) })}
+              <span className="block text-xs text-ink-soft">{t('events.istNote')}</span>
+            </span>
+          </p>
+        )}
+
+        {n.coverImage && (
+          <figure className="-mx-4 sm:mx-0">
+            <SmartImage src={cldUrl(n.coverImage.url, { w: 960, h: 540 })} width={960} height={540} priority className="aspect-video w-full object-cover sm:rounded-card" />
+            {n.sourceName && <figcaption className="px-4 pt-1.5 text-[12px] text-ink-soft sm:px-0">{n.sourceName}</figcaption>}
+          </figure>
+        )}
 
         {n.body && (
-          <div className="px-1">
-            {/* Plain text only (never HTML): line breaks are kept. Set for reading, like a newspaper column. */}
-            <p className="max-w-prose whitespace-pre-line text-[16.5px] leading-[1.7] text-ink">{n.body}</p>
+          // Plain text only (never HTML). Blank lines start a new paragraph; single breaks are kept.
+          <div className="flex max-w-prose flex-col gap-4 font-serif text-[17.5px] leading-[1.75] text-ink">
+            {n.body
+              .split(/\n\s*\n/)
+              .map((para) => para.trim())
+              .filter(Boolean)
+              .map((para, i) => (
+                <p key={i} className="whitespace-pre-line">
+                  {para}
+                </p>
+              ))}
           </div>
         )}
+
+        {n.sourceUrl && (
+          <a
+            href={n.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="inline-flex min-h-tap items-center gap-1.5 self-start text-sm font-semibold text-primary hover:underline"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden="true" /> {t('news.openSource')}
+          </a>
+        )}
+
+        {!n.status && <ItemActions targetType="news" targetId={n.id} title={n.title} canSave={false} className="border-t border-line pt-4" />}
+
+        {!n.status && <RelatedNews current={n} />}
       </article>
     </>
+  );
+}
+
+/** A few more notices of the same kind (or the latest), excluding this one. */
+function RelatedNews({ current }) {
+  const { t } = useTranslation();
+  const same = useNewsList({ type: current.type });
+  const items = (same.data?.pages[0]?.data ?? []).filter((x) => x.id !== current.id).slice(0, 3);
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="news-related" className="mt-2 flex flex-col gap-3">
+      <h2 id="news-related" className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary">
+        {t('news.related')}
+      </h2>
+      <ul className="flex flex-col gap-3">
+        {items.map((x) => (
+          <li key={x.id}>
+            <NewsCard item={x} row />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

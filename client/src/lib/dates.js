@@ -35,7 +35,8 @@ export function daysBetween(a, b) {
 /** "Ends today" / "Ends tomorrow" / "Ends in N days" as an i18n key + count (IST calendar days). */
 export function endsIn(validToDate, now = new Date()) {
   const days = daysBetween(istToday(now), validToDate);
-  if (days <= 0) return { key: 'offers.endsToday', count: 0 };
+  if (days < 0) return { key: 'offers.ended', count: 0, ended: true };
+  if (days === 0) return { key: 'offers.endsToday', count: 0 };
   if (days === 1) return { key: 'offers.endsTomorrow', count: 1 };
   return { key: 'offers.endsInDays', count: days };
 }
