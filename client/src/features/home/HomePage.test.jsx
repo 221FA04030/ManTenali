@@ -151,9 +151,48 @@ describe('Home screen and app shell', () => {
     await user.click(await screen.findByRole('button', { name: 'Open menu' }));
     await user.click(screen.getByRole('button', { name: 'తెలుగు' }));
     expect(await screen.findAllByText('మన తెనాలి')).not.toHaveLength(0);
-    expect(screen.getByRole('link', { name: 'కార్యక్రమాలు' })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'కార్యక్రమాలు' }).length).toBeGreaterThan(0);
     expect(document.documentElement.lang).toBe('te');
     expect(JSON.parse(window.localStorage.getItem('mt.lang'))).toBe('te');
+  });
+
+  it('the menu drawer: profile, real sections, the current page marked, and it closes on Escape, outside tap or navigation', async () => {
+    const { router } = renderApp('/');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Open menu' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Menu' });
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(within(drawer).getByRole('link', { name: /Edit profile/ })).toHaveAttribute('href', '/profile');
+    const links = Object.fromEntries(within(drawer).getAllByRole('link').map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+    expect(links).toMatchObject({
+      Home: '/',
+      Classifieds: '/marketplace',
+      Community: '/community',
+      News: '/news',
+      Services: '/businesses?kind=service',
+      Offers: '/offers',
+      Events: '/events',
+      Saved: '/saved',
+      'My ads': '/marketplace/my-listings',
+      'My businesses & services': '/manage',
+      'Help & support': '/suggest',
+      'About Mana Tenali': '/about',
+    });
+    // only the page we are on is marked
+    expect(within(drawer).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    expect(within(drawer).getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page')).toHaveLength(1);
+    // no admin entry for a regular user, and no duplicate entries
+    expect(within(drawer).queryByRole('link', { name: 'Admin' })).toBeNull();
+    expect(new Set(Object.keys(links)).size).toBe(within(drawer).getAllByRole('link').length);
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull());
+    expect(document.body.style.overflow).toBe('');
+
+    await user.click(screen.getByRole('button', { name: 'Open menu' }));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Community' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/community'));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull());
   });
 
   it('shows a not-found page for unknown routes', async () => {

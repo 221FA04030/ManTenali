@@ -24,7 +24,32 @@
     "profile": "My profile",
     "about": "About Mana Tenali",
     "admin": "Admin",
-    "logout": "Log out"
+    "logout": "Log out",
+    "editProfile": "Edit profile",
+    "sections": {
+      "browse": "Explore Tenali",
+      "yours": "Your activity",
+      "more": "More"
+    },
+    "items": {
+      "home": "Home",
+      "classifieds": "Classifieds",
+      "community": "Community",
+      "news": "News",
+      "services": "Services",
+      "offers": "Offers",
+      "health": "Health",
+      "events": "Events",
+      "saved": "Saved",
+      "myAds": "My ads",
+      "myServices": "My businesses & services",
+      "myEvents": "My submitted events",
+      "myReviews": "My reviews",
+      "addBusiness": "Add your business",
+      "settings": "Settings",
+      "help": "Help & support",
+      "about": "About Mana Tenali"
+    }
   },
   "header": {
     "notifications": "Today in Tenali updates",
