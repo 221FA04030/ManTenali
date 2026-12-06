@@ -113,9 +113,9 @@ describe('Home screen and app shell', () => {
 
   it('Business Support offers the contact page when no support number is configured; the area selector changes the area', async () => {
     renderApp('/');
-    const support = await screen.findByRole('region', { name: 'Business Support' });
-    expect(within(support).getByText('Need help listing your business or updating your catalog?')).toBeInTheDocument();
-    expect(within(support).getByRole('link', { name: /Contact us/ })).toHaveAttribute('href', '/suggest');
+    const support = await screen.findByRole('region', { name: 'Support Local Businesses' });
+    expect(within(support).getByText(/keeps Tenali's shops and services going/)).toBeInTheDocument();
+    expect(within(support).getByRole('link', { name: 'Explore Support' })).toHaveAttribute('href', '/suggest');
     expect(within(support).queryByRole('link', { name: /Call Us|WhatsApp/ })).toBeNull(); // no made-up numbers
     // No speech recognition in this browser: no microphone button.
     expect(screen.queryByRole('button', { name: 'Search by voice' })).toBeNull();
