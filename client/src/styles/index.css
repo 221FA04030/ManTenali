@@ -17,14 +17,14 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
-  /* Fresh green for actions and brand, fresh teal for positive and "open" states, a warm orange used
+  /* Indigo for actions and brand, fresh teal for positive and "open" states, a warm orange used
      sparingly, on a cool ivory page. (Variable names keep their old "green" spelling so nothing
      that reads them breaks; they hold the brand colour.)
-     Contrast on white: ink 15:1, secondary 5:1, primary 5:1, teal text 4.9:1, orange text 4.8:1. */
-  --mt-green: 23 128 69; /* #178045 primary green: actions, icons, active states */
-  --mt-green-2: 18 112 60; /* #12703C hover */
-  --mt-green-dark: 14 90 49; /* #0E5A31 pressed, dark bands */
-  --mt-green-light: 230 246 236; /* #E6F6EC light mint: selected chips, icon wells */
+     Contrast on white: ink 15:1, secondary 5:1, primary 6.6:1, teal text 4.9:1, orange text 4.8:1. */
+  --mt-green: 64 85 181; /* #4055B5 primary indigo: actions, icons, active states */
+  --mt-green-2: 53 72 160; /* #3548A0 hover */
+  --mt-green-dark: 41 59 140; /* #293B8C pressed, dark bands */
+  --mt-green-light: 236 239 251; /* #ECEFFB selected chips, icon wells */
   --mt-secondary: 21 157 145; /* #159D91 fresh teal: fills, icons, success marks */
   --mt-secondary-text: 15 127 117; /* #0F7F75 teal for text */
   --mt-bg: 247 248 252; /* #F7F8FC page */
@@ -44,7 +44,7 @@
   --mt-radius-input: 12px;
   --mt-radius-control: 10px;
   --mt-shadow-card: 0 1px 2px rgba(32, 38, 58, 0.04), 0 1px 1px rgba(32, 38, 58, 0.03);
-  --mt-shadow-float: 0 10px 30px rgba(14, 90, 49, 0.14), 0 1px 3px rgba(32, 38, 58, 0.06);
+  --mt-shadow-float: 0 10px 30px rgba(41, 59, 140, 0.14), 0 1px 3px rgba(32, 38, 58, 0.06);
 }
 
 @layer base {
@@ -118,7 +118,7 @@
     @apply flex h-full min-w-0 flex-col items-center gap-2 rounded-2xl text-center;
   }
   .cat-tile {
-    /* A soft rounded square with one green icon: the shape people know from GPay and PhonePe. */
+    /* A soft rounded square with one indigo icon: the shape people know from GPay and PhonePe. */
     @apply relative flex shrink-0 items-center justify-center transition duration-150;
     border-radius: 30%;
     width: 3.5rem; /* fallback without container units */

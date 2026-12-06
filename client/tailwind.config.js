@@ -1,5 +1,5 @@
 /**
- * Mana Tenali design tokens: fresh green and teal on cool ivory, a warm orange used
+ * Mana Tenali design tokens: indigo and fresh teal on cool ivory, a warm orange used
  * sparingly (values in styles/index.css), Plus Jakarta Sans + Inter.
  * @type {import('tailwindcss').Config}
  */
@@ -14,20 +14,20 @@ export default {
         slate: { 100: '#EEF0F6', 800: '#33394D' },
         amber: { 50: '#FFF8EB', 100: '#FDEFD2', 200: '#F9DDA6', 300: '#F4C671', 400: '#F2B248', 500: '#D9952B', 600: '#B4761D', 700: '#8F5B18', 800: '#734917', 900: '#5E3C16', 950: '#331F0A' },
         red: { 50: '#FDF2F3', 100: '#FBE2E4', 200: '#F5C3C7', 300: '#EC9AA0', 400: '#E26F77', 500: '#D94D57', 600: '#C23B45', 700: '#A2303A', 800: '#842A32', 900: '#6C252B' },
-        blue: { 50: '#F1FAF4', 100: '#E6F6EC', 200: '#C8EBD5', 300: '#9ED9B4', 400: '#66C08A', 500: '#178045', 600: '#12703C', 700: '#106436', 800: '#0E5A31', 900: '#0A4124' },
+        blue: { 50: '#F1F4FD', 100: '#E3E9FA', 200: '#C8D2F4', 300: '#A2B2EA', 400: '#7487D6', 500: '#4055B5', 600: '#3548A0', 700: '#2F3F8E', 800: '#293B8C', 900: '#1F2C66' },
         sky: { 100: '#E1F4F2', 800: '#0E6B63' },
         orange: { 50: '#FFF4ED', 100: '#FFE6D6', 700: '#B5561C', 800: '#954616' },
         brand: {
           // Plum scale around the palette in styles/index.css (primary #393047, midnight #282332).
-          50: '#F1FAF4',
-          100: '#E6F6EC',
-          200: '#C8EBD5',
-          300: '#9ED9B4',
-          400: '#66C08A',
-          500: '#36A566',
+          50: '#F4F6FD',
+          100: '#ECEFFB',
+          200: '#D6DCF5',
+          300: '#B1BCEA',
+          400: '#7D8DD6',
+          500: '#5A6DC6',
           600: 'rgb(var(--mt-green-2) / <alpha-value>)',
           700: 'rgb(var(--mt-green) / <alpha-value>)',
-          800: '#116638',
+          800: '#2F4196',
           900: 'rgb(var(--mt-green-dark) / <alpha-value>)',
         },
         ink: {
@@ -55,15 +55,15 @@ export default {
         danger: 'rgb(var(--mt-error) / <alpha-value>)',
         leaf: '#159D91',
         offer: { DEFAULT: 'rgb(var(--mt-copper) / <alpha-value>)', text: 'rgb(var(--mt-accent) / <alpha-value>)' },
-        news: '#178045',
+        news: '#4055B5',
         heading: 'rgb(var(--mt-text) / <alpha-value>)',
         label: 'rgb(var(--mt-text) / <alpha-value>)',
         meta: 'rgb(var(--mt-text-2) / <alpha-value>)',
         status: {
           traffic: '#B5561C',
           trafficBg: '#FFEDE1',
-          weather: '#178045',
-          weatherBg: '#E6F6EC',
+          weather: '#4055B5',
+          weatherBg: '#E3E9FA',
           event: '#C23B45',
           eventBg: '#FBE2E4',
         },
@@ -94,16 +94,16 @@ export default {
         float: 'var(--mt-shadow-float)',
         soft: '0 2px 10px rgba(0, 0, 0, 0.08)',
         bar: '0 -4px 16px rgba(0, 0, 0, 0.08)',
-        post: '0 6px 16px rgba(14, 90, 49, 0.32)',
-        lift: '0 8px 24px rgba(14, 90, 49, 0.12)',
+        post: '0 6px 16px rgba(41, 59, 140, 0.32)',
+        lift: '0 8px 24px rgba(41, 59, 140, 0.12)',
         nav: '0 -4px 20px rgba(32, 38, 58, 0.08)',
       },
       backgroundImage: {
         'mint-page': 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
-        'header-green': 'linear-gradient(180deg, #178045 0%, #0E5A31 100%)',
-        'banner-green': 'linear-gradient(100deg, #0E5A31 0%, #178045 100%)',
-        'appbar-green': 'linear-gradient(180deg, #178045 0%, #178045 100%)',
-        'photo-placeholder': 'linear-gradient(135deg, #E6F6EC 0%, #F7F8FC 100%)',
+        'header-green': 'linear-gradient(180deg, #4055B5 0%, #293B8C 100%)',
+        'banner-green': 'linear-gradient(100deg, #293B8C 0%, #4055B5 100%)',
+        'appbar-green': 'linear-gradient(180deg, #4055B5 0%, #4055B5 100%)',
+        'photo-placeholder': 'linear-gradient(135deg, #ECEFFB 0%, #F7F8FC 100%)',
         'explore-mint': 'linear-gradient(180deg, #F7F8FC 0%, #F7F8FC 100%)',
       },
       minHeight: { tap: '44px' },

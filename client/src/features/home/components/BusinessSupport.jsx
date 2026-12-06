@@ -18,7 +18,7 @@ export function BusinessSupport() {
   const hasContact = Boolean(phone || whatsapp);
   return (
     <section aria-labelledby="home-support-title" className="px-4 pb-2 pt-5">
-      {/* Home's closing note: a soft green panel, set apart from the white cards above. */}
+      {/* Home's closing note: a soft indigo panel, set apart from the white cards above. */}
       <div className="rounded-card bg-primary-light p-5 text-heading ring-1 ring-inset ring-brand-200">
         <div className="flex items-start gap-3">
           <Store className="mt-1 h-5 w-5 shrink-0 text-primary" strokeWidth={1.9} aria-hidden="true" />
