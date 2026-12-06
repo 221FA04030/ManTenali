@@ -35,7 +35,9 @@ export function AuthProvider({ children }) {
       }
     },
     staleTime: 5 * 60_000,
-    retry: false,
+    // A sleeping or busy server (5xx, 429, network, timeout) is not "signed out": try again
+    // twice, then the guards show an error with Retry and keep the session (see `status`).
+    retry: (count, err) => count < 2 && err?.code !== 'TIMEOUT' && err?.code !== 'NETWORK_ERROR',
   });
 
   const user = meQuery.data ?? null;
@@ -86,7 +88,10 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       user,
-      status: meQuery.isPending ? 'loading' : user ? 'authenticated' : 'anonymous',
+      // 'error': we could not ask the server who this is (offline, server down, rate limited).
+      // Only a 401/403 answer means signed out (the queryFn turns those into null).
+      status: meQuery.isPending ? 'loading' : user ? 'authenticated' : meQuery.isError ? 'error' : 'anonymous',
+      sessionError: meQuery.isError ? meQuery.error : null,
       loggedOut: loggedOut.current,
       setSessionUser,
       logout,

@@ -3,13 +3,15 @@ import * as offersService from '../offers/offers.service.js';
 import * as eventsService from '../events/events.service.js';
 import * as newsService from '../news/news.service.js';
 import * as categoriesService from '../categories/categories.service.js';
+import * as marketplaceService from '../marketplace/marketplace.service.js';
+import * as communityService from '../community/community.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { buildMeta } from '../../common/utils/pagination.js';
 import { tokenize, canBeFuzzy } from '../../common/utils/textSearch.js';
 
 /** Results shown per type on the "All" tab. */
 export const PREVIEW_LIMIT = 5;
-const TYPES = ['business', 'offer', 'event', 'news'];
+const TYPES = ['business', 'offer', 'event', 'news', 'listing', 'post'];
 
 /**
  * Each module searches its own data with its own public rules (module
@@ -25,17 +27,20 @@ async function runAll(tokens, params, fuzzy, now) {
   const common = { tokens, fuzzy, query: params.q, area: params.area, lat: params.lat, lng: params.lng, radiusKm: params.radiusKm, sort: params.sort };
   const paging = (type) =>
     params.type === 'all' ? { page: 1, limit: PREVIEW_LIMIT } : params.type === type ? { page: params.page, limit: params.limit } : { page: 1, limit: 1 };
-  const [business, offer, event, news] = await Promise.all([
+  const [business, offer, event, news, listing, post] = await Promise.all([
     businessesService.searchPublic({ ...common, categoryIds: ids(businessCats), ...paging('business') }, now),
     offersService.searchPublic({ ...common, ...paging('offer') }, now),
     eventsService.searchPublic({ ...common, categoryIds: ids(eventCats), ...paging('event') }, now),
     newsService.searchPublic({ ...common, categoryIds: ids(newsCats), ...paging('news') }, now),
+    marketplaceService.searchPublic({ ...common, ...paging('listing') }, now),
+    communityService.searchPublic({ ...common, ...paging('post') }),
   ]);
-  return { business, offer, event, news };
+  return { business, offer, event, news, listing, post };
 }
 
 /**
- * FR-SRCH-1/2: one query across businesses, offers, events and news, grouped
+ * FR-SRCH-1/2: one query across businesses, offers, events, news, classified
+ * ads and community posts, grouped
  * by type with counts. `type=all` returns up to PREVIEW_LIMIT per type; a
  * single type returns one page of that type (meta). When nothing matches,
  * the search is repeated allowing one typo per word (`fuzzy: true`).

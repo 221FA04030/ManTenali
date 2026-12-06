@@ -8,7 +8,7 @@ import { Button } from '../../../components/ui/Button.jsx';
 export function Panel({ title, action, children, className, bodyClassName, as: Tag = 'section' }) {
   const id = useId();
   return (
-    <Tag aria-labelledby={title ? id : undefined} className={cn('rounded-lg border border-[#E4E7F0] bg-white', className)}>
+    <Tag aria-labelledby={title ? id : undefined} className={cn('min-w-0 rounded-lg border border-[#E4E7F0] bg-white', className)}>
       {title && (
         <div className="flex items-center justify-between gap-3 border-b border-[#EDEFF5] px-4 py-3">
           <h2 id={id} className="text-[14px] font-semibold text-heading">
@@ -17,13 +17,13 @@ export function Panel({ title, action, children, className, bodyClassName, as: T
           {action}
         </div>
       )}
-      <div className={cn(bodyClassName ?? 'p-4')}>{children}</div>
+      <div className={cn('min-w-0 overflow-x-auto', bodyClassName ?? 'p-4')}>{children}</div>
     </Tag>
   );
 }
 
 const ROLE_TONE = {
-  super_admin: 'bg-[#1F2547] text-white',
+  super_admin: 'bg-[#14432A] text-white',
   admin: 'bg-primary text-white',
   moderator: 'bg-[#E7F3F1] text-secondary-text',
   content_manager: 'bg-[#FFF1E7] text-accent',
@@ -162,7 +162,7 @@ export function TrendChart({ data, label, color = 'rgb(var(--mt-green))', height
       </div>
       <div className="relative flex items-end gap-[2px]" style={{ height }} role="img" aria-label={`${label}: ${total}`}>
         <span aria-hidden="true" className="absolute inset-x-0 top-0 border-t border-dashed border-[#E4E7F0]" />
-        <span aria-hidden="true" className="absolute left-0 top-0 pl-0.5 pt-0.5 text-[10.5px] tabular-nums text-meta">{max}</span>
+        <span aria-hidden="true" className="absolute left-0 top-0 pl-0.5 pt-0.5 text-[11px] tabular-nums text-meta">{max}</span>
         {data.map((d, i) => (
           <span
             key={d.day}

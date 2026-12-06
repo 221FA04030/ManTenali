@@ -6,6 +6,9 @@ import { Business } from '../businesses/businesses.model.js';
 import { Offer } from '../offers/offers.model.js';
 import { Event } from '../events/events.model.js';
 import { News } from '../news/news.model.js';
+import { Listing } from '../marketplace/marketplace.model.js';
+import { Post } from '../community/community.model.js';
+import { createUser } from '../../tests/factories.js';
 
 let app;
 const DAY = 86_400_000;
@@ -102,7 +105,7 @@ describe('GET /search (FR-SRCH-1): one box, grouped results with counts, public 
     expect(await q('రెస్టారెంట్')).toEqual(['Ravi Tiffins', 'Sri Lakshmi Sweet Stall']); // Telugu category name
     expect(await q('తెనా')).toEqual(['తెనాలి స్వీట్స్']); // Telugu name, partial
     expect(await q('grocer')).toEqual(['Mana Tenali Kirana']); // tag
-    expect(await q('.*')).toEqual([]); // regex characters are literal
+    expect(await q('ra.*')).toEqual([]); // regex characters are literal ("ra.*" is not a pattern)
   });
 
   it('falls back to close matches (one typo) only when nothing matches exactly', async () => {
@@ -125,6 +128,36 @@ describe('GET /search (FR-SRCH-1): one box, grouped results with counts, public 
     await biz({ name: 'Paradise Biryani' });
     await biz({ name: 'Biryani Point' });
     expect(names(await search({ q: 'biryani' }), 'business')).toEqual(['Biryani Point', 'Paradise Biryani', 'Paradise']);
+  });
+});
+
+describe('GET /search: classified ads and community posts are searched too', () => {
+  it('finds live ads (title, brand, subcategory, plural) and published posts; never expired/pending ads or hidden posts', async () => {
+    const seller = await createUser({ email: 'seller@example.com' });
+    const ad = (o = {}) =>
+      Listing.create({
+        sellerId: seller._id, title: 'Samsung Galaxy M34 phone', description: 'Good battery, with charger.', category: 'electronics', subcategory: 'mobile-phones',
+        listingType: 'sale', price: 9500, priceUnit: 'total', location: { area: 'Bose Road' }, contact: { phone: '9876500011' },
+        status: 'active', publishedAt: new Date(), expiresAt: new Date(Date.now() + 30 * DAY), ...o,
+      });
+    await ad();
+    await ad({ title: 'Samsung TV pending', status: 'pending' });
+    await ad({ title: 'Samsung fridge expired', expiresAt: new Date(Date.now() - DAY) });
+    await Post.create({ authorId: seller._id, kind: 'question', text: 'Where can I fix a Samsung phone screen near Bose Road?', area: 'Bose Road', status: 'published' });
+    await Post.create({ authorId: seller._id, kind: 'question', text: 'Samsung hidden post', status: 'hidden' });
+
+    const res = await request(app).get('/api/v1/search').query({ q: 'samsung' }).expect(200);
+    expect(res.body.data.counts).toMatchObject({ listing: 1, post: 1 });
+    expect(res.body.data.groups.listing.map((l) => l.title)).toEqual(['Samsung Galaxy M34 phone']);
+    expect(res.body.data.groups.post[0].text).toMatch(/Samsung phone screen/);
+    expect(res.body.data.groups.post[0].author).toBeDefined();
+
+    const phones = await request(app).get('/api/v1/search').query({ q: 'phones', type: 'listing' }).expect(200);
+    expect(phones.body.data.groups.listing).toHaveLength(1);
+    expect(phones.body.meta.total).toBe(1);
+
+    const elsewhere = await request(app).get('/api/v1/search').query({ q: 'samsung', area: 'Kothapeta' }).expect(200);
+    expect(elsewhere.body.data.counts).toMatchObject({ listing: 0, post: 0 });
   });
 });
 

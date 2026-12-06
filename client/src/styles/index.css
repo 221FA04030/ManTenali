@@ -17,16 +17,16 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
-  /* Indigo for actions and brand, fresh teal for positive and "open" states, a warm orange used
+  /* One green family: primary green for actions and brand, a lighter green for positive and "open" states, a warm orange used
      sparingly, on a cool ivory page. (Variable names keep their old "green" spelling so nothing
      that reads them breaks; they hold the brand colour.)
-     Contrast on white: ink 15:1, secondary 5:1, primary 6.6:1, teal text 4.9:1, orange text 4.8:1. */
-  --mt-green: 64 85 181; /* #4055B5 primary indigo: actions, icons, active states */
-  --mt-green-2: 53 72 160; /* #3548A0 hover */
-  --mt-green-dark: 41 59 140; /* #293B8C pressed, dark bands */
-  --mt-green-light: 236 239 251; /* #ECEFFB selected chips, icon wells */
-  --mt-secondary: 21 157 145; /* #159D91 fresh teal: fills, icons, success marks */
-  --mt-secondary-text: 15 127 117; /* #0F7F75 teal for text */
+     Contrast on white: ink 15:1, secondary 5:1, primary 5:1, green text 5.3:1, orange text 4.8:1. */
+  --mt-green: 23 128 69; /* #178045 primary green: actions, icons, active states */
+  --mt-green-2: 18 112 60; /* #12703C hover */
+  --mt-green-dark: 14 90 49; /* #0E5A31 pressed, dark bands */
+  --mt-green-light: 230 246 236; /* #E6F6EC light mint: selected chips, icon wells */
+  --mt-secondary: 46 158 94; /* #2E9E5E secondary green: fills, icons, "open" marks */
+  --mt-secondary-text: 21 122 67; /* #157A43 secondary green for text (5.3:1) */
   --mt-bg: 247 248 252; /* #F7F8FC page */
   --mt-card: 255 255 255; /* #FFFFFF surfaces */
   --mt-text: 32 38 58; /* #20263A ink */
@@ -35,7 +35,7 @@
   --mt-accent: 181 86 28; /* #B5561C orange (text-safe): prices, offers, live marks */
   --mt-copper: 255 155 98; /* #FF9B62 orange fill: dots, rules, large figures */
   --mt-gold: 242 178 72; /* #F2B248 featured */
-  --mt-success: 33 134 91; /* #21865B */
+  --mt-success: 30 138 76; /* #1E8A4C */
   --mt-error: 217 77 87; /* #D94D57 */
   /* Shapes: 8 for controls, 12 for inputs and tiles, 16 for cards and showcase media. */
   --mt-radius-card: 16px;
@@ -44,7 +44,7 @@
   --mt-radius-input: 12px;
   --mt-radius-control: 10px;
   --mt-shadow-card: 0 1px 2px rgba(32, 38, 58, 0.04), 0 1px 1px rgba(32, 38, 58, 0.03);
-  --mt-shadow-float: 0 10px 30px rgba(41, 59, 140, 0.14), 0 1px 3px rgba(32, 38, 58, 0.06);
+  --mt-shadow-float: 0 10px 30px rgba(14, 90, 49, 0.14), 0 1px 3px rgba(32, 38, 58, 0.06);
 }
 
 @layer base {
@@ -118,7 +118,7 @@
     @apply flex h-full min-w-0 flex-col items-center gap-2 rounded-2xl text-center;
   }
   .cat-tile {
-    /* A soft rounded square with one indigo icon: the shape people know from GPay and PhonePe. */
+    /* A soft rounded square with one green icon: the shape people know from GPay and PhonePe. */
     @apply relative flex shrink-0 items-center justify-center transition duration-150;
     border-radius: 30%;
     width: 3.5rem; /* fallback without container units */
@@ -279,52 +279,10 @@
 }
 
 /*
- * Feature pages theme (Classifieds, Community, News, Services, Offers, Health
- * and the listing forms): white, with violet for actions, active and selected
- * states. Layout.jsx puts .mt-feature on the page column of those routes only;
- * Home, the menu drawer, the desktop rail and the bottom bar are outside it.
- * Palette: page #FFFFFF, section #F8FAFC, cards #FFFFFF, violet #7563E8 / #9485F5,
- * text #172033 / #64748B, borders #E8EAF0, success #16A36A, warning #E9A23B,
- * error #DC5454. Status colours used as text are a shade deeper so they read
- * on white (success 4.8:1, warning 4.4:1); filled buttons use #6F5CE6.
+ * Feature pages (Classifieds, Community, News, Services, Offers, Health, the
+ * listing forms) sit on plain white; colours come from the shared tokens above,
+ * the same as Home. Layout.jsx adds .mt-feature to those routes.
  */
 .mt-feature {
-  --mt-green: 117 99 232;
-  --mt-green-2: 148 133 245;
-  --mt-green-dark: 111 92 230;
-  --mt-green-light: 240 238 253;
-  --mt-secondary: 22 163 106;
-  --mt-secondary-text: 15 130 87;
-  --mt-bg: 248 250 252;
-  --mt-card: 255 255 255;
-  --mt-text: 23 32 51;
-  --mt-text-2: 100 116 139;
-  --mt-border: 232 234 240;
-  --mt-accent: 168 107 18;
-  --mt-copper: 233 162 59;
-  --mt-gold: 233 162 59;
-  --mt-success: 22 163 106;
-  --mt-error: 220 84 84;
-  --mt-shadow-card: 0 1px 2px rgba(23, 32, 51, 0.05), 0 1px 3px rgba(23, 32, 51, 0.04);
-  --mt-shadow-float: 0 10px 28px rgba(23, 32, 51, 0.1);
   background-color: #ffffff;
-  color: rgb(var(--mt-text));
 }
-
-/* Old indigo and teal shades used directly in components follow the violet palette here. */
-.mt-feature :is(.bg-brand-50, .bg-brand-100, .bg-blue-50, .bg-blue-100, .bg-brand-50\/60) { background-color: rgb(var(--mt-green-light)); }
-.mt-feature .bg-brand-200 { background-color: rgb(226 222 251); }
-.mt-feature :is(.bg-primary, .bg-brand-700, .bg-brand-800) { background-color: rgb(111 92 230); }
-.mt-feature :is(.hover\:bg-primary-2:hover, .hover\:bg-brand-800:hover) { background-color: rgb(96 78 214); }
-.mt-feature :is(.hover\:bg-brand-50:hover, .hover\:bg-brand-100:hover) { background-color: rgb(var(--mt-green-light)); }
-.mt-feature :is(.text-brand-700, .text-brand-800, .text-brand-900, .text-blue-800, .text-news) { color: rgb(var(--mt-green)); }
-.mt-feature :is(.border-brand-50, .border-brand-100) { border-color: rgb(var(--mt-border)); }
-.mt-feature .from-brand-100 { --tw-gradient-from: rgb(var(--mt-green-light)) var(--tw-gradient-from-position); --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-.mt-feature .to-\[\#d3ebdb\] { --tw-gradient-to: rgb(226 222 251) var(--tw-gradient-to-position); }
-.mt-feature :is(.bg-mint-page, .bg-explore-mint) { background-color: rgb(var(--mt-bg)); background-image: none; }
-.mt-feature .bg-photo-placeholder { background-image: linear-gradient(135deg, #f0eefd 0%, #f8fafc 100%); }
-.mt-feature :is(.bg-sky-100, .bg-sky-100\/70) { background-color: rgb(22 163 106 / 0.1); }
-.mt-feature .text-sky-800 { color: rgb(var(--mt-secondary-text)); }
-.mt-feature .text-success { color: rgb(var(--mt-secondary-text)); }
-.mt-feature :is(.text-red-600, .text-red-700, .text-red-800) { color: rgb(194 64 64); }
-.mt-feature .ring-offset-2 { --tw-ring-offset-color: #ffffff; }

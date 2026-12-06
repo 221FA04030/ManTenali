@@ -5,6 +5,7 @@ import { assertOwnImage } from '../media/media.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { getEnv } from '../../config/env.js';
+import { matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
 import { can } from '../access/access.service.js';
 
@@ -88,6 +89,19 @@ export async function feed(query, viewer) {
     Post.countDocuments(filter),
   ]);
   return { items: await hydrate(items, viewer), meta: buildMeta({ page, limit, total }) };
+}
+
+/**
+ * Global search (GET /search, type "post"): published posts whose text matches
+ * every word (word starts, any script). `area` keeps posts tagged with that area.
+ */
+export async function searchPublic({ tokens, fuzzy = false, query = '', area, page = 1, limit = 20 }, viewer = null) {
+  const filter = { status: S.PUBLISHED, ...matchFilter(tokens, ['text'], { fuzzy }) };
+  if (area) filter.area = area;
+  const candidates = await Post.find(filter).sort({ createdAt: -1, _id: -1 }).limit(CANDIDATE_LIMIT).lean();
+  const rows = candidates.map((p, order) => ({ p, order, score: relevance(tokens, { primary: p.text }, { fuzzy, query }) }));
+  const ranked = rankPage(rows, { page, limit });
+  return { items: await hydrate(ranked.page.map((r) => r.p), viewer), total: ranked.total, capped: ranked.capped };
 }
 
 export async function getPost(id, viewer) {

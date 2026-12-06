@@ -41,7 +41,7 @@ export function DateBlock({ startLocal, muted = false, className = '' }) {
     <span
       className={`flex h-[76px] w-[62px] shrink-0 flex-col items-center overflow-hidden rounded-xl bg-white ring-1 ring-inset ${muted ? 'opacity-60 ring-line grayscale' : 'ring-line'} ${className}`}
     >
-      <span className={`w-full py-0.5 text-center text-[10.5px] font-bold uppercase tracking-[0.1em] text-white ${muted ? 'bg-meta' : 'bg-primary-dark'}`}>{weekday}</span>
+      <span className={`w-full py-0.5 text-center text-[11px] font-bold uppercase tracking-[0.1em] text-white ${muted ? 'bg-meta' : 'bg-primary-dark'}`}>{weekday}</span>
       <span className="mt-1 font-display text-[28px] font-bold leading-none text-heading">{d}</span>
       <span className={`text-[11px] font-bold uppercase tracking-[0.12em] ${muted ? 'text-meta' : 'text-accent'}`}>{month}</span>
     </span>

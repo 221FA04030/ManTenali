@@ -15,7 +15,7 @@ import { useLocationContext } from '../../../app/providers/LocationProvider.jsx'
 import { chip } from '../../businesses/components/BusinessFilters.jsx';
 import { categoryName } from '../../categories/api.js';
 import { ResultCard } from '../components/ResultCard.jsx';
-import { MIN_QUERY, RESULT_TYPES, SEARCH_TABS, useSearch, useSuggest } from '../api.js';
+import { MIN_QUERY, RESULT_TYPES, SEARCH_TABS, isSearchable, useSearch, useSuggest } from '../api.js';
 import { track } from '../../../lib/analytics.js';
 
 const NEAR_ME_KM = 10;
@@ -57,6 +57,9 @@ function Suggestions({ text, onPick }) {
 }
 
 /** /search - one box across businesses, offers, events and news (FR-SRCH-1/2/3). */
+/** Ads show as a photo grid (two columns on phones); everything else as a card list. */
+const listClass = (type) => (type === 'listing' ? 'grid grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] gap-3 sm:grid-cols-3' : 'card-list');
+
 export default function SearchPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -94,7 +97,7 @@ export default function SearchPage() {
     setSearchParams(next, { replace: !('q' in patch) });
   };
 
-  const tooShort = q.length > 0 && q.length < MIN_QUERY;
+  const tooShort = q.length > 0 && !isSearchable(q);
   const showSuggestions = typed.trim().length >= MIN_QUERY && typed.trim() !== q;
   const items = type === 'all' ? [] : pages.flatMap((pg) => pg.data.groups[type] ?? []);
 
@@ -157,7 +160,7 @@ export default function SearchPage() {
                       <div id={`results-${rt}`}>
                         <SectionHeader title={t(`search.groups.${rt}`, { count: counts[rt] })} />
                       </div>
-                      <ul className="card-list">
+                      <ul className={listClass(rt)}>
                         {(first.groups[rt] ?? []).map((item) => (
                           <li key={item.id}>
                             <ResultCard type={rt} item={item} />
@@ -177,7 +180,7 @@ export default function SearchPage() {
                       {t('search.resultCount', { count: counts[type] })}
                       {pages[0]?.meta?.capped && ` ${t('search.capped')}`}
                     </p>
-                    <ul className="card-list">
+                    <ul className={listClass(type)}>
                       {items.map((item) => (
                         <li key={item.id}>
                           <ResultCard type={type} item={item} />

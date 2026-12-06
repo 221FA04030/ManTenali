@@ -12,7 +12,7 @@ const ITEMS = [
 ];
 
 /** Label size: 12px on most phones, a touch smaller on narrow ones so five labels always fit. */
-const label = 'text-[clamp(0.625rem,2.8vw,0.75rem)] leading-tight';
+const label = 'text-[clamp(0.6875rem,2.9vw,0.75rem)] leading-tight';
 
 /**
  * Floating bottom navigation: a white pill above the bottom edge (and the

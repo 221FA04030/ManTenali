@@ -7,7 +7,23 @@ describe('text search helpers', () => {
   it('tokenizes: lower case, trims punctuation, de-duplicates, at most 5 words', () => {
     expect(tokenize('  Biryani, HOUSE  biryani! ')).toEqual(['biryani', 'house']);
     expect(tokenize('"tiffin" (centre)')).toEqual(['tiffin', 'centre']);
-    expect(tokenize('a b c d e f g')).toHaveLength(5);
+    expect(tokenize('ab cd ef gh ij kl mn')).toHaveLength(5);
+  });
+
+  it('ignores one-character words (symbols such as "c++" leave nothing useful)', () => {
+    expect(tokenize('c++')).toEqual([]);
+    expect(tokenize('a plumber')).toEqual(['plumber']);
+    expect(tokenize('తె')).toEqual(['తె']);
+  });
+
+  it('matches singular and plural forms both ways', () => {
+    const rx = (q) => new RegExp(tokenPattern(q), 'i');
+    expect(rx('pharmacy').test('Sri Sai Pharmacies')).toBe(true);
+    expect(rx('pharmacies').test('Apollo Pharmacy')).toBe(true);
+    expect(rx('dishes').test('Fresh dish of the day')).toBe(true);
+    expect(rx('sweets').test('Sweet Home')).toBe(true);
+    expect(rx('glass').test('Glass and plywood')).toBe(true);
+    expect(rx('hospitals').test('Government Hospital')).toBe(true);
     expect(tokenize('తెనాలి  స్వీట్స్')).toEqual(['తెనాలి', 'స్వీట్స్']);
     expect(tokenize('  ')).toEqual([]);
   });

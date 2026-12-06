@@ -160,7 +160,7 @@ export function HeroCarousel({ items, className = '-mt-10' }) {
                 onClick={() => goTo(i)}
                 aria-label={t('home.showSlide', { n: i + 1, total: count })}
                 aria-current={i === index ? 'true' : undefined}
-                className="flex h-6 w-[14px] items-center justify-center focus-visible:ring-white"
+                className="-mx-[9px] -my-1 flex h-8 w-8 items-center justify-center focus-visible:ring-white"
               >
                 <span aria-hidden="true" className={cn('h-2 w-2 rounded-full transition-colors', i === index ? 'bg-heading' : 'bg-heading/25')} />
               </button>

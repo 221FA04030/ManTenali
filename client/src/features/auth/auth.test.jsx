@@ -129,3 +129,24 @@ describe('login and profile', () => {
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
   });
 });
+
+describe('session check failures are not a logout', () => {
+  it('a server error on GET /auth/me shows Retry (not the login screen), and Retry restores the session', async () => {
+    let down = true;
+    mockApi({
+      'GET /auth/me': () => (down ? { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'asleep' } } } : ok(sampleUser())),
+    });
+    renderApp('/profile');
+    const retry = await screen.findByRole('button', { name: /retry|try again/i }, { timeout: 8000 });
+    expect(screen.queryByRole('heading', { name: /log in/i })).toBeNull();
+    down = false;
+    await userEvent.setup().click(retry);
+    expect(await screen.findByText(sampleUser().name)).toBeInTheDocument();
+  }, 15000);
+
+  it('a 401 on GET /auth/me still means signed out (login screen)', async () => {
+    mockApi({ 'GET /auth/me': signedOut });
+    renderApp('/profile');
+    await waitFor(() => expect(window.location.pathname === '/login' || screen.queryAllByRole('button', { name: /log in/i }).length > 0).toBe(true));
+  });
+});

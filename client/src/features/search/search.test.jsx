@@ -145,3 +145,15 @@ describe('/search', () => {
     expect(screen.getByRole('button', { name: /అన్నీ \(9\)/ })).toBeInTheDocument();
   });
 });
+
+describe('isSearchable (same rule as the server)', () => {
+  it('needs one word of 2+ characters once punctuation is trimmed', async () => {
+    const { isSearchable } = await import('./api.js');
+    expect(isSearchable('pl')).toBe(true);
+    expect(isSearchable('తె')).toBe(true);
+    expect(isSearchable('c++')).toBe(false);
+    expect(isSearchable('** &&')).toBe(false);
+    expect(isSearchable('a plumber')).toBe(true);
+    expect(isSearchable('   ')).toBe(false);
+  });
+});

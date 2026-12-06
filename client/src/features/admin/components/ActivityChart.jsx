@@ -49,7 +49,7 @@ export function ActivityChart({ byDay }) {
           {ticks.map((tk) => (
             <g key={tk}>
               <line x1={PAD.left} x2={width - PAD.right} y1={y(tk)} y2={y(tk)} className="stroke-line" strokeWidth="1" />
-              <text x={PAD.left - 6} y={y(tk) + 4} textAnchor="end" className="fill-ink-soft text-[10px]">
+              <text x={PAD.left - 6} y={y(tk) + 4} textAnchor="end" className="fill-ink-soft text-[11px]">
                 {tk.toLocaleString('en-IN')}
               </text>
             </g>
@@ -66,7 +66,7 @@ export function ActivityChart({ byDay }) {
               <g key={d.date}>
                 {path && <path d={path} fill="#15803D" opacity={active === null || active === i ? 1 : 0.45} />}
                 {i === peakIndex && peak > 0 && (
-                  <text x={x + barW / 2} y={yTop - 4} textAnchor="middle" className="fill-ink text-[10px] font-semibold">
+                  <text x={x + barW / 2} y={yTop - 4} textAnchor="middle" className="fill-ink text-[11px] font-semibold">
                     {v.toLocaleString('en-IN')}
                   </text>
                 )}
@@ -78,10 +78,10 @@ export function ActivityChart({ byDay }) {
           <line x1={PAD.left} x2={width - PAD.right} y1={PAD.top + H} y2={PAD.top + H} className="stroke-gray-300" strokeWidth="1" />
           {byDay.length > 0 && (
             <>
-              <text x={PAD.left} y={PAD.top + H + 15} className="fill-ink-soft text-[10px]">
+              <text x={PAD.left} y={PAD.top + H + 15} className="fill-ink-soft text-[11px]">
                 {label(byDay[0])}
               </text>
-              <text x={width - PAD.right} y={PAD.top + H + 15} textAnchor="end" className="fill-ink-soft text-[10px]">
+              <text x={width - PAD.right} y={PAD.top + H + 15} textAnchor="end" className="fill-ink-soft text-[11px]">
                 {label(byDay[byDay.length - 1])}
               </text>
             </>

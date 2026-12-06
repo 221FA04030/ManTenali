@@ -6,7 +6,10 @@ import { escapeRegex } from './validators.js';
  *
  * - Every query word must match the START of a word in one of the fields
  *   ("biry" finds "Biryani"; "ani" does not), case-insensitive, any script.
- * - A trailing plural "s" is ignored for words of 4+ letters ("sweets" -> "sweet").
+ * - Plurals and singulars meet at a shared stem for words of 5+ letters:
+ *   "sweets" -> "sweet", "pharmacies"/"pharmacy" -> "pharmac", "dishes" -> "dish".
+ * - Words of one character are ignored ("c++" leaves "c", which would match
+ *   almost everything); a query of only such words is too short to search.
  * - Fuzzy mode (used only when nothing matched) also accepts ONE typo per word
  *   of 4+ characters: a wrong, missing, extra or swapped character.
  */
@@ -24,11 +27,18 @@ export function tokenize(q) {
     .toLowerCase()
     .split(/[\s,;/]+/)
     .map((w) => w.replace(/^[-'".()&+:_|!?]+|[-'".()&+:_|!?]+$/g, ''))
-    .filter(Boolean);
+    .filter((w) => [...w].length >= 2);
   return [...new Set(words)].slice(0, MAX_TOKENS);
 }
 
-const stem = (t) => (t.length >= MIN_FUZZY_LENGTH + 1 && /[a-z]s$/.test(t) ? t.slice(0, -1) : t);
+const stem = (t) => {
+  if (t.length < MIN_FUZZY_LENGTH + 1) return t;
+  if (/[a-z]ies$/.test(t)) return t.slice(0, -3); // pharmacies -> pharmac
+  if (/[^aeiou]y$/.test(t)) return t.slice(0, -1); // pharmacy -> pharmac (also finds "pharmacies")
+  if (/(?:ch|sh|x|ss)es$/.test(t)) return t.slice(0, -2); // dishes -> dish, classes -> class
+  if (/[a-z]s$/.test(t) && !/ss$/.test(t)) return t.slice(0, -1); // sweets -> sweet (not "glass")
+  return t;
+};
 
 /** One-edit variants of a word as a regex alternation (substitution/deletion, insertion, swap). */
 function oneEditAlternation(word) {

@@ -193,7 +193,7 @@ export default function RolesPage() {
             <p className="mt-2 flex-1 text-[13px] leading-snug text-meta">{r.description}</p>
             <div className="mt-3 flex items-center justify-between text-[12.5px]">
               <span className="text-meta">{t('console.roles.permCount', { count: r.permissions.length })}</span>
-              <Link to={`/admin/users?role=${r.key}`} className="font-semibold text-primary hover:underline">
+              <Link to={`/admin/users?role=${r.key}`} className="-my-2 inline-flex min-h-tap items-center font-semibold text-primary hover:underline">
                 {t('console.roles.people', { count: r.userCount, n: fmtNumber(r.userCount, i18n.language) })}
               </Link>
             </div>

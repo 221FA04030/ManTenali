@@ -69,7 +69,9 @@
       "business": "Businesses",
       "offer": "Offers",
       "event": "Events",
-      "news": "News"
+      "news": "News",
+      "listing": "Classifieds",
+      "post": "Community"
     },
     "sortLabel": "Sort results",
     "sort": {
@@ -77,7 +79,7 @@
       "distance": "Nearest first"
     },
     "startTitle": "Search Mana Tenali",
-    "startBody": "Find shops, food, offers, events and local news in one place.",
+    "startBody": "Find shops, services, offers, events, news, ads and community posts in one place.",
     "tooShortTitle": "Keep typing",
     "tooShortBody": "Type at least {{min}} characters to search.",
     "noResultsTitle": "No results for “{{q}}”",
@@ -91,7 +93,11 @@
       "event_one": "Events ({{count}})",
       "event_other": "Events ({{count}})",
       "news_one": "News ({{count}})",
-      "news_other": "News ({{count}})"
+      "news_other": "News ({{count}})",
+      "listing_one": "Classifieds ({{count}})",
+      "listing_other": "Classifieds ({{count}})",
+      "post_one": "Community ({{count}})",
+      "post_other": "Community ({{count}})"
     },
     "seeAll": {
       "business_one": "See {{count}} business",
@@ -101,7 +107,11 @@
       "event_one": "See {{count}} event",
       "event_other": "See all {{count}} events",
       "news_one": "See {{count}} news item",
-      "news_other": "See all {{count}} news items"
+      "news_other": "See all {{count}} news items",
+      "listing_one": "See {{count}} ad",
+      "listing_other": "See all {{count}} ads",
+      "post_one": "See {{count}} post",
+      "post_other": "See all {{count}} posts"
     },
     "resultCount_one": "{{count}} result",
     "resultCount_other": "{{count}} results",
@@ -332,7 +342,8 @@
     "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
     "NETWORK_ERROR": "Can't reach the server. Check your internet connection.",
     "SERVICE_UNAVAILABLE": "The service is temporarily unavailable.",
-    "INTERNAL_ERROR": "Something went wrong. Please try again."
+    "INTERNAL_ERROR": "Something went wrong. Please try again.",
+    "TIMEOUT": "The server is taking too long to answer. Please try again."
   },
   "auth": {
     "login": "Log in",
@@ -1231,7 +1242,9 @@
   },
   "offline": {
     "title": "You are offline.",
-    "body": "You can still read what is already on screen. We will update it when your connection is back."
+    "body": "You can still read what is already on screen. We will update it when your connection is back.",
+    "errorTitle": "You're offline",
+    "errorBody": "Check your internet connection, then try again."
   },
   "community": {
     "tagline": "Tenali people helping each other",

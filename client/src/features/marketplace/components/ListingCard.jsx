@@ -84,7 +84,7 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
             <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />
           ) : (
             listing.listingType && (
-              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-white">
+              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
                 {t(`market.types.${listing.listingType}`)}
               </span>
             )
@@ -116,7 +116,7 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
 /** Responsive grid of cards: 2 columns on phones, more on wider screens. */
 export function ListingGrid({ items, categories, showStatus = false }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((l) => (
         <li key={l.id} className="min-w-0">
           <ListingCard listing={l} categories={categories} showStatus={showStatus} />

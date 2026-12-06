@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { lat, lng } from '../../common/utils/validators.js';
 import { GEO, PAGINATION } from '../../config/constants.js';
 
-export const SEARCH_TYPES = Object.freeze(['all', 'business', 'offer', 'event', 'news']);
+export const SEARCH_TYPES = Object.freeze(['all', 'business', 'offer', 'event', 'news', 'listing', 'post']);
 
 const q = z.string().trim().min(2, 'Type at least 2 characters').max(100);
 

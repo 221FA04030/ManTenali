@@ -193,7 +193,7 @@ export function MenuDrawer() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15.5px] font-semibold leading-tight text-heading">{user.name}</p>
                 {user.email && <p className="truncate text-[12.5px] text-meta">{user.email}</p>}
-                <Link to="/profile" onClick={closeMenu} className="mt-0.5 inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-secondary-text hover:underline">
+                <Link to="/profile" onClick={closeMenu} className="-my-1.5 inline-flex min-h-[36px] items-center gap-0.5 text-[12.5px] font-semibold text-secondary-text hover:underline">
                   {t('menu.editProfile')}
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>

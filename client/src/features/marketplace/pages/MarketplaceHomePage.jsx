@@ -21,7 +21,7 @@ function Section({ id, title, to, children }) {
           {title}
         </h2>
         {to && (
-          <Link to={to} className="shrink-0 text-sm font-semibold text-primary hover:underline">
+          <Link to={to} className="-my-2 inline-flex min-h-tap shrink-0 items-center text-sm font-semibold text-primary hover:underline">
             {t('market.seeAll')}
           </Link>
         )}

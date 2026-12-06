@@ -158,7 +158,7 @@ export default function DashboardPage() {
         {can(user, 'users.view') && (
           <Panel
             title={t('console.dashboard.newPeople')}
-            action={<Link to="/admin/users" className="text-[13px] font-semibold text-primary hover:underline">{t('console.viewAll')}</Link>}
+            action={<Link to="/admin/users" className="-my-2 inline-flex min-h-tap items-center text-[13px] font-semibold text-primary hover:underline">{t('console.viewAll')}</Link>}
             bodyClassName="p-0"
           >
             <ul className="divide-y divide-[#F0F2F7]">
@@ -180,7 +180,7 @@ export default function DashboardPage() {
         {can(user, 'moderation.manage') && (
           <Panel
             title={t('console.dashboard.moderation')}
-            action={<Link to="/admin/audit?view=moderation" className="text-[13px] font-semibold text-primary hover:underline">{t('console.viewAll')}</Link>}
+            action={<Link to="/admin/audit?view=moderation" className="-my-2 inline-flex min-h-tap items-center text-[13px] font-semibold text-primary hover:underline">{t('console.viewAll')}</Link>}
             bodyClassName="p-0"
           >
             {recent.moderation.length === 0 ? (
@@ -204,7 +204,7 @@ export default function DashboardPage() {
         {can(user, 'audit.view') && (
           <Panel
             title={t('console.dashboard.accessChanges')}
-            action={<Link to="/admin/audit" className="text-[13px] font-semibold text-primary hover:underline">{t('console.viewAll')}</Link>}
+            action={<Link to="/admin/audit" className="-my-2 inline-flex min-h-tap items-center text-[13px] font-semibold text-primary hover:underline">{t('console.viewAll')}</Link>}
             bodyClassName="p-0"
           >
             {recent.adminChanges.length === 0 ? (

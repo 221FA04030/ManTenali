@@ -5,6 +5,7 @@ import { useAuth } from '../AuthContext.jsx';
 import { FullScreenLoader, PageLoader } from '../../../components/ui/GreenAppleLoader.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { PageHeader } from '../../../components/ui/Header.jsx';
+import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 
 /**
  * Route guard. The server enforces every permission; this only decides what
@@ -18,6 +19,7 @@ export function RequireAuth({ roles, perms, allow, children }) {
   if (status === 'loading') {
     return <PageLoader message={t('loading.session')} />;
   }
+  if (status === 'error') return <SessionError />;
   if (!user) {
     return <Navigate to={loginPath(location)} replace />;
   }
@@ -55,6 +57,22 @@ export function RequireSession() {
   const location = useLocation();
   const { t } = useTranslation();
   if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
+  if (status === 'error') return <SessionError fullScreen />;
   if (!user) return <Navigate to={loggedOut ? '/login' : loginPath(location)} replace />;
   return <Outlet />;
+}
+
+/**
+ * The server could not be asked who this is (offline, asleep, overloaded). The
+ * session may well still be valid, so don't send the person to the login
+ * screen: say what happened and let them retry (it also retries by itself when
+ * the connection comes back).
+ */
+function SessionError({ fullScreen = false }) {
+  const { sessionError, refresh } = useAuth();
+  return (
+    <div className={fullScreen ? 'flex min-h-dvh items-center justify-center bg-surface-soft p-4' : 'p-4'}>
+      <ErrorState error={sessionError} onRetry={refresh} className="w-full max-w-sm" />
+    </div>
+  );
 }

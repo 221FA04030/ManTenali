@@ -55,7 +55,7 @@ export function HoursEditor({ rows, onChange }) {
           </label>
         </div>
       ))}
-      <button type="button" onClick={copyFirst} className="self-start text-sm font-semibold text-brand-700 hover:underline">
+      <button type="button" onClick={copyFirst} className="inline-flex min-h-tap items-center self-start text-sm font-semibold text-brand-700 hover:underline">
         {t('form.copyMonday')}
       </button>
     </fieldset>

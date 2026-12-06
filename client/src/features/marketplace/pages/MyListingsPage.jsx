@@ -94,7 +94,7 @@ export default function MyListingsPage({ initialTab }) {
             title={t(`market.emptyTabs.${tab}`)}
             body={tab === 'favourites' ? t('market.emptyFavouritesBody') : t('market.emptyMineBody')}
             action={
-              <Link to={tab === 'favourites' ? '/marketplace' : '/marketplace/create'} className="font-semibold text-primary hover:underline">
+              <Link to={tab === 'favourites' ? '/marketplace' : '/marketplace/create'} className="inline-flex min-h-tap items-center font-semibold text-primary hover:underline">
                 {t(tab === 'favourites' ? 'market.browseAds' : 'market.postAd')}
               </Link>
             }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Building2, CalendarDays, Newspaper, Store, TicketPercent } from 'lucide-react';
+import { Building2, CalendarDays, Newspaper, Store, Tag, TicketPercent, Users } from 'lucide-react';
 import { api } from '../../lib/apiClient.js';
 
 /** Tabs on /search (FR-SRCH-1). `all` shows a preview of each type. */
@@ -10,9 +10,23 @@ export const SEARCH_TABS = [
   { key: 'offer', icon: TicketPercent },
   { key: 'event', icon: CalendarDays },
   { key: 'news', icon: Newspaper },
+  { key: 'listing', icon: Tag },
+  { key: 'post', icon: Users },
 ];
-export const RESULT_TYPES = ['business', 'offer', 'event', 'news'];
+export const RESULT_TYPES = ['business', 'offer', 'event', 'news', 'listing', 'post'];
 export const MIN_QUERY = 2;
+
+/**
+ * Same rule as the server (textSearch.tokenize): at least one word of 2+
+ * characters once punctuation is trimmed. "c++" or "**" is not searchable,
+ * so no request is sent and "Keep typing" is shown instead of an error.
+ */
+export function isSearchable(q) {
+  return String(q ?? '')
+    .split(/[\s,;/]+/)
+    .map((w) => w.replace(/^[-'".()&+:_|!?*]+|[-'".()&+:_|!?*]+$/g, ''))
+    .some((w) => [...w].length >= MIN_QUERY);
+}
 
 export const searchKeys = {
   results: (params) => ['search', 'results', params],
@@ -26,7 +40,7 @@ export const searchApi = {
 
 /** One query, every type (`type=all`) or one type with load more. */
 export function useSearch(params) {
-  const enabled = (params.q ?? '').trim().length >= MIN_QUERY;
+  const enabled = isSearchable(params.q);
   return useInfiniteQuery({
     queryKey: searchKeys.results(params),
     queryFn: ({ pageParam }) => searchApi.search({ ...params, ...(params.type === 'all' ? {} : { page: pageParam, limit: 20 }) }),
@@ -53,7 +67,7 @@ export function useSuggest(text) {
   return useQuery({
     queryKey: searchKeys.suggest(q),
     queryFn: () => searchApi.suggest(q),
-    enabled: q.length >= MIN_QUERY,
+    enabled: isSearchable(q),
     staleTime: 5 * 60_000,
   });
 }

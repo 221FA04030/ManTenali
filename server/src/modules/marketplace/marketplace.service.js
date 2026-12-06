@@ -16,7 +16,7 @@ import { assertOwnImages } from '../media/media.service.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { escapeRegex } from '../../common/utils/validators.js';
-import { tokenize, matchFilter } from '../../common/utils/textSearch.js';
+import { tokenize, matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
 import { can } from '../access/access.service.js';
 
@@ -305,6 +305,25 @@ export async function home({ area } = {}, now = new Date()) {
     nearby: nearby.map((l) => toCard(l, now)),
     area: area ?? null,
   };
+}
+
+/**
+ * Global search (GET /search, type "listing"): live ads whose title, description,
+ * brand, model or breed match every word, or whose subcategory name matches.
+ * `area` keeps ads in that area. Ranked like the other search types.
+ */
+export async function searchPublic({ tokens, fuzzy = false, query = '', area, page = 1, limit = 20 }, now = new Date()) {
+  const subs = fuzzy ? [] : matchingSubcategories(tokens);
+  const and = [publicFilter(now), matchFilter(tokens, ['title', 'description', 'attributes.brand', 'attributes.model', 'attributes.breed'], { fuzzy, alsoMatch: subs.length ? [{ subcategory: { $in: subs } }] : [] })];
+  if (area) and.push({ 'location.area': new RegExp(`^${escapeRegex(area)}$`, 'i') });
+  const candidates = await Listing.find({ $and: and }).select(`${CARD_SELECT} description`).slice('images', 1).sort({ publishedAt: -1, _id: -1 }).limit(CANDIDATE_LIMIT).lean();
+  const rows = candidates.map((l, order) => ({
+    l,
+    order,
+    score: relevance(tokens, { primary: l.title, secondary: [l.description], categoryMatch: subs.includes(l.subcategory) }, { fuzzy, query }),
+  }));
+  const ranked = rankPage(rows, { page, limit });
+  return { items: ranked.page.map((r) => toCard(r.l, now)), total: ranked.total, capped: ranked.capped };
 }
 
 /** Search suggestions: titles of live listings and matching subcategories. */

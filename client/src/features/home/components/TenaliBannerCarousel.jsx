@@ -270,7 +270,7 @@ export function TenaliShowcase({ slides, id, kicker, title, link }) {
               onClick={() => go(() => i + 1)}
               aria-label={t('home.showSlide', { n: i + 1, total: COUNT })}
               aria-current={i === active ? 'true' : undefined}
-              className="flex h-6 w-5 items-center justify-center"
+              className="-mx-1.5 -my-1 flex h-8 w-8 items-center justify-center"
             >
               <span
                 aria-hidden="true"

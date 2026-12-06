@@ -15,7 +15,7 @@ export default function NotFoundPage() {
           title={t('states.notFoundTitle')}
           body={t('states.notFoundBody')}
           action={
-            <Link to="/" className="text-sm font-semibold text-brand-700 hover:underline">
+            <Link to="/" className="inline-flex min-h-tap items-center px-2 text-sm font-semibold text-brand-700 hover:underline">
               {t('states.goHome')}
             </Link>
           }

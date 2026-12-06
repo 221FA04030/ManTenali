@@ -43,7 +43,31 @@ export function buildUrl(path, query) {
   return qs ? `${url}?${qs}` : url;
 }
 
-export async function apiRequest(path, { method = 'GET', body, query, signal, skipAuthRedirect } = {}) {
+/** A request that gets no answer in this time fails with TIMEOUT instead of loading forever. */
+export const REQUEST_TIMEOUT_MS = 30_000;
+
+export async function apiRequest(path, { method = 'GET', body, query, signal, skipAuthRedirect, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
+  // Our own controller: aborted by the caller's signal (React Query cancelling) or by the timeout.
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+  }
+  try {
+    return await send(path, { method, body, query, skipAuthRedirect, signal: controller.signal }, () => timedOut);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+async function send(path, { method, body, query, signal, skipAuthRedirect }, timedOut) {
   const init = { method, credentials: 'include', headers: { Accept: 'application/json' }, signal };
   if (body !== undefined) {
     init.headers['Content-Type'] = 'application/json';
@@ -54,6 +78,7 @@ export async function apiRequest(path, { method = 'GET', body, query, signal, sk
   try {
     response = await fetch(buildUrl(path, query), init);
   } catch (err) {
+    if (timedOut()) throw new ApiError({ code: 'TIMEOUT', message: 'The server took too long to answer.' });
     if (err?.name === 'AbortError') throw err;
     throw new ApiError({ code: 'NETWORK_ERROR', message: 'Could not reach the server.' });
   }
@@ -62,6 +87,7 @@ export async function apiRequest(path, { method = 'GET', body, query, signal, sk
   try {
     json = await response.json();
   } catch {
+    if (timedOut()) throw new ApiError({ code: 'TIMEOUT', message: 'The server took too long to answer.' });
     json = null;
   }
 
@@ -97,6 +123,7 @@ export function errorMessageKey(error) {
     'CONFLICT',
     'RATE_LIMITED',
     'NETWORK_ERROR',
+    'TIMEOUT',
     'SERVICE_UNAVAILABLE',
   ];
   return known.includes(code) ? `errors.${code}` : 'errors.INTERNAL_ERROR';

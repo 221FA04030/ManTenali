@@ -16,7 +16,7 @@ export default function PlaceholderPage({ titleKey }) {
           title={t('states.buildingTitle')}
           body={t('states.buildingBody')}
           action={
-            <Link to="/" className="text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">
+            <Link to="/" className="inline-flex min-h-tap items-center px-2 text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">
               {t('states.goHome')}
             </Link>
           }
