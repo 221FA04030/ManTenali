@@ -30,9 +30,9 @@ function PageFallback() {
 /** App frame: mobile-first column, drawer, always-visible bottom navigation. */
 // Pages laid out flat on white, like the reference (Home, directory, offers, search).
 const FLAT_PAGES = /^\/($|businesses|offers|search)/;
-// Feature pages on the dark blue + violet theme (styles/index.css, .mt-dark). Home,
-// the drawer, the desktop rail and the bottom bar stay light: they sit outside it.
-const DARK_PAGES = /^\/(marketplace|community|news|businesses|offers|manage)(\/|$)/;
+// Feature pages on the white + violet theme (styles/index.css, .mt-feature). Home,
+// the drawer, the desktop rail and the bottom bar sit outside it.
+const FEATURE_PAGES = /^\/(marketplace|community|news|businesses|offers|manage)(\/|$)/;
 
 /**
  * A short fade-and-rise as each new page arrives (Web Animations, so nothing
@@ -62,17 +62,13 @@ export function Layout() {
   const mainRef = usePageEnter(location.pathname);
   const flat = FLAT_PAGES.test(location.pathname);
   // Home sits on the pale page colour so its white cards stand out.
-  const dark = DARK_PAGES.test(location.pathname);
-  const page = dark ? 'mt-dark' : location.pathname === '/' ? 'bg-surface-soft' : flat ? 'bg-white' : 'bg-mint-page';
-  useEffect(() => {
-    document.documentElement.classList.toggle('mt-dark-root', dark);
-    return () => document.documentElement.classList.remove('mt-dark-root');
-  }, [dark]);
+  const feature = FEATURE_PAGES.test(location.pathname);
+  const page = feature ? 'mt-feature' : location.pathname === '/' ? 'bg-surface-soft' : flat ? 'bg-white' : 'bg-mint-page';
   useEngagementTracking(); // personalised Home shortcuts: which features are used on this device
   // Wide screens get the reference's left sidebar instead of the bottom bar.
   const desktop = useMediaQuery('(min-width: 1024px)');
   return (
-    <div className={`min-h-dvh ${dark ? 'mt-dark-frame' : page} ${desktop ? 'pl-64' : ''}`}>
+    <div className={`min-h-dvh ${feature ? 'bg-white' : page} ${desktop ? 'pl-64' : ''}`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2"

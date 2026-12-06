@@ -66,7 +66,7 @@ export default function NewsDetailPage() {
           </div>
         )}
         {/* Editorial order: kicker, headline, standfirst, byline, picture, story. */}
-        <header className="flex flex-col gap-3 pt-1">
+        <header className="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card ring-1 ring-line sm:p-5">
           <div className="flex flex-wrap gap-1.5">
             {n.isPinned && (
               <Badge tone="solid" icon={Pin}>
@@ -84,7 +84,7 @@ export default function NewsDetailPage() {
             <AdminModerationMenu type="news" id={n.id} title={n.title} onDone={leave} className="-mr-2 -mt-1" />
           </div>
           {n.summary && <p className="text-[17.5px] leading-[1.5] text-ink-muted">{n.summary}</p>}
-          <NewsMeta item={n} detailed className="border-y border-line py-2.5" />
+          <NewsMeta item={n} detailed className="border-t border-line pt-2.5" />
         </header>
 
         {n.validUntilLocal && !n.isExpired && (
@@ -98,15 +98,15 @@ export default function NewsDetailPage() {
         )}
 
         {n.coverImage && (
-          <figure className="-mx-4 sm:mx-0">
-            <SmartImage src={cldUrl(n.coverImage.url, { w: 960, h: 540 })} width={960} height={540} priority className="aspect-video w-full object-cover sm:rounded-card" />
-            {n.sourceName && <figcaption className="px-4 pt-1.5 text-[12px] text-ink-soft sm:px-0">{n.sourceName}</figcaption>}
+          <figure className="overflow-hidden rounded-card ring-1 ring-line">
+            <SmartImage src={cldUrl(n.coverImage.url, { w: 960, h: 540 })} width={960} height={540} priority className="aspect-video w-full object-cover" />
+            {n.sourceName && <figcaption className="bg-white px-4 py-2 text-[12px] text-ink-soft">{n.sourceName}</figcaption>}
           </figure>
         )}
 
         {n.body && (
           // Plain text only (never HTML). Blank lines start a new paragraph; single breaks are kept.
-          <div className="flex max-w-prose flex-col gap-4 font-serif text-[17.5px] leading-[1.75] text-ink">
+          <div className="flex flex-col gap-4 rounded-card bg-white p-4 font-serif text-[17.5px] leading-[1.75] text-ink shadow-card ring-1 ring-line sm:p-6">
             {n.body
               .split(/\n\s*\n/)
               .map((para) => para.trim())
@@ -130,7 +130,7 @@ export default function NewsDetailPage() {
           </a>
         )}
 
-        {!n.status && <ItemActions targetType="news" targetId={n.id} title={n.title} canSave={false} className="border-t border-line pt-4" />}
+        {!n.status && <ItemActions targetType="news" targetId={n.id} title={n.title} canSave={false} />}
 
         {!n.status && <RelatedNews current={n} />}
       </article>

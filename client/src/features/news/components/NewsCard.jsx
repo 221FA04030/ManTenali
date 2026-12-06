@@ -18,7 +18,7 @@ export function NewsCard({ item: n, row = false }) {
     <WithModeration type="news" id={n.id} title={n.title}>
     <Link
       to={`/news/${n.slug}`}
-      className={row ? 'group flex gap-3 py-4' : 'flex gap-3 rounded-card bg-white p-3 ring-1 ring-line transition-colors hover:ring-primary/30'}
+      className={row ? 'group flex h-full gap-3 rounded-card bg-white shadow-card ring-1 ring-line p-4 transition-colors hover:ring-primary/40' : 'flex gap-3 rounded-card bg-white p-3 ring-1 ring-line transition-colors hover:ring-primary/30'}
     >
       <NewsTypeIcon type={n.type} />
       <span className={`flex min-w-0 flex-1 flex-col gap-1 ${canModerate ? 'pr-9' : ''}`}>

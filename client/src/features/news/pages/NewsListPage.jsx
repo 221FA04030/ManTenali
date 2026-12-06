@@ -57,9 +57,9 @@ export default function NewsListPage() {
           <EmptyState icon={Newspaper} title={t('feature.news.emptyTitle')} body={type ? t('news.emptyTypeBody') : t('news.emptyBody')} />
         ) : (
           <>
-            <ul className="-mt-3 divide-y divide-line md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0">
+            <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4">
               {items.map((n) => (
-                <li key={n.id} className="min-w-0 md:border-b md:border-line">
+                <li key={n.id} className="min-w-0">
                   <NewsCard item={n} row />
                 </li>
               ))}

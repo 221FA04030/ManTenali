@@ -279,94 +279,52 @@
 }
 
 /*
- * Feature pages theme (Classifieds, Community, News, Services, Offers, Health,
- * and the listing forms): premium dark blue with violet accents. Layout.jsx puts
- * .mt-dark on the page column of those routes only, so Home, the menu drawer,
- * the desktop rail and the bottom bar keep the light theme.
- * Palette: page #0B1020, section #11182B, card #171F35, raised #1D2742,
- * violet #8B7CFF / #A78BFA, text #F8FAFC / #A3AEC2 / #75819A, borders #29334D,
- * success #34D399, warning #FBBF24, error #F87171.
- * Contrast on cards: text 15:1, secondary 7.3:1, violet 5:1; filled buttons use
- * the deeper #6C5CE7 so white labels read at 4.9:1.
+ * Feature pages theme (Classifieds, Community, News, Services, Offers, Health
+ * and the listing forms): white, with violet for actions, active and selected
+ * states. Layout.jsx puts .mt-feature on the page column of those routes only;
+ * Home, the menu drawer, the desktop rail and the bottom bar are outside it.
+ * Palette: page #FFFFFF, section #F8FAFC, cards #FFFFFF, violet #7563E8 / #9485F5,
+ * text #172033 / #64748B, borders #E8EAF0, success #16A36A, warning #E9A23B,
+ * error #DC5454. Status colours used as text are a shade deeper so they read
+ * on white (success 4.8:1, warning 4.4:1); filled buttons use #6F5CE6.
  */
-.mt-dark {
-  --mt-green: 139 124 255;
-  --mt-green-2: 167 139 250;
-  --mt-green-dark: 108 92 231;
-  --mt-green-light: 39 36 78;
-  --mt-secondary: 52 211 153;
-  --mt-secondary-text: 52 211 153;
-  --mt-bg: 11 16 32;
-  --mt-card: 23 31 53;
-  --mt-text: 248 250 252;
-  --mt-text-2: 163 174 194;
-  --mt-border: 41 51 77;
-  --mt-accent: 251 191 36;
-  --mt-copper: 251 191 36;
-  --mt-gold: 251 191 36;
-  --mt-success: 52 211 153;
-  --mt-error: 248 113 113;
-  --mt-raised: 29 39 66;
-  --mt-section: 17 24 43;
-  --mt-muted: 117 129 154;
-  --mt-violet-fill: 108 92 231;
-  --mt-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --mt-shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45);
-  color-scheme: dark;
-  background-color: rgb(var(--mt-bg));
+.mt-feature {
+  --mt-green: 117 99 232;
+  --mt-green-2: 148 133 245;
+  --mt-green-dark: 111 92 230;
+  --mt-green-light: 240 238 253;
+  --mt-secondary: 22 163 106;
+  --mt-secondary-text: 15 130 87;
+  --mt-bg: 248 250 252;
+  --mt-card: 255 255 255;
+  --mt-text: 23 32 51;
+  --mt-text-2: 100 116 139;
+  --mt-border: 232 234 240;
+  --mt-accent: 168 107 18;
+  --mt-copper: 233 162 59;
+  --mt-gold: 233 162 59;
+  --mt-success: 22 163 106;
+  --mt-error: 220 84 84;
+  --mt-shadow-card: 0 1px 2px rgba(23, 32, 51, 0.05), 0 1px 3px rgba(23, 32, 51, 0.04);
+  --mt-shadow-float: 0 10px 28px rgba(23, 32, 51, 0.1);
+  background-color: #ffffff;
   color: rgb(var(--mt-text));
 }
-/* The frame around the column (wide screens) and the overscroll area. */
-.mt-dark-frame,
-html.mt-dark-root body {
-  background-color: #0b1020;
-}
 
-/* Surfaces. */
-.mt-dark :is(.bg-white, .bg-surface-card) { background-color: rgb(var(--mt-card)); }
-.mt-dark :is(.bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80) { background-color: rgb(var(--mt-card) / 0.92); }
-.mt-dark .bg-white\/70 { background-color: rgb(var(--mt-raised) / 0.8); }
-.mt-dark :is(.bg-gray-50, .bg-slate-100, .bg-mint-page, .bg-explore-mint) { background-color: rgb(var(--mt-section)); background-image: none; }
-.mt-dark :is(.bg-gray-100, .bg-brand-50\/60) { background-color: rgb(var(--mt-raised)); }
-.mt-dark :is(.bg-gray-200, .bg-gray-400) { background-color: rgb(var(--mt-border)); }
-.mt-dark .bg-photo-placeholder { background-image: linear-gradient(135deg, #1d2742 0%, #171f35 100%); }
-.mt-dark :is(.bg-ink, .bg-slate-800) { background-color: rgb(var(--mt-raised)); }
-.mt-dark :is(.bg-ink\/30, .bg-ink\/40) { background-color: rgb(0 0 0 / 0.55); }
-
-/* Violet: tints for selected chips and icon wells, the deeper fill for buttons. */
-.mt-dark :is(.bg-brand-50, .bg-brand-100, .bg-blue-50, .bg-blue-100, .bg-primary-light) { background-color: rgb(var(--mt-green-light)); }
-.mt-dark .bg-brand-200 { background-color: rgb(55 50 110); }
-.mt-dark :is(.bg-primary, .bg-brand-700, .bg-brand-800) { background-color: rgb(var(--mt-violet-fill)); }
-.mt-dark :is(.hover\:bg-primary-2:hover, .hover\:bg-brand-800:hover, .hover\:bg-primary:hover) { background-color: rgb(124 108 245); }
-.mt-dark :is(.hover\:bg-brand-50:hover, .hover\:bg-brand-100:hover, .hover\:bg-gray-50:hover, .hover\:bg-gray-100:hover, .hover\:bg-primary-light\/60:hover) { background-color: rgb(var(--mt-raised)); }
-.mt-dark :is(.from-brand-100) { --tw-gradient-from: rgb(var(--mt-green-light)) var(--tw-gradient-from-position); --tw-gradient-to: rgb(var(--mt-green-light) / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
-.mt-dark .to-brand-50 { --tw-gradient-to: rgb(var(--mt-card)) var(--tw-gradient-to-position); }
-
-/* Text. */
-.mt-dark :is(.text-ink-muted, .text-gray-700, .text-gray-800, .text-slate-800) { color: rgb(var(--mt-text-2)); }
-.mt-dark :is(.text-gray-500, .text-gray-400) { color: rgb(var(--mt-muted)); }
-.mt-dark :is(.text-brand-700, .text-brand-800, .text-brand-900, .text-blue-800, .text-news) { color: rgb(var(--mt-green)); }
-.mt-dark .text-brand-400 { color: rgb(var(--mt-green-2)); }
-.mt-dark :is(.hover\:text-brand-800:hover, .hover\:text-primary:hover) { color: rgb(var(--mt-green-2)); }
-
-/* Status colours: dark tints with readable text. */
-.mt-dark :is(.bg-red-50, .bg-red-100) { background-color: rgb(248 113 113 / 0.12); }
-.mt-dark :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900) { color: rgb(var(--mt-error)); }
-.mt-dark :is(.bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-status-trafficBg) { background-color: rgb(251 191 36 / 0.12); }
-.mt-dark :is(.text-amber-800, .text-amber-900, .text-amber-950, .text-orange-700, .text-orange-800, .text-status-traffic) { color: rgb(var(--mt-accent)); }
-.mt-dark :is(.bg-sky-100, .bg-sky-100\/70) { background-color: rgb(52 211 153 / 0.12); }
-.mt-dark .text-sky-800 { color: rgb(var(--mt-success)); }
-.mt-dark :is(.bg-status-weatherBg, .bg-status-eventBg) { background-color: rgb(var(--mt-green-light)); }
-.mt-dark :is(.text-status-weather, .text-status-event) { color: rgb(var(--mt-green)); }
-
-/* Lines. */
-.mt-dark :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-brand-50, .border-brand-100, .divide-gray-100 > * + *, .divide-gray-200 > * + *) { border-color: rgb(var(--mt-border)); }
-.mt-dark :is(.ring-gray-200, .ring-amber-100, .ring-amber-200, .ring-orange-100) { --tw-ring-color: rgb(var(--mt-border)); }
-.mt-dark :is(.ring-black\/5, .ring-black\/10) { --tw-ring-color: rgb(255 255 255 / 0.06); }
-.mt-dark .ring-white { --tw-ring-color: rgb(var(--mt-card)); }
-.mt-dark .ring-offset-2 { --tw-ring-offset-color: rgb(var(--mt-bg)); }
-.mt-dark ::placeholder { color: rgb(var(--mt-muted)); }
-.mt-dark .bg-accent.text-white { color: #0b1020; }
-.mt-dark .to-\[\#d3ebdb\] { --tw-gradient-to: rgb(var(--mt-raised)) var(--tw-gradient-to-position); }
-/* Fields without their own background (time pickers, plain selects) use the card colour, not the browser's grey. */
-.mt-dark :is(input, select, textarea):not([class*='bg-']):not([type='checkbox']):not([type='radio']) { background-color: rgb(var(--mt-card)); color: rgb(var(--mt-text)); }
+/* Old indigo and teal shades used directly in components follow the violet palette here. */
+.mt-feature :is(.bg-brand-50, .bg-brand-100, .bg-blue-50, .bg-blue-100, .bg-brand-50\/60) { background-color: rgb(var(--mt-green-light)); }
+.mt-feature .bg-brand-200 { background-color: rgb(226 222 251); }
+.mt-feature :is(.bg-primary, .bg-brand-700, .bg-brand-800) { background-color: rgb(111 92 230); }
+.mt-feature :is(.hover\:bg-primary-2:hover, .hover\:bg-brand-800:hover) { background-color: rgb(96 78 214); }
+.mt-feature :is(.hover\:bg-brand-50:hover, .hover\:bg-brand-100:hover) { background-color: rgb(var(--mt-green-light)); }
+.mt-feature :is(.text-brand-700, .text-brand-800, .text-brand-900, .text-blue-800, .text-news) { color: rgb(var(--mt-green)); }
+.mt-feature :is(.border-brand-50, .border-brand-100) { border-color: rgb(var(--mt-border)); }
+.mt-feature .from-brand-100 { --tw-gradient-from: rgb(var(--mt-green-light)) var(--tw-gradient-from-position); --tw-gradient-to: rgb(255 255 255 / 0) var(--tw-gradient-to-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+.mt-feature .to-\[\#d3ebdb\] { --tw-gradient-to: rgb(226 222 251) var(--tw-gradient-to-position); }
+.mt-feature :is(.bg-mint-page, .bg-explore-mint) { background-color: rgb(var(--mt-bg)); background-image: none; }
+.mt-feature .bg-photo-placeholder { background-image: linear-gradient(135deg, #f0eefd 0%, #f8fafc 100%); }
+.mt-feature :is(.bg-sky-100, .bg-sky-100\/70) { background-color: rgb(22 163 106 / 0.1); }
+.mt-feature .text-sky-800 { color: rgb(var(--mt-secondary-text)); }
+.mt-feature .text-success { color: rgb(var(--mt-secondary-text)); }
+.mt-feature :is(.text-red-600, .text-red-700, .text-red-800) { color: rgb(194 64 64); }
+.mt-feature .ring-offset-2 { --tw-ring-offset-color: #ffffff; }

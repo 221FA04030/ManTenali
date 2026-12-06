@@ -141,9 +141,9 @@ export function BusinessDirectory() {
           />
         ) : (
           <>
-            <ul className="-mt-3 grid grid-cols-1 md:grid-cols-2 md:gap-x-8">
+            <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 md:gap-4">
               {items.map((b) => (
-                <li key={b.id} className="min-w-0 border-b border-gray-100">
+                <li key={b.id} className="min-w-0 rounded-card bg-white shadow-card ring-1 ring-line px-3 transition-colors hover:ring-primary/40">
                   <BusinessRow business={b} />
                 </li>
               ))}
