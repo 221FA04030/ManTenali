@@ -6,7 +6,8 @@ import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
 import { EventSpotlight, spotlightEvents } from '../components/EventSpotlight.jsx';
-import { CampusHero } from '../components/CampusHero.jsx';
+import { TopBanner } from '../components/TopBanner.jsx';
+import { Greeting } from '../components/Greeting.jsx';
 import { OpportunitiesSection } from '../components/OpportunitiesSection.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
@@ -70,7 +71,8 @@ export default function HomePage() {
   // then they are not repeated in What's Happening, which keeps the offers.
   const leadEvents = useMemo(() => (d ? spotlightEvents(d.events) : []), [d]);
   const banner = useMemo(
-    () => (d?.banner ?? []).filter((b) => !(leadEvents.length && b.type === 'event')),
+    // Offers lead the top banner, so the highlights below keep news and events.
+    () => (d?.banner ?? []).filter((b) => b.type !== 'offer' && !(leadEvents.length && b.type === 'event')),
     [d, leadEvents],
   );
   // News is shown once, as headlines in Today in Tenali; What's Happening is events and offers.
@@ -79,15 +81,14 @@ export default function HomePage() {
     [d, leadEvents],
   );
 
-  // The newest live announcement leads the hero (real data only; nothing when there is none).
-  const announcement = useMemo(() => (d?.news ?? []).find((n) => n.type === 'announcement') ?? null, [d]);
-
   return (
     <>
       <HomeHeader />
       {/* One column under the top bar: every section shares the same edges on tablets and laptops. */}
       <div className="page-wide home-column">
-        <CampusHero announcement={announcement} />
+        <Greeting />
+        {/* Live offers first, then Vignan campus photographs: never empty, even before the feed loads. */}
+        <TopBanner offers={feed.isError ? [] : d?.offers} />
         <FeatureGrid />
 
         <div className="page-wide mt-2 flex flex-col">

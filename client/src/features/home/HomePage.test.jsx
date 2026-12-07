@@ -248,12 +248,11 @@ describe('Home feed (GET /home)', () => {
     // Hero carousel: the real banner items, each with its place, title and line under it.
     const hero = await screen.findByRole('region', { name: HERO });
     const slides = within(hero).getAllByRole('link');
-    expect(slides.map((a) => a.getAttribute('href'))).toEqual(['/news/water-cut', '/events/food-festival', '/offers/o1']);
+    expect(slides.map((a) => a.getAttribute('href'))).toEqual(['/news/water-cut', '/events/food-festival']) // offers lead the top banner instead;
     expect(slides[0]).toHaveTextContent('Vignan');
     expect(slides[1]).toHaveTextContent(/On campus.*Andhra Food Festival.*29 Nov 2026, School Grounds/);
-    expect(slides[2]).toHaveTextContent(/Vadlamudi.*Free sweet with family meals.*Free sweet, Padma Meals/);
-    expect(within(hero).getAllByRole('button', { name: /^Show highlight \d of 3$/ })).toHaveLength(3);
-    expect(within(hero).getByRole('button', { name: 'Show highlight 1 of 3' })).toHaveAttribute('aria-current', 'true');
+    expect(within(hero).getAllByRole('button', { name: /^Show highlight \d of 2$/ })).toHaveLength(2);
+    expect(within(hero).getByRole('button', { name: 'Show highlight 1 of 2' })).toHaveAttribute('aria-current', 'true');
     await userEvent.setup().click(within(hero).getByRole('button', { name: 'Pause highlights' }));
     expect(within(hero).getByRole('button', { name: 'Play highlights' })).toBeInTheDocument();
 
@@ -430,19 +429,66 @@ describe('Home showcase: upcoming events, otherwise the campus banners (one caro
   });
 });
 
-describe('Home hero', () => {
-  it('greets the person, welcomes them to ManaVignan and offers one clear action', async () => {
+describe('Home top banner', () => {
+  const TOP = 'Offers and campus';
+  const slideTitles = (region) => within(region).getAllByRole('group', { hidden: false }).length;
+  const realSlides = (region) => [...region.querySelectorAll('[aria-roledescription="slide"]')];
+
+  it('shows genuine campus photos (credited) and marked placeholders when there are no offers', async () => {
+    mockApi({ 'GET /home': () => ok(feed({ offers: [] })) });
     renderApp('/');
-    const hero = await screen.findByRole('region', { name: /Good (morning|afternoon|evening), Ravi/ });
-    expect(hero).toHaveTextContent('Welcome to ManaVignan');
-    expect(within(hero).getByRole('link', { name: 'See upcoming events' })).toHaveAttribute('href', '/events');
+    expect(await screen.findByText(/Good (morning|afternoon|evening), Ravi/)).toBeInTheDocument();
+    const top = await screen.findByRole('region', { name: TOP });
+    const slides = realSlides(top);
+    expect(slides.map((li) => li.querySelector('a .font-display').textContent)).toEqual(['Vignan campus', 'Innovation at Vignan', 'NTR Library', 'Sports grounds']);
+    expect(slides[0]).toHaveTextContent('Photo: Vin09, CC BY-SA 4.0');
+    expect(slides[0].querySelector('img').getAttribute('src')).toBe('/assets/manavignan/campus/vignan-academic-building-960.webp');
+    expect(slides[0].querySelector('img')).toHaveAttribute('loading', 'eager');
+    expect(slides[2]).toHaveTextContent('Photo coming soon'); // no licensed library photo yet
+    expect(slides[2]).not.toHaveTextContent('Photo:');
+    expect(within(top).getAllByRole('button', { name: /^Show highlight \d of 4$/ })).toHaveLength(4);
+    expect(slideTitles(top)).toBe(1); // one dot group
   });
 
-  it('leads with the newest live announcement when there is one (real data only)', async () => {
-    const notice = { ...feed().news[0], id: 'a1', slug: 'exam-schedule', type: 'announcement', title: 'Semester exam schedule published' };
-    mockApi({ 'GET /home': () => ok(feed({ news: [notice] })) });
+  it('leads with live offers (title, deal, business, validity, action), then the campus; expired offers never show', async () => {
+    const live = offerItem({ id: 'o7', title: 'Student meal combo', discountLabel: '20% off', validTo: '2099-01-01T18:29:59.999Z', validToDate: '2099-01-01' });
+    const expired = offerItem({ id: 'o8', title: 'Old deal', validTo: '2020-01-01T18:29:59.999Z', validToDate: '2020-01-01' });
+    mockApi({ 'GET /home': () => ok(feed({ offers: [live, expired] })) });
     renderApp('/');
-    const hero = await screen.findByRole('region', { name: /Good (morning|afternoon|evening), Ravi/ });
-    await waitFor(() => expect(within(hero).getByRole('link', { name: 'Semester exam schedule published' })).toHaveAttribute('href', '/news/exam-schedule'));
+    const top = await screen.findByRole('region', { name: TOP });
+    await waitFor(() => expect(realSlides(top)).toHaveLength(5));
+    const first = realSlides(top)[0];
+    expect(first).toHaveTextContent(/Offer · 20% off.*Student meal combo.*Padma Meals · Valid till 1 Jan 2099.*View offer/);
+    expect(within(first).getByRole('link')).toHaveAttribute('href', '/offers/o7');
+    expect(within(top).queryByText('Old deal')).toBeNull();
+    // Offers are not repeated in the highlights further down.
+    expect(within(screen.getByRole('region', { name: 'Highlights at Vignan' })).queryByText('Free sweet with family meals')).toBeNull();
+  });
+
+  it('moves on by itself, and by the arrows and dots; it can be paused', async () => {
+    mockApi({ 'GET /home': () => ok(feed({ offers: [] })) });
+    renderApp('/');
+    const top = await screen.findByRole('region', { name: TOP });
+    const user = userEvent.setup();
+    const dot = (n) => within(top).getByRole('button', { name: `Show highlight ${n} of 4` });
+    expect(dot(1)).toHaveAttribute('aria-current', 'true');
+    await user.click(within(top).getByRole('button', { name: 'Next slide' }));
+    expect(dot(2)).toHaveAttribute('aria-current', 'true');
+    await user.click(dot(4));
+    expect(dot(4)).toHaveAttribute('aria-current', 'true');
+    await user.click(within(top).getByRole('button', { name: 'Previous slide' }));
+    expect(dot(3)).toHaveAttribute('aria-current', 'true');
+    await user.click(within(top).getByRole('button', { name: 'Pause highlights' }));
+    expect(within(top).getByRole('button', { name: 'Play highlights' })).toBeInTheDocument();
+    await user.click(within(top).getByRole('button', { name: 'Play highlights' }));
+    await user.unhover(top);
+    await waitFor(() => expect(dot(4)).toHaveAttribute('aria-current', 'true'), { timeout: 6000 }); // the timer
+  }, 10000);
+
+  it('is there even when the feed fails', async () => {
+    mockApi({ 'GET /home': () => ({ status: 500, body: { error: { code: 'INTERNAL', message: 'x' } } }) });
+    renderApp('/');
+    expect(await screen.findByRole('region', { name: TOP })).toHaveTextContent('Vignan campus');
   });
 });
+

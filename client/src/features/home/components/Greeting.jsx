@@ -26,9 +26,9 @@ export function Greeting() {
   }).format(now);
   const hello = t(`home.greeting.${greetingKey(istHour(now))}`);
   return (
-    <div className="mx-auto w-[calc(100%-2rem)] pt-4">
-      <p className="text-[13px] font-semibold text-meta">{today}</p>
-      <p className="font-display text-[26px] font-bold leading-tight text-heading">
+    <div className="mx-auto w-[calc(100%-2rem)] pt-3">
+      <p className="text-[12.5px] font-semibold text-meta">{today}</p>
+      <p className="font-display text-[22px] font-bold leading-tight text-heading md:text-[26px]">
         {first ? t('home.greeting.named', { hello, name: first }) : hello}
       </p>
     </div>
