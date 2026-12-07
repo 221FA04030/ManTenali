@@ -166,5 +166,23 @@
     "licence": "CC BY 2.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "source": "https://commons.wikimedia.org/wiki/File:Man_reading_Newspaper_(15751201754).jpg"
+  },
+  {
+    "key": "campus-main",
+    "title": "A building of Vignan University.jpg",
+    "author": "Vin09",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_building_of_Vignan_University.jpg",
+    "file": "/assets/manavignan/campus/vignan-academic-building"
+  },
+  {
+    "key": "campus-innovation",
+    "title": "An UAV displayed by Vignan's Foundation for Research at Amaravati Drone summit (01).jpg",
+    "author": "iMahesh",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:An_UAV_displayed_by_Vignan%27s_Foundation_for_Research_at_Amaravati_Drone_summit_(01).jpg",
+    "file": "/assets/manavignan/events/vignan-uav-demo-amaravati-drone-summit"
   }
 ]

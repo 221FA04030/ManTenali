@@ -27,7 +27,7 @@ const SCENE_LINKS = {
 
 /**
  * The campus showcase: one banner per part of ManaVignan, each leading to it. A banner shows
- * an authorized Vignan photograph when one has been added (assets/campus), otherwise the
+ * a genuine, licence-checked Vignan photograph when there is one (credits.json `file`), otherwise the
  * abstract campus art; a photograph's author is credited, the art is not.
  */
 export function usePlaceSlides() {
@@ -39,9 +39,11 @@ export function usePlaceSlides() {
       to: SCENE_LINKS[b.key],
       src: b.src,
       srcSet: b.srcSet,
-      alt: b.isArt ? '' : t(`home.scenes.${b.key}`),
+      alt: b.isArt ? '' : t(`home.sceneAlt.${b.key}`),
       title: t(`home.scenes.${b.key}`),
-      note: b.isArt ? t(`home.sceneNotes.${b.key}`) : t('home.photoBy', { name: b.credit?.author ?? '' }),
+      note: b.isArt
+        ? t(`home.sceneNotes.${b.key}`)
+        : t('home.photoNote', { caption: t(`home.sceneAlt.${b.key}`), name: b.credit?.author ?? '', licence: b.credit?.licence ?? '' }),
     }));
 }
 

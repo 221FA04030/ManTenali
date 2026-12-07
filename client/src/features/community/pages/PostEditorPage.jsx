@@ -21,12 +21,12 @@ import { LinkedBusiness } from '../components/PostCard.jsx';
 
 const EMPTY = { kind: 'recommendation', text: '', area: '', photo: null };
 
-function PostForm({ post, business, onDone }) {
+function PostForm({ post, business, initialKind, onDone }) {
   const { t } = useTranslation();
   const toast = useToast();
   const { user } = useAuth();
   const [s, setS] = useState(() =>
-    post ? { kind: post.kind, text: post.text, area: post.area ?? '', photo: post.photo } : { ...EMPTY, area: user?.preferredArea ?? '' },
+    post ? { kind: post.kind, text: post.text, area: post.area ?? '', photo: post.photo } : { ...EMPTY, kind: initialKind ?? EMPTY.kind, area: user?.preferredArea ?? '' },
   );
   const [linked, setLinked] = useState(post ? post.business : business);
   const [error, setError] = useState(null);
@@ -140,6 +140,8 @@ export default function PostEditorPage() {
   const navigate = useNavigate();
   const existing = usePost(id);
   const bizSlug = id ? undefined : (searchParams.get('business') ?? undefined);
+  // /community/new?kind=lostfound opens the form on that kind (Home's Lost & Found, Study corner).
+  const initialKind = POST_KINDS.some((k) => k.key === searchParams.get('kind')) ? searchParams.get('kind') : undefined;
   const biz = useBusiness(bizSlug);
   const business = biz.data ? { id: biz.data.id, slug: biz.data.slug, name: biz.data.name, area: biz.data.address?.area ?? null, isVerified: biz.data.isVerified } : null;
   const title = t(id ? 'community.editTitle' : 'community.newTitle');
@@ -151,7 +153,7 @@ export default function PostEditorPage() {
     body = existing.error?.status === 404 ? <EmptyState icon={MessagesSquare} title={t('community.notFound')} body={t('community.notFoundBody')} /> : <ErrorState error={existing.error} onRetry={existing.refetch} />;
   else if (id && !existing.data.isMine) body = <EmptyState icon={MessagesSquare} title={t('community.notFound')} body={t('community.notFoundBody')} />;
   else if (bizSlug && biz.isPending) body = <ListSkeleton rows={2} />;
-  else body = <PostForm post={id ? existing.data : null} business={business} onDone={done} />;
+  else body = <PostForm post={id ? existing.data : null} business={business} initialKind={initialKind} onDone={done} />;
 
   return (
     <>

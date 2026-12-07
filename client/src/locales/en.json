@@ -130,7 +130,10 @@
     "community": "Community",
     "marketplace": "Classifieds",
     "opportunities": "Careers",
-    "announcements": "Notices"
+    "announcements": "Notices",
+    "lostFound": "Lost & found",
+    "campusGuide": "Campus guide",
+    "study": "Study corner"
   },
   "home": {
     "categoriesLabel": "Browse categories",
@@ -244,7 +247,12 @@
       "campus-innovation": "Internships, hackathons and competitions",
       "campus-culture": "Technical and cultural fests, workshops",
       "campus-sports": "Matches, tournaments and club activities"
-    }
+    },
+    "sceneAlt": {
+      "campus-main": "A Vignan University academic building, Vadlamudi",
+      "campus-innovation": "Students demonstrating Vignan's drones at the Amaravati Drone Summit"
+    },
+    "photoNote": "{{caption}}. Photo: {{name}}, {{licence}}"
   },
   "explore": {
     "title": "Discover Vignan",
@@ -284,6 +292,18 @@
     "announcements": {
       "title": "Announcements",
       "subtitle": "Important notices from campus"
+    },
+    "campusGuide": {
+      "title": "Campus guide",
+      "subtitle": "Hostels, transport, library, health, sports and contacts"
+    },
+    "lostFound": {
+      "title": "Lost & found",
+      "subtitle": "Lost something on campus? Found something?"
+    },
+    "study": {
+      "title": "Study corner",
+      "subtitle": "Notes, study groups and project partners"
     }
   },
   "badge": {
@@ -332,7 +352,8 @@
     "admin": "Admin",
     "about": "About",
     "community": "Community",
-    "addSomething": "Add to ManaVignan"
+    "addSomething": "Add to ManaVignan",
+    "campus": "Campus guide"
   },
   "about": {
     "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find campus news, events, opportunities, discussions and student classifieds, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
@@ -1264,22 +1285,30 @@
     "kinds": {
       "recommendation": "Recommendation",
       "question": "Question",
-      "update": "Local update"
+      "update": "Campus update",
+      "lostfound": "Lost & found",
+      "study": "Study"
     },
     "kindsPlural": {
       "recommendation": "Recommendations",
       "question": "Questions",
-      "update": "Local updates"
+      "update": "Campus updates",
+      "lostfound": "Lost & found",
+      "study": "Study corner"
     },
     "kindHints": {
       "recommendation": "A place, dish or service you liked and why.",
       "question": "Ask your neighbours - someone will know.",
-      "update": "Something happening nearby that others should know."
+      "update": "Something happening nearby that others should know.",
+      "lostfound": "Say what was lost or found, where and when. Never post phone numbers or ID numbers from the item.",
+      "study": "Notes, previous papers you are allowed to share, study groups or project partners."
     },
     "placeholders": {
       "recommendation": "Which place do you recommend, and what is good there?",
       "question": "What would you like to ask?",
-      "update": "What is happening, and where?"
+      "update": "What is happening, and where?",
+      "lostfound": "Lost or found? What is it, where and when?",
+      "study": "What are you sharing or looking for, and for which course?"
     },
     "someone": "A Vignan student",
     "edited": "edited",
@@ -1566,7 +1595,10 @@
       "educationCat": "Academic resources and learning centres",
       "marketplace": "Buy, sell and rent with other students",
       "opportunities": "Internships, placements, hackathons and competitions",
-      "announcements": "Important notices from campus"
+      "announcements": "Important notices from campus",
+      "lostFound": "Report lost items and return found ones",
+      "campusGuide": "Hostels, buses, library, health and contacts",
+      "study": "Notes, study groups and project partners"
     },
     "moreShort": "More"
   },
@@ -2424,6 +2456,109 @@
       "rented": "Rented",
       "suspended": "Suspended",
       "archived": "Archived"
+    }
+  },
+  "campus": {
+    "title": "Campus guide",
+    "subtitle": "Facilities and services at Vignan",
+    "disclaimer": "Facts from the official Vignan website, checked on 8 December 2026. ManaVignan is an independent student community app; it is not run by, affiliated with or endorsed by Vignan University. Confirm anything important on the official website or with the office concerned.",
+    "official": "Official website",
+    "source": "Source",
+    "contactsTitle": "Important contacts",
+    "contactsNote": "Published by the university and national helplines. In an emergency call 112.",
+    "contacts": {
+      "office": "University office",
+      "antiRagging": "Anti-Ragging Cell (email)",
+      "antiRaggingNational": "National Anti-Ragging Helpline",
+      "emergency": "Emergency (police, fire, ambulance)"
+    },
+    "communityTitle": "Ask or help other students",
+    "communityBody": "Lost something on campus, or looking for notes and study partners? Post it for other students.",
+    "sections": {
+      "hostels": {
+        "title": "Hostels",
+        "items": [
+          "Separate boys' and girls' hostels on campus, with AC and non-AC rooms.",
+          "The university states room for about 1,300 boys and 1,200 girls.",
+          "A hostel dispensary with a doctor and a nurse handles first aid and minor illness."
+        ]
+      },
+      "transport": {
+        "title": "Transport",
+        "items": [
+          "About 46 university buses run to and from Guntur, Tenali, Vijayawada, Repalle, Bapatla, Chirala and Chilakaluripet.",
+          "Routes, stops and timings are not published on the website: ask the transport office for your route."
+        ]
+      },
+      "library": {
+        "title": "Library",
+        "items": [
+          "The NTR Library is air-conditioned, with spaces for individual and group study.",
+          "Over 1,20,000 volumes and 280 journals, with GATE, GRE, TOEFL and IELTS preparation material.",
+          "Each department also keeps its own small library, and e-journals are available through the National Knowledge Network."
+        ]
+      },
+      "health": {
+        "title": "Health care",
+        "items": [
+          "A Health Care Centre on campus with two resident doctors and a trained nurse, for check-ups, vaccinations and primary care.",
+          "A 24x7 ambulance is available for emergencies."
+        ]
+      },
+      "sports": {
+        "title": "Sports",
+        "items": [
+          "A 400 m athletics track, nine volleyball courts and two clay tennis courts, with cricket and football grounds.",
+          "An indoor sports complex with table tennis and badminton, plus carrom and chess.",
+          "A girls' play area with basketball, ball badminton, football, tennikoit and throwball."
+        ]
+      },
+      "studentLife": {
+        "title": "Student life",
+        "items": [
+          "The Student Activities Council (SAC) is elected every year and runs cultural, literary, fine arts and media committees.",
+          "Optional clubs cover cultural, literary, fine arts and innovation interests.",
+          "NCC has a boys' sub-unit (since 2009) and a girls' sub-unit (since 2011).",
+          "The University Extension Activity Council runs blood donation camps, tree planting and community visits."
+        ]
+      },
+      "fests": {
+        "title": "Festivals",
+        "items": [
+          "Vignan Mahotsav is the university's national-level youth festival.",
+          "AAVEGA, KAIZIEN and SRUJANANKURA are also listed among the major events; dates and details are announced by the university."
+        ]
+      },
+      "facilities": {
+        "title": "Campus facilities",
+        "items": [
+          "Campus-wide Wi-Fi on a 1 Gbps connection, with internet centres in the academic blocks and the library.",
+          "A 24/7 ATM on campus.",
+          "Canteens, a cafe, food courts and dining halls seating up to 500."
+        ]
+      },
+      "support": {
+        "title": "Student support",
+        "items": [
+          "A Student Counselling Centre offers personal counselling.",
+          "The Grievance Redressal Cell takes academic and non-academic complaints online, through your HoD or a drop box; it aims to resolve them within three working days.",
+          "An Anti-Ragging Cell and hostel anti-ragging committees act on any ragging complaint."
+        ]
+      },
+      "schools": {
+        "title": "Schools",
+        "items": [
+          "Core Engineering",
+          "Electrical, Electronics and Communication Engineering",
+          "Computing and Informatics",
+          "Biotechnology and Pharmaceutical Sciences",
+          "Law and Management",
+          "Agriculture and Food Technology",
+          "Applied Sciences and Humanities",
+          "Education",
+          "Diploma programmes"
+        ]
+      }
     }
   }
 }

@@ -8,9 +8,10 @@
 import credits from '../assets/photos/credits.json';
 
 const files = import.meta.glob('../assets/photos/*.webp', { eager: true, import: 'default' });
-// Campus banners (assets/campus/README.md): an authorized Vignan photograph `<key>-480.webp` +
-// `<key>-960.webp` is used when present; otherwise the abstract `<key>.svg` banner art stands in.
-const campusFiles = import.meta.glob('../assets/campus/*.{webp,svg}', { eager: true, import: 'default' });
+// Campus banners (assets/campus/README.md). A genuine, licence-checked Vignan photograph is used when
+// credits.json gives the key a `file` (public/assets/manavignan/<category>/<name>-{480,960,1600}.webp);
+// otherwise the abstract `<key>.svg` banner art stands in, never a photo of another place.
+const campusFiles = import.meta.glob('../assets/campus/*.svg', { eager: true, import: 'default' });
 
 export const PHOTO_CREDITS = credits;
 
@@ -35,6 +36,7 @@ export const FEATURE_PHOTO = Object.freeze({
   healthMedical: 'health-hospital',
   events: 'campus-culture',
   educationCat: 'campus-library',
+  campusGuide: 'campus-main',
 });
 
 /** Directory landing pages, by main category slug. */
@@ -61,9 +63,11 @@ export const CAMPUS_SCENES = Object.freeze(['campus-main', 'campus-academics', '
 
 /** { src, srcSet?, credit, isArt } for a campus banner: the photograph when one was added, else the art. */
 function campusPhoto(key) {
-  const small = campusFiles[`../assets/campus/${key}-480.webp`];
-  const large = campusFiles[`../assets/campus/${key}-960.webp`];
-  if (small && large) return { src: large, srcSet: `${small} 480w, ${large} 960w`, credit: credits.find((c) => c.key === key) ?? null, isArt: false };
+  const credit = credits.find((c) => c.key === key && c.file);
+  if (credit) {
+    const f = credit.file;
+    return { src: `${f}-960.webp`, srcSet: `${f}-480.webp 480w, ${f}-960.webp 960w, ${f}-1600.webp 1600w`, credit, isArt: false };
+  }
   const art = campusFiles[`../assets/campus/${key}.svg`];
   return art ? { src: art, srcSet: undefined, credit: null, isArt: true } : null;
 }

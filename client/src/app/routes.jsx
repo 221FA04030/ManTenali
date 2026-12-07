@@ -14,6 +14,7 @@ import HomePage from '../features/home/pages/HomePage.jsx';
 // Route-level code splitting (spec NFR: Vite code splitting per route).
 const ExplorePage = lazyPage(() => import('../features/explore/pages/ExplorePage.jsx'), { path: /^\/discover\/?$/ });
 const AboutPage = lazyPage(() => import('../features/static/pages/AboutPage.jsx'));
+const CampusGuidePage = lazyPage(() => import('../features/campus/pages/CampusGuidePage.jsx'));
 const NotFoundPage = lazyPage(() => import('../features/static/pages/NotFoundPage.jsx'));
 const ProfilePage = lazyPage(() => import('../features/profile/pages/ProfilePage.jsx'), { path: /^\/profile\/?$/ });
 const BusinessListPage = lazyPage(() => import('../features/businesses/pages/BusinessListPage.jsx'), { path: /^\/businesses\/?$/ });
@@ -164,6 +165,7 @@ export const routes = [
           { path: 'manage/businesses/:businessId/offers', element: ownerOrAdmin(<ManageOffersPage />) },
           { path: 'manage/businesses/:businessId/offers/new', element: ownerOrAdmin(<OfferEditorPage />) },
           { path: 'manage/offers/:offerId/edit', element: ownerOrAdmin(<OfferEditorPage />) },
+          { path: 'campus', element: <CampusGuidePage /> },
           { path: 'about', element: <AboutPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

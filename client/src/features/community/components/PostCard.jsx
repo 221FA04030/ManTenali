@@ -24,11 +24,13 @@ export function Avatar({ person, size = 'md' }) {
   );
 }
 
+const KIND_TONE = { question: 'blue', update: 'amber', lostfound: 'red', study: 'violet' };
+
 export function KindBadge({ kind }) {
   const { t } = useTranslation();
   const { icon } = kindInfo(kind);
   return (
-    <Badge tone={kind === 'question' ? 'blue' : kind === 'update' ? 'amber' : 'green'} icon={icon}>
+    <Badge tone={KIND_TONE[kind] ?? 'green'} icon={icon}>
       {t(`community.kinds.${kind}`)}
     </Badge>
   );

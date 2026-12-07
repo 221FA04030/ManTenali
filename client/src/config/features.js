@@ -1,4 +1,4 @@
-import { Briefcase, CalendarDays, GraduationCap, HeartPulse, Megaphone, Newspaper, ShoppingBag, Ticket, Users, Wrench } from 'lucide-react';
+import { BookOpen, Briefcase, CalendarDays, GraduationCap, HeartPulse, MapPinned, Megaphone, Newspaper, SearchCheck, ShoppingBag, Ticket, Users, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -17,9 +17,12 @@ export const HOME_FEATURES = [
   { key: 'community', labelKey: 'tiles.community', icon: Users, to: '/community', listing: { path: '/community' }, detail: /^\/community\/(?!new$)[^/]+$/ },
   { key: 'news', labelKey: 'tiles.news', icon: Newspaper, to: '/news', listing: { path: '/news' }, detail: /^\/news\/[^/]+$/ },
   { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
-  { key: 'opportunities', labelKey: 'tiles.opportunities', icon: Briefcase, to: '/news?type=opportunity', listing: { path: '/news', params: { type: 'opportunity' } } },
   { key: 'announcements', labelKey: 'tiles.announcements', icon: Megaphone, to: '/news?type=announcement', listing: { path: '/news', params: { type: 'announcement' } } },
   { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
+  { key: 'lostFound', labelKey: 'tiles.lostFound', icon: SearchCheck, to: '/community?kind=lostfound', listing: { path: '/community', params: { kind: 'lostfound' } } },
+  { key: 'campusGuide', labelKey: 'tiles.campusGuide', icon: MapPinned, to: '/campus', listing: { path: '/campus' } },
+  { key: 'study', labelKey: 'tiles.study', icon: BookOpen, to: '/community?kind=study', listing: { path: '/community', params: { kind: 'study' } } },
+  { key: 'opportunities', labelKey: 'tiles.opportunities', icon: Briefcase, to: '/news?type=opportunity', listing: { path: '/news', params: { type: 'opportunity' } } },
   { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
   { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical', businessDetail: true },
   { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
@@ -41,7 +44,7 @@ export const ENGAGEMENT = {
   /** Scores halve every this many days, so the order follows changing interests. */
   halfLifeDays: 14,
   /** The default order is a small head start, so one tap never reshuffles Home. */
-  defaultHeadStart: 5,
+  defaultHeadStart: 7, // spread over the shortcuts, so keep it above about half their count
   /** Opening the same feature again within this time is not counted (double taps, back and forth). */
   repeatOpenMs: 30_000,
   /** A new session starts after this long without using the app. */

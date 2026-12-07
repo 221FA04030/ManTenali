@@ -33,6 +33,16 @@ describe('community posts', () => {
     expect((await request(app).get('/api/v1/posts').query({ area: 'Kothapeta' })).body.data).toHaveLength(1);
   });
 
+  it('accepts the ManaVignan kinds (lost & found, study) and filters by them', async () => {
+    const a = await loginAs(app, 'user');
+    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'lostfound', text: 'Found a blue water bottle near the library.' }))).status).toBe(201);
+    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'study', text: 'Forming a study group for Data Structures.' }))).status).toBe(201);
+    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'notes' }))).status).toBe(400);
+    const lost = (await request(app).get('/api/v1/posts').query({ kind: 'lostfound' })).body.data;
+    expect(lost.map((p) => p.kind)).toEqual(['lostfound']);
+    expect((await request(app).get('/api/v1/posts').query({ kind: 'study' })).body.data).toHaveLength(1);
+  });
+
   it('validates input, refuses server-owned fields, and needs sign-in; blocked users are refused', async () => {
     const { agent } = await loginAs(app, 'user');
     const bad = async (o) => (await agent.post('/api/v1/posts').send(body(o))).status;

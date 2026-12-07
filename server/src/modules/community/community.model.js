@@ -6,7 +6,7 @@ import { moderationField } from '../../common/utils/moderation.js';
  * local recommendations, questions and updates, with likes and comments.
  * Published immediately; moderated through reports and admin hiding.
  */
-export const POST_KINDS = Object.freeze(['recommendation', 'question', 'update']);
+export const POST_KINDS = Object.freeze(['recommendation', 'question', 'update', 'lostfound', 'study']);
 export const CONTENT_STATUS = Object.freeze({ PUBLISHED: 'published', HIDDEN: 'hidden', REMOVED: 'removed' });
 export const POST_LIMITS = Object.freeze({ textMax: 1000, commentMax: 500, perDay: 10 });
 

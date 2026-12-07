@@ -19,21 +19,24 @@ describe('Home screen and app shell', () => {
     // Seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Careers', 'Notices', 'Classifieds', 'Campus services']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Lost & found', 'Campus guide']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     expect(within(grid).getByRole('link', { name: 'Campus news' })).toHaveAttribute('href', '/news');
     // The Business and Food features were removed.
     expect(within(grid).queryByRole('link', { name: 'Food & Dining' })).toBeNull();
     expect(within(grid).queryByRole('link', { name: 'Businesses' })).toBeNull();
     // Category shortcuts open the full list until categories load (none are mocked here).
-    expect(within(grid).getByRole('link', { name: 'Careers' })).toHaveAttribute('href', '/news?type=opportunity');
+    expect(within(grid).getByRole('link', { name: 'Lost & found' })).toHaveAttribute('href', '/community?kind=lostfound');
+    expect(within(grid).getByRole('link', { name: 'Campus guide' })).toHaveAttribute('href', '/campus');
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 
     // More features lists everything else.
     await userEvent.setup().click(within(grid).getByRole('button', { name: /More features/ }));
     const more = await screen.findByRole('dialog', { name: 'All features' });
-    expect(within(grid).getByRole('link', { name: 'Campus services' })).toHaveAttribute('href', '/businesses?kind=service');
+    expect(within(more).getByRole('link', { name: /Campus services/ })).toHaveAttribute('href', '/businesses?kind=service');
+    expect(within(more).getByRole('link', { name: /Careers/ })).toHaveAttribute('href', '/news?type=opportunity');
+    expect(within(more).getByRole('link', { name: /Study corner/ })).toHaveAttribute('href', '/community?kind=study');
     expect(within(more).getByRole('link', { name: /^Health/ })).toHaveAttribute('href', '/businesses');
     expect(within(more).getByRole('link', { name: /Academics/ })).toBeInTheDocument();
     expect(within(more).queryByRole('link', { name: /Local Businesses/ })).toBeNull(); // feature removed

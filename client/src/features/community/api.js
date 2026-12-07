@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { HelpCircle, Megaphone, ThumbsUp } from 'lucide-react';
+import { BookOpen, HelpCircle, Megaphone, SearchCheck, ThumbsUp } from 'lucide-react';
 import { api } from '../../lib/apiClient.js';
 
 /** Mirrors the server (community.model.js POST_LIMITS); the server re-checks. */
@@ -9,6 +9,8 @@ export const POST_KINDS = [
   { key: 'recommendation', icon: ThumbsUp },
   { key: 'question', icon: HelpCircle },
   { key: 'update', icon: Megaphone },
+  { key: 'lostfound', icon: SearchCheck },
+  { key: 'study', icon: BookOpen },
 ];
 export const kindInfo = (key) => POST_KINDS.find((k) => k.key === key) ?? POST_KINDS[0];
 

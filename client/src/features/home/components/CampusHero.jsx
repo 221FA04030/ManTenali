@@ -6,8 +6,8 @@ import { photo } from '../../../lib/photos.js';
 import { greetingKey, istHour } from './Greeting.jsx';
 
 /**
- * Home's hero: the campus banner (an authorized Vignan photograph when one is added to
- * assets/campus, otherwise the abstract campus art), the time-of-day greeting, a welcome line,
+ * Home's hero: the campus banner (a genuine, licence-checked Vignan photograph, credited on
+ * the banner, otherwise the abstract campus art), the time-of-day greeting, a welcome line,
  * the newest live announcement when there is one (real data only), and one call to action.
  */
 export function CampusHero({ announcement }) {
@@ -68,6 +68,16 @@ export function CampusHero({ announcement }) {
             )}
           </div>
         </div>
+        {bg && !bg.isArt && bg.credit && (
+          <a
+            href={bg.credit.source}
+            target="_blank"
+            rel="noreferrer"
+            className="absolute bottom-1.5 right-2.5 text-[10.5px] text-white/70 underline-offset-2 hover:underline"
+          >
+            {t('home.photoBy', { name: `${bg.credit.author}, ${bg.credit.licence}` })}
+          </a>
+        )}
       </div>
     </section>
   );
