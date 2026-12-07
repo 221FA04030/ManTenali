@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthContext.jsx';
 
-/** Hour of the day in India time (Tenali), whatever the device's clock zone. */
-function istHour(now = new Date()) {
+/** Hour of the day in India time, whatever the device's clock zone. */
+export function istHour(now = new Date()) {
   return new Date(now.getTime() + 330 * 60_000).getUTCHours();
 }
 

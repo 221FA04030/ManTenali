@@ -162,7 +162,7 @@ export async function findOrCreateFromGoogle({ googleId, email, emailVerified, n
   }
 
   const created = await User.create({
-    name: name || (email ? email.split('@')[0] : 'Tenali user'),
+    name: name || (email ? email.split('@')[0] : 'ManaVignan member'),
     email: email && emailVerified ? email : undefined,
     googleId,
     avatarUrl: picture,
@@ -270,7 +270,7 @@ export async function getSummariesByIds(ids) {
  * Local bootstrap only (npm run seed:admin): upsert one admin account.
  * Never reachable over HTTP.
  */
-async function upsertAdminWrite({ email, password, name = 'Mana Tenali Admin', role = ROLES.ADMIN }) {
+async function upsertAdminWrite({ email, password, name = 'ManaVignan Admin', role = ROLES.ADMIN }) {
   const passwordHash = await hashPassword(password);
   const user = await User.findOneAndUpdate(
     { email: email.toLowerCase() },

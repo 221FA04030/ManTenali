@@ -1,5 +1,5 @@
 /**
- * Mana Tenali design tokens: paddy green on near-white, marigold as the one warm accent
+ * ManaVignan design tokens: deep navy and royal blue on a light blue-grey page, soft violet as the one accent
  * (values in styles/index.css), Plus Jakarta Sans throughout.
  * @type {import('tailwindcss').Config}
  */
@@ -10,32 +10,32 @@ export default {
       colors: {
         // Tailwind's own scales, retuned so semantic colours (warnings, errors, info, neutrals)
         // sit in the plum-and-ivory palette instead of stock bright hues.
-        gray: { 50: '#F8FAF9', 100: '#F0F3F1', 200: '#E3E8E5', 300: '#CDD5D0', 400: '#9EA8A2', 500: '#77827C', 600: '#5F6B65', 700: '#48534D', 800: '#313A35', 900: '#1B2420' },
-        slate: { 100: '#EEF2EF', 800: '#313A35' },
+        gray: { 50: '#F8FAFC', 100: '#F1F5F9', 200: '#E2E8F0', 300: '#CBD5E1', 400: '#94A3B8', 500: '#64748B', 600: '#526073', 700: '#334155', 800: '#1E293B', 900: '#172033' },
+        slate: { 100: '#F1F5F9', 800: '#1E293B' },
         amber: { 50: '#FFF8EB', 100: '#FDEFD2', 200: '#F9DDA6', 300: '#F4C671', 400: '#F2B248', 500: '#D9952B', 600: '#B4761D', 700: '#8F5B18', 800: '#734917', 900: '#5E3C16', 950: '#331F0A' },
         red: { 50: '#FDF2F3', 100: '#FBE2E4', 200: '#F5C3C7', 300: '#EC9AA0', 400: '#E26F77', 500: '#D94D57', 600: '#C23B45', 700: '#A2303A', 800: '#842A32', 900: '#6C252B' },
-        blue: { 50: '#F3F9F5', 100: '#EAF4EE', 200: '#CDE5D6', 300: '#A3CFB3', 400: '#6AAF85', 500: '#1F7A4A', 600: '#19663D', 700: '#165A37', 800: '#134F30', 900: '#0D3822' },
-        sky: { 100: '#EAF4EE', 800: '#134F30' },
-        orange: { 50: '#FDF6E7', 100: '#FBEACB', 700: '#8C5E06', 800: '#6F4A05' },
+        blue: { 50: '#F4F6FD', 100: '#ECF0FB', 200: '#CDD8F2', 300: '#A7B9E6', 400: '#6F8DD2', 500: '#3156A3', 600: '#284A8F', 700: '#213E7A', 800: '#1C3366', 900: '#172554' },
+        sky: { 100: '#ECF0FB', 800: '#1C3366' },
+        orange: { 50: '#F5F3FE', 100: '#ECE8FC', 700: '#5B4BC4', 800: '#4A3BA6' },
         brand: {
-          // Green scale around the palette in styles/index.css (600, 700, 900 read the variables there).
-          50: '#F3F9F5',
-          100: '#EAF4EE',
-          200: '#CDE5D6',
-          300: '#A3CFB3',
-          400: '#6AAF85',
-          500: '#3F9B67',
+          // Blue scale around the palette in styles/index.css (600, 700, 900 read the variables there).
+          50: '#F4F6FD',
+          100: '#ECF0FB',
+          200: '#CDD8F2',
+          300: '#A7B9E6',
+          400: '#6F8DD2',
+          500: '#4F6FBF',
           600: 'rgb(var(--mt-green-2) / <alpha-value>)',
           700: 'rgb(var(--mt-green) / <alpha-value>)',
-          800: '#165A37',
+          800: '#1C3366',
           900: 'rgb(var(--mt-green-dark) / <alpha-value>)',
         },
         ink: {
           DEFAULT: 'rgb(var(--mt-text) / <alpha-value>)',
-          muted: '#48534D',
+          muted: '#334155',
           soft: 'rgb(var(--mt-text-2) / <alpha-value>)',
         },
-        // Paddy green for branding, icons and primary actions on near-white surfaces.
+        // Royal blue for branding, icons and primary actions on near-white surfaces.
         // Values live in styles/index.css (:root, --mt-*), the one place the palette is set.
         primary: {
           DEFAULT: 'rgb(var(--mt-green) / <alpha-value>)',
@@ -51,17 +51,17 @@ export default {
         secondary: { DEFAULT: 'rgb(var(--mt-secondary) / <alpha-value>)', text: 'rgb(var(--mt-secondary-text) / <alpha-value>)' },
         success: 'rgb(var(--mt-success) / <alpha-value>)',
         danger: 'rgb(var(--mt-error) / <alpha-value>)',
-        leaf: '#3F9B67',
+        leaf: '#4F6FBF',
         offer: { DEFAULT: 'rgb(var(--mt-copper) / <alpha-value>)', text: 'rgb(var(--mt-accent) / <alpha-value>)' },
-        news: '#1F7A4A',
+        news: '#3156A3',
         heading: 'rgb(var(--mt-text) / <alpha-value>)',
         label: 'rgb(var(--mt-text) / <alpha-value>)',
         meta: 'rgb(var(--mt-text-2) / <alpha-value>)',
         status: {
-          traffic: '#8C5E06',
-          trafficBg: '#FDF6E7',
-          weather: '#1F7A4A',
-          weatherBg: '#EAF4EE',
+          traffic: '#5B4BC4',
+          trafficBg: '#F5F3FE',
+          weather: '#3156A3',
+          weatherBg: '#ECF0FB',
           event: '#C23B45',
           eventBg: '#FBE2E4',
         },
@@ -92,17 +92,17 @@ export default {
         float: 'var(--mt-shadow-float)',
         soft: '0 2px 10px rgba(0, 0, 0, 0.08)',
         bar: '0 -4px 16px rgba(0, 0, 0, 0.08)',
-        post: '0 6px 16px rgba(19, 79, 48, 0.32)',
-        lift: '0 8px 24px rgba(19, 79, 48, 0.12)',
-        nav: '0 -4px 20px rgba(27, 36, 32, 0.08)',
+        post: '0 6px 16px rgba(23, 37, 84, 0.30)',
+        lift: '0 8px 24px rgba(23, 37, 84, 0.12)',
+        nav: '0 -4px 20px rgba(23, 32, 51, 0.08)',
       },
       backgroundImage: {
         'mint-page': 'linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%)',
-        'header-green': 'linear-gradient(180deg, #178045 0%, #134F30 100%)',
-        'banner-green': 'linear-gradient(100deg, #134F30 0%, #178045 100%)',
-        'appbar-green': 'linear-gradient(180deg, #178045 0%, #178045 100%)',
-        'photo-placeholder': 'linear-gradient(135deg, #EAF4EE 0%, #FAFBFA 100%)',
-        'explore-mint': 'linear-gradient(180deg, #FAFBFA 0%, #FAFBFA 100%)',
+        'header-green': 'linear-gradient(180deg, #213E7A 0%, #172554 100%)',
+        'banner-green': 'linear-gradient(100deg, #172554 0%, #3156A3 100%)',
+        'appbar-green': 'linear-gradient(180deg, #172554 0%, #172554 100%)',
+        'photo-placeholder': 'linear-gradient(135deg, #ECF0FB 0%, #F5F3FE 100%)',
+        'explore-mint': 'linear-gradient(180deg, #F5F7FC 0%, #F5F7FC 100%)',
       },
       minHeight: { tap: '44px' },
       minWidth: { tap: '44px' },

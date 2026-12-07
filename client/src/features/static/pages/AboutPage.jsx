@@ -5,7 +5,7 @@ import { PHOTO_CREDITS } from '../../../lib/photos.js';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 
 /**
- * About Mana Tenali, and the credits for every photograph the app uses
+ * About ManaVignan, and the credits for every photograph the app uses
  * (title, author, licence and a link to the source, as CC BY / CC BY-SA ask).
  */
 export default function AboutPage() {
@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <>
       <PhotoBand
-        photo="tenali-junction-board"
+        photo="campus-library"
         title={t('pages.about')}
         subtitle={t('app.name')}
         onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}

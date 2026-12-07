@@ -23,9 +23,9 @@ export function Panel({ title, action, children, className, bodyClassName, as: T
 }
 
 const ROLE_TONE = {
-  super_admin: 'bg-[#14432A] text-white',
+  super_admin: 'bg-[#172554] text-white',
   admin: 'bg-primary text-white',
-  moderator: 'bg-[#E7F3F1] text-secondary-text',
+  moderator: 'bg-[#ECF0FB] text-secondary-text',
   content_manager: 'bg-[#FFF1E7] text-accent',
   support: 'bg-[#EEF0F6] text-[#4A5165]',
 };

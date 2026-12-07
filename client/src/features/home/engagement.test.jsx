@@ -12,13 +12,13 @@ describe('Home shortcuts ranked by use (this device)', () => {
     const now = new Date().toISOString();
     window.localStorage.setItem(
       'mt.engagement.user.u1',
-      JSON.stringify({ features: { hotels: { score: 40, updatedAt: now, lastSession: 'old' }, offers: { score: 20, updatedAt: now, lastSession: 'old' } } }),
+      JSON.stringify({ features: { healthMedical: { score: 40, updatedAt: now, lastSession: 'old' }, offers: { score: 20, updatedAt: now, lastSession: 'old' } } }),
     );
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
-    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Hotels & Stay', 'Offers']));
+    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Health', 'Student offers']));
     expect(tileNames(grid)).toHaveLength(7); // plus the More cell
-    expect(tileNames(grid)).not.toContain('Events'); // pushed to More by the used ones
+    expect(tileNames(grid)).not.toContain('Campus services'); // pushed to More by the used ones
     expect(tileNames(grid)).not.toContain('Businesses'); // feature removed
   });
 
@@ -33,7 +33,7 @@ describe('Home shortcuts ranked by use (this device)', () => {
     const now = Date.now();
     const features = { events: { score: ENGAGEMENT.weights.open, updatedAt: new Date(now).toISOString(), lastSession: 's' } };
     const order = rankFeatures(HOME_FEATURES, features, now, ENGAGEMENT);
-    expect(order[0]).toBe('marketplace');
+    expect(order[0]).toBe('community');
     expect(order.indexOf('events')).toBeLessThan(ENGAGEMENT.visibleCount);
     expect(order).not.toContain('businesses');
     expect(order).not.toContain('food');

@@ -37,7 +37,7 @@ export function BusinessPhoto({ business: b, size, className, round = false }) {
     );
   }
   return (
-    <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center bg-gradient-to-br from-primary-light to-[#d3ebdb] text-primary', shape, className)}>
+    <span aria-hidden="true" className={cn('flex shrink-0 items-center justify-center bg-gradient-to-br from-primary-light to-[#DCD6FA] text-primary', shape, className)}>
       <Icon className="h-[38%] w-[38%]" strokeWidth={1.8} />
     </span>
   );

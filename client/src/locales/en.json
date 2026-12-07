@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "Mana Tenali",
-    "tagline": "Your Tenali, In One App",
+    "name": "ManaVignan",
+    "tagline": "Your campus, connected",
     "skipToContent": "Skip to content"
   },
   "nav": {
@@ -22,12 +22,12 @@
     "language": "Language",
     "login": "Log in or sign up",
     "profile": "My profile",
-    "about": "About Mana Tenali",
+    "about": "About ManaVignan",
     "admin": "Admin",
     "logout": "Log out",
     "editProfile": "Edit profile",
     "sections": {
-      "browse": "Explore Tenali",
+      "browse": "Explore Vignan",
       "yours": "Your activity",
       "more": "More"
     },
@@ -48,18 +48,18 @@
       "addBusiness": "Add your business",
       "settings": "Settings",
       "help": "Help & support",
-      "about": "About Mana Tenali"
+      "about": "About ManaVignan"
     }
   },
   "header": {
-    "notifications": "Today in Tenali updates",
+    "notifications": "Today at Vignan updates",
     "profile": "Your profile ({{name}})",
     "tagline": "News, ads and help from neighbours",
-    "search": "Search Mana Tenali"
+    "search": "Search ManaVignan"
   },
   "search": {
-    "placeholder": "Search in Tenali...",
-    "label": "Search Mana Tenali",
+    "placeholder": "Search ManaVignan...",
+    "label": "Search ManaVignan",
     "submit": "Search",
     "suggestions": "Suggestions",
     "suggestCategory": "Category",
@@ -78,7 +78,7 @@
       "relevance": "Best match",
       "distance": "Nearest first"
     },
-    "startTitle": "Search Mana Tenali",
+    "startTitle": "Search ManaVignan",
     "startBody": "Find shops, services, offers, events, news, ads and community posts in one place.",
     "tooShortTitle": "Keep typing",
     "tooShortBody": "Type at least {{min}} characters to search.",
@@ -118,37 +118,32 @@
     "capped": "Showing the best matches. Add a word to narrow the search."
   },
   "tiles": {
-    "news": "News & Updates",
+    "news": "Campus news",
     "bus": "Bus Tracking",
     "events": "Events",
     "jobs": "Jobs",
-    "services": "Services",
+    "services": "Campus services",
     "more": "More",
-    "offers": "Offers",
-    "health": "Health & Medical",
-    "education": "Education",
-    "hotels": "Hotels & Stay",
+    "offers": "Student offers",
+    "health": "Health",
+    "education": "Academics",
     "community": "Community",
-    "marketplace": "Marketplace"
+    "marketplace": "Classifieds",
+    "opportunities": "Careers",
+    "announcements": "Notices"
   },
   "home": {
-    "tenaliBanners": {
-      "label": "Tenali landmarks",
-      "vaikuntapuram": "Vaikuntapuram Temple",
-      "railwayStation": "Tenali Railway Station",
-      "vinayakaStatue": "Tenali Vinayaka Statue"
-    },
     "categoriesLabel": "Browse categories",
-    "bannerTitle": "What's Happening in Tenali",
-    "bannerSubtitle": "What's on in Tenali this week",
+    "bannerTitle": "What's Happening at Vignan",
+    "bannerSubtitle": "What's on at Vignan this week",
     "viewNow": "View Now",
-    "todayTitle": "Today in Tenali",
+    "todayTitle": "Campus news and notices",
     "nearbyTitle": "Nearby Businesses",
-    "offersTitle": "Offers in Tenali",
+    "offersTitle": "Offers at Vignan",
     "eventsTitle": "Upcoming events",
     "newsTitle": "Latest news",
     "nearbyArea": "Businesses in {{area}}",
-    "popularTitle": "Businesses in Tenali",
+    "popularTitle": "Businesses at Vignan",
     "noUpdates": "No updates right now. Check back later.",
     "nextEvent": "Next event",
     "banner": {
@@ -156,15 +151,15 @@
       "offer": "Offer"
     },
     "featuredTitle": "Verified businesses",
-    "communityTitle": "Community Buzz",
-    "tenali": "Tenali",
-    "heroLabel": "Highlights in Tenali",
+    "communityTitle": "From the community",
+    "tenali": "Vignan",
+    "heroLabel": "Highlights at Vignan",
     "slideOf": "{{n}} of {{total}}",
     "slidesLabel": "Choose a highlight",
     "showSlide": "Show highlight {{n}} of {{total}}",
     "pauseSlides": "Pause highlights",
     "playSlides": "Play highlights",
-    "exploreTitle": "Explore Tenali",
+    "exploreTitle": "Explore Vignan",
     "explore": {
       "businesses": "Businesses",
       "restaurants": "Restaurants",
@@ -177,16 +172,16 @@
       "news": "News"
     },
     "nearbySubtitle": "Shops, food and services around you",
-    "featuredSubtitle": "Checked by the Mana Tenali team",
-    "communitySubtitle": "What neighbours are asking and recommending",
+    "featuredSubtitle": "Checked by the ManaVignan team",
+    "communitySubtitle": "What students are asking and sharing",
     "communityEmpty": "No community posts yet. Be the first to share something.",
     "slowServer": "Still loading. The server is taking longer than usual; this can take up to a minute after a quiet period.",
     "header": {
-      "town": "Tenali",
-      "allTenali": "All of Tenali",
+      "town": "Vignan",
+      "allTenali": "Whole campus",
       "chooseArea": "Choose your area",
       "locating": "Finding you...",
-      "searchPlaceholder": "Search businesses, services, news...",
+      "searchPlaceholder": "Search news, events, ads...",
       "voiceSearch": "Search by voice",
       "stopListening": "Stop listening",
       "listening": "Listening...",
@@ -194,8 +189,8 @@
       "micFailed": "Couldn't hear that. Please try again."
     },
     "support": {
-      "title": "Support local businesses",
-      "body": "Buying local keeps Tenali's shops and services going. Need help listing or updating a business?",
+      "title": "Campus services",
+      "body": "Campus services keep student life running. Need help listing or updating one?",
       "call": "Call us",
       "whatsapp": "WhatsApp",
       "contact": "Contact us",
@@ -203,11 +198,12 @@
     },
     "readMore": "Read more",
     "scenes": {
-      "tenali-station": "Tenali railway station",
-      "tenali-gandhi-chowk": "Gandhi Chowk",
-      "tenali-gopuram": "Sri Venugopala Swamy temple",
-      "tenali-bose-road": "Bose Road",
-      "tenali-fields": "Fields at Pinapadu"
+      "campus-main": "Life at Vignan",
+      "campus-academics": "Campus news",
+      "campus-library": "Announcements",
+      "campus-innovation": "Opportunities",
+      "campus-culture": "Fests and events",
+      "campus-sports": "Sports and clubs"
     },
     "photoBy": "Photo: {{name}}",
     "greeting": {
@@ -218,68 +214,76 @@
     },
     "spotlight": {
       "kicker": "Upcoming events",
-      "title": "Happening in Tenali",
+      "title": "Happening at Vignan",
       "all": "All events",
       "now": "On now"
     },
     "showcase": {
-      "placesKicker": "Tenali",
-      "placesTitle": "Explore Tenali"
+      "placesKicker": "Vignan",
+      "placesTitle": "Explore ManaVignan"
     },
     "quick": {
       "label": "Quick actions",
       "sell": "Sell something",
-      "ask": "Ask Tenali",
+      "ask": "Ask the community",
       "event": "Share an event",
-      "doctor": "Find a hospital"
+      "doctor": "Find a doctor"
+    },
+    "hero": {
+      "welcome": "Welcome to ManaVignan: campus news, events, opportunities and conversations in one place.",
+      "cta": "See upcoming events"
+    },
+    "opportunities": {
+      "title": "Opportunities",
+      "subtitle": "Internships, placements, hackathons and workshops"
+    },
+    "sceneNotes": {
+      "campus-main": "Discussions and questions from students",
+      "campus-academics": "What is happening around campus",
+      "campus-library": "Important notices in one place",
+      "campus-innovation": "Internships, hackathons and competitions",
+      "campus-culture": "Technical and cultural fests, workshops",
+      "campus-sports": "Matches, tournaments and club activities"
     }
   },
   "explore": {
-    "title": "Discover Tenali",
-    "subtitle": "All in one place",
+    "title": "Discover Vignan",
+    "subtitle": "Everything on ManaVignan",
     "offers": {
-      "title": "Offers & Deals",
-      "subtitle": "Discounts from local businesses"
+      "title": "Student offers",
+      "subtitle": "Discounts for students"
     },
     "news": {
-      "title": "News & Updates",
-      "subtitle": "Local news, traffic, power and water notices"
+      "title": "Campus news",
+      "subtitle": "News and updates from around campus"
     },
     "events": {
-      "title": "Events & Activities",
-      "subtitle": "Fairs, cultural events, programs"
-    },
-    "transport": {
-      "title": "Transport",
-      "subtitle": "Buses, routes, live tracking"
-    },
-    "publicServices": {
-      "title": "Public Services",
-      "subtitle": "Municipality, bills, complaints"
+      "title": "Events",
+      "subtitle": "Technical fests, cultural programmes, workshops and sports"
     },
     "health": {
-      "title": "Health & Medical",
-      "subtitle": "Hospitals, clinics, pharmacies"
+      "title": "Health",
+      "subtitle": "Hospitals, clinics and pharmacies nearby"
     },
     "education": {
-      "title": "Education",
-      "subtitle": "Schools, colleges, coaching"
-    },
-    "realEstate": {
-      "title": "Real Estate",
-      "subtitle": "Plots, houses, rentals"
-    },
-    "jobs": {
-      "title": "Jobs & Internships",
-      "subtitle": "Local job opportunities"
+      "title": "Academics",
+      "subtitle": "Academic resources and learning centres"
     },
     "community": {
       "title": "Community",
-      "subtitle": "Recommendations, questions and local updates"
+      "subtitle": "Student discussions, questions and recommendations"
     },
     "marketplace": {
-      "title": "Marketplace",
-      "subtitle": "Buy, sell and rent: phones, houses, vehicles, animals and more"
+      "title": "Classifieds",
+      "subtitle": "Buy, sell and rent books, electronics and more"
+    },
+    "opportunities": {
+      "title": "Opportunities",
+      "subtitle": "Internships, placements, hackathons and competitions"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "subtitle": "Important notices from campus"
     }
   },
   "badge": {
@@ -316,7 +320,7 @@
     "goHome": "Go to Home"
   },
   "pages": {
-    "businesses": "Tenali Directory",
+    "businesses": "Campus directory",
     "offers": "Offers & Deals",
     "events": "Events & Activities",
     "news": "News & Updates",
@@ -328,10 +332,10 @@
     "admin": "Admin",
     "about": "About",
     "community": "Community",
-    "addSomething": "Add to Mana Tenali"
+    "addSomething": "Add to ManaVignan"
   },
   "about": {
-    "body": "Mana Tenali is a local discovery and community app for Tenali, Andhra Pradesh. Find shops, food, offers, events and local news - with sources and update times shown so you know what to trust."
+    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find campus news, events, opportunities, discussions and student classifieds, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
   },
   "errors": {
     "VALIDATION_ERROR": "Please check the highlighted fields.",
@@ -368,13 +372,13 @@
     "hidePassword": "Hide password",
     "loggedOut": "You are logged out.",
     "welcomeLine": "Your town, its news, people and market - in one place.",
-    "heroTitle": "Everything Tenali, in one app.",
+    "heroTitle": "Everything Vignan, in one app.",
     "loginTitle": "Welcome back",
-    "loginSub": "Log in to see what's happening in Tenali.",
+    "loginSub": "Log in to see what's happening at Vignan.",
     "registerTitle": "Create your account",
     "registerSub": "It's free and takes less than a minute.",
     "chooseMode": "Log in or sign up",
-    "newHere": "New to Mana Tenali?",
+    "newHere": "New to ManaVignan?",
     "haveAccount": "Already have an account?",
     "googleFailed": "Google sign-in didn't work"
   },
@@ -391,7 +395,7 @@
     "myBusinessesHint": "Edit your business details and offers",
     "adminHint": "Moderation, content and users",
     "photo": "Profile photo",
-    "deleteNote": "To delete your account, contact the Mana Tenali team from the About page.",
+    "deleteNote": "To delete your account, contact the ManaVignan team from the About page.",
     "activityTitle": "Your activity",
     "businessTitle": "Your business",
     "settingsTitle": "Profile settings"
@@ -474,7 +478,7 @@
     "denied": "Location permission was denied. Choose your area instead.",
     "unavailable": "Couldn't get your location. Choose your area instead.",
     "nearMeChip": "Near me",
-    "allTenali": "All of Tenali"
+    "allTenali": "Whole campus"
   },
   "status": {
     "draft": "Draft",
@@ -543,7 +547,7 @@
   },
   "manage": {
     "emptyTitle": "No businesses yet",
-    "emptyBody": "An admin links your account to your business. Contact the Mana Tenali team to get started.",
+    "emptyBody": "An admin links your account to your business. Contact the ManaVignan team to get started.",
     "viewPublic": "View public page",
     "ownerNote": "You can update the description, contact details, hours and photos. Contact an admin to change the name, category or address."
   },
@@ -571,20 +575,20 @@
   },
   "submit": {
     "addYourBusiness": "Add your business",
-    "addHint": "List your shop or service on Mana Tenali",
+    "addHint": "List your shop or service on ManaVignan",
     "myBusinessesHint": "Your listings and their review status",
-    "intro": "Your listing appears in Mana Tenali as soon as you publish it. You can also save a draft and publish it later.",
+    "intro": "Your listing appears in ManaVignan as soon as you publish it. You can also save a draft and publish it later.",
     "saveDraft": "Save draft",
     "submitForReview": "Publish now",
     "resubmit": "Publish",
-    "sentForReview": "Published. It is live in Mana Tenali now.",
+    "sentForReview": "Published. It is live in ManaVignan now.",
     "draftSaved": "Draft saved",
     "pendingNote": "Not live yet. Publish it to show it in the app.",
     "rejectedBecause": "Not approved:",
     "fixAndResubmit": "Update the listing below and publish it again.",
-    "emptyBody": "Add your shop or service and the Mana Tenali team will review it.",
-    "ctaTitle": "Own a business in Tenali?",
-    "ctaBody": "Add it to Mana Tenali for free.",
+    "emptyBody": "Add your shop or service and the ManaVignan team will review it.",
+    "ctaTitle": "Run a campus service?",
+    "ctaBody": "Add it to ManaVignan for free.",
     "duplicate": {
       "owner": "You have already listed this service.",
       "place": "This service is already listed with the same name, area and phone number.",
@@ -742,11 +746,11 @@
     "emptyBody": "Try other dates, a different area, or check back soon.",
     "count_one": "{{count}} event",
     "count_other": "{{count}} events",
-    "ctaTitle": "Know about an event in Tenali?",
+    "ctaTitle": "Organising an event at Vignan?",
     "ctaBody": "Submit it - our team checks it before it appears.",
     "submitTitle": "Submit an event",
     "submitForReview": "Submit for review",
-    "submitIntro": "Your event stays private until the Mana Tenali team checks it. Add proof such as a poster, a venue confirmation or an invitation so we can verify it quickly.",
+    "submitIntro": "Your event stays private until the ManaVignan team checks it. Add proof such as a poster, a venue confirmation or an invitation so we can verify it quickly.",
     "submitted": "Submitted for review. You can follow its status under My event submissions.",
     "mySubmissions": "My event submissions",
     "mySubmissionsHint": "Events you submitted and their review status",
@@ -781,8 +785,8 @@
       "withdrawn": "You withdrew this submission.",
       "published": "Approved and visible to everyone.",
       "cancelled": "Published, but marked as cancelled.",
-      "hidden": "Taken down by the Mana Tenali team.",
-      "archived": "Removed by the Mana Tenali team."
+      "hidden": "Taken down by the ManaVignan team.",
+      "archived": "Removed by the ManaVignan team."
     },
     "f": {
       "title": "Event name",
@@ -824,7 +828,7 @@
   "evidence": {
     "title": "Proof for verification",
     "hint": "Add 1 to {{max}} files: JPG, PNG or WebP up to 5 MB, PDF up to 10 MB (20 pages).",
-    "privacyNote": "Only you and the Mana Tenali team can see these files - they are never shown publicly. Please don’t upload Aadhaar or other ID cards.",
+    "privacyNote": "Only you and the ManaVignan team can see these files - they are never shown publicly. Please don’t upload Aadhaar or other ID cards.",
     "add": "Add files",
     "retry": "Retry",
     "remove": "Remove",
@@ -921,12 +925,13 @@
     "type": "Type",
     "allTypes": "All",
     "types": {
-      "news": "News",
+      "news": "Campus news",
       "traffic": "Traffic",
       "weather": "Weather",
       "power": "Power cut",
       "water": "Water supply",
-      "announcement": "Announcement"
+      "announcement": "Announcement",
+      "opportunity": "Opportunity"
     },
     "pinned": "Pinned",
     "until": "Until {{time}}",
@@ -953,7 +958,7 @@
       "noCategory": "No category",
       "trust": "Source and validity",
       "sourceName": "Source name",
-      "sourcePlaceholder": "e.g. Tenali Municipality",
+      "sourcePlaceholder": "e.g. Training & Placement Cell",
       "sourceHint": "Shown with every item so readers know where it came from.",
       "sourceUrl": "Source link",
       "validUntil": "Show until (IST)",
@@ -973,7 +978,7 @@
       "validUntilPast": "Choose a time in the future.",
       "validUntilFar": "Choose a time within one year."
     },
-    "related": "More from Tenali"
+    "related": "More from Vignan"
   },
   "newsAdmin": {
     "title": "News & notices",
@@ -1050,10 +1055,10 @@
     "details": "More details",
     "detailsHint": "Optional. What should we check?",
     "detailsRequired": "Please write at least {{min}} characters.",
-    "privacy": "Reports go to the Mana Tenali team only. The person you report is not told who reported them."
+    "privacy": "Reports go to the ManaVignan team only. The person you report is not told who reported them."
   },
   "suggest": {
-    "intro": "Help keep Mana Tenali complete and correct.",
+    "intro": "Help keep ManaVignan complete and correct.",
     "ownBusiness": "List your own business",
     "ownBusinessHint": "Add your shop or service; it goes live after review",
     "event": "Submit an event",
@@ -1072,7 +1077,7 @@
     "hints": {
       "new_business": "Name, area and anything that helps us find it.",
       "correction": "What is wrong and where you saw it.",
-      "idea": "What would make Mana Tenali more useful for you?"
+      "idea": "What would make ManaVignan more useful for you?"
     },
     "send": "Send suggestion",
     "post": "Write a community post",
@@ -1091,7 +1096,7 @@
     "post": "Post review",
     "posted": "Thanks for your review",
     "updated": "Review updated",
-    "someone": "A Mana Tenali user",
+    "someone": "A ManaVignan member",
     "edited": "edited",
     "yourReview": "Your review",
     "hiddenNote": "A moderator hid this review. Only you can see it.",
@@ -1250,7 +1255,7 @@
     "errorBody": "Check your internet connection, then try again."
   },
   "community": {
-    "tagline": "Tenali people helping each other",
+    "tagline": "Vignan students helping each other",
     "prompt": "Recommend, ask or share something...",
     "write": "Write",
     "kindLabel": "Type of post",
@@ -1276,7 +1281,7 @@
       "question": "What would you like to ask?",
       "update": "What is happening, and where?"
     },
-    "someone": "A Tenali resident",
+    "someone": "A Vignan student",
     "edited": "edited",
     "commentsTitle_one": "{{count}} comment",
     "commentsTitle_other": "{{count}} comments",
@@ -1336,8 +1341,8 @@
     "commentsName_one": "{{count}} comment",
     "commentsName_other": "{{count}} comments",
     "commentAdded": "Comment added.",
-    "emptyAreaBody": "No posts from {{area}} yet. Be the first, or see posts from all of Tenali.",
-    "showAllTenali": "Show all of Tenali"
+    "emptyAreaBody": "No posts from {{area}} yet. Be the first, or see posts from the whole campus.",
+    "showAllTenali": "Show the whole campus"
   },
   "map": {
     "label": "Map: {{name}}",
@@ -1356,12 +1361,12 @@
     "showOnly": "Show only"
   },
   "intro": {
-    "food": "Restaurants, tiffin centres, sweets and cafés in Tenali",
-    "businesses": "Hospitals, schools, services and more across Tenali",
-    "services": "Local service providers in Tenali",
-    "category": "{{name}} in Tenali",
+    "food": "Restaurants, tiffin centres, sweets and cafés at Vignan",
+    "businesses": "Hospitals, schools, services and more across campus",
+    "services": "Local service providers at Vignan",
+    "category": "{{name}} at Vignan",
     "offers": "Current deals from local businesses",
-    "events": "What's happening in Tenali",
+    "events": "What's happening at Vignan",
     "news": "Local news, alerts and updates"
   },
   "moderation": {
@@ -1436,7 +1441,7 @@
     },
     "gone": "This item no longer exists.",
     "author": "Author",
-    "noAuthor": "Added by the Mana Tenali team",
+    "noAuthor": "Added by the ManaVignan team",
     "business": "Business",
     "created": "Published",
     "archived": "Archived",
@@ -1461,7 +1466,7 @@
   },
   "newsImport": {
     "title": "Fetch News",
-    "subtitle": "Import new posts from S News Tenali on Instagram as drafts for review.",
+    "subtitle": "Import new posts from the connected Instagram news account as drafts for review.",
     "fetch": "Fetch News",
     "fetching": "Fetching…",
     "countsLabel": "Imported posts by status",
@@ -1506,11 +1511,11 @@
       "published": "No imported news published yet",
       "rejected": "Nothing rejected",
       "failed": "No failed imports",
-      "body": "Use Fetch News on the News page to check S News Tenali for new posts."
+      "body": "Use Fetch News on the News page to check the connected Instagram account for new posts."
     },
     "review": {
       "title": "Review imported news",
-      "subtitle": "From S News Tenali · drafts until you publish",
+      "subtitle": "From the connected Instagram account, drafts until you publish",
       "posted": "Posted {{time}}",
       "imported": "Imported {{time}}",
       "openSource": "Open the original post",
@@ -1552,15 +1557,16 @@
     "moreSubtitle": "In the order you use them most.",
     "allShown": "Every feature is already on your Home screen.",
     "desc": {
-      "offers": "Deals from local businesses",
-      "news": "Local news and notices",
-      "events": "What's on in Tenali",
-      "healthMedical": "Hospitals, clinics and pharmacies",
-      "community": "Posts and questions from neighbours",
-      "services": "Local service providers",
-      "educationCat": "Schools, colleges and coaching",
-      "hotels": "Hotels and places to stay",
-      "marketplace": "Buy, sell and rent locally"
+      "offers": "Deals for students",
+      "news": "News from around campus",
+      "events": "Technical, cultural and sports events",
+      "healthMedical": "Hospitals, clinics and pharmacies nearby",
+      "community": "Student discussions and questions",
+      "services": "Useful services around campus",
+      "educationCat": "Academic resources and learning centres",
+      "marketplace": "Buy, sell and rent with other students",
+      "opportunities": "Internships, placements, hackathons and competitions",
+      "announcements": "Important notices from campus"
     },
     "moreShort": "More"
   },
@@ -1595,7 +1601,7 @@
     "profileFailed": "Couldn't update your profile",
     "businessSent": {
       "title": "Your listing is live",
-      "desc": "People can find it in Mana Tenali now."
+      "desc": "People can find it in ManaVignan now."
     },
     "businessDraft": {
       "title": "Draft saved",
@@ -1626,7 +1632,7 @@
     "likeFailed": "Couldn't update the like",
     "accountCreated": {
       "title": "Account created",
-      "desc": "Welcome to Mana Tenali, {{name}}."
+      "desc": "Welcome to ManaVignan, {{name}}."
     },
     "sessionEnded": {
       "title": "Your session has ended",
@@ -1647,8 +1653,8 @@
   },
   "market": {
     "title": "Marketplace",
-    "tenali": "Tenali",
-    "areaTenali": "{{area}}, Tenali",
+    "tenali": "Vignan",
+    "areaTenali": "{{area}}, Vignan",
     "myAds": "My ads",
     "myAdsIntro": "Your ads, by status, and the ads you saved.",
     "postAd": "Post Ad",
@@ -1670,7 +1676,7 @@
     "count_one": "{{count}} ad",
     "count_other": "{{count}} ads",
     "emptyTitle": "No ads yet",
-    "emptyBody": "Be the first to sell, rent out or offer a service to people in Tenali.",
+    "emptyBody": "Be the first to sell, rent out or offer a service to people at Vignan.",
     "noResultsTitle": "No ads found",
     "noResultsBody": "Try other words, another category or fewer filters.",
     "save": "Save ad",
@@ -1690,16 +1696,16 @@
     "postedOn": "Posted {{date}} ({{ago}})",
     "seller": "Seller",
     "provider": "Service provider",
-    "sellerUnknown": "Mana Tenali member",
+    "sellerUnknown": "ManaVignan member",
     "showContact": "Show phone number",
     "loginToContact": "Log in to contact the seller",
     "revealing": "Getting number...",
     "call": "Call {{phone}}",
     "whatsapp": "WhatsApp",
     "manageAd": "Manage your ad",
-    "pendingNote": "Waiting for review. The Mana Tenali team checks every ad before it appears.",
+    "pendingNote": "Waiting for review. The ManaVignan team checks every ad before it appears.",
     "rejectedBecause": "Not approved:",
-    "suspendedNote": "This ad was taken down by the Mana Tenali team.",
+    "suspendedNote": "This ad was taken down by the ManaVignan team.",
     "liveUntil": "Live until {{date}}",
     "expiredNote": "This ad has expired. Renew it to show it again.",
     "deleteTitle": "Delete this ad?",
@@ -1865,7 +1871,7 @@
       "min": "Minimum",
       "max": "Maximum",
       "area": "Area or village",
-      "anyArea": "All of Tenali",
+      "anyArea": "Whole campus",
       "condition": "Condition",
       "any": "Any",
       "bedroomsAtLeast": "{{n}}+",
@@ -1873,7 +1879,7 @@
     },
     "safety": {
       "title": "Stay safe",
-      "meet": "Meet in a public place in Tenali and bring someone along.",
+      "meet": "Meet in a busy public spot on campus and bring a friend along.",
       "inspect": "See the item, animal or property in person before paying.",
       "noAdvance": "Never pay an advance or share OTPs, card or UPI PINs.",
       "documents": "For vehicles and property, check the papers and ownership."
@@ -1883,7 +1889,7 @@
       "unsaved": "Removed from saved",
       "contactFailed": "Couldn't get the number",
       "sentTitle": "Ad sent for review",
-      "sentDesc": "It appears in the Marketplace once the Mana Tenali team approves it.",
+      "sentDesc": "It appears in the Marketplace once the ManaVignan team approves it.",
       "draftTitle": "Draft saved",
       "postFailed": "Couldn't save your ad",
       "actionFailed": "That didn't work",
@@ -1950,7 +1956,7 @@
       "rules": "Ads are checked before they appear. Protected wild animals and birds, weapons, drugs, medicines and fake brand items are not allowed.",
       "previewIntro": "This is how your ad will look in the Marketplace.",
       "photosCount": "Photos",
-      "reviewNote": "After you submit, the Mana Tenali team reviews the ad (usually within a day). It then stays live for 60 days.",
+      "reviewNote": "After you submit, the ManaVignan team reviews the ad (usually within a day). It then stays live for 60 days.",
       "submit": "Submit for review",
       "saveDraft": "Save as draft",
       "back": "Back",
@@ -1998,7 +2004,7 @@
   },
   "feature": {
     "hotels": {
-      "subtitle": "Find accommodation in Tenali.",
+      "subtitle": "Find accommodation at Vignan.",
       "search": "Search hotels, lodges, guest houses",
       "emptyTitle": "No stays found in this area.",
       "cta": "List your property",
@@ -2009,10 +2015,10 @@
       "search": "Search electricians, plumbers, mechanics...",
       "emptyTitle": "No service providers found nearby.",
       "cta": "Offer a service",
-      "ctaBody": "List your service in Tenali for free."
+      "ctaBody": "List your service at Vignan for free."
     },
     "education": {
-      "subtitle": "Schools, colleges and learning centres in Tenali.",
+      "subtitle": "Schools, colleges and learning centres at Vignan.",
       "search": "Search schools, colleges, tuition centres",
       "emptyTitle": "No educational institutions found.",
       "cta": "Add an institution",
@@ -2026,34 +2032,34 @@
       "ctaBody": "List a hospital, clinic, pharmacy or lab for free."
     },
     "directory": {
-      "subtitle": "Hospitals, schools, services and more across Tenali",
+      "subtitle": "Hospitals, schools, services and more across campus",
       "search": "Search the directory",
       "emptyTitle": "No listings found.",
       "cta": "Add a listing",
-      "ctaBody": "Add a place to Mana Tenali for free."
+      "ctaBody": "Add a place to ManaVignan for free."
     },
     "category": {
-      "subtitle": "{{name}} in Tenali",
+      "subtitle": "{{name}} at Vignan",
       "search": "Search {{name}}"
     },
     "marketplace": {
-      "subtitle": "Buy, sell and rent in Tenali.",
+      "subtitle": "Buy, sell and rent at Vignan.",
       "emptyTitle": "No ads available yet.",
       "emptyArea": "No ads in {{area}} yet. Try All areas."
     },
     "events": {
-      "subtitle": "Discover what's happening in Tenali.",
+      "subtitle": "Discover what's happening at Vignan.",
       "emptyTitle": "No upcoming events.",
       "emptyPast": "No events in these dates.",
       "cta": "Share an event",
       "ctaBody": "Our team checks it before it appears."
     },
     "offers": {
-      "subtitle": "Discover current offers in Tenali.",
+      "subtitle": "Discover current offers at Vignan.",
       "emptyTitle": "No active offers right now."
     },
     "community": {
-      "subtitle": "Tenali people helping each other.",
+      "subtitle": "Vignan students helping each other.",
       "emptyTitle": "Be the first to share something."
     },
     "news": {
@@ -2084,7 +2090,7 @@
     "badge": "Admin",
     "navLabel": "Admin navigation",
     "breadcrumb": "You are here",
-    "backToApp": "Open Mana Tenali",
+    "backToApp": "Open ManaVignan",
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
     "searchUsers": "Search users by name or email",
@@ -2143,7 +2149,7 @@
       "range": "Date range",
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
-      "numbers": "Mana Tenali in numbers",
+      "numbers": "ManaVignan in numbers",
       "registrations": "New registrations",
       "reports": "Reports received",
       "posts": "Community posts",
@@ -2198,8 +2204,8 @@
       "reactivate": "Reactivate",
       "suspendTitle": "Suspend {{name}}?",
       "reactivateTitle": "Reactivate {{name}}?",
-      "suspendBody": "They are signed out at once and cannot use Mana Tenali until reactivated. Their posts and ads stay as they are.",
-      "reactivateBody": "They can sign in and use Mana Tenali again, with the same role as before.",
+      "suspendBody": "They are signed out at once and cannot use ManaVignan until reactivated. Their posts and ads stay as they are.",
+      "reactivateBody": "They can sign in and use ManaVignan again, with the same role as before.",
       "suspended": "Account suspended",
       "reactivated": "Account reactivated",
       "email": "Email",
@@ -2211,7 +2217,7 @@
       "area": "Area",
       "language": "Language",
       "accountStatus": "Account status",
-      "contribution": "Activity on Mana Tenali",
+      "contribution": "Activity on ManaVignan",
       "counts": {
         "posts": "Posts",
         "comments": "Comments",
@@ -2233,7 +2239,7 @@
       "newRole": "New role",
       "chooseRole": "Role to give",
       "builtIn": "Built-in",
-      "builtInHint": "Defined by Mana Tenali; cannot be changed.",
+      "builtInHint": "Defined by ManaVignan; cannot be changed.",
       "permCount_one": "{{count}} permission",
       "permCount_other": "{{count}} permissions",
       "people_one": "{{n}} person",

@@ -115,7 +115,7 @@ function signEvidenceUpload(user, now) {
 }
 
 function invalidImage(field) {
-  return AppError.validation('Image must be uploaded through Mana Tenali.', [
+  return AppError.validation('Image must be uploaded through ManaVignan.', [
     { field, message: 'Image is not from this project’s image storage' },
   ]);
 }

@@ -11,13 +11,13 @@ import { RefreshIndicator } from './RefreshIndicator.jsx';
 afterEach(() => vi.useRealTimers());
 
 describe('GreenAppleLoader', () => {
-  it('is announced as a status with its message, and plays from a sprite sheet with CSS only', () => {
+  it('is announced as a status with its message, and turns with CSS only', () => {
     render(<GreenAppleLoader message="Loading offers" />);
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('Loading offers');
     const apple = screen.getByTestId('green-apple');
     expect(apple).toHaveAttribute('aria-hidden', 'true');
-    expect(apple.querySelector('img.ga-sheet')).not.toBeNull();
+    expect(apple.querySelector('.ga-ring')).not.toBeNull();
     expect(apple.querySelector('canvas')).toBeNull(); // no WebGL at runtime
   });
 
@@ -44,7 +44,7 @@ describe('GreenAppleLoader', () => {
     expect(screen.getByText('Checking your sign-in...')).toBeVisible();
     unmount();
     render(<FullScreenLoader />);
-    expect(screen.getByText('Mana Tenali')).toBeInTheDocument();
+    expect(screen.getByText('ManaVignan')).toBeInTheDocument();
   });
 });
 

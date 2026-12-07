@@ -67,7 +67,7 @@ const phone = (over = {}) => ({
   subcategory: 'mobile-phones',
   condition: 'good',
   image: null,
-  location: { area: 'Kothapeta', city: 'Tenali' },
+  location: { area: 'Hostels', city: 'Tenali' },
   featured: false,
   status: 'active',
   postedAt: new Date().toISOString(),
@@ -102,17 +102,17 @@ describe('Marketplace', () => {
   });
 
   it('the place chosen in the app filters the ads (header, request, filter count); changing it in Filters changes it app-wide', async () => {
-    storage.set(STORAGE_KEYS.AREA, 'Kothapeta');
+    storage.set(STORAGE_KEYS.AREA, 'Hostels');
     const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
     renderApp('/marketplace/category/electronics');
     expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
-    expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1).query).toMatchObject({ category: 'electronics', area: 'Kothapeta' });
-    expect(screen.getByText(/Kothapeta, Tenali/)).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1).query).toMatchObject({ category: 'electronics', area: 'Hostels' });
+    expect(screen.getByText(/Hostels, Vignan/)).toBeInTheDocument();
 
     // A shared link's ?area= wins over the chosen place.
     calls.length = 0;
-    renderApp('/marketplace/browse?area=Bose%20Road');
-    await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query).toMatchObject({ area: 'Bose Road' }));
+    renderApp('/marketplace/browse?area=On%20campus');
+    await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query).toMatchObject({ area: 'On campus' }));
   });
 
   it('home type pills link to the right lists', async () => {
@@ -143,7 +143,7 @@ describe('Marketplace', () => {
     await waitFor(() => expect(last().listingType).toBeUndefined());
   });
 
-  it('with no place chosen, ads from all of Tenali are listed', async () => {
+  it('with no place chosen, ads from the whole campus are listed', async () => {
     const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
     renderApp('/marketplace/browse');
     expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
@@ -197,7 +197,7 @@ describe('Marketplace', () => {
     await user.type(screen.getByLabelText(/^Rent/), '9000');
     await user.type(screen.getByLabelText(/^Bedrooms/), '2');
     await user.type(screen.getByLabelText(/^Deposit/), '30000');
-    await user.type(screen.getByLabelText(/^Area or village/), 'Bose Road');
+    await user.type(screen.getByLabelText(/^Area or village/), 'On campus');
     await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
@@ -213,7 +213,7 @@ describe('Marketplace', () => {
       price: 9000,
       condition: null,
       attributes: { bedrooms: 2, deposit: 30000 },
-      location: { area: 'Bose Road' },
+      location: { area: 'On campus' },
       contact: { phone: '9876543210' },
       submit: true,
     });

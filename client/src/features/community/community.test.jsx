@@ -10,8 +10,8 @@ const post = (o = {}) => ({
   kind: 'recommendation',
   text: 'The gongura chicken at Padma Meals is excellent.',
   photo: null,
-  area: 'Kothapeta',
-  business: { id: 'b1', name: 'Padma Meals', slug: 'padma-meals', area: 'Kothapeta', photo: null, isVerified: true, isSeed: false },
+  area: 'Hostels',
+  business: { id: 'b1', name: 'Padma Meals', slug: 'padma-meals', area: 'Hostels', photo: null, isVerified: true, isSeed: false },
   author: { id: 'u9', name: 'Lakshmi', avatarUrl: null },
   likeCount: 2,
   commentCount: 1,
@@ -42,14 +42,14 @@ describe('community feed', () => {
     expect(calls.some((c) => c.path === '/posts' && c.query.kind === 'question')).toBe(true);
   });
 
-  it('the place chosen in the app filters the feed; an area without posts says so and offers all of Tenali', async () => {
-    storage.set(STORAGE_KEYS.AREA, 'Kothapeta');
-    const { calls } = mockApi({ 'GET /posts': ({ query }) => page(query.area === 'Kothapeta' ? [] : [post()]) });
+  it('the place chosen in the app filters the feed; an area without posts says so and offers the whole campus', async () => {
+    storage.set(STORAGE_KEYS.AREA, 'Hostels');
+    const { calls } = mockApi({ 'GET /posts': ({ query }) => page(query.area === 'Hostels' ? [] : [post()]) });
     renderApp('/community');
-    expect(await screen.findByText('No posts from Kothapeta yet. Be the first, or see posts from all of Tenali.')).toBeInTheDocument();
-    expect(calls.filter((c) => c.path === '/posts').at(-1).query).toMatchObject({ area: 'Kothapeta' });
+    expect(await screen.findByText('No posts from Hostels yet. Be the first, or see posts from the whole campus.')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/posts').at(-1).query).toMatchObject({ area: 'Hostels' });
     expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull(); // posts have no map point
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Show all of Tenali' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Show the whole campus' }));
     await waitFor(() => expect(calls.filter((c) => c.path === '/posts').at(-1).query.area).toBeUndefined());
     expect(storage.get(STORAGE_KEYS.AREA, '')).toBe('');
   });
@@ -102,7 +102,7 @@ describe('writing a post', () => {
   it('validates, then publishes the chosen type, text, area and linked business', async () => {
     const { calls } = mockApi(
       signedIn({
-        'GET /businesses/padma-meals': () => ok({ id: 'b1', slug: 'padma-meals', name: 'Padma Meals', address: { area: 'Kothapeta' }, isVerified: true }),
+        'GET /businesses/padma-meals': () => ok({ id: 'b1', slug: 'padma-meals', name: 'Padma Meals', address: { area: 'Hostels' }, isVerified: true }),
         'POST /posts': ({ body }) => ({ status: 201, body: ok(post({ ...body, id: 'p9', isMine: true })) }),
         'GET /posts/p9': () => ok(post({ id: 'p9', isMine: true })),
         'GET /posts/p9/comments': () => page([]),
@@ -115,13 +115,13 @@ describe('writing a post', () => {
     expect(await screen.findByText('Write at least 3 characters.')).toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Question' }));
     await user.type(screen.getByRole('textbox', { name: /Your post/ }), 'Is the Sunday thali still available?');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Area (optional)' }), 'Kothapeta');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Area (optional)' }), 'Hostels');
     await user.click(screen.getByRole('button', { name: 'Post' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/community/p9'));
     expect(calls.find((c) => c.method === 'POST' && c.path === '/posts').body).toEqual({
       kind: 'question',
       text: 'Is the Sunday thali still available?',
-      area: 'Kothapeta',
+      area: 'Hostels',
       photo: null,
       businessId: 'b1',
     });

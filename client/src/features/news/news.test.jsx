@@ -30,7 +30,7 @@ const item = (o = {}) => ({
 const page = (items, meta = {}) => ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1, ...meta });
 
 describe('news form rules', () => {
-  const base = () => ({ ...newsToState(), title: 'Road closed', summary: 'Bose Road closed for repairs today.', sourceName: 'Traffic police' });
+  const base = () => ({ ...newsToState(), title: 'Road closed', summary: 'On campus closed for repairs today.', sourceName: 'Traffic police' });
   const now = new Date('2026-11-25T10:00:00+05:30');
 
   it('requires headline, summary and source; checks the link and the "show until" time (IST)', () => {
@@ -76,15 +76,17 @@ describe('/news list and detail', () => {
     // Not edited since publishing (same content time): no "Updated" on the cards.
     expect(screen.queryByText(/Updated/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Traffic' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?type=traffic'));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/news').at(-1).query).toMatchObject({ type: 'traffic', page: '1' }));
-    expect(screen.getByRole('button', { name: 'Traffic' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: 'Opportunity' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?type=opportunity'));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/news').at(-1).query).toMatchObject({ type: 'opportunity', page: '1' }));
+    expect(screen.getByRole('button', { name: 'Opportunity' })).toHaveAttribute('aria-pressed', 'true');
+    // Town notice types from ManaTenali are no longer offered as filters (their items still display).
+    expect(screen.queryByRole('button', { name: 'Traffic' })).toBeNull();
   });
 
   it('shows empty and error states with retry', async () => {
     mockApi({ 'GET /news': () => page([]) });
-    const { unmount } = renderApp('/news?type=power');
+    const { unmount } = renderApp('/news?type=opportunity');
     expect(await screen.findByText('No updates available right now.')).toBeInTheDocument();
     expect(screen.getByText('Nothing of this type right now. Try All.')).toBeInTheDocument();
     unmount();
@@ -191,9 +193,9 @@ describe('admin news', () => {
     expect(screen.getByText('Name the source.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    await user.selectOptions(screen.getByLabelText('Type *'), 'power');
+    await user.selectOptions(screen.getByLabelText('Type *'), 'weather');
     expect(screen.getByText(/Notices like this usually end/)).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Headline *'), 'Power cut in Kothapeta');
+    await user.type(screen.getByLabelText('Headline *'), 'Power cut in Hostels');
     await user.type(screen.getByLabelText('Summary *'), 'No supply from 10 am to 2 pm for maintenance.');
     await user.type(screen.getByLabelText('Source name *'), 'Electricity office');
     await user.selectOptions(screen.getByLabelText('Category'), await screen.findByRole('option', { name: 'Civic' }));
@@ -202,10 +204,10 @@ describe('admin news', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/news'));
     expect(calls.find((c) => c.method === 'POST').body).toEqual({
-      title: 'Power cut in Kothapeta',
+      title: 'Power cut in Hostels',
       summary: 'No supply from 10 am to 2 pm for maintenance.',
       body: '',
-      type: 'power',
+      type: 'weather',
       categoryId: 'c1',
       sourceName: 'Electricity office',
       isPinned: true,

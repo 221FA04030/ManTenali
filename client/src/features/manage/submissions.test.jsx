@@ -22,7 +22,7 @@ const row = (overrides = {}) => ({
   kind: 'food',
   category: { id: 'food', name: { en: 'Food & Dining' }, slug: 'food-dining' },
   subcategory: { id: 'tiffin', name: { en: 'Tiffin Centres' }, slug: 'tiffin-centres' },
-  area: 'Bose Road',
+  area: 'On campus',
   status: 'pending',
   isVerified: false,
   isSeed: false,
@@ -73,7 +73,7 @@ describe('Add your business', () => {
 
     await user.type(screen.getByLabelText('Business name'), 'Lakshmi Tiffins');
     await user.type(screen.getByLabelText('Street / landmark'), 'Near Clock Tower');
-    await user.selectOptions(screen.getByLabelText('Area'), 'Bose Road');
+    await user.selectOptions(screen.getByLabelText('Area'), 'On campus');
     await user.type(screen.getByLabelText('Phone *'), '+91 98765 43210');
     await user.click(screen.getByRole('button', { name: 'Publish now' }));
 
@@ -84,7 +84,7 @@ describe('Add your business', () => {
       name: 'Lakshmi Tiffins',
       categoryId: 'food',
       subcategoryId: 'tiffin',
-      address: { line: 'Near Clock Tower', area: 'Bose Road', pincode: '' },
+      address: { line: 'Near Clock Tower', area: 'On campus', pincode: '' },
       contact: { phone: '+91 98765 43210' },
       submit: true,
       submissionKey: expect.stringMatching(/^[A-Za-z0-9_-]{8,64}$/),
@@ -116,7 +116,7 @@ describe('Add your business', () => {
     await user.selectOptions(screen.getByLabelText('Subcategory'), 'tiffin');
     await user.type(screen.getByLabelText('Business name'), 'Lakshmi Tiffins');
     await user.type(screen.getByLabelText('Street / landmark'), 'Near Clock Tower');
-    await user.selectOptions(screen.getByLabelText('Area'), 'Bose Road');
+    await user.selectOptions(screen.getByLabelText('Area'), 'On campus');
     await user.type(screen.getByLabelText('Phone *'), '+91 98765 43210');
     await user.click(screen.getByRole('button', { name: 'Publish now' }));
     const box = (await screen.findAllByText('You have already listed this service.')).map((n) => n.closest('[role="alert"]')).find(Boolean);
@@ -175,7 +175,7 @@ describe('My Businesses', () => {
           ...row({ id: 'b3', status: 'published' }),
           description: '',
           tags: [],
-          address: { line: 'Bose Road', area: 'Bose Road', pincode: null },
+          address: { line: 'On campus', area: 'On campus', pincode: null },
           location: { lat: 16.24, lng: 80.64 },
           contact: { phone: '+91 98765 43210', whatsapp: null, email: null, website: null },
           openingHours: [],
@@ -197,7 +197,7 @@ describe('admin review', () => {
     ...row(),
     description: 'Idli and dosa',
     tags: [],
-    address: { line: 'Near Clock Tower', area: 'Bose Road', pincode: '522201' },
+    address: { line: 'Near Clock Tower', area: 'On campus', pincode: '522201' },
     location: { lat: 16.24, lng: 80.64 },
     contact: { phone: '+91 98765 43210', whatsapp: null, email: null, website: null },
     openingHours: [],
@@ -280,7 +280,7 @@ describe('admin categories', () => {
 describe('form validation', () => {
   it('mirrors the server rules per mode', () => {
     const base = {
-      name: 'Shop', categoryId: 'food', subcategoryId: 'tiffin', line: 'Bose Road', area: 'Bose Road', pincode: '',
+      name: 'Shop', categoryId: 'food', subcategoryId: 'tiffin', line: 'On campus', area: 'On campus', pincode: '',
       lat: 16.2, lng: 80.6, phone: '+91 98765 43210', whatsapp: '', website: '', hours: hoursToRows([]),
     };
     expect(validateForm(base, 'submission')).toEqual({});

@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Bell, ChevronRight, ExternalLink, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, Sprout, X } from 'lucide-react';
+import { Bell, ChevronRight, ExternalLink, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { cn } from '../../../lib/cn.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { can, isStaff } from '../../auth/access.js';
@@ -12,6 +12,7 @@ import { ErrorBoundary } from '../../../app/ErrorBoundary.jsx';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { crumbFor, navFor } from './nav.js';
 import { useOverview } from './api.js';
+import { BrandMark } from '../../../components/ui/BrandMark.jsx';
 
 const COLLAPSE_KEY = 'mt.admin.collapsed';
 
@@ -39,15 +40,15 @@ function Sidebar({ collapsed, onNavigate }) {
   const location = useLocation();
   const groups = navFor(user);
   return (
-    <nav aria-label={t('console.navLabel')} className="flex h-full flex-col bg-[#0F2A1D] text-[#C4DCCD]">
+    <nav aria-label={t('console.navLabel')} className="flex h-full flex-col bg-[#172554] text-[#C7D2EE]">
       <div className={cn('flex h-14 shrink-0 items-center gap-2.5 border-b border-white/[0.06]', collapsed ? 'justify-center px-2' : 'px-4')}>
         <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-white">
-          <Sprout className="h-[18px] w-[18px]" strokeWidth={2.1} />
+          <BrandMark className="h-[18px] w-[18px]" />
         </span>
         {!collapsed && (
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-[15px] font-bold text-white">{t('app.name')}</p>
-            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#8FB09C]">{t('console.badge')}</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#9AA9D6]">{t('console.badge')}</p>
           </div>
         )}
       </div>
@@ -55,7 +56,7 @@ function Sidebar({ collapsed, onNavigate }) {
         {groups.map((g) => (
           <div key={g.key} className="mb-4">
             {!collapsed ? (
-              <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7A9C88]">{t(`console.groups.${g.key}`)}</p>
+              <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8494C6]">{t(`console.groups.${g.key}`)}</p>
             ) : (
               <div className="mx-3 mb-2 h-px bg-white/[0.06]" />
             )}
@@ -72,12 +73,12 @@ function Sidebar({ collapsed, onNavigate }) {
                       title={collapsed ? t(`console.nav.${i.key}`) : undefined}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'relative flex h-9 items-center gap-2.5 rounded-md text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FE0AE]',
+                        'relative flex h-9 items-center gap-2.5 rounded-md text-[13.5px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3A8F2]',
                         collapsed ? 'justify-center px-0' : 'px-2.5',
                         active ? 'bg-white/[0.09] text-white' : 'hover:bg-white/[0.05] hover:text-white',
                       )}
                     >
-                      {active && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-[#8FE0AE]" />}
+                      {active && <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-[#B3A8F2]" />}
                       <Icon className="h-[17px] w-[17px] shrink-0" strokeWidth={1.9} aria-hidden="true" />
                       {!collapsed && <span className="truncate">{t(`console.nav.${i.key}`)}</span>}
                     </NavLink>
@@ -93,7 +94,7 @@ function Sidebar({ collapsed, onNavigate }) {
           to="/"
           onClick={onNavigate}
           title={collapsed ? t('console.backToApp') : undefined}
-          className={cn('flex h-9 items-center gap-2.5 rounded-md text-[13px] text-[#A3C2AF] hover:bg-white/[0.05] hover:text-white', collapsed ? 'justify-center' : 'px-2.5')}
+          className={cn('flex h-9 items-center gap-2.5 rounded-md text-[13px] text-[#AAB7DE] hover:bg-white/[0.05] hover:text-white', collapsed ? 'justify-center' : 'px-2.5')}
         >
           <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
           {!collapsed && t('console.backToApp')}
@@ -262,7 +263,7 @@ export function AdminShell() {
 
   return (
     <AdminShellContext.Provider value>
-      <div className="flex min-h-dvh bg-[#F5F6FA]">
+      <div className="flex min-h-dvh bg-[#F5F7FC]">
         {/* Wide screens: fixed sidebar. */}
         <aside className={cn('sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-200 lg:block', collapsed ? 'w-[64px]' : 'w-[248px]')}>
           <Sidebar collapsed={collapsed} />

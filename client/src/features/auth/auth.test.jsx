@@ -84,12 +84,12 @@ describe('login and profile', () => {
     const name = await screen.findByLabelText('Full name');
     await user.clear(name);
     await user.type(name, 'Ravi K');
-    await user.selectOptions(screen.getByLabelText('Preferred area'), 'Bose Road');
+    await user.selectOptions(screen.getByLabelText('Preferred area'), 'On campus');
     await user.selectOptions(screen.getByLabelText('Language'), 'te');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(calls.some((c) => c.method === 'PATCH')).toBe(true));
-    expect(calls.find((c) => c.method === 'PATCH').body).toEqual({ name: 'Ravi K', preferredArea: 'Bose Road', language: 'te' });
+    expect(calls.find((c) => c.method === 'PATCH').body).toEqual({ name: 'Ravi K', preferredArea: 'On campus', language: 'te' });
     expect(await screen.findByText('ప్రొఫైల్ ఫోటో')).toBeInTheDocument();
   });
 

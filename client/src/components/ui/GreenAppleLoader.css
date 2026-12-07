@@ -1,128 +1,37 @@
-/*
- * Green apple loader (GreenAppleLoader.jsx).
- *
- * The apple is a real 3D render (three.js, offline: lathe-shaped body, clear-coat
- * skin, studio environment light, stem and leaf) saved as 36 frames of one full
- * turn (112 px each) in a 6 x 6 WebP sprite sheet with transparency. Playing it needs no
- * JavaScript and no WebGL: two nested `transform` step animations move the sheet
- * behind a square window (columns fast, rows slow), which the browser runs on the
- * compositor - no layout, no paint per frame. A gentle float and a soft shadow
- * underneath are also transform/opacity only.
- */
+/* Loading ring (GreenAppleLoader.jsx): one element, transform-only animation. */
 .ga {
   --ga-size: 40px;
-  --ga-turn: 2.6s; /* one full revolution */
   position: relative;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
   width: var(--ga-size);
-  height: calc(var(--ga-size) * 1.12);
+  height: var(--ga-size);
   flex-shrink: 0;
 }
-.ga-float {
-  position: relative;
-  width: var(--ga-size);
-  height: var(--ga-size);
-  animation: ga-float 2.8s ease-in-out infinite alternate;
-  will-change: transform;
-}
-.ga-window {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  /* Stand-in while the sprite sheet downloads: a green ball that sits inside the
-     apple's body in every frame, so it never shows once the apple is drawn. */
-  background:
-    radial-gradient(circle calc(var(--ga-size) * 0.12) at 40% 46%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)),
-    radial-gradient(circle calc(var(--ga-size) * 0.32) at 49% 58%, #7fca4c 0%, #4fa63a 62%, #3b8f33 98%, rgba(59, 143, 51, 0) 100%);
-}
-.ga-rows {
+.ga-ring {
   display: block;
-  width: calc(var(--ga-size) * 6);
-  height: calc(var(--ga-size) * 6);
-  animation: ga-rows var(--ga-turn) steps(6) infinite;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: max(2px, calc(var(--ga-size) * 0.09)) solid rgb(var(--mt-green-light));
+  border-top-color: rgb(var(--mt-green));
+  border-right-color: rgb(var(--mt-secondary));
+  animation: ga-spin 0.9s linear infinite;
   will-change: transform;
 }
-.ga-sheet {
-  display: block;
-  width: calc(var(--ga-size) * 6);
-  height: calc(var(--ga-size) * 6);
-  max-width: none;
-  animation: ga-cols calc(var(--ga-turn) / 6) steps(6) infinite;
-  will-change: transform;
-  user-select: none;
-  pointer-events: none;
+.ga-on-dark .ga-ring {
+  border-color: rgba(255, 255, 255, 0.25);
+  border-top-color: #ffffff;
+  border-right-color: rgba(255, 255, 255, 0.7);
 }
-.ga-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: calc(var(--ga-size) * 0.62);
-  height: calc(var(--ga-size) * 0.1);
-  margin-left: calc(var(--ga-size) * -0.31);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(20, 83, 45, 0.28), rgba(20, 83, 45, 0));
-  animation: ga-shadow 2.8s ease-in-out infinite alternate;
-}
-/* Inside a filled green button: a soft white disc so the apple stays visible. */
-.ga-on-dark .ga-float::before {
-  content: '';
-  position: absolute;
-  inset: -8%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
-}
-.ga-on-dark .ga-window {
-  inset: 4%;
-}
-
-@keyframes ga-rows {
+@keyframes ga-spin {
   to {
-    transform: translateY(-100%);
+    transform: rotate(360deg);
   }
 }
-@keyframes ga-cols {
-  to {
-    transform: translateX(-100%);
-  }
-}
-@keyframes ga-float {
-  from {
-    transform: translateY(2%);
-  }
-  to {
-    transform: translateY(-5%);
-  }
-}
-@keyframes ga-shadow {
-  from {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-  to {
-    transform: scaleX(0.82);
-    opacity: 0.65;
-  }
-}
-
-/* Small sizes (buttons, inline): no float or shadow, the turn alone says "working". */
-.ga-compact {
-  height: var(--ga-size);
-}
-.ga-compact .ga-float {
-  animation: none;
-}
-.ga-compact .ga-shadow {
-  display: none;
-}
-
-/* Reduced motion: a still apple (first frame), no float; the label still tells what is happening. */
 @media (prefers-reduced-motion: reduce) {
-  .ga-float,
-  .ga-rows,
-  .ga-sheet,
-  .ga-shadow {
-    animation: none !important;
+  .ga-ring {
+    animation-duration: 2.4s;
   }
 }

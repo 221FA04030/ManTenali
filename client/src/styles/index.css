@@ -15,35 +15,34 @@
  * Colours are "R G B" so Tailwind opacity modifiers (bg-primary/30) keep working.
  */
 :root {
-  /* Tenali palette: paddy green for actions and brand, a soft leaf green for selected and "open"
-     states, marigold (the garlands at every temple and shop door) as the one warm accent, on a
-     near-white page with green-tinted neutrals. (Variable names keep their old "green" spelling so
-     nothing that reads them breaks.)
-     Contrast on white: ink 15.6:1, muted 5.6:1, primary 5.5:1, green text 6.4:1, marigold text 5.6:1. */
-  --mt-green: 31 122 74; /* #1F7A4A paddy green: actions, icons, active states */
-  --mt-green-2: 25 102 61; /* #19663D hover */
-  --mt-green-dark: 19 79 48; /* #134F30 pressed, dark bands */
-  --mt-green-light: 234 244 238; /* #EAF4EE leaf: selected chips, icon wells */
-  --mt-secondary: 63 155 103; /* #3F9B67 sprout: fills, icons, "open" marks (not for small text) */
-  --mt-secondary-text: 36 112 74; /* #24704A green for text */
-  --mt-bg: 250 251 250; /* #FAFBFA page */
+  /* ManaVignan palette: deep navy for the brand, royal blue for actions and links, a soft violet
+     as the one accent (offers, featured, highlights), on a very light blue-grey page with
+     slate neutrals. (Variable names keep their old "green" spelling so nothing that reads them breaks.)
+     Contrast on white: ink 16.1:1, muted 4.8:1, primary 6.9:1, violet text 5.6:1, navy 14.9:1. */
+  --mt-green: 49 86 163; /* #3156A3 royal blue: actions, icons, active states */
+  --mt-green-2: 40 74 143; /* #284A8F hover */
+  --mt-green-dark: 23 37 84; /* #172554 deep navy: brand, pressed, dark bands */
+  --mt-green-light: 236 240 251; /* #ECF0FB selected chips, icon wells */
+  --mt-secondary: 139 122 232; /* #8B7AE8 soft violet: fills, dots (not for small text) */
+  --mt-secondary-text: 91 75 196; /* #5B4BC4 violet for text */
+  --mt-bg: 245 247 252; /* #F5F7FC page */
   --mt-card: 255 255 255; /* #FFFFFF surfaces */
-  --mt-text: 27 36 32; /* #1B2420 charcoal ink */
-  --mt-text-2: 95 107 101; /* #5F6B65 secondary text */
-  --mt-border: 227 232 229; /* #E3E8E5 hairlines */
-  --mt-accent: 140 94 6; /* #8C5E06 marigold for text: prices, offers, live marks */
-  --mt-copper: 233 162 27; /* #E9A21B marigold fill: dots, rules, large figures */
-  --mt-gold: 233 162 27; /* #E9A21B featured */
-  --mt-success: 30 138 76; /* #1E8A4C */
-  --mt-error: 200 70 62; /* #C8463E */
+  --mt-text: 23 32 51; /* #172033 dark navy ink */
+  --mt-text-2: 100 116 139; /* #64748B slate secondary text */
+  --mt-border: 226 232 240; /* #E2E8F0 hairlines */
+  --mt-accent: 91 75 196; /* #5B4BC4 violet for text: offers, prices, live marks */
+  --mt-copper: 139 122 232; /* #8B7AE8 violet fill: dots, rules, large figures */
+  --mt-gold: 139 122 232; /* #8B7AE8 featured */
+  --mt-success: 21 128 61; /* #15803D (semantic only) */
+  --mt-error: 200 54 54; /* #C83636 */
   /* Shapes: 8 for controls, 12 for inputs and tiles, 16 for cards and showcase media. */
   --mt-radius-card: 16px;
   --mt-radius-tile: 14px;
   --mt-radius-hero: 18px;
   --mt-radius-input: 12px;
   --mt-radius-control: 10px;
-  --mt-shadow-card: 0 1px 2px rgba(27, 36, 32, 0.04), 0 1px 1px rgba(27, 36, 32, 0.03);
-  --mt-shadow-float: 0 10px 30px rgba(19, 79, 48, 0.14), 0 1px 3px rgba(27, 36, 32, 0.06);
+  --mt-shadow-card: 0 1px 2px rgba(23, 32, 51, 0.05), 0 1px 1px rgba(23, 32, 51, 0.03);
+  --mt-shadow-float: 0 10px 30px rgba(23, 37, 84, 0.14), 0 1px 3px rgba(23, 32, 51, 0.06);
 }
 
 @layer base {

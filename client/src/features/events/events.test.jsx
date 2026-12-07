@@ -27,7 +27,7 @@ const event = (o = {}) => ({
   startLocal: '2026-11-30T18:00',
   endLocal: '2026-11-30T21:00',
   allDay: false,
-  venue: { name: 'Canal Ghat', address: 'Canal Road', area: 'Bose Road' },
+  venue: { name: 'Canal Ghat', address: 'Canal Road', area: 'On campus' },
   location: null,
   bannerImage: null,
   bookingUrl: 'https://tickets.example.com/dd',
@@ -72,8 +72,8 @@ describe('event form rules (IST)', () => {
     startAt: '2026-12-01T18:00',
     endAt: '2026-12-01T21:00',
     venueName: 'Town Hall',
-    venueAddress: 'Main Road',
-    area: 'Bose Road',
+    venueAddress: 'Vadlamudi',
+    area: 'On campus',
     organizerName: 'Trust',
   });
   const now = new Date('2026-11-25T10:00:00+05:30');
@@ -119,7 +119,7 @@ describe('/events list and detail', () => {
     const user = userEvent.setup();
     const card = (await screen.findByText('Kartika Deepotsavam')).closest('a');
     expect(card).toHaveAttribute('href', '/events/kartika-deepotsavam');
-    expect(within(card).getByText('Canal Ghat, Bose Road')).toBeInTheDocument();
+    expect(within(card).getByText('Canal Ghat, On campus')).toBeInTheDocument();
     expect(within(screen.getByText('Rained out').closest('a')).getByText('Cancelled')).toBeInTheDocument();
     expect(screen.getByText('2 results')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Share an event/ })).toHaveAttribute('href', '/events/submit');
@@ -189,15 +189,15 @@ describe('submitting an event', () => {
     });
     const { router } = renderApp('/events/submit');
     const user = userEvent.setup();
-    expect(await screen.findByText(/Only you and the Mana Tenali team can see these files/)).toBeInTheDocument();
+    expect(await screen.findByText(/Only you and the ManaVignan team can see these files/)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Event name *'), 'Music night');
     await user.selectOptions(await screen.findByLabelText('Category *'), 'c1');
     await user.type(screen.getByLabelText('Starts *'), '2030-12-01T18:00');
     await user.type(screen.getByLabelText('Ends *'), '2030-12-01T21:00');
     await user.type(screen.getByLabelText('Venue name *'), 'Town Hall');
-    await user.type(screen.getByLabelText('Venue address *'), 'Main Road');
-    await user.selectOptions(screen.getByLabelText('Area *'), 'Bose Road');
+    await user.type(screen.getByLabelText('Venue address *'), 'Vadlamudi');
+    await user.selectOptions(screen.getByLabelText('Area *'), 'On campus');
     await user.type(screen.getByLabelText('Organiser *'), 'Tenali Trust');
 
     // Submitting without evidence is blocked.
@@ -218,7 +218,7 @@ describe('submitting an event', () => {
     expect(sent).toMatchObject({
       title: 'Music night',
       startAt: '2030-12-01T18:00',
-      venue: { name: 'Town Hall', address: 'Main Road', area: 'Bose Road' },
+      venue: { name: 'Town Hall', address: 'Vadlamudi', area: 'On campus' },
       evidence: [{ publicId: 'mana-tenali/evidence/u_u1/abc', kind: 'venue_confirmation', filename: 'poster.jpg' }],
     });
     expect(sent).not.toHaveProperty('bannerImage');
@@ -317,7 +317,7 @@ describe('admin moderation', () => {
   it('lists the queue and requires a reason to reject', async () => {
     const { calls } = mockApi({
       'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
-      'GET /admin/event-submissions': () => page([{ id: 'e1', title: 'Kartika Deepotsavam', status: 'pending_review', startLocal: '2026-11-30T18:00', area: 'Bose Road', revision: 2, submitter: { name: 'Ravi Kumar' }, submittedAt: '2026-11-24T05:00:00.000Z' }]),
+      'GET /admin/event-submissions': () => page([{ id: 'e1', title: 'Kartika Deepotsavam', status: 'pending_review', startLocal: '2026-11-30T18:00', area: 'On campus', revision: 2, submitter: { name: 'Ravi Kumar' }, submittedAt: '2026-11-24T05:00:00.000Z' }]),
       'GET /admin/event-submissions/e1': () => ok(review()),
       'POST /admin/event-submissions/e1/reject': () => ok(review({ status: 'rejected' })),
     });
@@ -383,7 +383,7 @@ describe('admin moderation', () => {
   it('cancels a published event with a public reason', async () => {
     const { calls } = mockApi({
       'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
-      'GET /admin/events': () => page([{ id: 'e1', title: 'Kartika Deepotsavam', status: 'published', source: 'admin', startLocal: '2026-11-30T18:00', area: 'Bose Road' }]),
+      'GET /admin/events': () => page([{ id: 'e1', title: 'Kartika Deepotsavam', status: 'published', source: 'admin', startLocal: '2026-11-30T18:00', area: 'On campus' }]),
       'PATCH /events/e1': ({ body }) => ok({ ...event(), status: body.status }),
     });
     renderApp('/admin/events');

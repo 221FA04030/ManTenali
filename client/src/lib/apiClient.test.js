@@ -11,8 +11,8 @@ afterEach(() => {
 
 describe('apiClient', () => {
   it('builds URLs and skips empty query values', () => {
-    expect(buildUrl('/businesses', { area: 'Bose Road', page: 2, kind: '', x: undefined })).toBe(
-      '/api/v1/businesses?area=Bose+Road&page=2',
+    expect(buildUrl('/businesses', { area: 'On campus', page: 2, kind: '', x: undefined })).toBe(
+      '/api/v1/businesses?area=On+campus&page=2',
     );
   });
 

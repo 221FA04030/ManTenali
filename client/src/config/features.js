@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, GraduationCap, HeartPulse, Newspaper, ShoppingBag, Ticket, Users, Wrench } from 'lucide-react';
+import { Briefcase, CalendarDays, GraduationCap, HeartPulse, Megaphone, Newspaper, ShoppingBag, Ticket, Users, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -14,16 +14,16 @@ import { isComingSoon } from './comingSoon.js';
 const BUSINESS_DETAIL = /^\/businesses\/(?!new$)[^/]+$/;
 
 export const HOME_FEATURES = [
-  { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
   { key: 'community', labelKey: 'tiles.community', icon: Users, to: '/community', listing: { path: '/community' }, detail: /^\/community\/(?!new$)[^/]+$/ },
   { key: 'news', labelKey: 'tiles.news', icon: Newspaper, to: '/news', listing: { path: '/news' }, detail: /^\/news\/[^/]+$/ },
-  { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
-  { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
-  { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical', businessDetail: true },
   { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
-  // Not on the default seven; reachable from More, and they move up when used.
+  { key: 'opportunities', labelKey: 'tiles.opportunities', icon: Briefcase, to: '/news?type=opportunity', listing: { path: '/news', params: { type: 'opportunity' } } },
+  { key: 'announcements', labelKey: 'tiles.announcements', icon: Megaphone, to: '/news?type=announcement', listing: { path: '/news', params: { type: 'announcement' } } },
+  { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
+  { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
+  { key: 'healthMedical', labelKey: 'tiles.health', icon: HeartPulse, categorySlug: 'health-medical', businessDetail: true },
+  { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
-  { key: 'hotels', labelKey: 'tiles.hotels', icon: BedDouble, categorySlug: 'hotels-stay', businessDetail: true },
 ].map((f, i) => ({ ...f, descKey: `features.desc.${f.key}`, defaultRank: i, comingSoon: isComingSoon(f.key) }));
 
 export const HOME_FEATURE_KEYS = new Set(HOME_FEATURES.map((f) => f.key));

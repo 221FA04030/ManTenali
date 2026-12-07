@@ -13,9 +13,9 @@ afterEach(() => {
 const business = (o = {}) => ({
   id: 'b1', slug: 'annapurna-tiffins', name: 'Annapurna Tiffins', kind: 'food',
   category: { id: 'c1', name: { en: 'Tiffin Centres', te: null }, slug: 'tiffin-centres', icon: 'coffee' }, subcategory: null,
-  area: 'Market Area', location: { lat: 16.24, lng: 80.64 }, photo: null, isVerified: false, isSeed: false, ratingAvg: 4.5, ratingCount: 2,
+  area: 'Near campus', location: { lat: 16.24, lng: 80.64 }, photo: null, isVerified: false, isSeed: false, ratingAvg: 4.5, ratingCount: 2,
   isOpenNow: true, contact: { phone: '+91 90000 00004', whatsapp: null, email: null, website: null }, updatedAt: '2026-11-25T04:00:00.000Z',
-  description: 'Idli and dosa', tags: [], address: { line: 'Market Area', area: 'Market Area', pincode: '522201' },
+  description: 'Idli and dosa', tags: [], address: { line: 'Near campus', area: 'Near campus', pincode: '522201' },
   openingHours: [], photos: [], verifiedAt: null, canManage: false, priceRange: null, food: null, ...o,
 });
 const review = (o = {}) => ({
@@ -323,7 +323,7 @@ describe('Saved, My reviews and Suggest pages', () => {
       'GET /auth/me': () => ok(sampleUser()),
       'GET /reviews/mine': () =>
         ok([
-          { ...review({ id: 'r1', status: 'published' }), business: { id: 'b1', name: 'Annapurna Tiffins', slug: 'annapurna-tiffins', area: 'Market Area' } },
+          { ...review({ id: 'r1', status: 'published' }), business: { id: 'b1', name: 'Annapurna Tiffins', slug: 'annapurna-tiffins', area: 'Near campus' } },
           { ...review({ id: 'r2', status: 'hidden', comment: 'Hidden one' }), business: null },
         ]),
     });
@@ -346,10 +346,10 @@ describe('Saved, My reviews and Suggest pages', () => {
     await user.type(screen.getByLabelText('Your suggestion *'), 'Bus');
     await user.click(screen.getByRole('button', { name: 'Send suggestion' }));
     expect(screen.getByText('Please write at least 10 characters.')).toBeInTheDocument();
-    await user.type(screen.getByLabelText('Your suggestion *'), ' stand moved to Gandhi Chowk.');
+    await user.type(screen.getByLabelText('Your suggestion *'), ' stand moved to Guntur.');
     await user.click(screen.getByRole('button', { name: 'Send suggestion' }));
     expect(await screen.findByText('Thank you! Our team will read your suggestion.')).toBeInTheDocument();
-    expect(calls.find((c) => c.path === '/reports').body).toEqual({ targetType: 'suggestion', reason: 'correction', details: 'Bus stand moved to Gandhi Chowk.' });
+    expect(calls.find((c) => c.path === '/reports').body).toEqual({ targetType: 'suggestion', reason: 'correction', details: 'Bus stand moved to Guntur.' });
   });
 });
 

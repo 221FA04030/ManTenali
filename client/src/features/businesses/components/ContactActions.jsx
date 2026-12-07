@@ -70,7 +70,7 @@ export function ContactActions({ contact, location, name, size = 'md', layout = 
             }}
             {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             aria-label={`${label} - ${name}`}
-            className={cn(tile, i === 0 ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-primary-light text-primary-dark hover:bg-[#d6ecdc]')}
+            className={cn(tile, i === 0 ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-primary-light text-primary-dark hover:bg-[#DCE3F6]')}
           >
             <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
             <span className="max-w-full truncate">{label}</span>

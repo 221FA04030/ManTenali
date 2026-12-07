@@ -253,7 +253,7 @@ export const DECLARATIONS = Object.freeze({
 });
 
 /**
- * Words that mark items Mana Tenali does not allow: protected wildlife (Wild Life
+ * Words that mark items ManaVignan does not allow: protected wildlife (Wild Life
  * (Protection) Act, 1972 - native birds, turtles, tortoises, wild animals and
  * their parts), weapons, drugs, counterfeit goods and prescription medicines.
  * A listing whose title or description contains one is refused with a clear

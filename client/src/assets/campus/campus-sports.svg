@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172554"/><stop offset="1" stop-color="#24418A"/></linearGradient>
+<radialGradient id="glow" cx="1250" cy="480" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8B7AE8" stop-opacity=".55"/><stop offset="1" stop-color="#8B7AE8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect width="1600" height="900" fill="url(#glow)"/>
+<g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+<rect x="700" y="200" width="1100" height="560" rx="280" stroke-opacity="0.50" stroke-width="2.5"/>
+<rect x="738" y="238" width="1024" height="484" rx="242" stroke-opacity="0.45" stroke-width="2.5"/>
+<rect x="776" y="276" width="948" height="408" rx="204" stroke-opacity="0.40" stroke-width="2.5"/>
+<rect x="814" y="314" width="872" height="332" rx="166" stroke-opacity="0.35" stroke-width="2.5"/>
+<rect x="852" y="352" width="796" height="256" rx="128" stroke-opacity="0.30" stroke-width="2.5"/>
+<rect x="890" y="390" width="720" height="180" rx="90" stroke-opacity="0.25" stroke-width="2.5"/>
+<line x1="1250" y1="200" x2="1250" y2="390" stroke-opacity=".45" stroke-width="3"/>
+</g>
+</svg>

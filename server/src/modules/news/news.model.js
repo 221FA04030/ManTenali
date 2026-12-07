@@ -14,8 +14,11 @@ export const NEWS_STATUS = Object.freeze({
 });
 
 /** FR-NEWS-1 types. Every type except `news` is a time-sensitive "Today in Tenali" notice. */
-export const NEWS_TYPES = Object.freeze(['news', 'traffic', 'weather', 'power', 'water', 'announcement']);
-export const NOTICE_TYPES = Object.freeze(NEWS_TYPES.filter((t) => t !== 'news'));
+// 'opportunity' (internships, placements, hackathons, competitions, workshops) was added for
+// ManaVignan. Additive only: every existing value stays valid, so no data migration is needed.
+export const NEWS_TYPES = Object.freeze(['news', 'traffic', 'weather', 'power', 'water', 'announcement', 'opportunity']);
+/** Time-limited notices. Opportunities are articles (they can still carry a deadline), not notices. */
+export const NOTICE_TYPES = Object.freeze(NEWS_TYPES.filter((t) => t !== 'news' && t !== 'opportunity'));
 
 /** At most this many published, unexpired pinned items (they feed the home banner, which shows up to 5). */
 export const MAX_PINNED = 5;

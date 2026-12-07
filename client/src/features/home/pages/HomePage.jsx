@@ -6,8 +6,8 @@ import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { HeroCarousel } from '../components/HeroCarousel.jsx';
 import { EventSpotlight, spotlightEvents } from '../components/EventSpotlight.jsx';
-import { Greeting } from '../components/Greeting.jsx';
-import { QuickActions } from '../components/QuickActions.jsx';
+import { CampusHero } from '../components/CampusHero.jsx';
+import { OpportunitiesSection } from '../components/OpportunitiesSection.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
 import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
@@ -47,18 +47,14 @@ function SectionSkeleton({ label }) {
 }
 
 /**
- * Home: compact header (name, area, notices, account) with the search bar, a
- * greeting, seven personalised feature shortcuts and More, the lead section
- * (upcoming events in Tenali, or the Tenali places when there are none), then
- * Community Buzz, Today in Tenali (notices and news headlines), What's
- * Happening (events and offers) and the Business Support card. The business directory
- * and food features were removed.
+ * Home, in the order people use it: the header (name, notices, account) with search, the campus
+ * hero (greeting, welcome, the newest announcement), the feature shortcuts, then from one
+ * GET /home request: the community feed, campus news and notices, upcoming events (or the campus
+ * banners when there are none), opportunities, offers, and the campus services card.
  *
- * The bar, banners and shortcuts need no data and show at once. Everything
- * below comes from one GET /home request (cached for a minute); while it loads
- * each section shows its own light placeholder, and if it fails only those
- * sections show a retry. Empty sections are hidden (Community and Today in
- * Tenali say so instead). Real data only.
+ * The bar, hero and shortcuts need no data and show at once. While GET /home loads each section
+ * shows its own light placeholder; if it fails only those sections show a retry. Empty sections
+ * are hidden. Real data only.
  */
 export default function HomePage() {
   const { t } = useTranslation();
@@ -83,52 +79,51 @@ export default function HomePage() {
     [d, leadEvents],
   );
 
+  // The newest live announcement leads the hero (real data only; nothing when there is none).
+  const announcement = useMemo(() => (d?.news ?? []).find((n) => n.type === 'announcement') ?? null, [d]);
+
   return (
     <>
       <HomeHeader />
       {/* One column under the top bar: every section shares the same edges on tablets and laptops. */}
       <div className="page-wide home-column">
-      <Greeting />
-      <QuickActions />
-      <FeatureGrid />
-      {/* Upcoming events when Tenali has some; otherwise the Tenali places postcard. */}
-      <EventSpotlight events={feed.isError ? [] : d?.events} loading={feed.isPending} />
-      {/* Pinned highlights, only when there are some (no placeholder, so nothing jumps). */}
-      {banner.length > 0 && <HeroCarousel items={banner} className="mt-5" />}
+        <CampusHero announcement={announcement} />
+        <FeatureGrid />
 
-      <div className="page-wide mt-2 flex flex-col">
-        {feed.isPending ? (
-          <>
-            {slow && (
-              <p role="status" className="mx-4 mb-3 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-meta ring-1 ring-line">
-                {t('home.slowServer')}
-              </p>
-            )}
-            <SectionSkeleton label={t('home.communityTitle')} />
-            <SectionSkeleton label={t('home.todayTitle')} />
-          </>
-        ) : feed.isError ? (
-          <div className="page-pad border-t border-line pt-4">
-            <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
-          </div>
-        ) : (
-          <>
-            {/* Community comes straight after the shortcuts. */}
-            <CommunityCarousel posts={d.community ?? []} />
-
-            <div className="pb-3 pt-5">
-              <TodayInTenali today={leadEvents.length ? { ...d.today, nextEvent: null } : d.today} news={d.news} />
+        <div className="page-wide mt-2 flex flex-col">
+          {feed.isPending ? (
+            <>
+              {slow && (
+                <p role="status" className="mx-4 mb-3 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-meta ring-1 ring-line">
+                  {t('home.slowServer')}
+                </p>
+              )}
+              <SectionSkeleton label={t('home.communityTitle')} />
+              <SectionSkeleton label={t('home.todayTitle')} />
+            </>
+          ) : feed.isError ? (
+            <div className="page-pad border-t border-line pt-4">
+              <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
             </div>
-
-            {happening.length > 0 && (
-              <div className="pb-1 pt-5">
-                <HappeningSection items={happening} />
+          ) : (
+            <>
+              <CommunityCarousel posts={d.community ?? []} />
+              <div className="pb-3 pt-5">
+                <TodayInTenali today={leadEvents.length ? { ...d.today, nextEvent: null } : d.today} news={d.news} />
               </div>
-            )}
-          </>
-        )}
-        <BusinessSupport />
-      </div>
+            </>
+          )}
+          {/* Upcoming campus events; the campus banners when there are none. */}
+          <EventSpotlight events={feed.isError ? [] : d?.events} loading={feed.isPending} />
+          {banner.length > 0 && <HeroCarousel items={banner} className="mt-5" />}
+          <OpportunitiesSection />
+          {!feed.isPending && !feed.isError && happening.length > 0 && (
+            <div className="pb-1 pt-5">
+              <HappeningSection items={happening} />
+            </div>
+          )}
+          <BusinessSupport />
+        </div>
       </div>
     </>
   );

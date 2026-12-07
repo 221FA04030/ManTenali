@@ -7,17 +7,17 @@ import i18n from '../../app/i18n.js';
 
 const business = (o = {}) => ({
   id: 'b1', slug: 'biryani-point', name: 'Biryani Point', kind: 'food', category: { id: 'c1', name: { en: 'Food & Dining' } }, subcategory: null,
-  area: 'Main Road', addressLine: 'Main Road', location: null, photo: null, isVerified: true, isSeed: false, ratingAvg: 0, ratingCount: 0,
+  area: 'Vadlamudi', addressLine: 'Vadlamudi', location: null, photo: null, isVerified: true, isSeed: false, ratingAvg: 0, ratingCount: 0,
   isOpenNow: true, contact: { phone: '+919000000001', whatsapp: null }, priceRange: 2, food: { cuisines: ['biryani'], isVegFriendly: false }, updatedAt: '2026-11-25T04:00:00.000Z', ...o,
 });
 const offer = (o = {}) => ({
-  id: 'o1', businessId: 'b1', business: { id: 'b1', name: 'Biryani Point', slug: 'biryani-point', area: 'Main Road' }, title: 'Biryani combo for two', description: '',
+  id: 'o1', businessId: 'b1', business: { id: 'b1', name: 'Biryani Point', slug: 'biryani-point', area: 'Vadlamudi' }, title: 'Biryani combo for two', description: '',
   discountLabel: '20% off', couponCode: null, terms: 'x', redemptionInstructions: '', image: null, validFrom: '2026-11-20T00:00:00.000Z', validTo: '2026-12-30T00:00:00.000Z',
   validFromDate: '2026-11-20', validToDate: '2026-12-30', isSeed: false, canManage: false, ...o,
 });
 const news = (o = {}) => ({
   id: 'n1', slug: 'biryani-fair', title: 'Biryani stalls at the fair', summary: 'Twenty stalls this weekend.', type: 'news', category: null, coverImage: null,
-  sourceName: 'Mana Tenali desk', sourceUrl: null, publishedAt: '2026-11-25T04:00:00.000Z', updatedAt: '2026-11-25T04:00:00.000Z', validUntil: null, validUntilLocal: null,
+  sourceName: 'ManaVignan desk', sourceUrl: null, publishedAt: '2026-11-25T04:00:00.000Z', updatedAt: '2026-11-25T04:00:00.000Z', validUntil: null, validUntilLocal: null,
   isPinned: false, isExpired: false, isSeed: false, ...o,
 });
 const result = (data, meta) => ok({ query: 'biryani', type: 'all', fuzzy: false, ...data }, meta);
@@ -33,7 +33,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('/search', () => {
   it('shows a prompt before searching and a hint for very short queries', async () => {
     const { unmount } = renderApp('/search');
-    expect(await screen.findByRole('heading', { name: 'Search Mana Tenali' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Search ManaVignan' })).toBeInTheDocument();
     unmount();
     renderApp('/search?q=b');
     expect(await screen.findByText('Type at least 2 characters to search.')).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe('/search', () => {
   it('suggests businesses and categories while typing (FR-SRCH-3)', async () => {
     const { calls } = mockApi({
       'GET /search/suggest': () =>
-        ok({ businesses: [{ id: 'b1', name: 'Ravi Tiffins', slug: 'ravi-tiffins', area: 'Kothapeta' }], categories: [{ id: 's1', name: { en: 'Tiffin Centres', te: null }, slug: 'tiffin-centres', parentId: 'm1' }] }),
+        ok({ businesses: [{ id: 'b1', name: 'Ravi Tiffins', slug: 'ravi-tiffins', area: 'Hostels' }], categories: [{ id: 's1', name: { en: 'Tiffin Centres', te: null }, slug: 'tiffin-centres', parentId: 'm1' }] }),
     });
     renderApp('/search');
     const user = userEvent.setup();
@@ -121,12 +121,12 @@ describe('/search', () => {
   it('near me sends the location and offers distance sorting; otherwise the chosen area is sent', async () => {
     const getCurrentPosition = vi.fn((success) => success({ coords: { latitude: 16.2379, longitude: 80.6444 } }));
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
-    window.localStorage.setItem('mt.area', JSON.stringify('Kothapeta'));
+    window.localStorage.setItem('mt.area', JSON.stringify('Hostels'));
     const { calls } = mockApi({ 'GET /search': () => allResults() });
     renderApp('/search?q=biryani');
     const user = userEvent.setup();
     await screen.findByRole('heading', { name: 'Businesses (7)' });
-    expect(calls.filter((c) => c.path === '/search').at(-1).query).toMatchObject({ area: 'Kothapeta' });
+    expect(calls.filter((c) => c.path === '/search').at(-1).query).toMatchObject({ area: 'Hostels' });
     expect(screen.queryByLabelText('Sort results')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Near me' }));
     const sort = await screen.findByLabelText('Sort results');

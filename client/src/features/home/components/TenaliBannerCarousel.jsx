@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../../lib/cn.js';
-import { TENALI_SCENES, photo } from '../../../lib/photos.js';
+import { CAMPUS_SCENES, photo } from '../../../lib/photos.js';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { ViewAllLink } from '../../../components/ui/Section.jsx';
 
@@ -15,28 +15,39 @@ const SWIPE_SHARE = 0.18;
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Where each campus banner leads (the section of the app it stands for). */
+const SCENE_LINKS = {
+  'campus-main': '/community',
+  'campus-academics': '/news',
+  'campus-library': '/news?type=announcement',
+  'campus-innovation': '/news?type=opportunity',
+  'campus-culture': '/events',
+  'campus-sports': '/events',
+};
+
 /**
- * The Tenali places: real photographs of Tenali (Wikimedia Commons, credited on
- * the About page) - the railway station, Gandhi Chowk, the Venugopala Swamy
- * gopuram, Bose Road and the fields at Pinapadu. 480 and 960 px WebP.
+ * The campus showcase: one banner per part of ManaVignan, each leading to it. A banner shows
+ * an authorized Vignan photograph when one has been added (assets/campus), otherwise the
+ * abstract campus art; a photograph's author is credited, the art is not.
  */
 export function usePlaceSlides() {
   const { t } = useTranslation();
-  return TENALI_SCENES.map((key) => ({ key, ...photo(key) }))
+  return CAMPUS_SCENES.map((key) => ({ key, ...photo(key) }))
     .filter((b) => b.src)
     .map((b) => ({
       key: b.key,
+      to: SCENE_LINKS[b.key],
       src: b.src,
       srcSet: b.srcSet,
-      alt: t(`home.scenes.${b.key}`),
+      alt: b.isArt ? '' : t(`home.scenes.${b.key}`),
       title: t(`home.scenes.${b.key}`),
-      note: t('home.photoBy', { name: b.credit?.author ?? '' }),
+      note: b.isArt ? t(`home.sceneNotes.${b.key}`) : t('home.photoBy', { name: b.credit?.author ?? '' }),
     }));
 }
 
 /**
  * What a slide shows when it has no photograph of its own: its date, set large
- * (an event poster), over a photograph of Tenali (`poster.backdrop`) darkened so
+ * (an event poster), over a campus banner (`poster.backdrop`) darkened so
  * the date stays readable. Brand green is only the fallback.
  */
 function Poster({ poster }) {

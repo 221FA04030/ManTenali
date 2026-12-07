@@ -17,7 +17,7 @@ import { ListRow } from '../../../components/ui/ListRow.jsx';
 import { EXPLORE_ROWS } from '../../../config/navigation.js';
 import { useBusinessCategoryLink } from '../../categories/api.js';
 
-/** /discover - every section of Tenali: Phase 1 sections active, later phases dimmed "Coming soon". */
+/** /discover - every section of ManaVignan: Phase 1 sections active, later phases dimmed "Coming soon". */
 export default function ExplorePage() {
   const { t } = useTranslation();
   const categoryLink = useBusinessCategoryLink();
@@ -25,7 +25,7 @@ export default function ExplorePage() {
   return (
     <div className="min-h-full bg-white">
       <PhotoBand
-        photo="tenali-gandhi-chowk"
+        photo="campus-academics"
         title={t('explore.title')}
         subtitle={t('explore.subtitle')}
         onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}

@@ -5,7 +5,7 @@ import { z } from '../../../lib/zod.js';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, Globe, ShieldCheck, Sprout } from 'lucide-react';
+import { CircleAlert, Globe, ShieldCheck } from 'lucide-react';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { FullScreenLoader } from '../../../components/ui/GreenAppleLoader.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
@@ -17,6 +17,7 @@ import { cn } from '../../../lib/cn.js';
 import { authApi } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import { GoogleSignInButton } from '../components/GoogleSignInButton.jsx';
+import { BrandMark } from '../../../components/ui/BrandMark.jsx';
 
 /** Only allow same-app relative redirects (prevents open redirects via ?next=). */
 export function safeNext(value) {
@@ -123,14 +124,14 @@ export default function LoginPage() {
 
   return (
     <div className="auth-screen min-h-dvh bg-surface-soft lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-      {/* Tenali itself first: a real photograph of the town, the name, one line on what this is. */}
+      {/* The campus banner first, the name, one line on what this is. */}
       <header className="relative isolate flex h-[clamp(15rem,42vh,20rem)] flex-col overflow-hidden bg-primary-dark text-white lg:sticky lg:top-0 lg:h-dvh">
-        <Photo name="tenali-gopuram" eager sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 -z-10 h-full w-full" />
+        <Photo name="campus-main" eager sizes="(min-width: 1024px) 50vw, 100vw" className="absolute inset-0 -z-10 h-full w-full" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-[rgb(var(--mt-green-dark)/0.55)] via-[rgb(var(--mt-green-dark)/0.35)] to-[rgb(var(--mt-green-dark)/0.9)]" />
         <div className="flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),16px)] lg:px-10 lg:pt-10">
           <div className="flex items-center gap-2.5">
             <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary shadow-card">
-              <Sprout className="h-5 w-5" strokeWidth={2.1} />
+              <BrandMark className="h-5 w-5" />
             </span>
             <span className="font-display text-[20px] font-bold tracking-[-0.02em]">{t('app.name')}</span>
           </div>

@@ -108,12 +108,12 @@ function cleanAttributes(cat, subcategory, listingType, raw = {}) {
 
 const PROHIBITED_RX = new RegExp(`(^|[^\\p{L}\\p{N}])(${PROHIBITED_TERMS.map(escapeRegex).join('|')})s?(?=$|[^\\p{L}\\p{N}])`, 'iu');
 
-/** Safety: items Mana Tenali does not allow (protected wildlife, weapons, drugs, counterfeits). */
+/** Safety: items ManaVignan does not allow (protected wildlife, weapons, drugs, counterfeits). */
 function assertAllowed(texts) {
   const hit = PROHIBITED_RX.exec(texts.filter(Boolean).join(' \n '));
   if (hit) {
     throw AppError.validation(
-      `"${hit[2]}" can't be listed on Mana Tenali (protected wildlife, weapons, drugs, prescription medicines and counterfeit goods are not allowed).`,
+      `"${hit[2]}" can't be listed on ManaVignan (protected wildlife, weapons, drugs, prescription medicines and counterfeit goods are not allowed).`,
       [{ field: field('title'), message: 'Prohibited item' }],
     );
   }
@@ -428,7 +428,7 @@ export async function create(user, input, now = new Date()) {
  */
 export async function update(user, id, input, now = new Date()) {
   const doc = await loadOwn(user, id);
-  if (doc.status === S.SUSPENDED) throw AppError.conflict('This ad was taken down by the Mana Tenali team and can no longer be edited.');
+  if (doc.status === S.SUSPENDED) throw AppError.conflict('This ad was taken down by the ManaVignan team and can no longer be edited.');
   if (doc.status === S.SOLD || doc.status === S.RENTED) throw AppError.conflict('This ad is closed.');
   applyInput(doc, input);
   const wasLive = doc.status === S.ACTIVE;

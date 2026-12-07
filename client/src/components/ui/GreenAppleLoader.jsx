@@ -1,17 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { Sprout } from 'lucide-react';
 import { cn } from '../../lib/cn.js';
-import sheet from '../../assets/loader/green-apple.webp';
 import './GreenAppleLoader.css';
 
 /**
- * The one loading indicator of Mana Tenali: a realistic 3D green apple (with
- * stem and leaf) turning slowly and floating a little. See GreenAppleLoader.css
- * for how it is played (a pre-rendered sprite sheet moved with compositor-only
- * transforms: no JavaScript or WebGL while it runs). The sheet (one file,
- * about 56 KB) starts downloading with the page itself (index.html), so it is
- * usually cached before any loader needs it; until it arrives a plain green
- * ball stands in.
+ * The one loading indicator of ManaVignan: a slim ring in royal blue with a violet
+ * tail, turning with a compositor-only transform (no JavaScript while it runs).
+ * (The component keeps its old name so every caller stays unchanged.)
  *
  * Use it for active processing - submitting, uploading, a page that cannot show
  * its layout yet, start-up. Keep skeletons for content with a known shape.
@@ -20,7 +14,7 @@ import './GreenAppleLoader.css';
  *           | 'full' (104 px, start-up) | a number of pixels
  * message:  what is loading; announced to screen readers, shown when `showMessage`
  * decorative: no announcement (for example inside a button that has aria-busy)
- * onDark:   on a filled green surface (adds a soft white disc behind the apple)
+ * onDark:   on a filled dark surface (the ring turns white)
  */
 const SIZES = { sm: 20, md: 40, lg: 72, full: 104 };
 
@@ -33,14 +27,7 @@ export function AppleIcon({ size = 'sm', onDark = false, className }) {
       aria-hidden="true"
       data-testid="green-apple"
     >
-      <span className="ga-float">
-        <span className="ga-window">
-          <span className="ga-rows">
-            <img className="ga-sheet" src={sheet} alt="" width={px * 6} height={px * 6} decoding="async" draggable={false} />
-          </span>
-        </span>
-      </span>
-      {px > 28 && <span className="ga-shadow" />}
+      <span className="ga-ring" />
     </span>
   );
 }
@@ -77,7 +64,6 @@ export function FullScreenLoader({ message }) {
       <GreenAppleLoader size="full" message={message} showMessage={Boolean(message)} />
       <p className="flex items-center gap-1.5 text-lg font-bold text-primary-dark">
         {t('app.name')}
-        <Sprout className="h-5 w-5 text-primary" aria-hidden="true" />
       </p>
     </div>
   );

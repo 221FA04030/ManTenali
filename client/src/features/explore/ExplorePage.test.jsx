@@ -13,25 +13,24 @@ describe('Discover screen', () => {
         ]),
     });
     renderApp('/discover');
-    expect(await screen.findByRole('heading', { name: 'Discover Tenali' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Discover Vignan' })).toBeInTheDocument();
 
     // The Business and Food features were removed: no Discover rows for them.
     expect(screen.queryByRole('link', { name: /Local Shops & Businesses/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Food & Restaurants/ })).toBeNull();
-    expect(screen.getByRole('link', { name: /Marketplace/ })).toHaveAttribute('href', '/marketplace');
-    expect(screen.getByRole('link', { name: /Offers & Deals/ })).toHaveAttribute('href', '/offers');
-    expect(screen.getByRole('link', { name: /News & Updates/ })).toHaveAttribute('href', '/news');
-    expect(screen.getByRole('link', { name: /Events & Activities/ })).toHaveAttribute('href', '/events');
+    expect(screen.getByRole('link', { name: /^Classifieds/ })).toHaveAttribute('href', '/marketplace');
+    expect(screen.getByRole('link', { name: /^Student offers/ })).toHaveAttribute('href', '/offers');
+    expect(screen.getByRole('link', { name: /^Campus news/ })).toHaveAttribute('href', '/news');
+    expect(screen.getByRole('link', { name: /^Events/ })).toHaveAttribute('href', '/events');
     expect(screen.getByRole('link', { name: /Community/ })).toHaveAttribute('href', '/community');
-    await waitFor(() => expect(screen.getByRole('link', { name: /Health & Medical/ })).toHaveAttribute('href', '/businesses?categoryId=c-health'));
-    expect(screen.getByRole('link', { name: /Education/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu');
+    await waitFor(() => expect(screen.getByRole('link', { name: /^Health/ })).toHaveAttribute('href', '/businesses?categoryId=c-health'));
+    expect(screen.getByRole('link', { name: /^Academics/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu');
 
-    for (const name of ['Transport', 'Public Services', 'Real Estate', 'Jobs & Internships']) {
-      expect(screen.queryByRole('link', { name: new RegExp(name) })).toBeNull();
-      const row = screen.getByText(name).closest('[data-coming-soon]');
-      expect(row).toHaveAttribute('aria-disabled', 'true');
-    }
-    expect(screen.getAllByText('Coming soon')).toHaveLength(4);
+    // ManaVignan: opportunities and announcements are news types; the town-only sections are gone.
+    expect(screen.getByRole('link', { name: /Opportunities/ })).toHaveAttribute('href', '/news?type=opportunity');
+    expect(screen.getByRole('link', { name: /Announcements/ })).toHaveAttribute('href', '/news?type=announcement');
+    for (const name of ['Transport', 'Public Services', 'Real Estate']) expect(screen.queryByText(name)).toBeNull();
+    expect(screen.queryByText('Coming soon')).toBeNull();
   });
 
   it('the old /explore address still works', async () => {

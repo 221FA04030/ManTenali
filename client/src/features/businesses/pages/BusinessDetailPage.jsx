@@ -213,7 +213,7 @@ export default function BusinessDetailPage() {
           </h2>
           <p className="text-[15px]">{b.address.line}</p>
           <p className="text-sm text-ink-muted">
-            {[b.address.area, 'Tenali', b.address.pincode].filter(Boolean).join(', ')}
+            {[b.address.area, b.address.pincode].filter(Boolean).join(', ')}
           </p>
           {b.location && (
             <div className="mt-3">

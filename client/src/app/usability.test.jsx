@@ -28,17 +28,17 @@ describe('everyday usability', () => {
   it('every page names itself in the browser tab, in the chosen language', async () => {
     mockApi({ 'GET /news': () => ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }) });
     const { unmount } = renderApp('/news');
-    await waitFor(() => expect(document.title).toBe('News & Updates · Mana Tenali'));
+    await waitFor(() => expect(document.title).toBe('News & Updates · ManaVignan'));
     unmount();
     renderApp('/');
-    await waitFor(() => expect(document.title).toBe('Mana Tenali - Your Tenali, In One App'));
+    await waitFor(() => expect(document.title).toBe('ManaVignan - Your campus, connected'));
     await act(() => i18n.changeLanguage('te'));
-    await waitFor(() => expect(document.title).toMatch(/^మన తెనాలి - /));
+    await waitFor(() => expect(document.title).toMatch(/^మనవిజ్ఞాన్ - /));
   });
 
   it('shows a calm offline notice that goes away when the connection returns', async () => {
     renderApp('/');
-    await screen.findByRole('button', { name: 'Search Mana Tenali' });
+    await screen.findByRole('button', { name: 'Search ManaVignan' });
     const setOnline = (value) => {
       Object.defineProperty(window.navigator, 'onLine', { value, configurable: true });
       act(() => window.dispatchEvent(new Event(value ? 'online' : 'offline')));
@@ -56,7 +56,7 @@ describe('everyday usability', () => {
 
   it('new pages open at the top, and Back returns to the previous position', async () => {
     const { router } = renderApp('/');
-    await screen.findByRole('button', { name: 'Search Mana Tenali' });
+    await screen.findByRole('button', { name: 'Search ManaVignan' });
     window.scrollTo.mockClear();
     await act(() => router.navigate('/discover'));
     await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith(0, 0));

@@ -1,20 +1,7 @@
 /**
- * Areas of Tenali used by the manual area picker (FR-BUS-2 / FR-UX-2).
- * Matches business address.area values entered by admins.
+ * Places used by the manual area picker (Home, posts, ads, events, profile).
+ * ManaVignan: general campus places only. Replace or extend this list with the real campus
+ * blocks and hostels once the campus team confirms them (do not invent building names).
+ * Older items may still carry a ManaTenali area; forms keep an item's own value in the list.
  */
-export const TENALI_AREAS = [
-  'Bose Road',
-  'Main Road',
-  'Gandhi Chowk',
-  'Market Area',
-  'Kothapeta',
-  'Ithanagar',
-  'Chenchupet',
-  'Nazarpet',
-  'Ramalingeswarapet',
-  'Burripalem Road',
-  'Kollipara Road',
-  'Sultanabad',
-  'Chinaravuru',
-  'Angalakuduru',
-];
+export const TENALI_AREAS = ['On campus', 'Hostels', 'Near campus', 'Vadlamudi', 'Guntur'];

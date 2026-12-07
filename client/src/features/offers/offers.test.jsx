@@ -13,7 +13,7 @@ const day = (n) => istToday(new Date(Date.now() + n * DAY));
 const offer = (overrides = {}) => ({
   id: 'o1',
   businessId: 'b1',
-  business: { id: 'b1', name: 'Annapurna Tiffins', slug: 'annapurna', area: 'Market Area' },
+  business: { id: 'b1', name: 'Annapurna Tiffins', slug: 'annapurna', area: 'Near campus' },
   title: 'Free coffee with any dosa',
   description: 'Every morning this week.',
   discountLabel: 'Free coffee',
@@ -57,17 +57,17 @@ describe('/offers feed', () => {
     expect(card).toHaveAttribute('href', '/offers/o1');
     // No photo: the discount is shown once, on the coupon stub (not repeated as a line).
     expect(within(card).getAllByText('Free coffee')).toHaveLength(1);
-    expect(within(card).getByText('Annapurna Tiffins, Market Area')).toBeInTheDocument();
+    expect(within(card).getByText('Annapurna Tiffins, Near campus')).toBeInTheDocument();
     expect(within(card).getByText('Ends in 3 days')).toBeInTheDocument();
     expect(screen.getByText('1 result')).toBeInTheDocument();
 
     await user.click(await screen.findByRole('button', { name: 'Food & Dining' }));
     await user.selectOptions(screen.getByLabelText('Sort'), 'newest');
-    await user.selectOptions(screen.getByLabelText('Area'), 'Bose Road');
+    await user.selectOptions(screen.getByLabelText('Area'), 'On campus');
     await waitFor(() => expect(router.state.location.search).toContain('sort=newest'));
     await waitFor(() => {
       const last = calls.filter((c) => c.path === '/offers').at(-1);
-      expect(last.query).toMatchObject({ categoryId: 'food', sort: 'newest', area: 'Bose Road', page: '1', limit: '20' });
+      expect(last.query).toMatchObject({ categoryId: 'food', sort: 'newest', area: 'On campus', page: '1', limit: '20' });
     });
   });
 
@@ -139,7 +139,7 @@ describe('offer detail', () => {
 describe('business page offers section', () => {
   const business = {
     id: 'b1', slug: 'annapurna', name: 'Annapurna Tiffins', kind: 'shop', category: null, subcategory: null, description: '', tags: [],
-    address: { line: 'x', area: 'Market Area', pincode: null }, location: null,
+    address: { line: 'x', area: 'Near campus', pincode: null }, location: null,
     contact: { phone: null, whatsapp: null, email: null, website: null }, openingHours: [], photos: [],
     isVerified: false, isSeed: false, ratingAvg: 0, ratingCount: 0, updatedAt: new Date().toISOString(), canManage: false, food: null,
   };
@@ -166,7 +166,7 @@ describe('business page offers section', () => {
 
 describe('owner and admin offer management', () => {
   const managed = (overrides = {}) => ({
-    business: { id: 'b1', name: 'Annapurna Tiffins', slug: 'annapurna', area: 'Market Area', status: 'published' },
+    business: { id: 'b1', name: 'Annapurna Tiffins', slug: 'annapurna', area: 'Near campus', status: 'published' },
     canCreate: true,
     limit: 10,
     activeOrScheduled: 2,

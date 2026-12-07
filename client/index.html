@@ -3,30 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#FAFBFA" />
-    <meta name="description" content="Mana Tenali - your Tenali, in one app. Local shops, food, offers, events and news." />
+    <meta name="theme-color" content="#F5F7FC" />
+    <meta name="description" content="ManaVignan - the Vignan community in one app: campus news, events, opportunities, discussions and student classifieds." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!-- Starts the first screen's API requests while the app code downloads (async: never blocks the page). -->
     <script async src="/early.js"></script>
-    <title>Mana Tenali</title>
-    <!-- Start-up loader: the same turning green apple as components/ui/GreenAppleLoader.jsx, visible only until the app's first render. -->
+    <title>ManaVignan</title>
+    <!-- Start-up loader: the same ring as components/ui/GreenAppleLoader.jsx, visible only until the app's first render. -->
     <style>
-      .mt-boot{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 96px);background:#FAFBFA}
-      .mtb{position:relative;display:block;width:64px;height:72px}
-      .mtb-f{position:relative;display:block;width:64px;height:64px;animation:mtb-float 2.8s ease-in-out infinite alternate}
-      .mtb-w{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle 8px at 40% 46%,rgba(255,255,255,.55),rgba(255,255,255,0)),radial-gradient(circle 20px at 49% 58%,#7fca4c 0%,#4fa63a 62%,#3b8f33 98%,rgba(59,143,51,0) 100%)}
-      .mtb-r{display:block;width:384px;height:384px;animation:mtb-rows 2.6s steps(6) infinite}
-      .mtb-s{display:block;width:384px;height:384px;max-width:none;animation:mtb-cols .4333s steps(6) infinite}
-      .mtb-sh{position:absolute;left:12px;bottom:0;width:40px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,83,45,.28),rgba(20,83,45,0))}
-      @keyframes mtb-rows{to{transform:translateY(-100%)}}
-      @keyframes mtb-cols{to{transform:translateX(-100%)}}
-      @keyframes mtb-float{from{transform:translateY(2%)}to{transform:translateY(-5%)}}
-      @media (prefers-reduced-motion:reduce){.mtb-f,.mtb-r,.mtb-s{animation:none}}
+      .mt-boot{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 96px);background:#F5F7FC}
+      .mtb{display:block;width:56px;height:56px;border-radius:50%;border:5px solid #ECF0FB;border-top-color:#3156A3;border-right-color:#8B7AE8;animation:mtb-spin .9s linear infinite}
+      @keyframes mtb-spin{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){.mtb{animation-duration:2.4s}}
     </style>
   </head>
   <body>
     <!-- Shown the moment the HTML arrives; React replaces it on its first render. Mirrors the Home app bar. -->
-    <div id="root"><div aria-hidden="true" style="background:#FAFBFA;padding:max(env(safe-area-inset-top),8px) 16px 14px 56px;font-family:'Plus Jakarta Sans Variable','Noto Sans Telugu',system-ui,sans-serif"><div style="color:#134F30;font-weight:700;font-size:clamp(1rem,4.8vw,1.5rem);line-height:1.25;padding-top:6px">Mana Tenali</div><div style="color:#5F6B65;font-size:clamp(0.6875rem,3vw,0.8125rem)">News, ads and help from neighbours</div></div><div class="mt-boot" role="status"><span class="mtb"><span class="mtb-f"><span class="mtb-w"><span class="mtb-r"><img class="mtb-s" src="/src/assets/loader/green-apple.webp" alt="" width="384" height="384" fetchpriority="low" decoding="async"></span></span></span><span class="mtb-sh"></span></span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Loading Mana Tenali</span></div></div>
+    <div id="root"><div aria-hidden="true" style="background:#F5F7FC;padding:max(env(safe-area-inset-top),8px) 16px 14px 56px;font-family:'Plus Jakarta Sans Variable','Noto Sans Telugu',system-ui,sans-serif"><div style="color:#172554;font-weight:700;font-size:clamp(1rem,4.8vw,1.5rem);line-height:1.25;padding-top:6px">ManaVignan</div><div style="color:#64748B;font-size:clamp(0.6875rem,3vw,0.8125rem)">Your campus, connected</div></div><div class="mt-boot" role="status"><span class="mtb"></span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Loading ManaVignan</span></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

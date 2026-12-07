@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search, Sprout } from 'lucide-react';
+import { Bell, ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,7 @@ import { useVoiceSearch } from '../../features/home/hooks/useVoiceSearch.js';
 import { useToast } from './Toast.jsx';
 import { Photo } from './Photo.jsx';
 import { useInAdminShell } from './adminShell.js';
+import { BrandMark } from './BrandMark.jsx';
 
 const iconBtn =
   'flex min-h-tap min-w-tap items-center justify-center rounded-full transition-colors focus-visible:ring-white';
@@ -130,7 +131,7 @@ function HomeSearchBar() {
 }
 
 /**
- * Home's compact header: menu, the Mana Tenali mark and name with the area
+ * Home's compact header: menu, the ManaVignan mark and name with the area
  * selector under it, notices and account on the right; then the search bar.
  */
 export function HomeHeader() {
@@ -150,7 +151,7 @@ export function HomeHeader() {
           <Menu className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
         </button>
         <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-          <Sprout className="h-5 w-5" strokeWidth={2.1} />
+          <BrandMark className="h-5 w-5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-primary-dark">{t('app.name')}</h1>

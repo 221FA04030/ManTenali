@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { cldUrl } from '../../../lib/cloudinary.js';
-import { TENALI_SCENES, photo } from '../../../lib/photos.js';
+import { CAMPUS_SCENES, photo } from '../../../lib/photos.js';
 import { formatLocalTime } from '../../../lib/dates.js';
 import { categoryName } from '../../categories/api.js';
 import { ShowcaseSkeleton, TenaliBannerCarousel, TenaliShowcase } from './TenaliBannerCarousel.jsx';
@@ -26,11 +26,11 @@ function dayParts(startLocal, lang) {
 }
 
 /** One event as a showcase slide: its own photo (never a stand-in), else its date as a poster. */
-/** A Tenali photograph for an event without its own: the same one for the same event every time. */
+/** A campus banner for an event without its own: the same one for the same event every time. */
 function sceneFor(id = '') {
   let h = 0;
   for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return photo(TENALI_SCENES[h % TENALI_SCENES.length]);
+  return photo(CAMPUS_SCENES[h % CAMPUS_SCENES.length]);
 }
 
 function eventSlide(e, t, lang) {
@@ -57,9 +57,9 @@ function eventSlide(e, t, lang) {
 }
 
 /**
- * Home's showcase, in one place and one form. With upcoming Tenali events it
- * shows them ("Happening in Tenali"); without any - or if Home's data fails -
- * it shows the Tenali places ("Explore Tenali"). Same carousel, size, timing
+ * Home's showcase, in one place and one form. With upcoming campus events it
+ * shows them ("Happening at Vignan"); without any - or if Home's data fails -
+ * it shows the campus banners ("Explore Vignan"). Same carousel, size, timing
  * and gestures either way. While Home's data loads, a placeholder of the same
  * size, so the content doesn't flip from places to events in front of people.
  */

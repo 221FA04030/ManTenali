@@ -12,7 +12,7 @@ const card = (overrides = {}) => ({
   name: 'Annapurna Tiffins',
   kind: 'food',
   category: { id: 'c1', name: { en: 'Tiffin Centres', te: 'టిఫిన్ సెంటర్లు' }, slug: 'tiffin-centres', icon: 'coffee' },
-  area: 'Market Area',
+  area: 'Near campus',
   location: { lat: 16.24, lng: 80.64 },
   photo: null,
   isVerified: false,
@@ -128,8 +128,8 @@ describe('business list', () => {
 
     // A chosen area is sent to the server, which never hides hospitals by it (they are town-wide).
     expect(screen.getByRole('button', { name: 'Near me' })).toBeInTheDocument();
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Kothapeta');
-    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toMatchObject({ categoryId: 'c-health', area: 'Kothapeta' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
+    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toMatchObject({ categoryId: 'c-health', area: 'Hostels' }));
   });
 
   describe('feature-aware category screens', () => {
@@ -213,8 +213,8 @@ describe('business list', () => {
       renderApp('/businesses?categoryId=c-health&subcategoryId=s-clinic');
       await screen.findByRole('heading', { name: 'Health & Medical', level: 1 });
       const user = userEvent.setup();
-      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Kothapeta');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', subcategoryId: 's-clinic', area: 'Kothapeta' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', subcategoryId: 's-clinic', area: 'Hostels' }));
       expect(screen.getByRole('button', { name: 'Clinics' })).toHaveAttribute('aria-pressed', 'true');
     });
   });
@@ -237,7 +237,7 @@ describe('business list', () => {
       cat('c-shop', 'shopping', 'Shopping'),
     ];
     const mechanic = card({
-      id: 'b5', slug: 'sai-bike-works', name: 'Sai Bike Works', kind: 'service', isVerified: true, isSeed: false, ratingAvg: 4.6, ratingCount: 12, area: 'Kothapeta',
+      id: 'b5', slug: 'sai-bike-works', name: 'Sai Bike Works', kind: 'service', isVerified: true, isSeed: false, ratingAvg: 4.6, ratingCount: 12, area: 'Hostels',
       category: { id: 'c-veh', name: { en: 'Vehicles & Transport' }, slug: 'vehicles-transport', icon: 'car' },
       subcategory: { id: 's-bike', name: { en: 'Bike & Scooter Mechanics' }, slug: 'bike-repair', icon: 'bike' },
       location: null,
@@ -258,7 +258,7 @@ describe('business list', () => {
       // Listing: name, type, locality, rating, verified, Call and WhatsApp; no Directions without a location.
       const article = (await screen.findByText('Sai Bike Works')).closest('article');
       expect(article).toHaveTextContent(/Bike & Scooter Mechanics/);
-      expect(article).toHaveTextContent('Kothapeta');
+      expect(article).toHaveTextContent('Hostels');
       expect(article).toHaveTextContent('4.6');
       expect(within(article).getByLabelText('Verified')).toBeInTheDocument();
       expect(within(article).getByRole('link', { name: /Call - Sai Bike Works/ })).toBeInTheDocument();
@@ -279,14 +279,14 @@ describe('business list', () => {
       expect(within(types).queryByRole('button', { name: 'Rentals' })).toBeNull();
       await user.click(within(types).getByRole('button', { name: 'Bike & Scooter Mechanics' }));
       await waitFor(() => expect(lastQuery(calls)).toEqual({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', page: '1', limit: '20' }));
-      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Kothapeta');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', area: 'Kothapeta' }));
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', area: 'Hostels' }));
 
       // Home group shows home types only (no vehicle or superseded ones).
       await user.click(screen.getByRole('button', { name: 'Home & Appliance Repairs' }));
       const home = screen.getByRole('group', { name: 'Service type' });
       expect(within(home).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Home & Appliance Repairs', 'Plumbers', 'Electricians']);
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-home', area: 'Kothapeta' }));
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-home', area: 'Hostels' }));
       expect(lastQuery(calls).subcategoryId).toBeUndefined();
     });
 
@@ -352,7 +352,7 @@ describe('business detail', () => {
     ...card(),
     description: 'Idli and dosa',
     tags: ['tiffin'],
-    address: { line: 'Market Area', area: 'Market Area', pincode: '522201' },
+    address: { line: 'Near campus', area: 'Near campus', pincode: '522201' },
     contact: { phone: '+91 90000 00004', whatsapp: null, email: null, website: null },
     openingHours: [{ day: 1, open: '06:00', close: '11:30', closed: false }, { day: 0, open: null, close: null, closed: true }],
     photos: [],
@@ -390,7 +390,7 @@ describe('business detail', () => {
 describe('business form helpers', () => {
   const base = {
     name: ' Shop ', categoryId: 'c1', kind: 'shop', status: 'published', description: ' Hi ', tags: 'a, b, ,a',
-    line: 'Road', area: 'Bose Road', pincode: '', lat: '16.2', lng: '80.6',
+    line: 'Road', area: 'On campus', pincode: '', lat: '16.2', lng: '80.6',
     phone: '', whatsapp: '', email: '', website: '', hours: hoursToRows([]), photos: [], owner: null,
   };
 
@@ -416,7 +416,7 @@ describe('business form helpers', () => {
 });
 
 describe('admin and owner screens', () => {
-  const adminRow = { id: 'b1', slug: 'shop-one', name: 'Shop One', kind: 'shop', area: 'Main Road', status: 'draft', isVerified: false, isSeed: false, owner: null, updatedAt: new Date().toISOString() };
+  const adminRow = { id: 'b1', slug: 'shop-one', name: 'Shop One', kind: 'shop', area: 'Vadlamudi', status: 'draft', isVerified: false, isSeed: false, owner: null, updatedAt: new Date().toISOString() };
 
   it('admin publishes drafts, verifies and archives live listings (with confirmation)', async () => {
     const live = { ...adminRow, id: 'b2', slug: 'shop-two', name: 'Shop Two', status: 'published' };
@@ -456,7 +456,7 @@ describe('admin and owner screens', () => {
           ...card({ id: 'b1', slug: 'shop-one', name: 'Shop One' }),
           description: 'Old',
           tags: [],
-          address: { line: 'x', area: 'Main Road', pincode: null },
+          address: { line: 'x', area: 'Vadlamudi', pincode: null },
           contact: { phone: null, whatsapp: null, email: null, website: null },
           openingHours: [],
           photos: [],
