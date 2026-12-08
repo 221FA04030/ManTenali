@@ -63,7 +63,8 @@ const demoEnv = {
   NODE_ENV: 'development',
   PORT: String(apiPort),
   MONGODB_URI: mongod.getUri('mana_tenali_demo'),
-  CLIENT_ORIGIN: `http://localhost:${webPort}`,
+  // The dev server, and `vite preview` of the production build (port 4173) for performance runs.
+  CLIENT_ORIGIN: `http://localhost:${webPort},http://localhost:4173`,
   JWT_SECRET: randomBytes(32).toString('hex'), // new every run
   LOG_LEVEL: process.env.LOG_LEVEL || 'warn',
 };
