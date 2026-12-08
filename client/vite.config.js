@@ -8,6 +8,9 @@ const apiTarget = process.env.API_PROXY_TARGET || 'http://localhost:4000';
 export default defineConfig({
   plugins: [react()],
   build: {
+    // Photos stay separate files, loaded only when shown: inlining small thumbnails (240 px) would
+    // put them all into the JavaScript every page downloads (lib/photos.js imports every photo URL).
+    assetsInlineLimit: (file) => (/\.(webp|avif|jpe?g|png)$/.test(file) ? false : undefined),
     rollupOptions: {
       output: {
         // One file for the icons instead of one tiny file per icon: fewer requests before Home can show.

@@ -1,6 +1,6 @@
 /**
  * The app's photographs: real, licence-checked photos from Wikimedia Commons,
- * cropped 4:3 and stored as WebP at 480 and 960 px. Authors and licences are in assets/photos/credits.json and listed on
+ * cropped 4:3 and stored as WebP at 240, 480 and 960 px (240 for small tiles on phones). Authors and licences are in assets/photos/credits.json and listed on
  * the About page. A photo is chosen by what the screen is about (a feature, a
  * Marketplace category); listings and posts never get a stand-in
  * photo of their own.
@@ -18,10 +18,12 @@ export const PHOTO_CREDITS = credits;
 /** { src, srcSet, credit } for a photo key, or null if there is no such photo. */
 export function photo(key) {
   if (key?.startsWith('campus-')) return campusPhoto(key);
+  const tiny = files[`../assets/photos/${key}-240.webp`];
   const small = files[`../assets/photos/${key}-480.webp`];
   const large = files[`../assets/photos/${key}-960.webp`];
   if (!small || !large) return null;
-  return { src: large, srcSet: `${small} 480w, ${large} 960w`, credit: credits.find((c) => c.key === key) ?? null };
+  const srcSet = `${tiny ? `${tiny} 240w, ` : ''}${small} 480w, ${large} 960w`;
+  return { src: large, srcSet, credit: credits.find((c) => c.key === key) ?? null };
 }
 
 /** Home feature shortcuts and feature landing pages (keys from config/features.js). */

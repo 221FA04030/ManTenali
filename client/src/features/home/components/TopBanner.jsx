@@ -90,7 +90,8 @@ function Slide({ s, eager, hidden }) {
           draggable={false}
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
-          {...(eager ? { fetchpriority: 'high' } : {})}
+          // The slide on screen first; its neighbours (ready for a swipe) after it.
+          {...(eager ? { fetchpriority: hidden ? 'low' : 'high' } : {})}
           className={cn('absolute inset-0 h-full w-full object-cover', s.kind === 'campus' && (s.center ? 'object-center' : 'object-[70%_50%]'))}
         />
       )}

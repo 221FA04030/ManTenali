@@ -33,4 +33,10 @@ describe('photos for features and categories', () => {
       expect(photo(name).srcSet, name).toMatch(/480w/);
     }
   });
+
+  it('category photos also come as 240 px thumbnails, for the small tiles on phones', () => {
+    for (const name of [...Object.values(MARKET_PHOTO), ...HOME_FOOD.map((c) => c.photo)]) {
+      expect(photo(name).srcSet, name).toMatch(/ 240w, .* 480w, .* 960w$/);
+    }
+  });
 });
