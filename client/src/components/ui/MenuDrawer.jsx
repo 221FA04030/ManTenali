@@ -3,17 +3,16 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   BedDouble,
   Bookmark,
+  Briefcase,
   CalendarDays,
   CalendarPlus,
   ChevronRight,
-  HeartPulse,
   House,
   Info,
   LifeBuoy,
   LogIn,
   LogOut,
   Megaphone,
-  Newspaper,
   Plus,
   Settings,
   ShieldCheck,
@@ -30,7 +29,6 @@ import { useTranslation } from 'react-i18next';
 import { useMenu } from '../../app/MenuContext.jsx';
 import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { authApi } from '../../features/auth/api.js';
-import { useBusinessCategoryLink } from '../../features/categories/api.js';
 import { LANGUAGES } from '../../app/i18n.js';
 import { cldUrl } from '../../lib/cloudinary.js';
 import { cn } from '../../lib/cn.js';
@@ -41,7 +39,7 @@ const ANIMATION_MS = 200;
 /**
  * Is `to` the page being shown? Paths match exactly (or as a parent section
  * when `section` is set); query parameters in `to` must match too, so
- * "Services" (/businesses?kind=service) and "Health" (/businesses?categoryId=…)
+ * "Services" (/businesses?kind=service) and a category list (/businesses?categoryId=…)
  * are told apart.
  */
 function isCurrent(location, to, section) {
@@ -110,7 +108,6 @@ export function MenuDrawer() {
   const { open, closeMenu } = useMenu();
   const { user, logout, setSessionUser } = useAuth();
   const location = useLocation();
-  const healthLink = useBusinessCategoryLink()('health-medical');
   const panelRef = useRef(null);
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
@@ -228,10 +225,9 @@ export function MenuDrawer() {
             {nav('/hostels-rents', BedDouble, t('menu.items.hostelsRents'), true)}
             {nav('/food', UtensilsCrossed, t('menu.items.food'), true)}
             {nav('/community', Users, t('menu.items.community'), true)}
-            {nav('/news', Newspaper, t('menu.items.news'), true)}
+            {nav('/news?type=opportunity', Briefcase, t('menu.items.careers'), true)}
             {nav('/businesses?kind=service', Wrench, t('menu.items.services'))}
             {nav('/offers', TicketPercent, t('menu.items.offers'), true)}
-            {healthLink.to && nav(healthLink.to, HeartPulse, t('menu.items.health'))}
             {nav('/events', CalendarDays, t('menu.items.events'))}
           </Group>
 

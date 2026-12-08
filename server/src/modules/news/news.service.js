@@ -1,4 +1,4 @@
-import { News, NEWS_STATUS, MAX_PINNED, NOTICE_TYPES } from './news.model.js';
+import { News, NEWS_STATUS, MAX_PINNED, OFFERED_TYPES } from './news.model.js';
 import * as categoriesService from '../categories/categories.service.js';
 import { assertOwnImage } from '../media/media.service.js';
 import { AppError } from '../../common/errors/index.js';
@@ -16,6 +16,9 @@ const DAY_MS = 86_400_000;
 const MAX_VALIDITY_DAYS = 366;
 const isAdmin = (user) => can(user, 'news.manage');
 const isExpired = (n, now = new Date()) => Boolean(n.validUntil) && n.validUntil <= now;
+
+/** Public: only the types the app still offers (Campus News and Notices were removed; their items are kept). */
+const offered = (type) => ({ type: type ? (OFFERED_TYPES.includes(type) ? type : { $in: [] }) : { $in: OFFERED_TYPES } });
 
 /** Public "not expired" condition: no validUntil, or validUntil still ahead. */
 const notExpired = (now) => ({ $or: [{ validUntil: null }, { validUntil: { $gt: now } }] });
@@ -164,8 +167,7 @@ async function adminView(doc) {
  */
 export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
-  const filter = { status: S.PUBLISHED, ...notExpired(now) };
-  if (query.type) filter.type = query.type;
+  const filter = { status: S.PUBLISHED, ...notExpired(now), ...offered(query.type) };
   if (query.categoryId) filter.categoryId = query.categoryId;
   const [items, total] = await Promise.all([
     News.find(filter).select('-body -createdBy -updatedBy').sort({ isPinned: -1, publishedAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
@@ -183,7 +185,7 @@ export async function listPublic(query, now = new Date()) {
 export async function getBySlug(slug, user) {
   const n = await News.findOne({ slug }).lean();
   if (!n) throw AppError.notFound('News item not found.');
-  if (n.status !== S.PUBLISHED && !isAdmin(user)) throw AppError.notFound('News item not found.');
+  if ((n.status !== S.PUBLISHED || !OFFERED_TYPES.includes(n.type)) && !isAdmin(user)) throw AppError.notFound('News item not found.');
   const dto = toPublicDTO(n, await categoriesFor([n]), { withBody: true });
   return isAdmin(user) ? { ...dto, status: n.status } : dto;
 }
@@ -198,7 +200,7 @@ export async function getBySlug(slug, user) {
  */
 export async function searchPublic({ tokens, fuzzy = false, query = '', categoryIds = [], page = 1, limit = 20 }, now = new Date()) {
   const alsoMatch = categoryIds.length ? [{ categoryId: { $in: categoryIds } }] : [];
-  const filter = { $and: [{ status: S.PUBLISHED }, notExpired(now), matchFilter(tokens, ['title', 'summary', 'sourceName'], { fuzzy, alsoMatch })] };
+  const filter = { $and: [{ status: S.PUBLISHED }, offered(), notExpired(now), matchFilter(tokens, ['title', 'summary', 'sourceName'], { fuzzy, alsoMatch })] };
   const candidates = await News.find(filter).select('-body -createdBy -updatedBy').sort({ isPinned: -1, publishedAt: -1, _id: -1 }).limit(CANDIDATE_LIMIT).lean();
   const catSet = new Set(categoryIds.map(String));
   const rows = candidates.map((n, order) => ({
@@ -213,7 +215,7 @@ export async function searchPublic({ tokens, fuzzy = false, query = '', category
 
 /** Home banner: published, unexpired pinned items, newest first. */
 export async function listPinned(limit = MAX_PINNED, now = new Date()) {
-  const items = await News.find({ status: S.PUBLISHED, isPinned: true, ...notExpired(now) })
+  const items = await News.find({ status: S.PUBLISHED, isPinned: true, ...offered(), ...notExpired(now) })
     .select('-body -createdBy -updatedBy')
     .sort({ publishedAt: -1, _id: -1 })
     .limit(limit)
@@ -221,20 +223,6 @@ export async function listPinned(limit = MAX_PINNED, now = new Date()) {
   const categories = await categoriesFor(items);
   return items.map((n) => toPublicDTO(n, categories, { now }));
 }
-
-/** "Today in Tenali": latest published, unexpired items of the given types, newest first. */
-export async function latestByTypes(types, limit = 4, now = new Date()) {
-  const items = await News.find({ status: S.PUBLISHED, type: { $in: types }, ...notExpired(now) })
-    .select('-body -createdBy -updatedBy')
-    .sort({ publishedAt: -1, _id: -1 })
-    .limit(limit)
-    .lean();
-  const categories = await categoriesFor(items);
-  return items.map((n) => toPublicDTO(n, categories, { now }));
-}
-
-/** "Today in Tenali" notices: traffic, weather, power, water and announcements. */
-export const latestNotices = (limit = 4, now = new Date()) => latestByTypes(NOTICE_TYPES, limit, now);
 
 /* ----------------------------- admin (FR-NEWS-3) ----------------------------- */
 
@@ -274,41 +262,6 @@ export async function create(admin, input) {
   return adminView(doc);
 }
 
-/**
- * A DRAFT made by the Instagram news import (newsImport module). Always a
- * draft of type `news`, with the source name and post link and no cover image
- * (the app's placeholder is shown). `createdBy` is the admin who pressed
- * Fetch News, or empty for a scheduled import. Publishing goes through update().
- */
-export async function createImportedDraft({ title, summary, sourceName, sourceUrl, createdBy }) {
-  const doc = new News({
-    slug: await slugFor(title),
-    title,
-    summary,
-    type: 'news',
-    sourceName,
-    sourceUrl,
-    status: S.DRAFT,
-    contentUpdatedAt: new Date(),
-    createdBy,
-    updatedBy: createdBy,
-  });
-  await doc.save();
-  return adminView(doc);
-}
-
-/** Admin summaries of news items by id (any status), for the import review list. */
-export async function adminSummariesByIds(ids) {
-  if (!ids.length) return new Map();
-  const items = await News.find({ _id: { $in: ids } }).select('slug title summary status sourceName sourceUrl').lean();
-  return new Map(
-    items.map((n) => [
-      String(n._id),
-      { id: String(n._id), slug: n.slug, title: n.title, summary: n.summary, status: n.status, sourceName: n.sourceName, sourceUrl: n.sourceUrl ?? null },
-    ]),
-  );
-}
-
 /** Edit, publish, unpublish (draft), hide, pin or unpin. Removed items can't change. */
 export async function update(admin, id, input) {
   const doc = await loadForAdmin(id);
@@ -345,8 +298,10 @@ export async function remove(admin, id) {
 /** Moderation view for reports (any status). News is written by admins: no responsible user to block. */
 export async function moderationInfo(ids) {
   if (!ids.length) return new Map();
-  const items = await News.find({ _id: { $in: ids } }).select('title slug status').lean();
-  return new Map(items.map((n) => [String(n._id), { title: n.title, slug: n.slug, status: n.status, isPublic: n.status === S.PUBLISHED, responsibleUserId: null }]));
+  const items = await News.find({ _id: { $in: ids } }).select('title slug status type').lean();
+  return new Map(
+    items.map((n) => [String(n._id), { title: n.title, slug: n.slug, status: n.status, isPublic: n.status === S.PUBLISHED && OFFERED_TYPES.includes(n.type), responsibleUserId: null }]),
+  );
 }
 
 /* ----------------------------- development seed ----------------------------- */

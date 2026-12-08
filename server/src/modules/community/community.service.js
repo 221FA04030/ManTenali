@@ -1,4 +1,4 @@
-import { Post, PostLike, PostComment, CONTENT_STATUS, POST_LIMITS } from './community.model.js';
+import { Post, PostLike, PostComment, CONTENT_STATUS, OFFERED_KINDS, POST_LIMITS } from './community.model.js';
 import * as usersService from '../users/users.service.js';
 import * as businessesService from '../businesses/businesses.service.js';
 import { assertOwnImage } from '../media/media.service.js';
@@ -69,10 +69,14 @@ async function applyFields(doc, input) {
   }
 }
 
-/** A published post anyone can see; hidden/removed ones are 404 (admins can still open them). */
+/** Public posts: published, of a kind the app still offers (Lost & Found and Study Corner posts are kept but not shown). */
+const isPublic = (p) => p.status === S.PUBLISHED && OFFERED_KINDS.includes(p.kind);
+const publicFilter = () => ({ status: S.PUBLISHED, kind: { $in: OFFERED_KINDS } });
+
+/** A public post anyone can see; hidden/removed ones (and removed kinds) are 404 (admins can still open them). */
 async function loadVisible(id, viewer) {
   const p = await Post.findById(id).lean();
-  if (!p || (p.status !== S.PUBLISHED && !isAdmin(viewer))) throw AppError.notFound('Post not found.');
+  if (!p || (!isPublic(p) && !isAdmin(viewer))) throw AppError.notFound('Post not found.');
   return p;
 }
 
@@ -81,8 +85,8 @@ async function loadVisible(id, viewer) {
 /** Public feed: published posts, newest first; filters kind and area. */
 export async function feed(query, viewer) {
   const { page, limit, skip } = getPagination(query);
-  const filter = { status: S.PUBLISHED };
-  if (query.kind) filter.kind = query.kind;
+  const filter = publicFilter();
+  if (query.kind) filter.kind = OFFERED_KINDS.includes(query.kind) ? query.kind : { $in: [] };
   if (query.area) filter.area = query.area;
   const [items, total] = await Promise.all([
     Post.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
@@ -96,7 +100,7 @@ export async function feed(query, viewer) {
  * every word (word starts, any script). `area` keeps posts tagged with that area.
  */
 export async function searchPublic({ tokens, fuzzy = false, query = '', area, page = 1, limit = 20 }, viewer = null) {
-  const filter = { status: S.PUBLISHED, ...matchFilter(tokens, ['text'], { fuzzy }) };
+  const filter = { ...publicFilter(), ...matchFilter(tokens, ['text'], { fuzzy }) };
   if (area) filter.area = area;
   const candidates = await Post.find(filter).sort({ createdAt: -1, _id: -1 }).limit(CANDIDATE_LIMIT).lean();
   const rows = candidates.map((p, order) => ({ p, order, score: relevance(tokens, { primary: p.text }, { fuzzy, query }) }));
@@ -108,9 +112,9 @@ export async function getPost(id, viewer) {
   return (await hydrate([await loadVisible(id, viewer)], viewer))[0];
 }
 
-/** My posts on the profile (published and hidden; removed ones are gone). */
+/** My posts on the profile (published and hidden; removed ones and removed kinds are gone). */
 export async function listMine(user) {
-  const items = await Post.find({ authorId: user.id, status: { $ne: S.REMOVED } }).sort({ createdAt: -1 }).limit(100).lean();
+  const items = await Post.find({ authorId: user.id, status: { $ne: S.REMOVED }, kind: { $in: OFFERED_KINDS } }).sort({ createdAt: -1 }).limit(100).lean();
   const out = await hydrate(items, user);
   return out.map((p, i) => ({ ...p, status: items[i].status }));
 }
@@ -246,14 +250,14 @@ export async function removeComment(user, id) {
 
 /** Home "Community highlights": the latest published posts. */
 export async function latest(limit = 3, viewer = null) {
-  const items = await Post.find({ status: S.PUBLISHED }).sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
+  const items = await Post.find(publicFilter()).sort({ createdAt: -1, _id: -1 }).limit(limit).lean();
   return hydrate(items, viewer);
 }
 
 /** Saved posts (favorites): published posts by id, as feed cards. */
 export async function getPublicByIds(ids) {
   if (!ids.length) return new Map();
-  const items = await Post.find({ _id: { $in: ids }, status: S.PUBLISHED }).lean();
+  const items = await Post.find({ _id: { $in: ids }, ...publicFilter() }).lean();
   const cards = await hydrate(items, null);
   return new Map(cards.map((c) => [c.id, c]));
 }
@@ -262,17 +266,17 @@ export async function getPublicByIds(ids) {
 export async function moderationInfo(ids) {
   if (!ids.length) return new Map();
   const items = await Post.find({ _id: { $in: ids } }).lean();
-  return new Map(items.map((p) => [String(p._id), { title: p.text.slice(0, 80), status: p.status, isPublic: p.status === S.PUBLISHED, responsibleUserId: String(p.authorId) }]));
+  return new Map(items.map((p) => [String(p._id), { title: p.text.slice(0, 80), status: p.status, isPublic: isPublic(p), responsibleUserId: String(p.authorId) }]));
 }
 
 export async function commentModerationInfo(ids) {
   if (!ids.length) return new Map();
   const items = await PostComment.find({ _id: { $in: ids } }).lean();
-  const posts = new Map((await Post.find({ _id: { $in: items.map((c) => c.postId) } }).select('status').lean()).map((p) => [String(p._id), p.status]));
+  const posts = new Map((await Post.find({ _id: { $in: items.map((c) => c.postId) } }).select('status kind').lean()).map((p) => [String(p._id), isPublic(p)]));
   return new Map(
     items.map((c) => [
       String(c._id),
-      { title: c.text.slice(0, 80), postId: String(c.postId), status: c.status, isPublic: c.status === S.PUBLISHED && posts.get(String(c.postId)) === S.PUBLISHED, responsibleUserId: String(c.authorId) },
+      { title: c.text.slice(0, 80), postId: String(c.postId), status: c.status, isPublic: c.status === S.PUBLISHED && posts.get(String(c.postId)) === true, responsibleUserId: String(c.authorId) },
     ]),
   );
 }

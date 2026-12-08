@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { paginationFields } from '../../common/utils/pagination.js';
 import { imageRef, objectId, slugParam } from '../../common/utils/validators.js';
 import { isIsoDateTime } from '../../common/utils/dates.js';
-import { NEWS_STATUS, NEWS_TYPES } from './news.model.js';
+import { NEWS_STATUS, NEWS_TYPES, OFFERED_TYPES } from './news.model.js';
 
 /** "YYYY-MM-DDTHH:mm" in IST (converted by the service). */
 const dateTime = z.string().refine(isIsoDateTime, 'Use a valid date and time');
@@ -12,7 +12,7 @@ const fields = {
   title: z.string().trim().min(3).max(140),
   summary: z.string().trim().min(10, 'Write a short summary (at least 10 characters)').max(300),
   body: z.string().trim().max(5000),
-  type: z.enum(NEWS_TYPES),
+  type: z.enum(OFFERED_TYPES, 'Only opportunities can be posted (Campus News and Notices were removed)'),
   categoryId: z.union([objectId, z.null()]),
   coverImage: z.union([imageRef, z.null()]),
   sourceName: z.string().trim().min(2, 'Name the source').max(100),

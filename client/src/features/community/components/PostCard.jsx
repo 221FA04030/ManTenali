@@ -24,7 +24,7 @@ export function Avatar({ person, size = 'md' }) {
   );
 }
 
-const KIND_TONE = { question: 'blue', update: 'amber', lostfound: 'red', study: 'violet' };
+const KIND_TONE = { question: 'blue', update: 'amber' };
 
 export function KindBadge({ kind }) {
   const { t } = useTranslation();

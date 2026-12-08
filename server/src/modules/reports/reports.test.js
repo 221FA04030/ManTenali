@@ -28,7 +28,7 @@ async function content() {
   const cat = await createCategory({ type: 'event', slug: 'fest' });
   const submitter = await createUser();
   const event = await Event.create({ title: 'Fair', slug: 'fair', categoryId: cat._id, organizerName: 'Club', venue: { name: 'Hall', address: 'Road', area: 'Main Road' }, startAt: new Date(Date.now() + DAY), endAt: new Date(Date.now() + DAY + 3_600_000), status: 'published', source: 'community', submittedBy: submitter._id });
-  const news = await News.create({ title: 'Power cut', slug: 'power-cut', summary: 'No power 10 to 2 today.', type: 'power', sourceName: 'Office', status: 'published', publishedAt: new Date() });
+  const news = await News.create({ title: 'Power cut', slug: 'power-cut', summary: 'No power 10 to 2 today.', type: 'opportunity', sourceName: 'Office', status: 'published', publishedAt: new Date() });
   return { owner, biz, author, review, offer, submitter, event, news };
 }
 

@@ -74,7 +74,8 @@ async function allCategories() {
  * left out of every public read (see businessesService.publicFilter).
  * Taking a slug out of this list brings the feature back as it was.
  */
-export const RETIRED_MAIN_SLUGS = Object.freeze(['shopping']);
+// Health & Medical was removed from the app in December 2026 (its hospitals and clinics are kept).
+export const RETIRED_MAIN_SLUGS = Object.freeze(['shopping', 'health-medical']);
 
 /** The main category of food businesses (Food & Drinks): its listings are of kind "food". */
 export const FOOD_MAIN_SLUG = 'food-dining';
@@ -85,6 +86,7 @@ export const FOOD_MAIN_SLUG = 'food-dining';
  * listings (that area first) instead of hiding the rest, in the list and in
  * search alike.
  */
+// Kept for Health & Medical so the rule still applies if the category is brought back (it is retired above).
 export const TOWN_WIDE_MAIN_SLUGS = Object.freeze(['health-medical']);
 
 const businessMainIdsBySlug = (items, slugs) =>

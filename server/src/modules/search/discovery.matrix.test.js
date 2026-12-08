@@ -10,7 +10,7 @@ import { Listing } from '../marketplace/marketplace.model.js';
  * QA matrix: every discovery list applies category and location together, on
  * the server, with no fallback to unrelated records. "Location" in Mana Tenali
  * is a Tenali area (exact match) or Near me (GPS point + radius, max 10 km in the
- * app). Health & Medical is town-wide by design (an area orders, never hides).
+ * app). Health & Medical was removed (December 2026): its kept records never show.
  */
 
 let app;
@@ -59,14 +59,14 @@ async function directory() {
   await mk('Guntur School', cat.education, cat.schools, 'Brodipet', GUNTUR);
 }
 
-describe('directory (Services, Education, Health): category x location', () => {
+describe('directory (Services, Education): category x location', () => {
   beforeEach(directory);
 
   it('each category and type returns only its own records', async () => {
     expect(names(await get('/businesses', { categoryId: String(cat.education._id) }))).toEqual(['Bose Road School', 'Guntur School', 'Kothapeta College', 'Kothapeta School']);
     expect(names(await get('/businesses', { categoryId: String(cat.education._id), subcategoryId: String(cat.colleges._id) }))).toEqual(['Kothapeta College']);
     expect(names(await get('/businesses', { categoryId: String(cat.repairs._id) }))).toEqual(['Kothapeta Electrician']);
-    expect(names(await get('/businesses', { categoryId: String(cat.health._id), subcategoryId: String(cat.clinics._id) }))).toEqual(['Kothapeta Clinic']);
+    expect(await get('/businesses', { categoryId: String(cat.health._id), subcategoryId: String(cat.clinics._id) })).toEqual([]); // Health was removed
   });
 
   it('an area applies together with the category; an area without content is empty (no fallback)', async () => {
@@ -76,8 +76,9 @@ describe('directory (Services, Education, Health): category x location', () => {
     expect(await get('/businesses', { categoryId: String(cat.repairs._id), area: 'Bose Road' })).toEqual([]);
   });
 
-  it('Health is town-wide: the area puts its records first and hides none', async () => {
-    expect((await get('/businesses', { categoryId: String(cat.health._id), area: 'Kothapeta' })).map((b) => b.name)).toEqual(['Kothapeta Clinic', 'Bose Road Hospital']);
+  it('Health was removed: its kept records never show, with or without an area', async () => {
+    expect(await get('/businesses', { categoryId: String(cat.health._id), area: 'Kothapeta' })).toEqual([]);
+    expect(names(await get('/businesses', {}))).not.toContain('Bose Road Hospital');
   });
 
   it('Near me (10 km): from Tenali finds Tenali, not Guntur; from Guntur finds only Guntur; nearest first', async () => {
@@ -99,7 +100,7 @@ describe('directory (Services, Education, Health): category x location', () => {
     expect(names(await get('/businesses', { categoryId: String(cat.education._id), q: 'college' }))).toEqual(['Kothapeta College']);
     expect(names(await get('/businesses', { categoryId: String(cat.education._id), q: 'school', area: 'Bose Road' }))).toEqual(['Bose Road School']);
     expect(await get('/businesses', { categoryId: String(cat.health._id), q: 'school' })).toEqual([]);
-    expect(names(await get('/businesses', { categoryId: String(cat.health._id), subcategoryId: String(cat.hospitals._id), q: 'hosp' }))).toEqual(['Bose Road Hospital']);
+    expect(await get('/businesses', { categoryId: String(cat.health._id), subcategoryId: String(cat.hospitals._id), q: 'hosp' })).toEqual([]);
   });
 
   it('bad coordinates are refused', async () => {

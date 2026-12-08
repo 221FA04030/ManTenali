@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { imageRef, objectId } from '../../common/utils/validators.js';
 import { paginationFields } from '../../common/utils/pagination.js';
-import { POST_KINDS, POST_LIMITS } from './community.model.js';
+import { OFFERED_KINDS, POST_KINDS, POST_LIMITS } from './community.model.js';
 
 const text = z.string().trim().min(3, 'Write at least a few words').max(POST_LIMITS.textMax);
 const fields = {
-  kind: z.enum(POST_KINDS),
+  kind: z.enum(OFFERED_KINDS), // Lost & Found and Study Corner were removed
   text,
   photo: z.union([imageRef, z.null()]),
   area: z.union([z.string().trim().min(2).max(80), z.literal(''), z.null()]),
@@ -25,7 +25,7 @@ export const updateSchema = z
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 
 export const feedQuery = z.strictObject({
-  kind: z.enum(POST_KINDS).optional(),
+  kind: z.enum(POST_KINDS).optional(), // older links to a removed kind get an empty list, not an error
   area: z.string().trim().max(80).optional(),
   ...paginationFields,
 });

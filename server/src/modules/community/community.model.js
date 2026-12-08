@@ -7,6 +7,12 @@ import { moderationField } from '../../common/utils/moderation.js';
  * Published immediately; moderated through reports and admin hiding.
  */
 export const POST_KINDS = Object.freeze(['recommendation', 'question', 'update', 'lostfound', 'study']);
+/**
+ * Kinds the app still offers (December 2026). Lost & Found (`lostfound`) and Study Corner (`study`)
+ * were removed from the app: their posts are kept (no data is deleted) and admins can still open
+ * them, but they are never shown publicly or posted again.
+ */
+export const OFFERED_KINDS = Object.freeze(['recommendation', 'question', 'update']);
 export const CONTENT_STATUS = Object.freeze({ PUBLISHED: 'published', HIDDEN: 'hidden', REMOVED: 'removed' });
 export const POST_LIMITS = Object.freeze({ textMax: 1000, commentMax: 500, perDay: 10 });
 

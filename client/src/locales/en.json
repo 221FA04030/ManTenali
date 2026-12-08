@@ -35,10 +35,8 @@
       "home": "Home",
       "classifieds": "Classifieds",
       "community": "Community",
-      "news": "News",
       "services": "Services",
       "offers": "Offers",
-      "health": "Health",
       "events": "Events",
       "saved": "Saved",
       "myAds": "My ads",
@@ -50,11 +48,11 @@
       "help": "Help & support",
       "about": "About ManaVignan",
       "hostelsRents": "Hostels & Rentals",
-      "food": "Food & Drinks"
+      "food": "Food & Drinks",
+      "careers": "Careers"
     }
   },
   "header": {
-    "notifications": "Today at Vignan updates",
     "profile": "Your profile ({{name}})",
     "tagline": "News, ads and help from neighbours",
     "search": "Search ManaVignan"
@@ -71,7 +69,7 @@
       "business": "Businesses",
       "offer": "Offers",
       "event": "Events",
-      "news": "News",
+      "news": "Careers",
       "listing": "Classifieds",
       "post": "Community"
     },
@@ -94,8 +92,8 @@
       "offer_other": "Offers ({{count}})",
       "event_one": "Events ({{count}})",
       "event_other": "Events ({{count}})",
-      "news_one": "News ({{count}})",
-      "news_other": "News ({{count}})",
+      "news_one": "Careers ({{count}})",
+      "news_other": "Careers ({{count}})",
       "listing_one": "Classifieds ({{count}})",
       "listing_other": "Classifieds ({{count}})",
       "post_one": "Community ({{count}})",
@@ -108,8 +106,8 @@
       "offer_other": "See all {{count}} offers",
       "event_one": "See {{count}} event",
       "event_other": "See all {{count}} events",
-      "news_one": "See {{count}} news item",
-      "news_other": "See all {{count}} news items",
+      "news_one": "See {{count}} opportunity",
+      "news_other": "See all {{count}} opportunities",
       "listing_one": "See {{count}} ad",
       "listing_other": "See all {{count}} ads",
       "post_one": "See {{count}} post",
@@ -120,22 +118,17 @@
     "capped": "Showing the best matches. Add a word to narrow the search."
   },
   "tiles": {
-    "news": "Campus news",
     "bus": "Bus Tracking",
     "events": "Events",
     "jobs": "Jobs",
     "services": "Campus services",
     "more": "More",
     "offers": "Student offers",
-    "health": "Health",
     "education": "Academics",
     "community": "Community",
     "marketplace": "Classifieds",
     "opportunities": "Careers",
-    "announcements": "Notices",
-    "lostFound": "Lost & found",
     "campusGuide": "Campus guide",
-    "study": "Study corner",
     "hostelsRents": "Hostels & Rentals",
     "food": "Food & Drinks"
   },
@@ -144,15 +137,11 @@
     "bannerTitle": "What's Happening at Vignan",
     "bannerSubtitle": "What's on at Vignan this week",
     "viewNow": "View Now",
-    "todayTitle": "News & Updates",
     "nearbyTitle": "Nearby Businesses",
     "offersTitle": "Offers at Vignan",
     "eventsTitle": "Upcoming events",
-    "newsTitle": "Latest news",
     "nearbyArea": "Businesses in {{area}}",
     "popularTitle": "Businesses at Vignan",
-    "noUpdates": "No updates right now. Check back later.",
-    "nextEvent": "Next event",
     "banner": {
       "event": "Event",
       "offer": "Offer"
@@ -175,8 +164,7 @@
     },
     "badge": {
       "event": "Event",
-      "offer": "Offer",
-      "news": "News"
+      "offer": "Offer"
     },
     "nearbySubtitle": "Shops, food and services around you",
     "featuredSubtitle": "Checked by the ManaVignan team",
@@ -188,7 +176,7 @@
       "allTenali": "Whole campus",
       "chooseArea": "Choose your area",
       "locating": "Finding you...",
-      "searchPlaceholder": "Search news, events, ads...",
+      "searchPlaceholder": "Search events, ads, places...",
       "voiceSearch": "Search by voice",
       "stopListening": "Stop listening",
       "listening": "Listening...",
@@ -206,8 +194,8 @@
     "readMore": "Read more",
     "scenes": {
       "campus-main": "Life at Vignan",
-      "campus-academics": "Campus news",
-      "campus-library": "Announcements",
+      "campus-academics": "Campus guide",
+      "campus-library": "Library",
       "campus-innovation": "Opportunities",
       "campus-culture": "Fests and events",
       "campus-sports": "Sports and clubs"
@@ -229,21 +217,14 @@
       "placesKicker": "Vignan",
       "placesTitle": "Explore ManaVignan"
     },
-    "quick": {
-      "label": "Quick actions",
-      "sell": "Sell something",
-      "ask": "Ask the community",
-      "event": "Share an event",
-      "doctor": "Find a doctor"
-    },
     "opportunities": {
       "title": "Opportunities",
       "subtitle": "Internships, placements, hackathons and workshops"
     },
     "sceneNotes": {
       "campus-main": "Discussions and questions from students",
-      "campus-academics": "What is happening around campus",
-      "campus-library": "Important notices in one place",
+      "campus-academics": "Hostels, buses, library and contacts",
+      "campus-library": "Find it in the campus guide",
       "campus-innovation": "Internships, hackathons and competitions",
       "campus-culture": "Technical and cultural fests, workshops",
       "campus-sports": "Matches, tournaments and club activities"
@@ -303,17 +284,9 @@
       "title": "Student offers",
       "subtitle": "Discounts for students"
     },
-    "news": {
-      "title": "Campus news",
-      "subtitle": "News and updates from around campus"
-    },
     "events": {
       "title": "Events",
       "subtitle": "Technical fests, cultural programmes, workshops and sports"
-    },
-    "health": {
-      "title": "Health",
-      "subtitle": "Hospitals, clinics and pharmacies nearby"
     },
     "education": {
       "title": "Academics",
@@ -331,21 +304,9 @@
       "title": "Opportunities",
       "subtitle": "Internships, placements, hackathons and competitions"
     },
-    "announcements": {
-      "title": "Announcements",
-      "subtitle": "Important notices from campus"
-    },
     "campusGuide": {
       "title": "Campus guide",
       "subtitle": "Hostels, transport, library, health, sports and contacts"
-    },
-    "lostFound": {
-      "title": "Lost & found",
-      "subtitle": "Lost something on campus? Found something?"
-    },
-    "study": {
-      "title": "Study corner",
-      "subtitle": "Notes, study groups and project partners"
     }
   },
   "badge": {
@@ -385,7 +346,6 @@
     "businesses": "Campus directory",
     "offers": "Offers & Deals",
     "events": "Events & Activities",
-    "news": "News & Updates",
     "search": "Search",
     "profile": "Profile",
     "saved": "Saved",
@@ -1001,12 +961,10 @@
     "source": "Source: {{name}}",
     "published": "Published {{time}}",
     "expired": "Expired",
-    "expiredTitle": "This notice has expired",
+    "expiredTitle": "This opportunity has closed",
     "expiredBody": "It was valid until {{time}} and is no longer listed.",
     "openSource": "Open the source",
-    "emptyTitle": "No news right now",
-    "emptyBody": "News and local notices will appear here.",
-    "emptyTypeBody": "Nothing of this type right now. Try All.",
+    "emptyBody": "Internships, placements, hackathons and workshops will appear here.",
     "count_one": "{{count}} item",
     "count_other": "{{count}} items",
     "notFound": "News item not found",
@@ -1026,7 +984,6 @@
       "sourceUrl": "Source link",
       "validUntil": "Show until (IST)",
       "validUntilHint": "Optional. After this time the item stops showing in lists.",
-      "validUntilSuggest": "Notices like this usually end. Set when it should stop showing.",
       "clearValidUntil": "Clear time",
       "cover": "Cover image",
       "pin": "Pin to the top",
@@ -1334,23 +1291,17 @@
     "kindsPlural": {
       "recommendation": "Recommendations",
       "question": "Questions",
-      "update": "Campus updates",
-      "lostfound": "Lost & found",
-      "study": "Study corner"
+      "update": "Campus updates"
     },
     "kindHints": {
       "recommendation": "A place, dish or service you liked and why.",
       "question": "Ask your neighbours - someone will know.",
-      "update": "Something happening nearby that others should know.",
-      "lostfound": "Say what was lost or found, where and when. Never post phone numbers or ID numbers from the item.",
-      "study": "Notes, previous papers you are allowed to share, study groups or project partners."
+      "update": "Something happening nearby that others should know."
     },
     "placeholders": {
       "recommendation": "Which place do you recommend, and what is good there?",
       "question": "What would you like to ask?",
-      "update": "What is happening, and where?",
-      "lostfound": "Lost or found? What is it, where and when?",
-      "study": "What are you sharing or looking for, and for which course?"
+      "update": "What is happening, and where?"
     },
     "someone": "A Vignan student",
     "edited": "edited",
@@ -1433,12 +1384,11 @@
   },
   "intro": {
     "food": "Restaurants, tiffin centres, sweets and cafés at Vignan",
-    "businesses": "Hospitals, schools, services and more across campus",
+    "businesses": "Schools, services and more across campus",
     "services": "Local service providers at Vignan",
     "category": "{{name}} at Vignan",
     "offers": "Current deals from local businesses",
-    "events": "What's happening at Vignan",
-    "news": "Local news, alerts and updates"
+    "events": "What's happening at Vignan"
   },
   "moderation": {
     "pageTitle": "Content moderation",
@@ -1535,82 +1485,6 @@
     },
     "fromReport": "From a report"
   },
-  "newsImport": {
-    "title": "Fetch News",
-    "subtitle": "Import new posts from the connected Instagram news account as drafts for review.",
-    "fetch": "Fetch News",
-    "fetching": "Fetching…",
-    "countsLabel": "Imported posts by status",
-    "reviewLink_one": "Review imported drafts ({{count}} waiting)",
-    "reviewLink_other": "Review imported drafts ({{count}} waiting)",
-    "status": {
-      "needs_review": "Needs review",
-      "published": "Published",
-      "rejected": "Rejected",
-      "failed": "Failed"
-    },
-    "run": {
-      "running": "Fetching posts from @{{account}}…",
-      "succeeded": "Last fetch finished",
-      "failed": "Last fetch failed",
-      "progress": "{{checked}} of up to {{requested}} posts checked",
-      "finished": "Finished {{time}}",
-      "doneToast_one": "Fetch finished: {{count}} new draft",
-      "doneToast_other": "Fetch finished: {{count}} new drafts",
-      "counts": {
-        "checked": "Checked",
-        "imported": "Imported",
-        "duplicates": "Duplicates",
-        "failed": "Failed"
-      }
-    },
-    "media": {
-      "reel": "Reel",
-      "video": "Video",
-      "image": "Photo",
-      "carousel": "Carousel",
-      "unknown": "Post"
-    },
-    "transcript": {
-      "not_transcribed": "not transcribed",
-      "not_applicable": "no audio",
-      "transcribed": "transcribed",
-      "failed": "transcription failed"
-    },
-    "empty": {
-      "needs_review": "Nothing waiting for review",
-      "published": "No imported news published yet",
-      "rejected": "Nothing rejected",
-      "failed": "No failed imports",
-      "body": "Use Fetch News on the News page to check the connected Instagram account for new posts."
-    },
-    "review": {
-      "title": "Review imported news",
-      "subtitle": "From the connected Instagram account, drafts until you publish",
-      "posted": "Posted {{time}}",
-      "imported": "Imported {{time}}",
-      "openSource": "Open the original post",
-      "newTab": "(opens in a new tab)",
-      "caption": "Original caption",
-      "noCaption": "The post has no caption.",
-      "transcript": "Transcript",
-      "listenFirst": "Speech-to-text is not set up yet. Watch the original post before publishing.",
-      "noAudio": "This post has no audio.",
-      "headline": "Headline (Telugu)",
-      "summary": "Summary (Telugu)",
-      "summaryHint": "Only what the source says",
-      "save": "Save draft",
-      "publish": "Publish",
-      "reject": "Reject",
-      "saved": "Draft saved",
-      "published": "Published",
-      "rejected": "Rejected",
-      "rejectTitle": "Reject this post?",
-      "rejectBody": "The draft is removed and never shown. The post stays recorded so it is not imported again.",
-      "rejectReason": "Reason (optional)",
-      "rejectedBecause": "Rejected: {{reason}}"
-    }
-  },
   "services": {
     "groupsLabel": "Service groups",
     "typesLabel": "Service type",
@@ -1629,18 +1503,13 @@
     "allShown": "Every feature is already on your Home screen.",
     "desc": {
       "offers": "Deals for students",
-      "news": "News from around campus",
       "events": "Technical, cultural and sports events",
-      "healthMedical": "Hospitals, clinics and pharmacies nearby",
       "community": "Student discussions and questions",
       "services": "Useful services around campus",
       "educationCat": "Academic resources and learning centres",
       "marketplace": "Buy, sell and rent with other students",
       "opportunities": "Internships, placements, hackathons and competitions",
-      "announcements": "Important notices from campus",
-      "lostFound": "Report lost items and return found ones",
       "campusGuide": "Hostels, buses, library, health and contacts",
-      "study": "Notes, study groups and project partners",
       "hostelsRents": "Hostels, PGs, rooms, houses and flats for rent",
       "food": "Biryani, tiffins, snacks, juices and more in Tenali"
     },
@@ -2222,15 +2091,8 @@
       "cta": "Add an institution",
       "ctaBody": "List a school, college or tuition centre for free."
     },
-    "health": {
-      "subtitle": "Find healthcare facilities near you.",
-      "search": "Search hospitals, clinics, pharmacies, labs",
-      "emptyTitle": "No healthcare facilities found in this area.",
-      "cta": "Add a healthcare facility",
-      "ctaBody": "List a hospital, clinic, pharmacy or lab for free."
-    },
     "directory": {
-      "subtitle": "Hospitals, schools, services and more across campus",
+      "subtitle": "Schools, services and more across campus",
       "search": "Search the directory",
       "emptyTitle": "No listings found.",
       "cta": "Add a listing",
@@ -2261,8 +2123,7 @@
       "emptyTitle": "Be the first to share something."
     },
     "news": {
-      "subtitle": "Local news, alerts and updates.",
-      "emptyTitle": "No updates available right now."
+      "emptyTitle": "No opportunities right now."
     },
     "common": {
       "tryOtherArea": "Try another area, or choose All areas.",
@@ -2535,7 +2396,7 @@
       },
       "news_manage": {
         "label": "Manage news",
-        "desc": "Write, edit, publish and import news."
+        "desc": "Write, edit and publish opportunities."
       },
       "events_manage": {
         "label": "Manage events",
@@ -2547,7 +2408,7 @@
       },
       "businesses_manage": {
         "label": "Manage listings",
-        "desc": "Add, edit, verify and archive businesses, services and health listings, and review submissions."
+        "desc": "Add, edit, verify and archive businesses and services, and review submissions."
       },
       "categories_manage": {
         "label": "Manage categories",
@@ -2639,7 +2500,7 @@
       "emergency": "Emergency (police, fire, ambulance)"
     },
     "communityTitle": "Ask or help other students",
-    "communityBody": "Lost something on campus, or looking for notes and study partners? Post it for other students.",
+    "communityBody": "Ask a question, recommend a place or share an update with other students.",
     "sections": {
       "hostels": {
         "title": "Hostels",

@@ -1,20 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SectionHeader } from '../../../components/ui/SectionHeader.jsx';
-import { CalendarDays, MapPin, Newspaper, TicketPercent } from 'lucide-react';
+import { CalendarDays, MapPin, TicketPercent } from 'lucide-react';
 import { cldUrl } from '../../../lib/cloudinary.js';
-import { formatDate } from '../../../lib/format.js';
 import { formatIsoDate } from '../../../lib/dates.js';
 import { WithModeration } from '../../moderation/components/AdminModerationMenu.jsx';
 
 const BADGE = {
   event: 'bg-primary-light text-primary',
   offer: 'bg-white text-offer-text',
-  news: 'bg-white text-news',
 };
-const PLACEHOLDER_ICON = { event: CalendarDays, offer: TicketPercent, news: Newspaper };
+const PLACEHOLDER_ICON = { event: CalendarDays, offer: TicketPercent };
 
-/** Card fields for one event, offer or news item (real data from GET /home). */
+/** Card fields for one event or offer (real data from GET /home). */
 function cardOf(type, item, t, lang) {
   if (type === 'event') {
     return {
@@ -26,19 +24,15 @@ function cardOf(type, item, t, lang) {
       ],
     };
   }
-  if (type === 'offer') {
-    return { to: `/offers/${item.id}`, image: item.image, meta: [{ icon: MapPin, text: item.business?.name }] };
-  }
-  return { to: `/news/${item.slug}`, image: item.coverImage, meta: [{ icon: CalendarDays, text: formatDate(item.publishedAt ?? item.updatedAt, lang) }] };
+  return { to: `/offers/${item.id}`, image: item.image, meta: [{ icon: MapPin, text: item.business?.name }] };
 }
 
-/** Events, offers and news taken in turns, so the row mixes all three. */
-export function mixHappening({ events = [], offers = [], news = [] }) {
+/** Events and offers taken in turns, so the row mixes both. */
+export function mixHappening({ events = [], offers = [] }) {
   const out = [];
-  for (let i = 0; i < Math.max(events.length, offers.length, news.length); i += 1) {
+  for (let i = 0; i < Math.max(events.length, offers.length); i += 1) {
     if (events[i]) out.push({ type: 'event', item: events[i] });
     if (offers[i]) out.push({ type: 'offer', item: offers[i] });
-    if (news[i]) out.push({ type: 'news', item: news[i] });
   }
   return out;
 }
@@ -106,7 +100,7 @@ export function HappeningCard({ type, item }) {
   );
 }
 
-/** "What's Happening in Tenali": a sideways row of real events and offers (news is in Today in Tenali). Hidden when empty. */
+/** "What's Happening in Tenali": a sideways row of real events and offers. Hidden when empty. */
 /** With only offers in it (events lead Home), it is titled and linked as offers. */
 export function HappeningSection({ items }) {
   const { t } = useTranslation();

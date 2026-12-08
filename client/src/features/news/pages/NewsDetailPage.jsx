@@ -27,7 +27,7 @@ export default function NewsDetailPage() {
   if (isPending) {
     return (
       <>
-        <PageHeader title={t('pages.news')} />
+        <PageHeader title={t('tiles.opportunities')} />
         <div className="flex flex-col gap-3 p-4">
           <Skeleton className="aspect-video w-full rounded-card" />
           <ListSkeleton rows={2} />
@@ -38,7 +38,7 @@ export default function NewsDetailPage() {
   if (isError) {
     return (
       <>
-        <PageHeader title={t('pages.news')} />
+        <PageHeader title={t('tiles.opportunities')} />
         <div className="p-4">
           {error?.status === 404 ? (
             <EmptyState icon={Newspaper} title={t('news.notFound')} body={t('news.notFoundBody')} />
@@ -52,7 +52,7 @@ export default function NewsDetailPage() {
 
   return (
     <>
-      <PageHeader title={t('pages.news')} />
+      <PageHeader title={t('tiles.opportunities')} />
       <article className="flex flex-col gap-4 p-4">
         {n.status && n.status !== 'published' && (
           <p className="flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">

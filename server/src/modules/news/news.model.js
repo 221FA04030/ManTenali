@@ -17,8 +17,13 @@ export const NEWS_STATUS = Object.freeze({
 // 'opportunity' (internships, placements, hackathons, competitions, workshops) was added for
 // ManaVignan. Additive only: every existing value stays valid, so no data migration is needed.
 export const NEWS_TYPES = Object.freeze(['news', 'traffic', 'weather', 'power', 'water', 'announcement', 'opportunity']);
-/** Time-limited notices. Opportunities are articles (they can still carry a deadline), not notices. */
-export const NOTICE_TYPES = Object.freeze(NEWS_TYPES.filter((t) => t !== 'news' && t !== 'opportunity'));
+/**
+ * Types the app still offers (December 2026). Campus News (`news`) and Notices (announcement,
+ * traffic, weather, power, water) were removed from the app: their stored items are kept (no data
+ * is deleted) and admins still see them, but they are never shown publicly or created again.
+ * Opportunities ("Careers") remain.
+ */
+export const OFFERED_TYPES = Object.freeze(['opportunity']);
 
 /** At most this many published, unexpired pinned items (they feed the home banner, which shows up to 5). */
 export const MAX_PINNED = 5;

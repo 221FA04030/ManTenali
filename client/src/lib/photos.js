@@ -2,7 +2,7 @@
  * The app's photographs: real, licence-checked photos from Wikimedia Commons,
  * cropped 4:3 and stored as WebP at 480 and 960 px. Authors and licences are in assets/photos/credits.json and listed on
  * the About page. A photo is chosen by what the screen is about (a feature, a
- * Marketplace category, a health type); listings and posts never get a stand-in
+ * Marketplace category); listings and posts never get a stand-in
  * photo of their own.
  */
 import credits from '../assets/photos/credits.json';
@@ -28,12 +28,9 @@ export function photo(key) {
 export const FEATURE_PHOTO = Object.freeze({
   marketplace: 'mk-others',
   community: 'campus-culture',
-  news: 'campus-academics',
   opportunities: 'campus-innovation',
-  announcements: 'campus-main',
   services: 'svc-mechanic',
   offers: 'offers',
-  healthMedical: 'health-hospital',
   events: 'campus-culture',
   educationCat: 'campus-library',
   campusGuide: 'campus-main',
@@ -43,7 +40,6 @@ export const FEATURE_PHOTO = Object.freeze({
 
 /** Directory landing pages, by main category slug. */
 export const CATEGORY_PHOTO = Object.freeze({
-  'health-medical': 'health-hospital',
   education: 'campus-library',
 });
 

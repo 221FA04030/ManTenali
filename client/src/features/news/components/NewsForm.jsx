@@ -6,7 +6,7 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { ImageUpload } from '../../../components/ui/ImageUpload.jsx';
 import { useCategories, categoryName, withCurrentCategory } from '../../categories/api.js';
 import { istNowLocal } from '../../../lib/dates.js';
-import { MAX_PINNED, NEWS_TYPE_KEYS, NOTICE_TYPES } from '../api.js';
+import { MAX_PINNED, NEWS_TYPE_KEYS } from '../api.js';
 
 const LOCAL_RX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 const YEAR_MS = 366 * 86_400_000;
@@ -17,7 +17,7 @@ export function newsToState(n) {
     title: n?.title ?? '',
     summary: n?.summary ?? '',
     body: n?.body ?? '',
-    type: n?.type ?? 'news',
+    type: n?.type ?? 'opportunity',
     categoryId: n?.categoryId ?? n?.category?.id ?? '',
     coverImage: n?.coverImage ?? null,
     sourceName: n?.sourceName ?? '',
@@ -76,7 +76,6 @@ export function NewsForm({ item, onSubmit, submitting, serverErrors = {} }) {
   const set = (patch) => setS((p) => ({ ...p, ...patch }));
   const field = (name) => ({ value: s[name], onChange: (e) => set({ [name]: e.target.value }) });
   const err = (k) => (errors[k] ? t(errors[k]) : serverErrors[k]);
-  const isNotice = NOTICE_TYPES.includes(s.type);
 
   return (
     <form
@@ -102,6 +101,12 @@ export function NewsForm({ item, onSubmit, submitting, serverErrors = {} }) {
               {t(`news.types.${k}`)}
             </option>
           ))}
+          {/* An old Campus News or Notice item: shown as it is; only opportunities can be saved. */}
+          {!NEWS_TYPE_KEYS.includes(s.type) && (
+            <option value={s.type} disabled>
+              {t(`news.types.${s.type}`)}
+            </option>
+          )}
         </Input>
         <Input label={`${t('news.f.title')} *`} maxLength={140} error={err('title')} {...field('title')} />
         <Input as="textarea" label={`${t('news.f.summary')} *`} maxLength={300} hint={t('news.f.summaryHint')} error={err('summary')} {...field('summary')} />
@@ -124,7 +129,7 @@ export function NewsForm({ item, onSubmit, submitting, serverErrors = {} }) {
           <Input
             label={t('news.f.validUntil')}
             type="datetime-local"
-            hint={isNotice && !s.validUntil ? t('news.f.validUntilSuggest') : t('news.f.validUntilHint')}
+            hint={t('news.f.validUntilHint')}
             error={err('validUntil')}
             {...field('validUntil')}
           />

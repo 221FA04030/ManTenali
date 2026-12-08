@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, Newspaper, Pause, Play, TicketPercent } from 'lucide-react';
+import { Briefcase, CalendarDays, Pause, Play, TicketPercent } from 'lucide-react';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatIsoDate } from '../../../lib/dates.js';
 import { cn } from '../../../lib/cn.js';
@@ -30,7 +30,8 @@ export function heroSlide({ type, item }, t, lang) {
       icon: TicketPercent,
     };
   }
-  return { to: `/news/${item.slug}`, place: t('home.tenali'), subtitle: item.summary, image: item.coverImage, icon: Newspaper };
+  // type 'news': a pinned opportunity (the only news type the app still offers).
+  return { to: `/news/${item.slug}`, place: t('home.tenali'), subtitle: item.summary, image: item.coverImage, icon: Briefcase };
 }
 
 const prefersReducedMotion = () =>
@@ -38,7 +39,7 @@ const prefersReducedMotion = () =>
 
 /**
  * Hero carousel overlapping the green header (DOCS/refrence.jpeg), filled from
- * the GET /home banner: pinned news, next events and live offers. Swipe (scroll
+ * the GET /home banner: pinned opportunities, next events and live offers. Swipe (scroll
  * snap), clickable dots, and it moves on every 4 s. It pauses while touched,
  * hovered or focused, when the tab is hidden, with the pause button (WCAG 2.2.2),
  * and never moves by itself for people who prefer reduced motion.

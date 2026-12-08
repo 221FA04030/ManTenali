@@ -11,7 +11,6 @@ import {
   Mail,
   Phone,
   PartyPopper,
-  SearchCheck,
   Trophy,
   Users,
   Wifi,
@@ -126,18 +125,11 @@ export default function CampusGuidePage() {
           <p className="mt-1 text-[14px] text-white/80">{t('campus.communityBody')}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link
-              to="/community?kind=lostfound"
+              to="/community"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-control bg-white px-3.5 text-[14px] font-semibold text-primary-dark hover:bg-primary-light"
             >
-              <SearchCheck className="h-4 w-4" aria-hidden="true" />
-              {t('tiles.lostFound')}
-            </Link>
-            <Link
-              to="/community?kind=study"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-control bg-white/12 px-3.5 text-[14px] font-semibold text-white ring-1 ring-white/30 hover:bg-white/20"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              {t('tiles.study')}
+              <Users className="h-4 w-4" aria-hidden="true" />
+              {t('tiles.community')}
             </Link>
           </div>
         </section>

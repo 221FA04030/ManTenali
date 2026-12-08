@@ -1,4 +1,4 @@
-import { Bell, ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search } from 'lucide-react';
+import { ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -137,7 +137,6 @@ function HomeSearchBar() {
 export function HomeHeader() {
   const { t } = useTranslation();
   usePageTitle(null);
-  const navigate = useNavigate();
   const { openMenu } = useMenu();
   return (
     <header className="bg-surface-soft px-4 pb-1 pt-[max(env(safe-area-inset-top),10px)] text-heading">
@@ -157,9 +156,6 @@ export function HomeHeader() {
           <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-primary-dark">{t('app.name')}</h1>
           <LocationSelector />
         </div>
-        <button type="button" className={roundBtn} onClick={() => navigate('/news')} aria-label={t('header.notifications')}>
-          <Bell className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-        </button>
         <AccountButton />
       </div>
       <HomeSearchBar />
@@ -307,7 +303,7 @@ export function ListSearch({ value = '', placeholder, onSearch, label }) {
 }
 
 /**
- * The one header for every feature list (Hotels, Services, Health, Events,
+ * The one header for every feature list (Hotels, Services, Events,
  * Marketplace...): back, title and a short subtitle, a search icon (to the
  * feature's own search when given), then the page's controls (in-page search,
  * location). White, same height everywhere, safe-area aware.

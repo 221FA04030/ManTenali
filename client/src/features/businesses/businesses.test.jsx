@@ -89,47 +89,47 @@ describe('business list', () => {
     expect(await screen.findByText('420 m')).toBeInTheDocument();
   });
 
-  it('Health & Medical (the Hospital section): one compact row of types, Near me and All areas, server-filtered listings', async () => {
+  it('a main category (Education): one compact row of types, Near me and All areas, server-filtered listings', async () => {
     const cat = (id, slug, en, parentId = null) => ({ id, slug, name: { en, te: null }, type: 'business', parentId, icon: null, sortOrder: 0, isActive: true });
     const categories = [
-      cat('c-health', 'health-medical', 'Health & Medical'),
-      cat('s-hosp', 'hospitals', 'Hospitals', 'c-health'),
-      cat('s-clinic', 'clinics', 'Clinics', 'c-health'),
-      cat('s-dental', 'dental-clinics', 'Dental Clinics', 'c-health'),
       cat('c-edu', 'education', 'Education'),
+      cat('s-school', 'schools', 'Schools', 'c-edu'),
+      cat('s-college', 'colleges', 'Colleges', 'c-edu'),
+      cat('s-tuition', 'tuition-centres', 'Tuition Centres', 'c-edu'),
+      cat('c-repairs', 'home-repairs', 'Home Repairs'),
     ];
-    const hospital = card({
-      id: 'b9', slug: 'sai-hospital', name: 'Sai Hospital', kind: 'service', isVerified: true,
-      category: { id: 'c-health', name: { en: 'Health & Medical' }, slug: 'health-medical', icon: 'heart-pulse' },
-      subcategory: { id: 's-hosp', name: { en: 'Hospitals' }, slug: 'hospitals', icon: 'hospital' },
+    const school = card({
+      id: 'b9', slug: 'bright-school', name: 'Bright School', kind: 'service', isVerified: true,
+      category: { id: 'c-edu', name: { en: 'Education' }, slug: 'education', icon: 'graduation-cap' },
+      subcategory: { id: 's-school', name: { en: 'Schools' }, slug: 'schools', icon: 'school' },
     });
-    const { calls } = mockApi({ 'GET /businesses': () => page([hospital]), 'GET /categories': () => ok(categories) });
-    renderApp('/businesses?categoryId=c-health');
-    expect(await screen.findByRole('heading', { name: 'Health & Medical', level: 1 })).toBeInTheDocument();
+    const { calls } = mockApi({ 'GET /businesses': () => page([school]), 'GET /categories': () => ok(categories) });
+    renderApp('/businesses?categoryId=c-edu');
+    expect(await screen.findByRole('heading', { name: 'Education', level: 1 })).toBeInTheDocument();
 
     // One compact row: All + the types. No row of main categories here.
     const types = screen.getByRole('group', { name: 'Business type' });
-    expect(within(types).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Health & Medical', 'Hospitals', 'Clinics', 'Dental Clinics']);
+    expect(within(types).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Education', 'Schools', 'Colleges', 'Tuition Centres']);
     expect(types).toHaveClass('overflow-x-auto');
     expect(screen.queryByRole('group', { name: 'Category' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Education' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Home Repairs' })).toBeNull();
 
-    const article = (await screen.findByText('Sai Hospital')).closest('article');
-    expect(article).toHaveTextContent('Hospitals');
-    expect(within(article).getByRole('link', { name: /Call - Sai Hospital/ })).toHaveAttribute('href', 'tel:+919000000004');
-    expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-health', page: '1', limit: '20' });
+    const article = (await screen.findByText('Bright School')).closest('article');
+    expect(article).toHaveTextContent('Schools');
+    expect(within(article).getByRole('link', { name: /Call - Bright School/ })).toHaveAttribute('href', 'tel:+919000000004');
+    expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-edu', page: '1', limit: '20' });
 
-    // The Hospitals type asks the server for that subcategory.
+    // A type asks the server for that subcategory.
     const user = userEvent.setup();
-    await user.click(within(types).getByRole('button', { name: 'Hospitals' }));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-health', subcategoryId: 's-hosp', page: '1', limit: '20' }));
-    await user.click(within(types).getByRole('button', { name: 'All Health & Medical' }));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-health', page: '1', limit: '20' }));
+    await user.click(within(types).getByRole('button', { name: 'Schools' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-edu', subcategoryId: 's-school', page: '1', limit: '20' }));
+    await user.click(within(types).getByRole('button', { name: 'All Education' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-edu', page: '1', limit: '20' }));
 
-    // A chosen area is sent to the server, which never hides hospitals by it (they are town-wide).
+    // A chosen area is sent to the server.
     expect(screen.getByRole('button', { name: 'Near me' })).toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
-    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toMatchObject({ categoryId: 'c-health', area: 'Hostels' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toMatchObject({ categoryId: 'c-edu', area: 'Hostels' }));
   });
 
   describe('feature-aware category screens', () => {
@@ -146,54 +146,33 @@ describe('business list', () => {
     ];
     const lastQuery = (calls) => calls.filter((c) => c.path === '/businesses').at(-1).query;
 
-    it('Health & Medical: compact top (no green block), only medical types, its own filters', async () => {
-      const { calls } = mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok(categories) });
-      renderApp('/businesses?categoryId=c-health');
-      const heading = await screen.findByRole('heading', { name: 'Health & Medical', level: 1 });
+    it('Education: compact top (no green block), its own types, search and empty state', async () => {
+      const { calls } = mockApi({ 'GET /businesses': ({ query }) => page(query.q === 'zzz' ? [] : [card()]), 'GET /categories': () => ok(categories) });
+      renderApp('/businesses?categoryId=c-edu');
+      const heading = await screen.findByRole('heading', { name: 'Education', level: 1 });
       const top = heading.closest('header');
       expect(top).toHaveClass('bg-white');
       expect(top).not.toHaveClass('bg-brand-700');
-      expect(within(top).getByText('Find healthcare facilities near you.')).toBeInTheDocument(); // short subtitle
-      expect(within(top).getByRole('searchbox', { name: 'Search hospitals, clinics, pharmacies, labs' })).toBeInTheDocument();
-      // Location controls live in the compact top.
+      expect(within(top).getByText('Schools, colleges and learning centres at Vignan.')).toBeInTheDocument(); // short subtitle
+      const box = within(top).getByRole('searchbox', { name: 'Search schools, colleges, tuition centres' });
       expect(within(top).getByRole('button', { name: 'Near me' })).toBeInTheDocument();
       expect(within(top).getByRole('combobox', { name: 'Area' })).toBeInTheDocument();
-      // No row of every main category; only this feature's subcategories.
       expect(screen.queryByRole('group', { name: 'Category' })).toBeNull();
-      const types = screen.getByRole('group', { name: 'Business type' });
-      expect(within(types).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Health & Medical', 'Hospitals', 'Clinics', 'Pharmacies']);
-      expect(within(types).queryByRole('button', { name: 'Schools' })).toBeNull();
-      // Count and Sort / Filter share one row; the sheet has only Health's options.
       expect(screen.getByText('1 result')).toBeInTheDocument();
       const user = userEvent.setup();
-      await user.click(screen.getByRole('button', { name: 'Sort / Filter' }));
-      const sheet = screen.getByRole('dialog', { name: 'Sort and filter' });
-      expect(within(sheet).getByRole('button', { name: 'Open now' })).toBeInTheDocument();
-      expect(within(sheet).getByRole('button', { name: 'Top rated' })).toBeInTheDocument();
-      expect(within(sheet).queryByRole('button', { name: 'Food' })).toBeNull(); // no Food / Shop / Service choice
-      await user.click(within(sheet).getByRole('button', { name: 'Open now' }));
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', openNow: 'true' }));
-    });
-
-    it('Health & Medical: in-page search sends q (debounced, once), and an empty result has its own message and link', async () => {
-      const { calls } = mockApi({ 'GET /businesses': ({ query }) => page(query.q === 'zzz' ? [] : [card()]), 'GET /categories': () => ok(categories) });
-      renderApp('/businesses?categoryId=c-health');
-      const box = await screen.findByRole('searchbox', { name: 'Search hospitals, clinics, pharmacies, labs' });
-      const user = userEvent.setup();
-      expect(await screen.findByRole('link', { name: /Add a healthcare facility/ })).toHaveAttribute('href', '/manage/new');
+      expect(await screen.findByRole('link', { name: /Add an institution/ })).toHaveAttribute('href', '/manage/new');
       await user.type(box, 'zzz');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', q: 'zzz' }));
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-edu', q: 'zzz' }));
       // One request for the whole word, not one per letter.
       expect(calls.filter((c) => c.path === '/businesses' && c.query.q && c.query.q !== 'zzz')).toHaveLength(0);
-      expect(await screen.findByText('No healthcare facilities found in this area.')).toBeInTheDocument();
-      // The chosen search counts as a filter, so the empty state offers to clear it.
+      expect(await screen.findByText('No educational institutions found.')).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Clear filters' }));
       await waitFor(() => expect(lastQuery(calls).q).toBeUndefined());
     });
 
     it('Education: only education types, no "Open now"; filters from another feature are dropped', async () => {
       const { calls } = mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok(categories) });
-      // Carried over from Health: a medical subcategory and "open now".
+      // Carried over from another feature: a medical subcategory and "open now".
       renderApp('/businesses?categoryId=c-edu&subcategoryId=s-hosp&openNow=true');
       expect(await screen.findByRole('heading', { name: 'Education', level: 1 })).toBeInTheDocument();
       const types = screen.getByRole('group', { name: 'Business type' });
@@ -210,12 +189,12 @@ describe('business list', () => {
 
     it('changing the area keeps the chosen type', async () => {
       const { calls } = mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok(categories) });
-      renderApp('/businesses?categoryId=c-health&subcategoryId=s-clinic');
-      await screen.findByRole('heading', { name: 'Health & Medical', level: 1 });
+      renderApp('/businesses?categoryId=c-edu&subcategoryId=s-college');
+      await screen.findByRole('heading', { name: 'Education', level: 1 });
       const user = userEvent.setup();
       await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-health', subcategoryId: 's-clinic', area: 'Hostels' }));
-      expect(screen.getByRole('button', { name: 'Clinics' })).toHaveAttribute('aria-pressed', 'true');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-edu', subcategoryId: 's-college', area: 'Hostels' }));
+      expect(screen.getByRole('button', { name: 'Colleges' })).toHaveAttribute('aria-pressed', 'true');
     });
   });
 

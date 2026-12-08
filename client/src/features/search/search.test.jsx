@@ -16,7 +16,7 @@ const offer = (o = {}) => ({
   validFromDate: '2026-11-20', validToDate: '2026-12-30', isSeed: false, canManage: false, ...o,
 });
 const news = (o = {}) => ({
-  id: 'n1', slug: 'biryani-fair', title: 'Biryani stalls at the fair', summary: 'Twenty stalls this weekend.', type: 'news', category: null, coverImage: null,
+  id: 'n1', slug: 'biryani-fair', title: 'Biryani stalls at the fair', summary: 'Twenty stalls this weekend.', type: 'opportunity', category: null, coverImage: null,
   sourceName: 'ManaVignan desk', sourceUrl: null, publishedAt: '2026-11-25T04:00:00.000Z', updatedAt: '2026-11-25T04:00:00.000Z', validUntil: null, validUntilLocal: null,
   isPinned: false, isExpired: false, isSeed: false, ...o,
 });
@@ -53,7 +53,7 @@ describe('/search', () => {
     const user = userEvent.setup();
     expect(await screen.findByRole('heading', { name: 'Businesses (7)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Offers (1)' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'News (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Careers (1)' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Events/ })).not.toBeInTheDocument(); // empty groups are hidden
     expect(screen.getByRole('link', { name: /Biryani combo for two/ })).toHaveAttribute('href', '/offers/o1');
     expect(screen.getByRole('link', { name: /Biryani stalls at the fair/ })).toHaveAttribute('href', '/news/biryani-fair');

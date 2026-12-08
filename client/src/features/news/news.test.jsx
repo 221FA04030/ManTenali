@@ -13,7 +13,7 @@ const item = (o = {}) => ({
   slug: 'water-cut-ward-12',
   title: 'No water supply in ward 12',
   summary: 'Pipeline repair: no supply from 6 am to 11 am.',
-  type: 'water',
+  type: 'opportunity',
   category: { id: 'c1', name: cat.name, slug: 'civic' },
   coverImage: null,
   sourceName: 'Municipal water works',
@@ -27,6 +27,7 @@ const item = (o = {}) => ({
   isSeed: false,
   ...o,
 });
+const TE_OPPORTUNITY = 'అవకాశం';
 const page = (items, meta = {}) => ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1, ...meta });
 
 describe('news form rules', () => {
@@ -46,7 +47,7 @@ describe('news form rules', () => {
 
   it('builds the payload: status only on create, cleared fields as null on edit', () => {
     const created = newsPayload({ ...base(), status: 'published' });
-    expect(created).toMatchObject({ title: 'Road closed', type: 'news', status: 'published', isPinned: false });
+    expect(created).toMatchObject({ title: 'Road closed', type: 'opportunity', status: 'published', isPinned: false });
     expect(created).not.toHaveProperty('categoryId');
     expect(created).not.toHaveProperty('validUntil');
     const edited = newsPayload(base(), { editing: true });
@@ -56,16 +57,16 @@ describe('news form rules', () => {
 });
 
 describe('/news list and detail', () => {
-  it('lists items with type, source, "until" time, pinned and sample labels, and filters by type', async () => {
+  it('lists opportunities with type, source, "until" time, pinned and sample labels; no type filters', async () => {
     const { calls } = mockApi({
-      'GET /news': () => page([item({ isPinned: true }), item({ id: 'n2', slug: 'rain', title: 'Heavy rain this evening', type: 'weather', validUntilLocal: null, category: null, isSeed: true })]),
+      'GET /news': () => page([item({ isPinned: true }), item({ id: 'n2', slug: 'rain', title: 'Heavy rain this evening', validUntilLocal: null, category: null, isSeed: true })]),
     });
-    const { router } = renderApp('/news');
-    const user = userEvent.setup();
+    renderApp('/news?type=announcement'); // an old Notices link opens the opportunities list
+    expect(await screen.findByRole('heading', { name: 'Careers', level: 1 })).toBeInTheDocument();
     const card = (await screen.findByText('No water supply in ward 12')).closest('a');
     expect(card).toHaveAttribute('href', '/news/water-cut-ward-12');
     expect(within(card).getByText('Pinned')).toBeInTheDocument();
-    expect(within(card).getByText('Water supply')).toBeInTheDocument();
+    expect(within(card).getByText('Opportunity')).toBeInTheDocument();
     expect(within(card).getByText('Civic')).toBeInTheDocument();
     expect(within(card).getByText('Source: Municipal water works')).toBeInTheDocument();
     expect(within(card).getByText(/Until 26 Nov 2026/)).toBeInTheDocument();
@@ -76,19 +77,17 @@ describe('/news list and detail', () => {
     // Not edited since publishing (same content time): no "Updated" on the cards.
     expect(screen.queryByText(/Updated/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Opportunity' }));
-    await waitFor(() => expect(router.state.location.search).toBe('?type=opportunity'));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/news').at(-1).query).toMatchObject({ type: 'opportunity', page: '1' }));
-    expect(screen.getByRole('button', { name: 'Opportunity' })).toHaveAttribute('aria-pressed', 'true');
-    // Town notice types from ManaTenali are no longer offered as filters (their items still display).
-    expect(screen.queryByRole('button', { name: 'Traffic' })).toBeNull();
+    // Campus News and Notices were removed: the list always asks for opportunities, with no type chips.
+    expect(calls.filter((c) => c.path === '/news').every((c) => c.query.type === 'opportunity')).toBe(true);
+    expect(screen.queryByRole('group', { name: 'Type' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Campus news|Announcement|Weather|Traffic/ })).toBeNull();
   });
 
   it('shows empty and error states with retry', async () => {
     mockApi({ 'GET /news': () => page([]) });
     const { unmount } = renderApp('/news?type=opportunity');
-    expect(await screen.findByText('No updates available right now.')).toBeInTheDocument();
-    expect(screen.getByText('Nothing of this type right now. Try All.')).toBeInTheDocument();
+    expect(await screen.findByText('No opportunities right now.')).toBeInTheDocument();
+    expect(screen.getByText('Internships, placements, hackathons and workshops will appear here.')).toBeInTheDocument();
     unmount();
 
     let fail = true;
@@ -113,12 +112,12 @@ describe('/news list and detail', () => {
     expect(screen.getByText(/Updated 25 Nov 2026/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Open the source/ })).toHaveAttribute('href', 'https://example.com/notice');
     expect(screen.getByRole('link', { name: /Open the source/ })).toHaveAttribute('rel', expect.stringContaining('noopener'));
-    expect(screen.queryByText('This notice has expired')).not.toBeInTheDocument();
+    expect(screen.queryByText('This opportunity has closed')).not.toBeInTheDocument();
     unmount();
 
     mockApi({ 'GET /news/old': () => ok({ ...item({ slug: 'old', isExpired: true }), body: '' }) });
     const second = renderApp('/news/old');
-    expect(await screen.findByText('This notice has expired')).toBeInTheDocument();
+    expect(await screen.findByText('This opportunity has closed')).toBeInTheDocument();
     expect(screen.getByText(/It was valid until 26 Nov 2026/)).toBeInTheDocument();
     second.unmount();
 
@@ -135,11 +134,11 @@ describe('/news list and detail', () => {
   });
 
   it('has Telugu labels', async () => {
-    mockApi({ 'GET /news': () => page([item({ type: 'power' })]) });
+    mockApi({ 'GET /news': () => page([item()]) });
     await i18n.changeLanguage('te');
     renderApp('/news');
-    expect(await screen.findByRole('heading', { name: 'వార్తలు & అప్‌డేట్స్' })).toBeInTheDocument();
-    expect((await screen.findAllByText('విద్యుత్ కోత')).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('heading', { name: 'కెరీర్' })).toBeInTheDocument();
+    expect((await screen.findAllByText(TE_OPPORTUNITY)).length).toBeGreaterThan(0);
   });
 });
 
@@ -193,8 +192,8 @@ describe('admin news', () => {
     expect(screen.getByText('Name the source.')).toBeInTheDocument();
     expect(calls.some((c) => c.method === 'POST')).toBe(false);
 
-    await user.selectOptions(screen.getByLabelText('Type *'), 'weather');
-    expect(screen.getByText(/Notices like this usually end/)).toBeInTheDocument();
+    // Only opportunities can be created (Campus News and Notices were removed).
+    expect(within(screen.getByLabelText('Type *')).getAllByRole('option').map((o) => o.value)).toEqual(['opportunity']);
     await user.type(screen.getByLabelText('Headline *'), 'Power cut in Hostels');
     await user.type(screen.getByLabelText('Summary *'), 'No supply from 10 am to 2 pm for maintenance.');
     await user.type(screen.getByLabelText('Source name *'), 'Electricity office');
@@ -207,7 +206,7 @@ describe('admin news', () => {
       title: 'Power cut in Hostels',
       summary: 'No supply from 10 am to 2 pm for maintenance.',
       body: '',
-      type: 'weather',
+      type: 'opportunity',
       categoryId: 'c1',
       sourceName: 'Electricity office',
       isPinned: true,
@@ -251,6 +250,23 @@ describe('admin news', () => {
     expect(select).toHaveValue('c1');
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({ categoryId: 'c1' }));
+  });
+
+  it('an old Campus News item still opens for admins: its type is shown but cannot be chosen again', async () => {
+    mockApi({
+      'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
+      'GET /categories': () => ok([cat]),
+      'GET /admin/news/n1': () => ok(adminItem({ type: 'news' })),
+      'GET /admin/news': () => page([adminItem({ type: 'news' })]),
+    });
+    const { unmount } = renderApp('/admin/news');
+    expect(await screen.findByText('No water supply in ward 12')).toBeInTheDocument();
+    expect(within(screen.getByRole('combobox', { name: 'Type' })).getAllByRole('option').map((o) => o.value)).toEqual(['', 'opportunity', 'news', 'announcement', 'weather', 'traffic', 'power', 'water']);
+    unmount();
+    renderApp('/admin/news/n1/edit');
+    const type = await screen.findByLabelText('Type *');
+    expect(type).toHaveValue('news');
+    expect(within(type).getByRole('option', { name: 'Campus news' })).toBeDisabled();
   });
 
   it('"Clear time" meets the 44 px tap target', async () => {

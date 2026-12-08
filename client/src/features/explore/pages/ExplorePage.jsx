@@ -8,11 +8,9 @@ const EXPLORE_PHOTO = {
   campusGuide: 'campus-main',
   opportunities: FEATURE_PHOTO.opportunities,
   offers: FEATURE_PHOTO.offers,
-  news: FEATURE_PHOTO.news,
   events: FEATURE_PHOTO.events,
   community: FEATURE_PHOTO.community,
   marketplace: FEATURE_PHOTO.marketplace,
-  health: FEATURE_PHOTO.healthMedical,
   education: FEATURE_PHOTO.educationCat,
 };
 import { ListRow } from '../../../components/ui/ListRow.jsx';

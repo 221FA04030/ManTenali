@@ -31,7 +31,6 @@ import {
 } from '../moderation/moderation.validation.js';
 import { auditListQuery, createRoleSchema, overviewQuery, roleKeyParams, updateRoleSchema } from '../access/access.validation.js';
 import * as controller from './admin.controller.js';
-import { buildNewsImportAdminRoutes } from '../newsImport/newsImport.routes.js';
 import { buildMarketplaceAdminRoutes } from '../marketplace/marketplace.routes.js';
 
 /**
@@ -48,7 +47,6 @@ export function buildAdminRoutes() {
   router.get('/overview', need('dashboard.view'), validate({ query: overviewQuery }), asyncHandler(controller.overview));
 
   // Fetch News from Instagram (S News Tenali) and review the imported drafts.
-  router.use('/news-imports', need('news.manage'), buildNewsImportAdminRoutes());
   // Marketplace review queue: approve, reject, feature (suspend/restore/delete via /moderation).
   router.use('/marketplace', need('marketplace.manage'), buildMarketplaceAdminRoutes());
 

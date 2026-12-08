@@ -140,7 +140,7 @@ export default function PostEditorPage() {
   const navigate = useNavigate();
   const existing = usePost(id);
   const bizSlug = id ? undefined : (searchParams.get('business') ?? undefined);
-  // /community/new?kind=lostfound opens the form on that kind (Home's Lost & Found, Study corner).
+  // /community/new?kind=question opens the form on that kind; unknown kinds are ignored.
   const initialKind = POST_KINDS.some((k) => k.key === searchParams.get('kind')) ? searchParams.get('kind') : undefined;
   const biz = useBusiness(bizSlug);
   const business = biz.data ? { id: biz.data.id, slug: biz.data.slug, name: biz.data.name, area: biz.data.address?.area ?? null, isVerified: biz.data.isVerified } : null;

@@ -18,7 +18,6 @@ const DIRECTORY = Object.freeze({ filters: ALL_FILTERS, sorts: ALL_SORTS, kindFi
 
 /** Keyed by main category slug (stable; ids differ per database). */
 export const FEATURE_CONFIG = Object.freeze({
-  'health-medical': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   // Schools and colleges keep fixed timings; "open now" says little about them.
   education: { filters: ['isVerified'], sorts: ['distance', 'rating'], kindFilter: false },
   'home-repairs': { filters: ['openNow', 'isVerified'], sorts: ['distance', 'rating'], kindFilter: false },

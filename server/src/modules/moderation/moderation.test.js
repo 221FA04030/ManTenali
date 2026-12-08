@@ -26,7 +26,7 @@ const DAY = 86_400_000;
 let seq = 0;
 const news = (o = {}) =>
   News.create({
-    title: `Water supply notice ${(seq += 1)}`, slug: `water-notice-${seq}`, summary: 'Supply will be off on Main Road.', type: 'news',
+    title: `Water supply notice ${(seq += 1)}`, slug: `water-notice-${seq}`, summary: 'Supply will be off on Main Road.', type: 'opportunity',
     sourceName: 'Municipal office', status: 'published', publishedAt: new Date(Date.now() - 60_000), ...o,
   });
 const offer = (business, o = {}) =>

@@ -169,12 +169,13 @@ describe('demo data load', () => {
 
     const news = (await pub('/news?limit=50')).body.data;
     expect(news[0]).toMatchObject({ isPinned: true });
-    expect(news.map((n) => n.slug)).toContain('demo-heavy-rain-alert');
-    for (const slug of ['demo-expired-power-cut', 'demo-hidden-traffic-diversion', 'demo-draft-sports-meet', 'demo-removed-old-notice']) {
+    expect(news.map((n) => n.slug)).toContain('demo-hackathon-weekend');
+    expect(news.every((n) => n.type === 'opportunity')).toBe(true);
+    for (const slug of ['demo-expired-quiz-competition', 'demo-hidden-walkin-interview', 'demo-draft-placement-talk', 'demo-removed-old-opening']) {
       expect(news.map((n) => n.slug)).not.toContain(slug);
     }
-    expect((await pub('/news/demo-expired-power-cut')).body.data).toMatchObject({ isExpired: true });
-    for (const slug of ['demo-hidden-traffic-diversion', 'demo-draft-sports-meet', 'demo-removed-old-notice']) {
+    expect((await pub('/news/demo-expired-quiz-competition')).body.data).toMatchObject({ isExpired: true });
+    for (const slug of ['demo-hidden-walkin-interview', 'demo-draft-placement-talk', 'demo-removed-old-opening']) {
       expect((await pub(`/news/${slug}`)).status).toBe(404);
     }
 

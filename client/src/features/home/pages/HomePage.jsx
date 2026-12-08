@@ -10,7 +10,6 @@ import { TopBanner } from '../components/TopBanner.jsx';
 import { Greeting } from '../components/Greeting.jsx';
 import { OpportunitiesSection } from '../components/OpportunitiesSection.jsx';
 import { HappeningSection, mixHappening } from '../components/HappeningSection.jsx';
-import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { BusinessSupport } from '../components/BusinessSupport.jsx';
@@ -50,11 +49,11 @@ function SectionSkeleton({ label }) {
 }
 
 /**
- * Home, in the order people use it: the header (name, notices, account) with search, the campus
- * hero (greeting, welcome, the newest announcement), the feature shortcuts, then the community
- * feed, Local OLX (marketplace categories), Home Repairs & Services, News & Updates (from one
- * GET /home request with the community feed), upcoming events (or the campus
- * banners when there are none), opportunities, offers, and the campus services card.
+ * Home, in the order people use it: the header (menu, name, account) with search, the greeting,
+ * live offers, the feature shortcuts, then the community feed (from GET /home), Hostels & Rentals,
+ * Local OLX (marketplace categories), Home Repairs & Services, upcoming events (or the campus
+ * banners when there are none), pinned highlights, opportunities, offers and events, and the
+ * campus services card. (Campus News, Notices and "Today in Tenali" were removed in December 2026.)
  *
  * The bar, hero and shortcuts need no data and show at once. While GET /home loads each section
  * shows its own light placeholder; if it fails only those sections show a retry. Empty sections
@@ -74,11 +73,11 @@ export default function HomePage() {
   // then they are not repeated in What's Happening, which keeps the offers.
   const leadEvents = useMemo(() => (d ? spotlightEvents(d.events) : []), [d]);
   const banner = useMemo(
-    // Offers lead the top banner, so the highlights below keep news and events.
+    // Offers lead the top banner, so the highlights below keep pinned opportunities and events.
     () => (d?.banner ?? []).filter((b) => b.type !== 'offer' && !(leadEvents.length && b.type === 'event')),
     [d, leadEvents],
   );
-  // News is shown once, as headlines in Today in Tenali; What's Happening is events and offers.
+  // What's Happening is events and offers.
   const happening = useMemo(
     () => (d ? mixHappening({ events: leadEvents.length ? [] : d.events, offers: d.offers }) : []),
     [d, leadEvents],
@@ -95,8 +94,8 @@ export default function HomePage() {
         <FeatureGrid />
 
         <div className="page-wide mt-2 flex flex-col">
-          {/* Community, Local OLX, Home Repairs & Services, then News & Updates. The two category
-              rows need nothing from GET /home, so they show while it loads (or if it fails). */}
+          {/* Community, Hostels & Rentals, Local OLX, Home Repairs & Services. The last three need
+              nothing from GET /home, so they show while it loads (or if it fails). */}
           {feed.isPending ? (
             <>
               {slow && (
@@ -116,15 +115,6 @@ export default function HomePage() {
           <HousingRowSection />
           <LocalOlxSection />
           <HomeServicesSection />
-          {feed.isPending ? (
-            <SectionSkeleton label={t('home.todayTitle')} />
-          ) : (
-            !feed.isError && (
-              <div className="border-t border-line pb-3 pt-5">
-                <TodayInTenali today={leadEvents.length ? { ...d.today, nextEvent: null } : d.today} news={d.news} />
-              </div>
-            )
-          )}
           {/* Upcoming campus events; the campus banners when there are none. */}
           <EventSpotlight events={feed.isError ? [] : d?.events} loading={feed.isPending} />
           {banner.length > 0 && <HeroCarousel items={banner} className="mt-5" />}

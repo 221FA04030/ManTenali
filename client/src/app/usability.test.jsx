@@ -28,7 +28,7 @@ describe('everyday usability', () => {
   it('every page names itself in the browser tab, in the chosen language', async () => {
     mockApi({ 'GET /news': () => ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }) });
     const { unmount } = renderApp('/news');
-    await waitFor(() => expect(document.title).toBe('News & Updates · ManaVignan'));
+    await waitFor(() => expect(document.title).toBe('Careers · ManaVignan'));
     unmount();
     renderApp('/');
     await waitFor(() => expect(document.title).toBe('ManaVignan - Your campus, connected'));

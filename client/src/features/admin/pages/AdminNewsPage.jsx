@@ -14,9 +14,8 @@ import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { formatRelative } from '../../../lib/format.js';
-import { NEWS_TYPE_KEYS, newsApi, useAdminNews, useNewsMutation } from '../../news/api.js';
+import { ALL_NEWS_TYPE_KEYS, newsApi, useAdminNews, useNewsMutation } from '../../news/api.js';
 import { NewsStatusBadge, NewsTypeBadge } from '../../news/components/NewsBits.jsx';
-import { FetchNewsPanel } from '../components/FetchNewsPanel.jsx';
 
 const STATUSES = ['draft', 'published', 'hidden', 'archived'];
 const btn = 'inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-line hover:bg-brand-50 disabled:opacity-50';
@@ -69,7 +68,6 @@ export default function AdminNewsPage() {
         }
       />
       <div className="flex flex-col gap-3 p-4">
-        <FetchNewsPanel />
         <label className="relative flex items-center">
           <span className="sr-only">{t('newsAdmin.search')}</span>
           <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-soft" aria-hidden="true" />
@@ -92,7 +90,7 @@ export default function AdminNewsPage() {
           </Input>
           <Input as="select" aria-label={t('news.type')} value={type} onChange={resetPage(setType)}>
             <option value="">{t('news.allTypes')}</option>
-            {NEWS_TYPE_KEYS.map((k) => (
+            {ALL_NEWS_TYPE_KEYS.map((k) => (
               <option key={k} value={k}>
                 {t(`news.types.${k}`)}
               </option>

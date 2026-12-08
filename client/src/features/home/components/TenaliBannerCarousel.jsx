@@ -18,8 +18,8 @@ const prefersReducedMotion = () =>
 /** Where each campus banner leads (the section of the app it stands for). */
 const SCENE_LINKS = {
   'campus-main': '/community',
-  'campus-academics': '/news',
-  'campus-library': '/news?type=announcement',
+  'campus-academics': '/campus',
+  'campus-library': '/campus',
   'campus-innovation': '/news?type=opportunity',
   'campus-culture': '/events',
   'campus-sports': '/events',

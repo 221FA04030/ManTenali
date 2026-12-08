@@ -51,7 +51,7 @@ const event = (o = {}) =>
   });
 const news = (o = {}) =>
   News.create({
-    title: `News ${(seq += 1)}`, slug: `news-${seq}`, summary: 'A short summary for the item.', type: 'news',
+    title: `News ${(seq += 1)}`, slug: `news-${seq}`, summary: 'A short summary for the item.', type: 'opportunity',
     sourceName: 'Municipal office', status: 'published', publishedAt: new Date(Date.now() - HOUR), ...o,
   });
 
@@ -73,7 +73,7 @@ describe('GET /search (FR-SRCH-1): one box, grouped results with counts, public 
     await event({ title: 'Biryani night (past)', startAt: new Date(Date.now() - 3 * DAY), endAt: new Date(Date.now() - 2 * DAY) });
     for (const status of ['draft', 'pending_review', 'hidden', 'rejected', 'archived']) await event({ title: `Biryani ${status}`, status });
     await news({ title: 'Biryani stalls at the fair' });
-    await news({ title: 'Biryani notice expired', type: 'power', validUntil: new Date(Date.now() - HOUR) });
+    await news({ title: 'Biryani notice expired', validUntil: new Date(Date.now() - HOUR) });
     for (const status of ['draft', 'hidden', 'archived']) await news({ title: `Biryani news ${status}`, status });
 
     const res = await search({ q: 'biryani' });

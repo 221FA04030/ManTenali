@@ -18,32 +18,36 @@ describe('Campus guide', () => {
     expect(within(contacts).getByRole('link', { name: /University office/ })).toHaveAttribute('href', 'tel:+918632344700');
     expect(within(contacts).getByRole('link', { name: /Anti-Ragging Cell/ })).toHaveAttribute('href', 'mailto:arc@vignan.ac.in');
     expect(within(contacts).getByRole('link', { name: /Emergency/ })).toHaveAttribute('href', 'tel:112');
-    expect(screen.getByRole('link', { name: 'Lost & found' })).toHaveAttribute('href', '/community?kind=lostfound');
+    // Lost & Found and Study Corner were removed: the guide points to the Community instead.
+    expect(screen.getByRole('link', { name: 'Community' })).toHaveAttribute('href', '/community');
+    expect(screen.queryByRole('link', { name: /Lost & found|Study corner/ })).toBeNull();
   });
 
   it('is on Discover', async () => {
     renderApp('/discover');
     expect(await screen.findByRole('link', { name: /^Campus guide/ })).toHaveAttribute('href', '/campus');
-    expect(screen.getByRole('link', { name: /^Lost & found/ })).toHaveAttribute('href', '/community?kind=lostfound');
-    expect(screen.getByRole('link', { name: /^Study corner/ })).toHaveAttribute('href', '/community?kind=study');
+    expect(screen.queryByRole('link', { name: /^(Lost & found|Study corner)/ })).toBeNull();
   });
 });
 
-describe('Lost & found and Study corner (community kinds)', () => {
+describe('Lost & found and Study corner were removed (community kinds)', () => {
   const page = (data) => ok(data, { page: 1, limit: 20, total: data.length, totalPages: 1 });
-  it('filters the feed by the kind in the address and opens the form on that kind', async () => {
+  it('the feed offers only the remaining kinds; an old ?kind=lostfound link shows the whole feed', async () => {
     const { calls } = mockApi({ 'GET /posts': () => page([]) });
     renderApp('/community?kind=lostfound');
-    expect(await screen.findByRole('button', { name: /Lost & found/, pressed: true })).toBeInTheDocument();
-    await waitFor(() => expect(calls.some((c) => c.path === '/posts' && c.query?.kind === 'lostfound')).toBe(true));
-    expect(screen.getByRole('button', { name: /Study corner/ })).toBeInTheDocument();
+    const kinds = await screen.findByRole('group', { name: 'Type of post' });
+    expect(within(kinds).getAllByRole('button').map((b) => b.textContent.trim())).toEqual(['All', 'Recommendations', 'Questions', 'Campus updates']);
+    expect(within(kinds).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(calls.some((c) => c.path === '/posts')).toBe(true));
+    expect(calls.filter((c) => c.path === '/posts').every((c) => !c.query?.kind)).toBe(true);
   });
 
-  it('a new post can start as lost & found', async () => {
+  it('a new post offers only the remaining kinds, even from an old ?kind=lostfound link', async () => {
     renderApp('/community/new?kind=lostfound');
-    expect(await screen.findByRole('radio', { name: 'Lost & found' })).toBeChecked();
-    expect(screen.getByText(/Never post phone numbers or ID numbers/)).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole('radio', { name: 'Study' }));
-    expect(screen.getByRole('radio', { name: 'Study' })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: 'Recommendation' })).toBeChecked();
+    expect(screen.getAllByRole('radio').map((r) => r.value)).toEqual(['recommendation', 'question', 'update']);
+    expect(screen.queryByRole('radio', { name: /Lost & found|Study/ })).toBeNull();
+    await userEvent.setup().click(screen.getByRole('radio', { name: 'Question' }));
+    expect(screen.getByRole('radio', { name: 'Question' })).toBeChecked();
   });
 });

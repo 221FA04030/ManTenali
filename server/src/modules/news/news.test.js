@@ -33,7 +33,7 @@ async function newsItem(o = {}) {
     title: `News ${seq}`,
     slug: `news-${seq}`,
     summary: 'A short summary of the item.',
-    type: 'news',
+    type: 'opportunity',
     sourceName: 'Municipal office',
     status: 'published',
     publishedAt: new Date(Date.now() - seq * 60_000),
@@ -45,7 +45,7 @@ async function newsItem(o = {}) {
 const body = (o = {}) => ({
   title: 'Water supply interrupted in ward 5',
   summary: 'No supply between 6 am and 11 am for pipeline repair.',
-  type: 'water',
+  type: 'opportunity',
   sourceName: 'Municipal water works',
   ...o,
 });
@@ -53,8 +53,8 @@ const body = (o = {}) => ({
 describe('public list and detail (FR-NEWS-1, FR-NEWS-2)', () => {
   it('lists only published items that have not expired; draft, hidden, removed and expired are left out', async () => {
     await newsItem({ title: 'Live', slug: 'live' });
-    await newsItem({ title: 'Live notice', slug: 'live-notice', type: 'power', validUntil: new Date(Date.now() + HOUR) });
-    await newsItem({ title: 'Expired notice', slug: 'expired-notice', type: 'power', validUntil: new Date(Date.now() - HOUR) });
+    await newsItem({ title: 'Live notice', slug: 'live-notice', validUntil: new Date(Date.now() + HOUR) });
+    await newsItem({ title: 'Expired notice', slug: 'expired-notice', validUntil: new Date(Date.now() - HOUR) });
     for (const status of ['draft', 'hidden', 'archived']) await newsItem({ title: `Private ${status}`, slug: `private-${status}`, status });
 
     const list = await request(app).get('/api/v1/news');
@@ -71,7 +71,7 @@ describe('public list and detail (FR-NEWS-1, FR-NEWS-2)', () => {
 
   it('detail shows body, source and times; an expired notice still opens, labelled expired', async () => {
     const until = new Date(Date.now() + 2 * HOUR);
-    await newsItem({ slug: 'cut', type: 'power', body: 'Line maintenance.', sourceUrl: 'https://example.com/n', categoryId: civic._id, validUntil: until });
+    await newsItem({ slug: 'cut', body: 'Line maintenance.', sourceUrl: 'https://example.com/n', categoryId: civic._id, validUntil: until });
     const d = await request(app).get('/api/v1/news/cut');
     expect(d.status).toBe(200);
     expect(d.body.data).toMatchObject({
@@ -96,10 +96,11 @@ describe('public list and detail (FR-NEWS-1, FR-NEWS-2)', () => {
     const now = Date.now();
     await newsItem({ title: 'Old pinned', isPinned: true, publishedAt: new Date(now - 3 * DAY) });
     await newsItem({ title: 'Newest', publishedAt: new Date(now - HOUR) });
-    await newsItem({ title: 'Older traffic', type: 'traffic', categoryId: civic._id, publishedAt: new Date(now - DAY) });
+    await newsItem({ title: 'Older traffic', categoryId: civic._id, publishedAt: new Date(now - DAY) });
     const titles = async (q) => (await request(app).get('/api/v1/news').query(q)).body.data.map((n) => n.title);
     expect(await titles({})).toEqual(['Old pinned', 'Newest', 'Older traffic']);
-    expect(await titles({ type: 'traffic' })).toEqual(['Older traffic']);
+    expect(await titles({ type: 'opportunity' })).toEqual(['Old pinned', 'Newest', 'Older traffic']);
+    expect(await titles({ type: 'traffic' })).toEqual([]); // a removed type: an empty list, not an error
     expect(await titles({ categoryId: String(civic._id) })).toEqual(['Older traffic']);
     const p = await request(app).get('/api/v1/news').query({ limit: 1, page: 2 });
     expect(p.body.data.map((n) => n.title)).toEqual(['Newest']);
@@ -116,7 +117,7 @@ describe('public list and detail (FR-NEWS-1, FR-NEWS-2)', () => {
     const filter = { status: 'published', $or: [{ validUntil: null }, { validUntil: { $gt: new Date() } }] };
     const plan = await News.find(filter).sort({ isPinned: -1, publishedAt: -1, _id: -1 }).explain('queryPlanner');
     expect(JSON.stringify(plan)).toMatch(/IXSCAN/);
-    const typed = await News.find({ ...filter, type: 'power' }).sort({ isPinned: -1, publishedAt: -1 }).explain('queryPlanner');
+    const typed = await News.find({ ...filter, type: 'opportunity' }).sort({ isPinned: -1, publishedAt: -1 }).explain('queryPlanner');
     expect(JSON.stringify(typed)).toMatch(/IXSCAN/);
   });
 });
@@ -301,7 +302,7 @@ describe('admin news management (FR-NEWS-3)', () => {
     expect(adminRow.lastChangedAt).toBe(after.updatedAt.toISOString());
 
     // Real content edits move it: text, type, source, "show until", cover.
-    for (const change of [{ title: 'Water supply restored in ward 5' }, { type: 'announcement' }, { sourceName: 'Water works office' }, { validUntil: istIn(DAY) }, { coverImage: COVER }]) {
+    for (const change of [{ title: 'Water supply restored in ward 5' }, { sourceName: 'Water works office' }, { validUntil: istIn(DAY) }, { coverImage: COVER }]) {
       const before = (await stored()).contentUpdatedAt.getTime();
       await new Promise((r) => setTimeout(r, 5));
       expect((await agent.patch(`/api/v1/news/${id}`).send(change)).status).toBe(200);
@@ -330,6 +331,27 @@ describe('admin news management (FR-NEWS-3)', () => {
     expect((await agent.post('/api/v1/news').send(body({ categoryId: String(civic._id) }))).status).toBe(400);
   });
 
+  it('Campus News and Notices were removed: their items are kept for admins but never public, and none can be created', async () => {
+    const kept = await newsItem({ title: 'Old campus news', slug: 'old-campus-news', type: 'news', isPinned: true });
+    await newsItem({ title: 'Old power notice', slug: 'old-power-notice', type: 'power' });
+    await newsItem({ title: 'Internship drive', slug: 'internship-drive' });
+    expect((await request(app).get('/api/v1/news')).body.data.map((n) => n.title)).toEqual(['Internship drive']);
+    expect((await request(app).get('/api/v1/news').query({ type: 'news' })).body.data).toEqual([]);
+    expect((await request(app).get('/api/v1/news/old-campus-news')).status).toBe(404);
+    expect((await request(app).get('/api/v1/news/old-power-notice')).status).toBe(404);
+    expect((await request(app).get('/api/v1/search').query({ q: 'old', type: 'news' })).body.data?.news?.items ?? []).toEqual([]);
+
+    const { agent } = await loginAs(app, 'admin');
+    expect((await agent.get('/api/v1/news/old-campus-news')).status).toBe(200); // admins can still open and tidy them
+    expect((await agent.get('/api/v1/admin/news')).body.data.map((n) => n.title).sort()).toEqual(['Internship drive', 'Old campus news', 'Old power notice']);
+    expect((await agent.patch(`/api/v1/news/${kept._id}`).send({ status: 'hidden' })).status).toBe(200);
+    for (const type of ['news', 'announcement', 'traffic', 'weather', 'power', 'water']) {
+      expect((await agent.post('/api/v1/news').send(body({ type }))).status).toBe(400);
+    }
+    expect((await agent.post('/api/v1/news').send(body())).status).toBe(201);
+    expect(await News.countDocuments({ type: { $ne: 'opportunity' } })).toBe(2); // nothing was deleted
+  });
+
   it('management list filters by status, type and title search; any status is visible', async () => {
     await newsItem({ title: 'Bus stand traffic', type: 'traffic' });
     await newsItem({ title: 'Draft note', status: 'draft' });
@@ -354,7 +376,7 @@ describe('sample data', () => {
 
   it('is refused in production and idempotent locally', async () => {
     const list = [
-      { slug: 'sample-a', title: 'Sample A', summary: 'Sample summary text.', type: 'power', sourceName: 'Demo', validForHours: 5, categorySlug: 'civic' },
+      { slug: 'sample-a', title: 'Sample A', summary: 'Sample summary text.', type: 'opportunity', sourceName: 'Demo', validForHours: 5, categorySlug: 'civic' },
       { slug: 'sample-b', title: 'Sample B', summary: 'Sample summary text.', type: 'news', sourceName: 'Demo', status: 'draft' },
     ];
     const cats = new Map([['civic', civic._id]]);

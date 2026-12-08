@@ -44,7 +44,6 @@ const NewsListPage = lazyPage(() => import('../features/news/pages/NewsListPage.
 const NewsDetailPage = lazyPage(() => import('../features/news/pages/NewsDetailPage.jsx'), { path: /^\/news\/[^/]+$/ });
 const AdminNewsPage = lazyPage(() => import('../features/admin/pages/AdminNewsPage.jsx'));
 const AdminNewsFormPage = lazyPage(() => import('../features/admin/pages/AdminNewsFormPage.jsx'));
-const AdminNewsImportsPage = lazyPage(() => import('../features/admin/pages/AdminNewsImportsPage.jsx'));
 const SearchPage = lazyPage(() => import('../features/search/pages/SearchPage.jsx'), { path: /^\/search\/?$/ });
 const CommunityPage = lazyPage(() => import('../features/community/pages/CommunityPage.jsx'), { path: /^\/community\/?$/ });
 const PostDetailPage = lazyPage(() => import('../features/community/pages/PostDetailPage.jsx'), { path: /^\/community\/(?!new$)[^/]+$/ });
@@ -110,7 +109,6 @@ export const routes = [
           { path: 'events/:id/edit', element: needs(['events.manage'], <AdminEventFormPage />) },
           { path: 'news', element: needs(['news.manage'], <AdminNewsPage />) },
           { path: 'news/new', element: needs(['news.manage'], <AdminNewsFormPage />) },
-          { path: 'news/imports', element: needs(['news.manage'], <AdminNewsImportsPage />) },
           { path: 'news/:id/edit', element: needs(['news.manage'], <AdminNewsFormPage />) },
           { path: 'reports', element: needs(['reports.manage'], <AdminReportsPage />) },
           { path: 'moderation', element: needs(['moderation.manage'], <AdminModerationPage />) },

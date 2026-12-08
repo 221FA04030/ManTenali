@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { FOOD_MAIN_SLUG } from '../../food/food.js';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BedDouble, GraduationCap, HeartPulse, Store, Wrench } from 'lucide-react';
+import { BedDouble, GraduationCap, Store, Wrench } from 'lucide-react';
 import { ListHeader, ListSearch } from '../../../components/ui/Header.jsx';
 import { CATEGORY_PHOTO } from '../../../lib/photos.js';
 import { EmptyAction, FeatureCta } from '../../../components/ui/FeatureCta.jsx';
@@ -25,12 +25,11 @@ const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openN
 const FEATURE_COPY = {
   'hotels-stay': { key: 'hotels', icon: BedDouble },
   education: { key: 'education', icon: GraduationCap },
-  'health-medical': { key: 'health', icon: HeartPulse },
 };
 
 /**
  * Business directory: list with filters, near me / area, load more (FR-BUS-1/2).
- * Used by Health & Medical, Education, Hotels, Services and the full directory.
+ * Used by Education, Hotels, Services and the full directory.
  */
 export function BusinessDirectory() {
   const { t, i18n } = useTranslation();
@@ -92,7 +91,7 @@ export function BusinessDirectory() {
     setSearchParams(next, { replace: true });
   };
 
-  // Name the page after what was chosen (e.g. "Health & Medical" from the Home tile).
+  // Name the page after what was chosen (e.g. "Education" from the Home tile).
   const main = servicesMode ? undefined : tree.find((m) => m.id === filters.categoryId);
   const feature = servicesMode ? SERVICES.config : featureConfig(main);
   const mainName = main ? categoryName(main, i18n.language) : '';

@@ -29,7 +29,7 @@ beforeEach(async () => {
 
 const news = (o = {}) =>
   News.create({
-    title: `News ${(seq += 1)}`, slug: `news-${seq}`, summary: 'A short summary for the item.', type: 'news',
+    title: `News ${(seq += 1)}`, slug: `news-${seq}`, summary: 'A short summary for the item.', type: 'opportunity',
     sourceName: 'Municipal office', status: 'published', publishedAt: new Date(Date.now() - seq * 60_000), ...o,
   });
 const event = (o = {}) =>
@@ -52,11 +52,12 @@ describe('GET /home', () => {
     expect(res.body.data).toEqual({ banner: [], today: { notices: [], nextEvent: null }, offers: [], events: [], news: [], community: [] });
   });
 
-  it('banner: pinned news first (max 3), then next events and offers ending soonest, alternating, up to 5', async () => {
+  it('banner: pinned opportunities first (max 3), then next events and offers ending soonest, alternating, up to 5', async () => {
     const b = await createBusiness({ name: 'Padma Meals' });
     for (let i = 0; i < 4; i += 1) await news({ title: `Pinned ${i}`, isPinned: true });
     await news({ title: 'Pinned draft', isPinned: true, status: 'draft' });
-    await news({ title: 'Pinned expired', isPinned: true, type: 'power', validUntil: new Date(Date.now() - HOUR) });
+    await news({ title: 'Pinned expired', isPinned: true, validUntil: new Date(Date.now() - HOUR) });
+    await news({ title: 'Pinned campus news', isPinned: true, type: 'news' }); // removed type: never on the banner
     await event({ title: 'Next event', startAt: new Date(Date.now() + HOUR) });
     await event({ title: 'Cancelled event', status: 'cancelled', startAt: new Date(Date.now() + 30 * 60_000) });
     await offer(b, { title: 'Ends tomorrow', validTo: new Date(Date.now() + DAY) });
@@ -76,19 +77,18 @@ describe('GET /home', () => {
     expect(HOME_LIMITS.banner).toBe(5);
   });
 
-  it('Today in Tenali: latest unexpired notices (not plain news) with source and times, plus the next event', async () => {
-    await news({ title: 'Plain news' });
+  it('Campus News and Notices were removed: news and today.notices stay empty (older apps keep working); the next event remains', async () => {
+    await news({ title: 'Plain news', type: 'news' });
     await news({ title: 'Water cut', type: 'water', validUntil: new Date(Date.now() + 5 * HOUR) });
     await news({ title: 'Traffic diversion', type: 'traffic' });
-    await news({ title: 'Old power cut', type: 'power', validUntil: new Date(Date.now() - HOUR) });
-    await news({ title: 'Hidden weather', type: 'weather', status: 'hidden' });
+    await news({ title: 'Internship drive' });
     await event({ title: 'Later event', startAt: new Date(Date.now() + 3 * DAY), endAt: new Date(Date.now() + 3 * DAY + HOUR) });
     await event({ title: 'Soonest event', startAt: new Date(Date.now() + HOUR), endAt: new Date(Date.now() + 2 * HOUR) });
-    const { today } = (await home()).body.data;
-    expect(today.notices.map((x) => x.title)).toEqual(['Water cut', 'Traffic diversion']);
-    expect(today.notices[0]).toMatchObject({ sourceName: 'Municipal office', type: 'water', isExpired: false });
-    expect(today.notices[0].updatedAt).toBeTruthy();
-    expect(today.nextEvent).toMatchObject({ title: 'Soonest event' });
+    const d = (await home()).body.data;
+    expect(d.today.notices).toEqual([]);
+    expect(d.news).toEqual([]);
+    expect(d.today.nextEvent).toMatchObject({ title: 'Soonest event' });
+    expect(await News.countDocuments()).toBe(4); // nothing was deleted
   });
 
   it('has no business lists (the directory and food left Home); the area query is still accepted', async () => {
@@ -100,7 +100,7 @@ describe('GET /home', () => {
     expect((await home({ q: 'x' })).status).toBe(400);
   });
 
-  it('sections show only public items: live offers of published businesses, upcoming events, latest plain news', async () => {
+  it('sections show only public items: live offers of published businesses, upcoming events', async () => {
     const pub = await createBusiness({ name: 'Open shop' });
     const hidden = await createBusiness({ name: 'Hidden shop', status: 'hidden' });
     await offer(pub, { title: 'Live offer' });
@@ -109,12 +109,9 @@ describe('GET /home', () => {
     await event({ title: 'Upcoming' });
     await event({ title: 'Past', startAt: new Date(Date.now() - 3 * DAY), endAt: new Date(Date.now() - 2 * DAY) });
     await event({ title: 'Draft', status: 'draft' });
-    await news({ title: 'Town news' });
-    await news({ title: 'A notice', type: 'announcement' });
     const d = (await home()).body.data;
     expect(d.offers.map((o) => o.title)).toEqual(['Live offer']);
     expect(d.events.map((e) => e.title)).toEqual(['Upcoming']);
-    expect(d.news.map((n) => n.title)).toEqual(['Town news']);
     expect(JSON.stringify(d)).not.toMatch(/moderationLog|createdBy|updatedBy|submittedBy|Hidden shop|Draft/);
   });
 

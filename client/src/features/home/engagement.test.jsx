@@ -12,11 +12,13 @@ describe('Home shortcuts ranked by use (this device)', () => {
     const now = new Date().toISOString();
     window.localStorage.setItem(
       'mt.engagement.user.u1',
-      JSON.stringify({ features: { healthMedical: { score: 40, updatedAt: now, lastSession: 'old' }, offers: { score: 20, updatedAt: now, lastSession: 'old' } } }),
+      // healthMedical: saved before Health was removed; it is ignored.
+      JSON.stringify({ features: { healthMedical: { score: 90, updatedAt: now, lastSession: 'old' }, educationCat: { score: 40, updatedAt: now, lastSession: 'old' }, offers: { score: 20, updatedAt: now, lastSession: 'old' } } }),
     );
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
-    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Health', 'Student offers']));
+    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Academics', 'Student offers']));
+    expect(tileNames(grid)).not.toContain('Health'); // feature removed
     expect(tileNames(grid)).toHaveLength(7); // plus the More cell
     expect(tileNames(grid)).not.toContain('Campus services'); // pushed to More by the used ones
     expect(tileNames(grid)).not.toContain('Businesses'); // feature removed
@@ -36,5 +38,8 @@ describe('Home shortcuts ranked by use (this device)', () => {
     expect(order[0]).toBe('community');
     expect(order.indexOf('events')).toBeLessThan(ENGAGEMENT.visibleCount);
     expect(order).not.toContain('businesses');
+    // Neighbours too: one open of the second shortcut does not lift it above the first.
+    expect(rankFeatures(HOME_FEATURES, features, now, ENGAGEMENT).slice(0, 2)).toEqual(['community', 'events']);
+    expect(ENGAGEMENT.defaultHeadStart / HOME_FEATURES.length).toBeGreaterThan(ENGAGEMENT.weights.open);
   });
 });

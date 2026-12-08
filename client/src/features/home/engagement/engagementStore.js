@@ -105,7 +105,7 @@ function listingFeature(pathname, params, categories) {
 
 /**
  * Count a page visit: a feature's main list is an 'open'; an item page is an
- * 'action' (a business counts for the list it was opened from, e.g. Health).
+ * 'action' (a business counts for the list it was opened from, e.g. Education).
  */
 export function trackLocation(pathname, search = '', categories = null) {
   const listing = listingFeature(pathname, new URLSearchParams(search), categories);

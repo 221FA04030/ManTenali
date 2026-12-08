@@ -63,8 +63,7 @@ try {
   await check('categories', 'retired Food & Dining / Local Businesses categories are not offered', () =>
     !mains.some((m) => ['food-dining', 'shopping'].includes(m.slug)) || mains.map((m) => m.slug).join(','));
 
-  // Directory features (Health, Education, Hotels and each Services group): every type chip filters server-side.
-  const health = mains.find((m) => m.slug === 'health-medical');
+  // Directory features (Education, Hotels and each Services group): every type chip filters server-side.
   for (const main of mains) {
     const subs = subsOf(main);
     await check('categories', `${main.name.en}: page lists all ${subs.length} types, each chip filters on the server`, async () => {
@@ -228,11 +227,6 @@ try {
       return data(empty).length === 0 || `Sultanabad returned ${data(empty).length}`;
     });
   }
-  await check('location', 'Health API: town-wide by design - an area puts its hospitals first, never hides others', async () => {
-    const all = data(await api(anon, 'GET', `/businesses?categoryId=${health.id}&limit=50`));
-    const inArea = data(await api(anon, 'GET', `/businesses?categoryId=${health.id}&area=Sultanabad&limit=50`));
-    return all.length === inArea.length || `${all.length} vs ${inArea.length}`;
-  });
   for (const [name, path] of [['Directory', '/businesses?'], ['Offers', '/offers?'], ['Events', '/events?'], ['Search', '/search?q=an&']]) {
     await check('location', `${name} API: Near me (10 km) from Tenali finds records, from Guntur finds none`, async () => {
       const tenali = await api(anon, 'GET', `${path}lat=${TENALI.latitude}&lng=${TENALI.longitude}&radiusKm=10&limit=50`);
@@ -494,10 +488,10 @@ try {
   });
   record('community', 'Post photo upload', 'BLOCKED', 'Needs Cloudinary (not configured locally).');
 
-  // ───────────────────────── 6. News ─────────────────────────
+  // ───────────────────────── 6. Opportunities (Careers: the one news type left) ─────────────────────────
   let newsItem;
-  await check('news', 'Admin creates a news item; it shows in the list, detail and search', async () => {
-    const r = await api(admin, 'POST', '/news', { title: `QA news ${RUN} water supply timing changes`, summary: 'Water supply timings change this week.', body: 'Water supply in the town will be from 6 to 8 in the morning this week while the pipeline is repaired.', type: 'water', sourceName: 'Municipal office', status: 'published' });
+  await check('news', 'Admin creates an opportunity; it shows in the list, detail and search', async () => {
+    const r = await api(admin, 'POST', '/news', { title: `QA news ${RUN} internship drive this week`, summary: 'Local firms are hiring interns this week.', body: 'Bring your resume; interviews run all week while the pipeline is repaired.', type: 'opportunity', sourceName: 'Placement cell', status: 'published' });
     if (r.status !== 201) return `${r.status} ${JSON.stringify(r.body?.error).slice(0, 300)}`;
     newsItem = data(r);
     await go(anon, '/news');
@@ -508,19 +502,18 @@ try {
     return (inList && det && s.counts.news >= 1) || JSON.stringify({ inList, det, search: s.counts });
   });
   await check('news', 'Unpublished news is not public', async () => {
-    const r = await api(admin, 'POST', '/news', { title: `QA draft news ${RUN} not public`, summary: 'A draft that is not public.', body: 'This draft must not be visible to the public at all, only to admins.', type: 'news', sourceName: 'Municipal office', status: 'draft' });
+    const r = await api(admin, 'POST', '/news', { title: `QA draft news ${RUN} not public`, summary: 'A draft that is not public.', body: 'This draft must not be visible to the public at all, only to admins.', type: 'opportunity', sourceName: 'Placement cell', status: 'draft' });
     if (r.status !== 201) return `${r.status} ${JSON.stringify(r.body?.error).slice(0, 200)}`;
     const det = await api(anon, 'GET', `/news/${data(r).slug}`);
     const list = data(await api(anon, 'GET', '/news?limit=50')).some((n) => n.id === data(r).id);
     return (det.status === 404 && !list) || `detail ${det.status}, listed ${list}`;
   });
-  await check('news', 'A notice cannot be published with an end time in the past (expired ones are hidden: server tests)', async () => {
-    const r = await api(admin, 'POST', '/news', { title: `QA expired notice ${RUN}`, summary: 'A power cut notice that has ended.', body: 'Power cut notice that has already ended.', type: 'power', sourceName: 'APSPDCL', status: 'published', validUntil: new Date(Date.now() + 5.5 * 3600e3 - 3600e3).toISOString().slice(0, 16) });
+  await check('news', 'An opportunity cannot be published with an end time in the past (expired ones are hidden: server tests)', async () => {
+    const r = await api(admin, 'POST', '/news', { title: `QA expired opportunity ${RUN}`, summary: 'A workshop whose registration has closed.', body: 'Registration has already closed.', type: 'opportunity', sourceName: 'Placement cell', status: 'published', validUntil: new Date(Date.now() + 5.5 * 3600e3 - 3600e3).toISOString().slice(0, 16) });
     return r.status === 400 || `${r.status}`;
   });
-  record('news', 'News import (RSS/Apify fetch)', 'BLOCKED', 'Needs the external feed/Apify configuration; the import review API is covered by server tests (newsImport).');
 
-  // ───────────────────────── 7. Offers and Health ─────────────────────────
+  // ───────────────────────── 7. Offers and removed features ─────────────────────────
   await check('offers', 'Owner creates an offer; valid ones are listed, expired ones are not', async () => {
     // owner2 runs an electrical shop (owner's restaurant is in retired Food & Dining, so its offers are hidden by design).
     const owner2 = await as(browser, 'owner2');
@@ -534,26 +527,15 @@ try {
     const expired = feed.filter((o) => new Date(o.validTo) < new Date());
     return (feed.some((o) => o.id === data(live).id) && expired.length === 0) || `listed ${feed.some((o) => o.id === data(live).id)}, expired ${expired.length}`;
   });
-  await check('health', 'Hospital journey: submit -> published at once (no approval step, by decision) -> section, Hospitals type, search, detail', async () => {
-    const hosp = subsOf(health).find((s) => s.slug === 'hospitals');
-    const r = await api(user, 'POST', '/businesses/submissions', {
-      name: `QA Care Hospital ${RUN}`, categoryId: health.id, subcategoryId: hosp.id, description: 'General and emergency care',
-      address: { line: 'Main Road', area: 'Ithanagar', pincode: '522201' }, location: { lat: 16.239, lng: 80.645 }, contact: { phone: '+91 98765 43210' }, submit: true,
-    });
-    if (r.status !== 201) return `${r.status} ${JSON.stringify(r.body?.error)}`;
-    // Services publish on submit (owner's decision, commit 4a50a46): listed straight away, no admin approval.
-    const published = data(await api(anon, 'GET', `/businesses?categoryId=${health.id}&limit=50`)).some((b) => b.id === data(r).id);
-    const loc2 = await tabOf(anon);
-    await go(loc2, '/');
-    await selectByLabel(loc2, 'Choose your area', 'Kothapeta');
-    await go(loc2, `/businesses?categoryId=${health.id}&subcategoryId=${hosp.id}`);
-    const inSection = (await mainText(loc2)).includes(`QA Care Hospital ${RUN}`);
-    await go(loc2, `/search?q=${encodeURIComponent(`QA Care Hospital ${RUN}`)}`);
-    const inSearch = (await mainText(loc2)).includes(`QA Care Hospital ${RUN}`);
-    await go(loc2, `/businesses/${data(r).slug}`);
-    const detail = (await mainText(loc2)).includes('Hospitals');
-    await loc2.ctx.close();
-    return (published && inSection && inSearch && detail) || JSON.stringify({ published, inSection, inSearch, detail });
+  await check('removed', 'Removed features (Campus News, Notices, Lost & Found, Study Corner, Health) are not offered', async () => {
+    const lost = await api(user, 'POST', '/posts', { kind: 'lostfound', text: `QA lost item ${RUN} near the library` });
+    const study = await api(user, 'POST', '/posts', { kind: 'study', text: `QA study group ${RUN} for maths` });
+    const notice = await api(admin, 'POST', '/news', { title: `QA notice ${RUN} not allowed`, summary: 'Notices were removed from the app.', type: 'announcement', sourceName: 'Office' });
+    const types = new Set(data(await api(anon, 'GET', '/news?limit=50')).map((n) => n.type));
+    const home = data(await api(anon, 'GET', '/home'));
+    const healthOffered = mains.some((m) => m.slug === 'health-medical');
+    const ok = lost.status === 400 && study.status === 400 && notice.status === 400 && [...types].every((t) => t === 'opportunity') && home.news.length === 0 && home.today.notices.length === 0 && !healthOffered;
+    return ok || JSON.stringify({ lostfound: lost.status, study: study.status, notice: notice.status, types: [...types], homeNews: home.news.length, healthOffered });
   });
 
   // ───────────────────────── 8. Auth and security ─────────────────────────
@@ -630,9 +612,9 @@ try {
     const p = await session(browser, { email, password: 'QaTest#2026pass' });
     await go(p, '/');
     await selectByLabel(p, 'Choose your area', 'Kothapeta');
-    await clickText(p, '[aria-label="Browse categories"] a', 'Health');
+    await clickText(p, '[aria-label="Browse categories"] a', 'Events');
     await wait(1200);
-    if (!/Health & Medical/.test(await mainText(p))) return 'Health page not opened';
+    if (!/\/events/.test(p.url())) return 'Events page not opened';
     const anyBiz = data(await api(p, 'GET', '/businesses?limit=1'))[0];
     await go(p, `/search?q=${encodeURIComponent(anyBiz.name.split(' ')[0])}`);
     const link = await p.$('main a[href^="/businesses/"]');

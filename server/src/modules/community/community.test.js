@@ -33,14 +33,29 @@ describe('community posts', () => {
     expect((await request(app).get('/api/v1/posts').query({ area: 'Kothapeta' })).body.data).toHaveLength(1);
   });
 
-  it('accepts the ManaVignan kinds (lost & found, study) and filters by them', async () => {
+  it('Lost & Found and Study Corner were removed: no new posts; old ones are kept but never public (admins can still open them)', async () => {
     const a = await loginAs(app, 'user');
-    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'lostfound', text: 'Found a blue water bottle near the library.' }))).status).toBe(201);
-    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'study', text: 'Forming a study group for Data Structures.' }))).status).toBe(201);
+    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'lostfound', text: 'Found a blue water bottle near the library.' }))).status).toBe(400);
+    expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'study', text: 'Forming a study group for Data Structures.' }))).status).toBe(400);
     expect((await a.agent.post('/api/v1/posts').send(body({ kind: 'notes' }))).status).toBe(400);
-    const lost = (await request(app).get('/api/v1/posts').query({ kind: 'lostfound' })).body.data;
-    expect(lost.map((p) => p.kind)).toEqual(['lostfound']);
-    expect((await request(app).get('/api/v1/posts').query({ kind: 'study' })).body.data).toHaveLength(1);
+    const mine = await a.agent.post('/api/v1/posts').send(body({ text: 'Best tiffin near the bus stand?' }));
+    expect(mine.status).toBe(201);
+    // Posts stored before the change.
+    const author = a.user._id ?? a.user.id;
+    const lost = await Post.create({ authorId: author, kind: 'lostfound', text: 'Lost my ID card near the canteen.', status: 'published' });
+    const study = await Post.create({ authorId: author, kind: 'study', text: 'Notes for the maths exam, anyone?', status: 'published' });
+
+    const feed = (q = {}) => request(app).get('/api/v1/posts').query(q).then((r) => r.body.data.map((p) => p.id));
+    expect(await feed()).toEqual([mine.body.data.id]);
+    expect(await feed({ kind: 'lostfound' })).toEqual([]); // old links: an empty list, not an error
+    expect(await feed({ kind: 'study' })).toEqual([]);
+    expect((await request(app).get(`/api/v1/posts/${lost._id}`)).status).toBe(404);
+    expect((await request(app).get(`/api/v1/posts/${study._id}`)).status).toBe(404);
+    expect((await request(app).get('/api/v1/home')).body.data.community.map((p) => p.id)).toEqual([mine.body.data.id]);
+    expect((await a.agent.get('/api/v1/posts/mine')).body.data.map((p) => p.id)).toEqual([mine.body.data.id]);
+    const { agent: admin } = await loginAs(app, 'admin');
+    expect((await admin.get(`/api/v1/posts/${lost._id}`)).status).toBe(200);
+    expect(await Post.countDocuments({ kind: { $in: ['lostfound', 'study'] } })).toBe(2); // nothing was deleted
   });
 
   it('validates input, refuses server-owned fields, and needs sign-in; blocked users are refused', async () => {

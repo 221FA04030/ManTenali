@@ -16,7 +16,6 @@ import { buildReviewsRoutes, buildBusinessReviewsRoutes } from './modules/review
 import { buildReportsRoutes } from './modules/reports/reports.routes.js';
 import { buildAnalyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { buildPostsRoutes, buildCommentsRoutes } from './modules/community/community.routes.js';
-import { buildIntegrationRoutes } from './modules/newsImport/newsImport.routes.js';
 import { invalidateOnWrite } from './common/utils/readCache.js';
 import { buildMarketplaceRoutes } from './modules/marketplace/marketplace.routes.js';
 
@@ -46,6 +45,5 @@ export function buildRoutes() {
   router.use('/comments', buildCommentsRoutes());
   router.use('/marketplace', buildMarketplaceRoutes());
   router.use('/admin', buildAdminRoutes());
-  router.use('/integrations', buildIntegrationRoutes()); // server-to-server webhooks (shared secret)
   return router;
 }
