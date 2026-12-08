@@ -2,6 +2,10 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Heart, MapPin, Star } from 'lucide-react';
 import { SmartImage } from '../../../components/ui/SmartImage.jsx';
+import { Photo } from '../../../components/ui/Photo.jsx';
+import { Skeleton } from '../../../components/ui/Skeleton.jsx';
+import { CardCorner, CardPhoto, CardTitle, listCard } from '../../../components/ui/FeatureList.jsx';
+import { MARKET_PHOTO } from '../../../lib/photos.js';
 import { useToast } from '../../../components/ui/Toast.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatRelative } from '../../../lib/format.js';
@@ -11,6 +15,7 @@ import { useSaved } from '../../favorites/api.js';
 import { useRequireLogin } from '../../engagement/ItemActions.jsx';
 import { conditionGroup, findCategory, iconFor, priceLabel } from '../marketUtils.js';
 import { ListingStatusBadge } from './ListingStatusBadge.jsx';
+import { AdContactButtons } from './AdContactButtons.jsx';
 
 /** Heart on a listing: save / unsave (signed in; visitors are sent to log in first). */
 export function FavouriteButton({ listing, className, large = false }) {
@@ -144,5 +149,103 @@ export function ListingRail({ items, categories, label }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * An ad as a list card (the Marketplace category and search pages, in the shared list style):
+ * the seller's photo on the left (else the category's photo), price, title, condition and
+ * negotiable, place and when posted; Call and WhatsApp (the seller's number, shown on request);
+ * the heart at the top right. The whole card opens the ad.
+ */
+export function ListingListCard({ listing, categories }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const cat = findCategory(categories, listing.displayCategory ?? listing.category) ?? findCategory(categories, listing.category);
+  const Icon = iconFor(cat);
+  const condition = conditionGroup(listing.condition);
+  const catPhoto = MARKET_PHOTO[cat?.key] ?? MARKET_PHOTO[listing.category];
+  const fallback = catPhoto ? (
+    <Photo name={catPhoto} sizes="140px" className="h-full w-full bg-gray-100" />
+  ) : (
+    <span className="flex h-full w-full items-center justify-center bg-primary-light text-primary">
+      <Icon className="h-8 w-8" strokeWidth={1.6} aria-hidden="true" />
+    </span>
+  );
+  const badge = listing.featured ? (
+    <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-950 shadow-sm">
+      <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+      {t('market.featured')}
+    </span>
+  ) : listing.listingType && listing.listingType !== 'sale' ? (
+    <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t(`market.types.${listing.listingType}`)}</span>
+  ) : null;
+  return (
+    <article className={listCard}>
+      <CardPhoto badge={badge}>
+        {listing.image ? (
+          <SmartImage src={cldUrl(listing.image.url, { w: 320, h: 460 })} alt={listing.title} width={320} height={460} className="h-full w-full" imgClassName="h-full w-full object-cover" fallback={fallback} />
+        ) : (
+          fallback
+        )}
+      </CardPhoto>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <CardTitle to={`/marketplace/listing/${listing.id}`}>{listing.title}</CardTitle>
+        <p className="font-display text-[17px] font-bold leading-tight text-primary-dark">{priceLabel(listing, t, lang)}</p>
+        {(condition || listing.negotiable) && (
+          <p className="flex flex-wrap gap-1">
+            {condition && (
+              <span className={cn('rounded-md px-1.5 py-0.5 text-[11.5px] font-semibold', condition === 'used' ? 'bg-gray-100 text-gray-700' : 'bg-emerald-50 text-emerald-800')}>
+                {t(`market.conditionGroups.${condition}`)}
+              </span>
+            )}
+            {listing.negotiable && <span className="rounded-md bg-primary-light px-1.5 py-0.5 text-[11.5px] font-semibold text-primary-dark">{t('market.negotiable')}</span>}
+          </p>
+        )}
+        <p className="flex min-w-0 items-center gap-1 text-[13px] text-meta">
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{listing.location?.area}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={listing.postedAt} className="shrink-0">
+            {formatRelative(listing.postedAt, lang)}
+          </time>
+        </p>
+        <AdContactButtons listing={listing} />
+      </div>
+      <CardCorner>
+        <FavouriteButton listing={listing} />
+      </CardCorner>
+    </article>
+  );
+}
+
+/** The ads as list cards: one column on phones, two from tablets. */
+export function ListingList({ items, categories, label }) {
+  return (
+    <ul aria-label={label} className="grid gap-3.5 md:grid-cols-2 md:gap-4">
+      {items.map((l) => (
+        <li key={l.id} className="min-w-0">
+          <ListingListCard listing={l} categories={categories} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ListingListSkeleton({ count = 4 }) {
+  return (
+    <div className="grid gap-3.5 md:grid-cols-2 md:gap-4" aria-busy="true">
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className={listCard} aria-hidden="true">
+          <Skeleton className="aspect-[7/10] w-[88px] shrink-0 rounded-xl min-[360px]:w-[100px] min-[400px]:w-[112px] sm:w-[140px]" />
+          <div className="flex flex-1 flex-col gap-2 pt-1">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="mt-auto h-10 w-full rounded-xl" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

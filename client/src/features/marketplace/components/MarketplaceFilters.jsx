@@ -26,7 +26,7 @@ const EXTRA = {
 const CONDITION_CHOICES = ['new', 'like_new', 'used'];
 
 /** One-tap sort and filter chips above the results: newest, price, New, Used, Negotiable. */
-export function QuickFilters({ value, onChange, showCondition = true }) {
+export function QuickFilters({ value, onChange, showCondition = true, chipClass = chip }) {
   const { t } = useTranslation();
   const sort = value.sort ?? 'newest';
   const chips = [
@@ -37,7 +37,7 @@ export function QuickFilters({ value, onChange, showCondition = true }) {
     { key: 'negotiable', label: t('market.negotiable'), on: value.negotiable === 'true', patch: { negotiable: value.negotiable === 'true' ? undefined : 'true' } },
   ];
   return chips.map((c) => (
-    <button key={c.key} type="button" aria-pressed={c.on} className={chip(c.on)} onClick={() => onChange(c.patch)}>
+    <button key={c.key} type="button" aria-pressed={c.on} className={chipClass(c.on)} onClick={() => onChange(c.patch)}>
       {c.label}
     </button>
   ));
@@ -47,7 +47,7 @@ const select =
   'min-h-tap w-full rounded-xl border border-line bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-line';
 
 /** "Sort / Filter" button that opens a sheet; applying writes the filters back. */
-export function MarketplaceFilters({ value, onApply, category, categories }) {
+export function MarketplaceFilters({ value, onApply, category, categories, chipClass = chip }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
@@ -73,10 +73,10 @@ export function MarketplaceFilters({ value, onApply, category, categories }) {
 
   return (
     <>
-      <button type="button" onClick={openSheet} className={chip(activeCount > 0)} aria-haspopup="dialog">
+      <button type="button" onClick={openSheet} className={chipClass(activeCount > 0)} aria-haspopup="dialog">
         <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         {t('market.filters.button')}
-        {activeCount > 0 && <span className="rounded-full bg-white/25 px-1.5 text-xs">{activeCount}</span>}
+        {activeCount > 0 && <span className="rounded-full bg-primary/15 px-1.5 text-xs">{activeCount}</span>}
       </button>
       <Modal
         open={open}

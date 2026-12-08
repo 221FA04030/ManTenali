@@ -1,20 +1,19 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { SearchX } from 'lucide-react';
+import { ClipboardList, Heart, SearchX } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
-import { ChipRow, chip } from '../../../components/ui/Chips.jsx';
+import { ChipBar, CircleRow, CircleTile, FeatureListHeader, FeaturePage, HeaderLink, pillChip } from '../../../components/ui/FeatureList.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
-import { CardGridSkeleton } from '../../../components/ui/Skeleton.jsx';
-import { MarketplaceHeader } from '../components/MarketplaceHeader.jsx';
+import { MARKET_PHOTO } from '../../../lib/photos.js';
 import { MarketplaceSearch } from '../components/MarketplaceSearch.jsx';
 import { MarketplaceFilters, FILTER_KEYS, QuickFilters } from '../components/MarketplaceFilters.jsx';
-import { ListingGrid } from '../components/ListingCard.jsx';
+import { ListingList, ListingListSkeleton } from '../components/ListingCard.jsx';
 import { PostAdButton } from './MarketplaceHomePage.jsx';
 import { useMarketCategories, useMarketListings } from '../api.js';
-import { findCategory, nameOf, offeredSubcategories } from '../marketUtils.js';
+import { findCategory, nameOf, offeredCategories, offeredSubcategories } from '../marketUtils.js';
 
 const KEYS = [...FILTER_KEYS, 'featured'];
 
@@ -76,16 +75,37 @@ function CategoryBrowse() {
   };
 
   const title = cat ? nameOf(cat, lang) : filters.q ? t('market.resultsFor', { q: filters.q }) : t('market.allAds');
+  const [searchOpen, setSearchOpen] = useState(Boolean(filters.q));
+  const chip = pillChip;
 
   return (
-    <>
-      <MarketplaceHeader title={title} area={effectiveArea}>
-        <MarketplaceSearch key={filters.q ?? ''} defaultValue={filters.q ?? ''} onSearch={(q) => update({ q })} />
-      </MarketplaceHeader>
-      <div className="page-wide flex flex-col gap-3 p-4 pb-28">
-        {/* All ads: the same type pills as the Marketplace home, here as real filters (selected one highlighted). */}
+    <FeaturePage>
+      <FeatureListHeader
+        title={title}
+        place={effectiveArea ? t('market.areaTenali', { area: effectiveArea }) : null}
+        backTo="/marketplace"
+        actions={
+          <>
+            <HeaderLink to="/marketplace/favourites" label={t('market.top.wishlist')} icon={Heart} />
+            <HeaderLink to="/marketplace/my-listings" label={t('market.myAds')} icon={ClipboardList} />
+          </>
+        }
+        search={{ open: searchOpen, onToggle: () => setSearchOpen((o) => !o), openLabel: t('common.search'), closeLabel: t('svc.closeSearch') }}
+      >
+        {searchOpen && <MarketplaceSearch key={filters.q ?? ''} defaultValue={filters.q ?? ''} onSearch={(q) => update({ q })} />}
+      </FeatureListHeader>
+      <div className="page-wide flex flex-col gap-3 pb-28 pt-1">
+        {/* The categories as round photos: All ads, then each category (the open one ringed). */}
+        <CircleRow label={t('market.categoriesTitle')}>
+          <CircleTile label={t('market.allAds')} to="/marketplace/browse" active={!cat} />
+          {offeredCategories(categories.data).map((c) => (
+            <CircleTile key={c.key} label={nameOf(c, lang)} photo={MARKET_PHOTO[c.key]} to={`/marketplace/category/${c.key}`} active={cat?.key === c.key} />
+          ))}
+        </CircleRow>
+
+        {/* All ads: sale / rent; a category: its subcategories. */}
         {!cat && (
-          <ChipRow label={t('market.filters.type')}>
+          <ChipBar label={t('market.filters.type')}>
             {[
               [undefined, 'all'],
               ['sale', 'sale'],
@@ -95,10 +115,10 @@ function CategoryBrowse() {
                 {t(`market.types.${key}`)}
               </button>
             ))}
-          </ChipRow>
+          </ChipBar>
         )}
         {cat && (
-          <ChipRow label={t('market.subcategories')}>
+          <ChipBar label={t('market.subcategories')}>
             <button type="button" aria-pressed={!filters.subcategory} className={chip(!filters.subcategory)} onClick={() => update({ subcategory: undefined })}>
               {t('market.types.all')}
             </button>
@@ -107,27 +127,26 @@ function CategoryBrowse() {
                 {nameOf(s, lang)}
               </button>
             ))}
-          </ChipRow>
+          </ChipBar>
         )}
-        <div className="flex items-center gap-2">
-          <MarketplaceFilters value={{ ...filters, area: effectiveArea }} onApply={(f) => update(f, true)} category={category} categories={categories.data} />
-          <ChipRow label={t('market.quick.label')} className="mx-0 min-w-0 flex-1 px-0">
-            <QuickFilters value={filters} onChange={update} showCondition={!cat || cat.condition} />
-          </ChipRow>
-        </div>
+        <ChipBar label={t('market.quick.label')}>
+          <MarketplaceFilters value={{ ...filters, area: effectiveArea }} onApply={(f) => update(f, true)} category={category} categories={categories.data} chipClass={chip} />
+          <QuickFilters value={filters} onChange={update} showCondition={!cat || cat.condition} chipClass={chip} />
+        </ChipBar>
 
+        <div className="flex flex-col gap-3 px-4">
         {query.isPending ? (
-          <CardGridSkeleton count={6} />
+          <ListingListSkeleton />
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
         ) : items.length === 0 ? (
           <EmptyState icon={SearchX} title={t('market.noResultsTitle')} body={t('market.noResultsBody')} />
         ) : (
           <>
-            <p className="text-sm font-semibold text-meta" aria-live="polite">
+            <p className="text-[12.5px] text-meta" aria-live="polite">
               {t('market.count', { count: total })}
             </p>
-            <ListingGrid items={items} categories={categories.data} />
+            <ListingList items={items} categories={categories.data} label={title} />
             {query.hasNextPage && (
               <Button variant="secondary" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage} loadingText={t('loading.loadingMore')} fullWidth>
                 {t('common.loadMore')}
@@ -135,8 +154,9 @@ function CategoryBrowse() {
             )}
           </>
         )}
+        </div>
       </div>
       <PostAdButton />
-    </>
+    </FeaturePage>
   );
 }

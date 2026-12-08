@@ -1,57 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, LayoutGrid, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Plus, SlidersHorizontal, X } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { ListSearch } from '../../../components/ui/Header.jsx';
 import { LocationBar } from '../../../components/ui/LocationBar.jsx';
-import { Photo } from '../../../components/ui/Photo.jsx';
+import { ChipBar, CircleRow, CircleTile, FeatureListHeader, FeaturePage, listCard, pillChip } from '../../../components/ui/FeatureList.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
-import { usePageTitle } from '../../../lib/usePageTitle.js';
-import { cn } from '../../../lib/cn.js';
 import { useMarketListings } from '../../marketplace/api.js';
 import { HousingCard } from '../components/HousingCard.jsx';
 import { HOUSING, SORTS, countFilters, readFilters, toParams } from '../housing.js';
 
-const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
-const iconBtn = cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light', focusRing);
-const pill = (on) =>
-  cn(
-    'inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-colors',
-    on ? 'bg-primary text-white' : 'bg-white text-heading ring-1 ring-inset ring-line hover:ring-primary/50',
-    focusRing,
-  );
-
-/** One round category tile (as on Services): photo or the grid icon for "All", name below. */
-function TypeTile({ label, photo, active, onClick }) {
-  return (
-    <li className="shrink-0 snap-start">
-      <button
-        type="button"
-        onClick={onClick}
-        aria-pressed={active}
-        className={cn(
-          'inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-1 pr-3.5 text-[13px] font-semibold transition-colors',
-          active ? 'bg-primary text-white' : 'bg-white text-heading ring-1 ring-inset ring-line hover:ring-primary/50',
-          focusRing,
-        )}
-      >
-        {photo ? (
-          <Photo name={photo} sizes="32px" className="h-7 w-7 shrink-0 rounded-full bg-gray-100" />
-        ) : (
-          <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full', active ? 'bg-white/20 text-white' : 'bg-primary-light text-primary')}>
-            <LayoutGrid className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-          </span>
-        )}
-        {label}
-      </button>
-    </li>
-  );
-}
+const pill = pillChip;
 
 /** The filter sheet: every filter of the screen, applied together. */
 function FilterSheet({ config, open, onClose, value, onApply, focus }) {
@@ -129,13 +93,13 @@ function FilterSheet({ config, open, onClose, value, onApply, focus }) {
 
 function CardSkeleton() {
   return (
-    <div className="flex gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-line" aria-hidden="true">
-      <Skeleton className="h-[108px] w-[92px] shrink-0 rounded-xl min-[400px]:w-[104px] sm:h-[120px] sm:w-[120px]" />
+    <div className={listCard} aria-hidden="true">
+      <Skeleton className="aspect-[7/10] w-[88px] shrink-0 rounded-xl min-[360px]:w-[100px] min-[400px]:w-[112px] sm:w-[140px]" />
       <div className="flex flex-1 flex-col gap-2 pt-1">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-4 w-1/3" />
         <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="mt-auto h-8 w-24 rounded-full" />
+        <Skeleton className="mt-auto h-10 w-full rounded-xl" />
       </div>
     </div>
   );
@@ -169,7 +133,6 @@ function useLoadMoreOnView(query) {
 export function HousingPage({ kind }) {
   const config = HOUSING[kind];
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { area } = useLocationContext();
   const q = searchParams.get('q') ?? '';
@@ -178,7 +141,6 @@ export function HousingPage({ kind }) {
   const [searchOpen, setSearchOpen] = useState(Boolean(q));
   const [sheet, setSheet] = useState({ open: false, focus: null });
   const title = type ? t(`housing.${kind}.types.${type.key}`) : t(`housing.${kind}.title`);
-  usePageTitle(title);
 
   const update = (patch) => {
     const next = new URLSearchParams(searchParams);
@@ -225,41 +187,30 @@ export function HousingPage({ kind }) {
   const postTo = `/marketplace/create?category=${config.category}`;
 
   return (
-    <>
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 pt-[max(env(safe-area-inset-top),6px)] backdrop-blur supports-[backdrop-filter]:bg-white/90">
-        <div className="page-wide flex min-h-[56px] items-center gap-1 px-2 sm:px-4">
-          <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/hostels-rents'))} aria-label={t('nav.back')} className={iconBtn}>
-            <ChevronLeft className="h-6 w-6" aria-hidden="true" />
-          </button>
-          <h1 className="min-w-0 flex-1 truncate text-center font-display text-[19px] font-bold tracking-[-0.01em] text-heading">{title}</h1>
-          <button type="button" onClick={() => setSearchOpen((o) => !o)} aria-expanded={searchOpen} aria-label={t(searchOpen ? 'housing.closeSearch' : `housing.${kind}.openSearch`)} className={iconBtn}>
-            {searchOpen ? <X className="h-[22px] w-[22px]" aria-hidden="true" /> : <Search className="h-[22px] w-[22px]" aria-hidden="true" />}
-          </button>
-        </div>
-        {searchOpen && (
-          <div className="page-wide px-4 pb-3">
-            <ListSearch value={q} placeholder={t(`housing.${kind}.searchPlaceholder`)} onSearch={(v) => update({ q: v })} />
-          </div>
-        )}
-      </header>
+    <FeaturePage>
+      <FeatureListHeader
+        title={title}
+        backTo="/hostels-rents"
+        search={{ open: searchOpen, onToggle: () => setSearchOpen((o) => !o), openLabel: t(`housing.${kind}.openSearch`), closeLabel: t('housing.closeSearch') }}
+      >
+        {searchOpen && <ListSearch value={q} placeholder={t(`housing.${kind}.searchPlaceholder`)} onSearch={(v) => update({ q: v })} />}
+      </FeatureListHeader>
 
-      <div className="page-wide flex flex-col gap-2.5 pb-28 pt-2.5 lg:pb-24">
-        <nav aria-label={t(`housing.${kind}.categoriesLabel`)}>
-          <ul className="no-scrollbar flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4">
-            <TypeTile label={t(`housing.${kind}.types.all`)} active={!type} onClick={() => update({ type: '' })} />
-            {config.types.map((x) => (
-              <TypeTile
-                key={x.key}
-                label={t(`housing.${kind}.types.${x.key}`)}
-                photo={x.photo}
-                active={type?.key === x.key}
-                onClick={() => (x.opensFilters ? setSheet({ open: true, focus: x.opensFilters }) : update({ type: x.key }))}
-              />
-            ))}
-          </ul>
-        </nav>
+      <div className="page-wide flex flex-col gap-3 pb-28 pt-1 lg:pb-24">
+        <CircleRow label={t(`housing.${kind}.categoriesLabel`)}>
+          <CircleTile label={t(`housing.${kind}.types.all`)} active={!type} onClick={() => update({ type: '' })} />
+          {config.types.map((x) => (
+            <CircleTile
+              key={x.key}
+              label={t(`housing.${kind}.types.${x.key}`)}
+              photo={x.photo}
+              active={type?.key === x.key}
+              onClick={() => (x.opensFilters ? setSheet({ open: true, focus: x.opensFilters }) : update({ type: x.key }))}
+            />
+          ))}
+        </CircleRow>
 
-        <div role="group" aria-label={t('housing.chosenFilters')} className="no-scrollbar flex gap-2 overflow-x-auto px-4">
+        <ChipBar label={t('housing.chosenFilters')}>
           <button type="button" onClick={() => setSheet({ open: true, focus: null })} className={pill(chosenCount > 0)} aria-haspopup="dialog">
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             {chosenCount > 0 ? t('housing.filtersCount', { count: chosenCount }) : t('housing.filtersButton')}
@@ -270,9 +221,9 @@ export function HousingPage({ kind }) {
               <X className="h-3.5 w-3.5 text-meta" aria-hidden="true" />
             </button>
           ))}
-        </div>
+        </ChipBar>
 
-        <div className="flex flex-col gap-2.5 px-4">
+        <div className="flex flex-col gap-3 px-4">
           <LocationBar nearMe={false} />
           {!loading && !query.isError && (
             <p className="text-[12.5px] text-meta" aria-live="polite">
@@ -307,7 +258,7 @@ export function HousingPage({ kind }) {
             />
           ) : (
             <>
-              <ul className="grid gap-2.5 md:grid-cols-2 md:gap-3" aria-label={title}>
+              <ul className="grid gap-3.5 md:grid-cols-2 md:gap-4" aria-label={title}>
                 {items.map((l) => (
                   <li key={l.id} className="min-w-0">
                     <HousingCard listing={l} kind={kind} fallbackPhoto={(config.types.find((x) => x.params?.subcategory === l.subcategory) ?? {}).photo ?? config.fallbackPhoto} />
@@ -335,6 +286,6 @@ export function HousingPage({ kind }) {
       </Link>
 
       <FilterSheet config={config} open={sheet.open} focus={sheet.focus} onClose={() => setSheet({ open: false, focus: null })} value={filters} onApply={applyFilters} />
-    </>
+    </FeaturePage>
   );
 }

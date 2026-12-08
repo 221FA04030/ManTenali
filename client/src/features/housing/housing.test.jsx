@@ -71,7 +71,7 @@ describe('Hostels & Rentals', () => {
 });
 
 describe('Hostels', () => {
-  it('shows hostel types, and cards with fee, place, distance, details, facilities, availability and View details', async () => {
+  it('shows hostel types, and cards with fee, place, distance, details, availability, Call and WhatsApp (the card opens the ad)', async () => {
     const { calls } = mockApi({ 'GET /marketplace/listings': () => page([hostel]), 'GET /favorites': () => ok([]) });
     renderApp('/hostels');
     expect(await screen.findByRole('heading', { name: 'Hostels', level: 1 })).toBeInTheDocument();
@@ -94,7 +94,8 @@ describe('Hostels', () => {
     expect(within(card).queryByRole('list', { name: 'Facilities' })).toBeNull(); // compact card: facilities are on the ad's page
     expect(card).toHaveTextContent('Few beds left');
     expect(within(card).getByRole('link', { name: 'Sri Sai boys hostel near main gate' })).toHaveAttribute('href', '/marketplace/listing/h1');
-    expect(card).toHaveTextContent('View details');
+    // The reference card layout: Call (named "Contact owner" until the number is shown) and WhatsApp; no separate View details.
+    expect(within(card).getByRole('button', { name: 'Contact owner - Sri Sai boys hostel near main gate' })).toHaveTextContent('Call');
     expect(within(card).getByRole('button', { name: 'Contact owner - Sri Sai boys hostel near main gate' })).toBeInTheDocument();
     expect(within(card).getByRole('button', { name: 'WhatsApp - Sri Sai boys hostel near main gate' })).toBeInTheDocument();
     // Owners list a hostel from here (in the Hostels category).
