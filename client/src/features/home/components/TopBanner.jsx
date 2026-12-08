@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, ImageOff, Pause, Play, TicketPercent } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, TicketPercent } from 'lucide-react';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatIsoDate } from '../../../lib/dates.js';
 import { photo } from '../../../lib/photos.js';
@@ -16,7 +16,8 @@ const MAX_OFFERS = 4;
 /**
  * Campus slides, in order. Only verified labels: a photograph is named for what its source
  * says it shows (the building photo does not say which block, so it is "Vignan campus").
- * Keys without a genuine photograph yet show the abstract placeholder, marked as such.
+ * Only keys with a genuine, licensed photograph show; the rest are skipped (no placeholders),
+ * so adding a photograph (credits.json `file`) is all it takes to bring a slide back.
  */
 const CAMPUS_SLIDES = [
   { key: 'campus-main', to: '/campus' },
@@ -50,15 +51,15 @@ function useSlides(offers) {
     }));
     const campusSlides = CAMPUS_SLIDES.map(({ key, to }) => {
       const p = photo(key);
-      if (!p) return null;
+      if (!p || p.isArt) return null; // real photographs only
       return {
         id: key,
-        kind: p.isArt ? 'placeholder' : 'campus',
+        kind: 'campus',
         to,
         image: { src: p.src, srcSet: p.srcSet },
         title: t(`home.top.places.${key}`),
-        line: p.isArt ? t('home.top.photoSoon') : t(`home.top.captions.${key}`),
-        credit: p.isArt ? null : p.credit,
+        line: t(`home.top.captions.${key}`),
+        credit: p.credit,
       };
     }).filter(Boolean);
     return [...offerSlides, ...campusSlides];
@@ -107,11 +108,6 @@ function Slide({ s, eager, hidden }) {
             {t('home.top.offer')}
             {s.tag ? ` · ${s.tag}` : ''}
           </span>
-        ) : s.kind === 'placeholder' ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11.5px] font-semibold ring-1 ring-white/25">
-            <ImageOff className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('home.top.placeholder')}
-          </span>
         ) : null}
         <span className="line-clamp-2 font-display text-[clamp(1.2rem,5.2vw,1.75rem)] font-bold leading-[1.15] [text-shadow:0_1px_3px_rgba(0,0,0,0.35)]">
           {s.title}
@@ -133,8 +129,8 @@ function Slide({ s, eager, hidden }) {
 }
 
 /**
- * The top of Home: live offers first, then genuine Vignan photographs (placeholders, marked,
- * where none is licensed yet), so it is never empty. A transform track with a copy of the
+ * The top of Home: live offers first, then the genuine Vignan photographs available (never a
+ * placeholder; the building photograph is always there, so it is never empty). A transform track with a copy of the
  * last slide before the first and of the first after the last, so it loops forward forever
  * without rewinding. Moves every 4.5 s; swipe or drag, arrows (wide screens) and dots move it
  * by hand. Pauses while touched, hovered or focused, when the tab is hidden, with its pause

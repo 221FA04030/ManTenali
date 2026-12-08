@@ -289,8 +289,9 @@ describe('Home feed (GET /home)', () => {
     expect(screen.queryByText('Andhra Food Festival')).toBeNull(); // the feed's event is not shown as a card or banner
     expect(screen.queryByText('Summer internship drive')).toBeNull(); // the old highlight
     expect(document.querySelector('main a[href^="/events/"]')).toBeNull();
-    // The only dots left are the top offers banner's.
-    expect(screen.queryAllByRole('button', { name: /^Show highlight \d of 2$/ })).toHaveLength(0);
+    // The only dots left are the top banner's (offer + campus photographs: 3 here).
+    const dots = screen.getAllByRole('button', { name: /^Show highlight \d of \d$/ });
+    expect(dots.every((b) => b.closest('[aria-label="Offers and campus"]'))).toBe(true);
 
     // Campus News and Notices were removed: no "News & Updates" section and no links to the news list.
     expect(screen.queryByRole('region', { name: /News & Updates/ })).toBeNull();
@@ -448,19 +449,20 @@ describe('Home top banner', () => {
   const slideTitles = (region) => within(region).getAllByRole('group', { hidden: false }).length;
   const realSlides = (region) => [...region.querySelectorAll('[aria-roledescription="slide"]')];
 
-  it('shows genuine campus photos (credited) and marked placeholders when there are no offers', async () => {
+  it('shows only genuine campus photos (credited) when there are no offers; never a placeholder', async () => {
     mockApi({ 'GET /home': () => ok(feed({ offers: [] })) });
     renderApp('/');
     expect(await screen.findByText(/Good (morning|afternoon|evening), Ravi/)).toBeInTheDocument();
     const top = await screen.findByRole('region', { name: TOP });
     const slides = realSlides(top);
-    expect(slides.map((li) => li.querySelector('a .font-display').textContent)).toEqual(['Vignan campus', 'Innovation at Vignan', 'NTR Library', 'Sports grounds']);
+    expect(slides.map((li) => li.querySelector('a .font-display').textContent)).toEqual(['Vignan campus', 'Innovation at Vignan']);
     expect(slides[0]).toHaveTextContent('Photo: Vin09, CC BY-SA 4.0');
     expect(slides[0].querySelector('img').getAttribute('src')).toBe('/assets/manavignan/campus/vignan-academic-building-960.webp');
     expect(slides[0].querySelector('img')).toHaveAttribute('loading', 'eager');
-    expect(slides[2]).toHaveTextContent('Photo coming soon'); // no licensed library photo yet
-    expect(slides[2]).not.toHaveTextContent('Photo:');
-    expect(within(top).getAllByRole('button', { name: /^Show highlight \d of 4$/ })).toHaveLength(4);
+    // Every slide is a credited photograph (library and sports have none licensed yet: skipped).
+    expect(slides.every((li) => /Photo: /.test(li.textContent) && li.querySelector('img').getAttribute('src').endsWith('.webp'))).toBe(true);
+    expect(top).not.toHaveTextContent(/Photo coming soon|NTR Library|Sports grounds/);
+    expect(within(top).getAllByRole('button', { name: /^Show highlight \d of 2$/ })).toHaveLength(2);
     expect(slideTitles(top)).toBe(1); // one dot group
   });
 
@@ -470,7 +472,7 @@ describe('Home top banner', () => {
     mockApi({ 'GET /home': () => ok(feed({ offers: [live, expired] })) });
     renderApp('/');
     const top = await screen.findByRole('region', { name: TOP });
-    await waitFor(() => expect(realSlides(top)).toHaveLength(5));
+    await waitFor(() => expect(realSlides(top)).toHaveLength(3));
     const first = realSlides(top)[0];
     expect(first).toHaveTextContent(/Offer · 20% off.*Student meal combo.*Padma Meals · Valid till 1 Jan 2099.*View offer/);
     expect(within(first).getByRole('link')).toHaveAttribute('href', '/offers/o7');
@@ -482,19 +484,21 @@ describe('Home top banner', () => {
     renderApp('/');
     const top = await screen.findByRole('region', { name: TOP });
     const user = userEvent.setup();
-    const dot = (n) => within(top).getByRole('button', { name: `Show highlight ${n} of 4` });
+    const dot = (n) => within(top).getByRole('button', { name: `Show highlight ${n} of 2` });
     expect(dot(1)).toHaveAttribute('aria-current', 'true');
     await user.click(within(top).getByRole('button', { name: 'Next slide' }));
     expect(dot(2)).toHaveAttribute('aria-current', 'true');
-    await user.click(dot(4));
-    expect(dot(4)).toHaveAttribute('aria-current', 'true');
+    await user.click(within(top).getByRole('button', { name: 'Next slide' })); // loops round
+    expect(dot(1)).toHaveAttribute('aria-current', 'true');
+    await user.click(dot(2));
+    expect(dot(2)).toHaveAttribute('aria-current', 'true');
     await user.click(within(top).getByRole('button', { name: 'Previous slide' }));
-    expect(dot(3)).toHaveAttribute('aria-current', 'true');
+    expect(dot(1)).toHaveAttribute('aria-current', 'true');
     await user.click(within(top).getByRole('button', { name: 'Pause highlights' }));
     expect(within(top).getByRole('button', { name: 'Play highlights' })).toBeInTheDocument();
     await user.click(within(top).getByRole('button', { name: 'Play highlights' }));
     await user.unhover(top);
-    await waitFor(() => expect(dot(4)).toHaveAttribute('aria-current', 'true'), { timeout: 6000 }); // the timer
+    await waitFor(() => expect(dot(2)).toHaveAttribute('aria-current', 'true'), { timeout: 6000 }); // the timer
   }, 10000);
 
   it('is there even when the feed fails', async () => {
