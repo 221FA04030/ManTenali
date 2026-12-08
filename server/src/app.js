@@ -9,7 +9,7 @@ import { API_PREFIX, BODY_LIMIT } from './config/constants.js';
 import {
   requestId,
   httpLogger,
-  createRateLimiter,
+  createGlobalLimiters,
   serverTiming,
   originCheck,
   notFound,
@@ -41,7 +41,8 @@ export function createApp({ env, logger }) {
   app.use(express.json({ limit: BODY_LIMIT }));
   app.use(cookieParser());
   app.use(mongoSanitize());
-  app.use(createRateLimiter({ windowMs: 15 * 60 * 1000, limit: 600 }));
+  // Per session (or anonymous IP) 600 per 15 min; a whole network (campus Wi-Fi) up to 6000.
+  app.use(createGlobalLimiters({ windowMs: 15 * 60 * 1000, perClient: 600, perIp: 6000 }));
   app.use(originCheck(allowedOrigins));
 
   app.use(API_PREFIX, buildRoutes());
