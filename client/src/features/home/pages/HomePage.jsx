@@ -1,13 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HomeHeader } from '../../../components/ui/Header.jsx';
-import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { TopBanner } from '../components/TopBanner.jsx';
 import { Greeting } from '../components/Greeting.jsx';
 import { OpportunitiesSection } from '../components/OpportunitiesSection.jsx';
-import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { FoodDrinksSection, HomeServicesSection, LocalOlxSection } from '../components/CategoryRails.jsx';
 import { HousingRowSection } from '../../housing/components/HousingRow.jsx';
@@ -31,26 +29,14 @@ function useSlow(pending) {
   return slow;
 }
 
-/** A section-sized placeholder while GET /home loads (heading bar and a row of cards). */
-function SectionSkeleton({ label }) {
-  return (
-    <div className="px-4 pb-4 pt-5" aria-busy="true" aria-label={label}>
-      <Skeleton className="mb-3 h-5 w-40" />
-      <div className="flex gap-3 overflow-hidden">
-        <Skeleton className="h-[150px] w-[70%] shrink-0 rounded-card" />
-        <Skeleton className="h-[150px] w-[70%] shrink-0 rounded-card" />
-      </div>
-    </div>
-  );
-}
-
 /**
  * Home, in the order people use it: the header (menu, name, account) with search, the greeting,
- * live offers, the feature shortcuts, then the community feed (from GET /home), Hostels & Rentals,
+ * live offers, the feature shortcuts, then Hostels & Rentals,
  * Local OLX (marketplace categories), Food & Drinks (seven food categories), Home Repairs &
  * Services, and opportunities. Removed in December 2026: Campus News, Notices, "Today in Tenali",
  * Happening at Vignan (event cards and banners), the highlights carousel, What's Happening and the
- * Campus services card; events stay one tap away (shortcut, menu, Discover).
+ * Campus services card; events stay one tap away (shortcut, menu, Discover). The community feed
+ * left Home the same month: Community is a bottom-navigation tab.
  *
  * The bar, hero and shortcuts need no data and show at once. While GET /home loads each section
  * shows its own light placeholder; if it fails only those sections show a retry. Empty sections
@@ -78,24 +64,20 @@ export default function HomePage() {
         <FeatureGrid />
 
         <div className="page-wide mt-2 flex flex-col">
-          {/* Community, then the discovery rows: Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs &
-              Services. The rows need nothing from GET /home, so they show while it loads (or if it fails). */}
-          {feed.isPending ? (
-            <>
-              {slow && (
+          {/* The discovery rows: Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services. They need
+              nothing from GET /home (only the offers do), so they show while it loads (or if it fails).
+              Community moved to the bottom navigation (Dec 2026). */}
+          {feed.isPending
+            ? slow && (
                 <p role="status" className="mx-4 mb-3 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-meta ring-1 ring-line">
                   {t('home.slowServer')}
                 </p>
+              )
+            : feed.isError && (
+                <div className="page-pad border-t border-line pt-4">
+                  <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
+                </div>
               )}
-              <SectionSkeleton label={t('home.communityTitle')} />
-            </>
-          ) : feed.isError ? (
-            <div className="page-pad border-t border-line pt-4">
-              <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
-            </div>
-          ) : (
-            <CommunityCarousel posts={d.community ?? []} />
-          )}
           <HousingRowSection />
           <LocalOlxSection />
           <FoodDrinksSection />

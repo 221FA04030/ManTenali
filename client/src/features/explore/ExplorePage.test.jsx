@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { renderApp } from '../../test/render.jsx';
 import { mockApi, ok } from '../../test/mockApi.js';
 
@@ -21,14 +21,14 @@ describe('Discover screen', () => {
     expect(screen.getByRole('link', { name: /^Classifieds/ })).toHaveAttribute('href', '/marketplace');
     expect(screen.getByRole('link', { name: /^Student offers/ })).toHaveAttribute('href', '/offers');
     expect(screen.getByRole('link', { name: /^Events/ })).toHaveAttribute('href', '/events');
-    expect(screen.getByRole('link', { name: /Community/ })).toHaveAttribute('href', '/community');
+    expect(within(screen.getByRole('main')).getByRole('link', { name: /Community/ })).toHaveAttribute('href', '/community');
     await waitFor(() => expect(screen.getByRole('link', { name: /^Academics/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu'));
 
     // ManaVignan: opportunities are the one news type left; the town-only sections are gone.
     expect(screen.getByRole('link', { name: /Opportunities/ })).toHaveAttribute('href', '/news?type=opportunity');
     // Campus News, Notices, Lost & Found, Study Corner and Health were removed.
     for (const name of [/^Campus news/, /^Announcements/, /^Lost & found/, /^Study corner/, /^Health/]) expect(screen.queryByRole('link', { name })).toBeNull();
-    expect(screen.getAllByRole('link').filter((a) => /^\/(news|community|campus|events|marketplace|offers|businesses)/.test(a.getAttribute('href') ?? ''))).toHaveLength(7);
+    expect(within(screen.getByRole('main')).getAllByRole('link').filter((a) => /^\/(news|community|campus|events|marketplace|offers|businesses)/.test(a.getAttribute('href') ?? ''))).toHaveLength(7);
     for (const name of ['Transport', 'Public Services', 'Real Estate']) expect(screen.queryByText(name)).toBeNull();
     expect(screen.queryByText('Coming soon')).toBeNull();
   });

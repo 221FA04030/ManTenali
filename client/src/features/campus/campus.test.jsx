@@ -19,7 +19,7 @@ describe('Campus guide', () => {
     expect(within(contacts).getByRole('link', { name: /Anti-Ragging Cell/ })).toHaveAttribute('href', 'mailto:arc@vignan.ac.in');
     expect(within(contacts).getByRole('link', { name: /Emergency/ })).toHaveAttribute('href', 'tel:112');
     // Lost & Found and Study Corner were removed: the guide points to the Community instead.
-    expect(screen.getByRole('link', { name: 'Community' })).toHaveAttribute('href', '/community');
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Community' })).toHaveAttribute('href', '/community');
     expect(screen.queryByRole('link', { name: /Lost & found|Study corner/ })).toBeNull();
   });
 

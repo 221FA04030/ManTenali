@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Bookmark, Compass, House, Plus, User } from 'lucide-react';
+import { Compass, House, Plus, User, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn.js';
 
@@ -7,7 +7,7 @@ const ITEMS = [
   { to: '/', key: 'home', icon: House, end: true },
   { to: '/discover', key: 'discover', icon: Compass },
   { to: '/suggest', key: 'post', icon: Plus, center: true },
-  { to: '/saved', key: 'saved', icon: Bookmark },
+  { to: '/community', key: 'community', icon: Users },
   { to: '/profile', key: 'profile', icon: User },
 ];
 
@@ -16,7 +16,7 @@ const label = 'text-[clamp(0.6875rem,2.9vw,0.75rem)] leading-tight';
 
 /**
  * Floating bottom navigation: a white pill above the bottom edge (and the
- * phone's home indicator) with Home, Discover, Post, Saved and Profile. The
+ * phone's home indicator) with Home, Discover, Post, Community and Profile. The
  * active item sits on a pale green pill with green icon and text; the rest are
  * muted grey. Post is a round green button in the middle.
  */

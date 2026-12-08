@@ -68,7 +68,7 @@ describe('Home screen and app shell', () => {
     expect(within(more).queryByText('Hotels & Stay')).toBeNull(); // town feature removed
   });
 
-  it('signed-in people see their profile button; Home shows community posts and no business or food sections', async () => {
+  it('signed-in people see their profile button; Home shows no community feed and no business or food sections', async () => {
     const biz = (id, name) => ({
       id, slug: id, name, kind: 'food', category: null, subcategory: null, area: 'Hostels', location: null, photo: null,
       isVerified: true, isSeed: false, ratingAvg: 4.5, ratingCount: 3, isOpenNow: null, contact: {}, updatedAt: '2026-11-25T04:00:00.000Z',
@@ -78,11 +78,11 @@ describe('Home screen and app shell', () => {
       author: { id: 'u9', name: 'Lakshmi', avatarUrl: null }, likeCount: 0, commentCount: 0, likedByMe: false, isMine: false,
       isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
     };
-    mockApi({
+    const { calls } = mockApi({
       'GET /auth/me': () => ok({ id: 'u1', name: 'Ravi Kumar', email: 'r@example.com', role: 'user', avatarUrl: null, language: 'en', status: 'active' }),
       'GET /home': () =>
         ok({
-          banner: [], today: { notices: [], nextEvent: null }, nearby: { mode: 'all', items: [] }, offers: [], events: [], news: [],
+          banner: [], today: { notices: [], nextEvent: null }, nearby: { mode: 'all', items: [] }, offers: [LIVE_OFFER], events: [], news: [],
           food: [biz('b1', 'Padma Meals')],
           featured: [biz('b2', 'Sri Hardware')],
           community: [post],
@@ -90,27 +90,17 @@ describe('Home screen and app shell', () => {
     });
     renderApp('/');
     expect(await screen.findByRole('link', { name: 'Your profile (Ravi Kumar)' })).toHaveAttribute('href', '/profile');
-    const community = await screen.findByRole('region', { name: /From the community/ });
-    // The API still sends these lists; Home no longer shows them (Business and Food features removed).
+    await waitFor(() => expect(calls.some((c) => c.path === '/home')).toBe(true));
+    await feedShown();
+    // The API still sends these lists; Home no longer shows them (Business and Food features removed;
+    // the community feed moved off Home in Dec 2026: Community is a bottom-navigation tab).
     expect(screen.queryByRole('region', { name: /Popular restaurants/ })).toBeNull();
     expect(screen.queryByRole('region', { name: /Verified businesses/ })).toBeNull();
     expect(screen.queryByText('Padma Meals')).toBeNull();
-    expect(within(community).getAllByText('Where is a good tailor?')[0]).toBeVisible();
-    // A compact card: author and short text open the post; Like and Comment below.
-    const cards = within(community).getByRole('list', { name: /From the community/ });
-    const card = within(cards).getByRole('link', { name: /Lakshmi.*Where is a good tailor\?/ });
-    expect(card).toHaveAttribute('href', '/community/p1');
-    expect(within(card).getByText('Where is a good tailor?')).toHaveClass('line-clamp-3'); // no photo: up to three lines
-    const visibleCard = card.closest('article');
-    expect(within(visibleCard).getByRole('button', { name: /Like/ })).toBeInTheDocument();
-    expect(within(visibleCard).getByRole('link', { name: /comment/i })).toHaveAttribute('href', '/community/p1#comments');
-    expect(within(community).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/community');
-    // Once for people and screen readers: the ticker's repeated cards are hidden and not focusable.
-    expect(screen.getAllByRole('link', { name: /Where is a good tailor\?/ })).toHaveLength(1);
-    const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
-    expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
+    expect(screen.queryByRole('region', { name: /From the community/ })).toBeNull();
+    expect(screen.queryByText('Where is a good tailor?')).toBeNull();
     expect(screen.queryByRole('region', { name: /News & Updates/ })).toBeNull(); // Campus News and Notices were removed
-    // Order: shortcuts, Community, Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services.
+    // Order: shortcuts, Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services.
     const olx = await screen.findByRole('region', { name: /Local OLX/ });
     // Second-hand categories open their ads; hostels and rentals are not in this row.
     expect(within(within(olx).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
@@ -134,7 +124,7 @@ describe('Home screen and app shell', () => {
       ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
     ]);
     expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
-    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /Local OLX/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
+    const order = ['Browse categories', /^Hostels & Rentals/, /Local OLX/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -169,9 +159,15 @@ describe('Home screen and app shell', () => {
     await waitFor(() =>
       expect(within(nav).getByRole('link', { name: 'Discover' })).toHaveAttribute('aria-current', 'page'),
     );
-    for (const label of ['Post', 'Saved', 'Profile']) {
+    for (const label of ['Post', 'Community', 'Profile']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
     }
+    // Community replaced Saved (Saved stays in the menu and on Profile).
+    expect(within(nav).queryByRole('link', { name: 'Saved' })).toBeNull();
+    expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/', '/discover', '/suggest', '/community', '/profile']);
+    await user.click(within(nav).getByRole('link', { name: 'Community' }));
+    expect(router.state.location.pathname).toBe('/community');
+    await waitFor(() => expect(within(nav).getByRole('link', { name: 'Community' })).toHaveAttribute('aria-current', 'page'));
   });
 
   it('switches the UI to Telugu from the menu and remembers it', async () => {
@@ -247,6 +243,9 @@ const offerItem = (o = {}) => ({
   discountLabel: 'Free sweet', couponCode: null, terms: 'x', redemptionInstructions: '', image: null, validFrom: '2026-11-20T00:00:00.000Z', validTo: '2026-11-27T18:29:59.999Z',
   validFromDate: '2026-11-20', validToDate: '2026-11-27', isSeed: false, canManage: false, ...o,
 });
+/** A live offer (the top banner shows it): on screen once GET /home has answered. */
+const LIVE_OFFER = offerItem({ id: 'o-live', title: 'Feed loaded offer', validTo: '2099-12-31T18:29:59.999Z', validToDate: '2099-12-31' });
+const feedShown = async () => expect((await screen.findAllByText('Feed loaded offer')).length).toBeGreaterThan(0);
 const businessItem = (o = {}) => ({
   id: 'b1', slug: 'padma-meals', name: 'Padma Meals', kind: 'food', category: null, subcategory: null, area: 'Hostels', addressLine: 'x', location: null,
   photo: null, isVerified: false, isSeed: true, ratingAvg: 0, ratingCount: 0, isOpenNow: true, contact: { phone: null, whatsapp: null }, priceRange: null, food: null,
@@ -280,16 +279,16 @@ const GONE = /Happening at Vignan|Highlights at Vignan|What's Happening|Explore 
 describe('Home feed (GET /home)', () => {
   it('has no event cards, banners or highlights carousel, and no Campus news or notices section, even when the feed has events', async () => {
     window.localStorage.setItem('mt.area', JSON.stringify('Hostels'));
-    const { calls } = mockApi({ 'GET /home': () => ok(feed()) });
+    const { calls } = mockApi({ 'GET /home': () => ok(feed({ offers: [LIVE_OFFER] })) });
     renderApp('/');
-    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
+    await feedShown();
     // Happening at Vignan, the highlights carousel and What's Happening were removed.
     const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label') ?? r.textContent.slice(0, 40));
     expect(regions.filter((r) => GONE.test(r))).toEqual([]);
     expect(screen.queryByText('Andhra Food Festival')).toBeNull(); // the feed's event is not shown as a card or banner
     expect(screen.queryByText('Summer internship drive')).toBeNull(); // the old highlight
     expect(document.querySelector('main a[href^="/events/"]')).toBeNull();
-    // The only dots left are the top banner's (offer + campus photographs: 3 here).
+    // The only dots left are the top banner's (offer + campus photographs).
     const dots = screen.getAllByRole('button', { name: /^Show highlight \d of \d$/ });
     expect(dots.every((b) => b.closest('[aria-label="Offers and campus"]'))).toBe(true);
 
@@ -333,68 +332,49 @@ describe('Home feed (GET /home)', () => {
   it('hides the banner and empty sections, leaving no gap', async () => {
     mockApi({ 'GET /home': () => ok(feed({ banner: [], today: { notices: [], nextEvent: null }, nearby: { mode: 'all', items: [] }, offers: [], events: [], news: [] })) });
     renderApp('/');
-    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: /^Food & Drinks/ })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: /^Food & Drinks/ })).toBeInTheDocument();
     expect(screen.queryByText('No updates right now. Check back later.')).toBeNull();
     // No empty section boxes left behind.
     expect([...document.querySelectorAll('main section')].filter((sec) => !sec.textContent.trim())).toHaveLength(0);
     expect(screen.getByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
   });
 
-  it('shows community posts as a looping, swipeable ticker without buttons, or a simple empty state', async () => {
-    const post = (id, text, photo = null) => ({
-      id, kind: 'update', text, photo, area: null, business: null, author: { id: `u-${id}`, name: `Author ${id}`, avatarUrl: null },
+  it('does not show community posts (Community is a bottom-navigation tab); the tab opens the Community page', async () => {
+    const post = {
+      id: 'p1', kind: 'update', text: 'Power back in Hostels', photo: null, area: null, business: null, author: { id: 'u-p1', name: 'Author p1', avatarUrl: null },
       likeCount: 2, commentCount: 1, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
-    });
-    mockApi({ 'GET /home': () => ok(feed({ community: [post('p1', 'Power back in Hostels'), post('p2', 'Lost dog near the bus stand', { url: 'https://res.cloudinary.com/demo/image/upload/dog.jpg' })] })) });
-    const { unmount } = renderApp('/');
-    const community = await screen.findByRole('region', { name: /From the community/ });
-    const row = within(community).getByRole('list', { name: /From the community/ });
-    expect(row).toHaveClass('overflow-x-auto');
-    const links = within(row).getAllByRole('link').filter((a) => !a.getAttribute('href').includes('#'));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/community/p1', '/community/p2']);
-    expect(links[0].querySelector('img')).toBeNull();
-    expect(links[1].querySelector('img')).toHaveClass('aspect-video'); // a small 16:9 thumbnail
-    // A continuous ticker (hover or touch pauses it): no pause, play, previous or next buttons.
-    expect(within(community).queryByRole('button', { name: /Pause|Play|More posts|Previous posts/ })).toBeNull();
-    expect(within(row).getAllByRole('button', { name: /Like/ })).toHaveLength(2);
-    const all = row.querySelectorAll('li');
-    expect(all.length).toBeGreaterThanOrEqual(4);
-    expect([...all].slice(2).every((li) => li.getAttribute('aria-hidden') === 'true')).toBe(true);
-    expect(row).not.toHaveClass('snap-x');
-    unmount();
-
-    mockApi({ 'GET /home': () => ok(feed({ community: [] })) });
-    renderApp('/');
-    // The last feed (with posts) shows first from this device; the fresh one replaces it.
-    const empty = await screen.findByRole('region', { name: /From the community/ });
-    expect(await within(empty).findByText(/No community posts yet/)).toBeInTheDocument();
-    expect(within(empty).queryByRole('list')).toBeNull();
+    };
+    mockApi({ 'GET /home': () => ok(feed({ community: [post], offers: [LIVE_OFFER] })), 'GET /posts': () => ok([post], { page: 1, limit: 20, total: 1, totalPages: 1 }) });
+    const { router } = renderApp('/');
+    await feedShown();
+    expect(screen.queryByRole('region', { name: /From the community/ })).toBeNull();
+    expect(screen.queryByText('Power back in Hostels')).toBeNull();
+    expect(document.querySelector('main a[href^="/community/"]')).toBeNull();
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
+    await userEvent.setup().click(within(nav).getByRole('link', { name: 'Community' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/community'));
   });
 
   it('a repeat visit shows the last feed at once, then the fresh one; nothing is shown from another place', async () => {
-    const post = (text) => ({
-      id: 'p1', kind: 'update', text, photo: null, area: null, business: null, author: { id: 'u9', name: 'Lakshmi', avatarUrl: null },
-      likeCount: 0, commentCount: 0, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
-    });
-    let text = 'Old campus update';
-    const { calls } = mockApi({ 'GET /home': () => ok(feed({ community: [post(text)] })) });
+    const offer = (title) => offerItem({ id: 'o-live', title, validTo: '2099-12-31T18:29:59.999Z', validToDate: '2099-12-31' });
+    let text = 'Old campus offer';
+    const { calls } = mockApi({ 'GET /home': () => ok(feed({ offers: [offer(text)] })) });
     const first = renderApp('/');
-    expect(await screen.findByRole('link', { name: /Old campus update/ })).toBeInTheDocument();
+    expect((await screen.findAllByText(/Old campus offer/)).length).toBeGreaterThan(0);
     first.unmount();
 
     // Next visit: the saved copy is on screen before the request returns.
     let release;
-    text = 'New campus update';
+    text = 'New campus offer';
     mockApi({
-      'GET /home': () => new Promise((resolve) => { release = () => resolve(ok(feed({ community: [post(text)] }))); }),
+      'GET /home': () => new Promise((resolve) => { release = () => resolve(ok(feed({ offers: [offer(text)] }))); }),
     });
     renderApp('/');
-    expect(await screen.findByRole('link', { name: /Old campus update/ })).toBeInTheDocument();
+    expect((await screen.findAllByText(/Old campus offer/)).length).toBeGreaterThan(0);
     expect(screen.queryByText('Loading...')).toBeNull();
     await waitFor(() => expect(release).toBeTypeOf('function'));
     release();
-    expect(await screen.findByRole('link', { name: /New campus update/ })).toBeInTheDocument();
+    expect((await screen.findAllByText(/New campus offer/)).length).toBeGreaterThan(0);
     expect(calls.length).toBeGreaterThan(0);
   });
 
@@ -408,14 +388,14 @@ describe('Home feed (GET /home)', () => {
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {
     let fail = true;
-    mockApi({ 'GET /home': () => (fail ? { status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'x' } } } : ok(feed())) });
+    mockApi({ 'GET /home': () => (fail ? { status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'x' } } } : ok(feed({ offers: [LIVE_OFFER] }))) });
     renderApp('/');
     const retry = await screen.findByRole('button', { name: 'Try again' });
     expect(screen.getByRole('button', { name: 'Search ManaVignan' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     fail = false;
     await userEvent.setup().click(retry);
-    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
+    await feedShown();
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
@@ -434,9 +414,9 @@ describe('Happening at Vignan was removed', () => {
       id: 'e9', slug: 'kite-festival', title: 'Sankranti Kite Festival', startAt: '2030-01-14T03:30:00.000Z', endAt: '2030-01-14T12:30:00.000Z',
       startLocal: '2030-01-14T09:00', endLocal: '2030-01-14T18:00',
     });
-    mockApi({ 'GET /home': () => ok(feed({ events: [future], banner: [{ type: 'event', item: future }] })) });
+    mockApi({ 'GET /home': () => ok(feed({ events: [future], banner: [{ type: 'event', item: future }], offers: [LIVE_OFFER] })) });
     renderApp('/');
-    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
+    await feedShown();
     expect(screen.queryByText('Sankranti Kite Festival')).toBeNull();
     expect(screen.queryByRole('region', { name: GONE })).toBeNull();
     expect(document.querySelectorAll('[aria-roledescription="carousel"]')).toHaveLength(1); // only the top offers banner
