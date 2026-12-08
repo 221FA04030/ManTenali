@@ -26,7 +26,10 @@ function PostForm({ post, business, initialKind, onDone }) {
   const toast = useToast();
   const { user } = useAuth();
   const [s, setS] = useState(() =>
-    post ? { kind: post.kind, text: post.text, area: post.area ?? '', photo: post.photo } : { ...EMPTY, kind: initialKind ?? EMPTY.kind, area: user?.preferredArea ?? '' },
+    post
+      ? { kind: post.kind, text: post.text, area: post.area ?? '', photo: post.photo }
+      : // A new post starts in the person's own area, if it is still one of today's places (not an old Tenali one).
+        { ...EMPTY, kind: initialKind ?? EMPTY.kind, area: TENALI_AREAS.includes(user?.preferredArea) ? user.preferredArea : '' },
   );
   const [linked, setLinked] = useState(post ? post.business : business);
   const [error, setError] = useState(null);

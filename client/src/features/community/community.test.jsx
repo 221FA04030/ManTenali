@@ -99,6 +99,18 @@ describe('writing a post', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
+  it("starts in the person's own area only when it is one of today's campus places", async () => {
+    mockApi({ 'GET /auth/me': () => ok(sampleUser({ preferredArea: 'Hostels' })) });
+    const first = renderApp('/community/new');
+    expect(await screen.findByRole('combobox', { name: /Area/ })).toHaveValue('Hostels');
+    first.unmount();
+    mockApi({ 'GET /auth/me': () => ok(sampleUser({ preferredArea: 'Ramalingeswarapet' })) }); // an old Tenali area
+    renderApp('/community/new');
+    const area = await screen.findByRole('combobox', { name: /Area/ });
+    expect(area).toHaveValue('');
+    expect(within(area).queryByRole('option', { name: 'Ramalingeswarapet' })).toBeNull();
+  });
+
   it('validates, then publishes the chosen type, text, area and linked business', async () => {
     const { calls } = mockApi(
       signedIn({
