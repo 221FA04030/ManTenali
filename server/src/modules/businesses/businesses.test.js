@@ -112,6 +112,37 @@ describe('GET /businesses (public list)', () => {
     expect((await request(app).get('/api/v1/businesses').query({ limit: 500 })).status).toBe(400);
     expect((await request(app).get('/api/v1/businesses').query({ radiusKm: 100, ...CENTER })).status).toBe(400);
   });
+
+  it('most popular: saves plus reviews, counted live; top rated; and when a closed place opens next', async () => {
+    const cat = await createCategory();
+    const quiet = await createBusiness({ name: 'Quiet Repairs', categoryId: cat._id, kind: 'service', ratingAvg: 5, ratingCount: 1 });
+    const loved = await createBusiness({ name: 'Loved Repairs', categoryId: cat._id, kind: 'service', ratingAvg: 4, ratingCount: 1 });
+    // Open every day 00:00-00:01 only, so at almost any test time it is closed with a next opening.
+    await createBusiness({ name: 'Timed Repairs', categoryId: cat._id, kind: 'service', openingHours: [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, open: '00:00', close: '00:01' })) });
+    for (let i = 0; i < 2; i += 1) {
+      const { agent } = await loginAs(app, 'user');
+      await agent.post('/api/v1/favorites').send({ targetType: 'business', targetId: String(loved._id) }).expect(201);
+    }
+    const popular = await request(app).get('/api/v1/businesses').query({ kind: 'service', sort: 'popular' });
+    expect(popular.status).toBe(200);
+    expect(popular.body.data.map((b) => [b.name, b.popularity])).toEqual([
+      ['Loved Repairs', 3],
+      ['Quiet Repairs', 1],
+      ['Timed Repairs', 0],
+    ]);
+    const rated = await request(app).get('/api/v1/businesses').query({ kind: 'service', sort: 'rating' });
+    expect(rated.body.data[0].id).toBe(String(quiet._id));
+    const timed = popular.body.data[2];
+    expect(timed.isOpenNow === true || timed.nextOpen?.time === '00:00').toBe(true);
+    expect(popular.body.data[0]).toMatchObject({ isOpenNow: null, closesAt: null, nextOpen: null }); // no hours listed
+    // Search also matches the category's name.
+    const plumbers = await createCategory({ name: { en: 'Plumbers' }, slug: 'plumbers-x' });
+    await createBusiness({ name: 'Sri Sai Works', categoryId: plumbers._id, kind: 'service' });
+    const found = await request(app).get('/api/v1/businesses').query({ kind: 'service', q: 'plumbers' });
+    expect(found.body.data.map((b) => b.name)).toEqual(['Sri Sai Works']);
+    // Popular with an area (aggregation path with the area-first rule) still answers.
+    expect((await request(app).get('/api/v1/businesses').query({ sort: 'popular', area: 'Main Road' })).status).toBe(200);
+  });
 });
 
 describe('GET /businesses/:slug', () => {

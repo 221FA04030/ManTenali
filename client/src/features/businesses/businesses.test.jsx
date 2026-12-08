@@ -225,7 +225,6 @@ describe('business list', () => {
       cat('c-home', 'home-repairs', 'Home & Repairs'),
       cat('s-plumb', 'plumbers', 'Plumbers', 'c-home'),
       cat('s-elec', 'electricians', 'Electricians', 'c-home'),
-      cat('s-ep', 'electricians-plumbers', 'Electricians & Plumbers', 'c-home'), // superseded: not offered
       cat('c-veh', 'vehicles-transport', 'Vehicles & Transport'),
       cat('s-bike', 'bike-repair', 'Bike & Scooter Mechanics', 'c-veh'),
       cat('s-car', 'car-repair', 'Car Mechanics', 'c-veh'),
@@ -234,68 +233,100 @@ describe('business list', () => {
       cat('s-mobile', 'mobile-repair', 'Mobile Phone Repair', 'c-other'),
       cat('c-pro', 'professional-services', 'Professional Services'),
       cat('s-law', 'lawyers', 'Lawyers', 'c-pro'),
-      cat('c-shop', 'shopping', 'Shopping'),
     ];
     const mechanic = card({
       id: 'b5', slug: 'sai-bike-works', name: 'Sai Bike Works', kind: 'service', isVerified: true, isSeed: false, ratingAvg: 4.6, ratingCount: 12, area: 'Hostels',
       category: { id: 'c-veh', name: { en: 'Vehicles & Transport' }, slug: 'vehicles-transport', icon: 'car' },
       subcategory: { id: 's-bike', name: { en: 'Bike & Scooter Mechanics' }, slug: 'bike-repair', icon: 'bike' },
-      location: null,
+      location: null, isOpenNow: false, closesAt: null, nextOpen: { inDays: 0, day: 3, time: '08:00' },
     });
     const lastQuery = (calls) => calls.filter((c) => c.path === '/businesses').at(-1).query;
 
-    it('shows only the three service groups and asks only for service providers in them', async () => {
-      const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories) });
+    it('shows round service categories, filter chips and provider cards with Call and WhatsApp', async () => {
+      const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories), 'GET /favorites': () => ok([]) });
       renderApp('/businesses?kind=service');
       expect(await screen.findByRole('heading', { name: 'Services', level: 1 })).toBeInTheDocument();
-      const groups = await screen.findByRole('group', { name: 'Service groups' });
-      expect(within(groups).getAllByRole('button').map((b) => b.textContent)).toEqual(['All services', 'Home & Appliance Repairs', 'Vehicle Services', 'Other Local Services']);
-      expect(screen.queryByRole('button', { name: /Lawyers|Professional Services|Shopping|Local Businesses/ })).toBeNull();
+      const tiles = await screen.findByRole('navigation', { name: 'Service categories' });
+      // Only the types present in the data, in the screen's order; never lawyers or rentals.
+      expect(within(tiles).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Services', 'Electrician', 'Plumbing', 'Mobile Repair', 'Vehicle Repair']);
+      expect(within(tiles).getByRole('button', { name: 'All Services' })).toHaveAttribute('aria-pressed', 'true');
+      const chips = screen.getByRole('group', { name: 'Filter providers' });
+      expect(within(chips).getAllByRole('button').map((b) => b.textContent)).toEqual(['All', 'Verified', 'Top Rated', 'Most Popular']);
       await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryIds: 'c-home,c-veh,c-other' }));
       // Every call waits for the categories, so other kinds of service are never listed.
-      expect(calls.filter((c) => c.path === '/businesses').every((c) => c.query.categoryIds || c.query.categoryId)).toBe(true);
+      expect(calls.filter((c) => c.path === '/businesses').every((c) => c.query.categoryIds)).toBe(true);
 
-      // Listing: name, type, locality, rating, verified, Call and WhatsApp; no Directions without a location.
       const article = (await screen.findByText('Sai Bike Works')).closest('article');
-      expect(article).toHaveTextContent(/Bike & Scooter Mechanics/);
       expect(article).toHaveTextContent('Hostels');
       expect(article).toHaveTextContent('4.6');
-      expect(within(article).getByLabelText('Verified')).toBeInTheDocument();
-      expect(within(article).getByRole('link', { name: /Call - Sai Bike Works/ })).toBeInTheDocument();
-      await userEvent.setup().click(within(article).getByRole('button', { name: 'More actions for Sai Bike Works' }));
-      const menu = await screen.findByRole('dialog', { name: 'Sai Bike Works' });
-      expect(within(menu).getByRole('link', { name: /WhatsApp - Sai Bike Works/ })).toBeInTheDocument();
-      expect(within(menu).queryByRole('link', { name: /Directions/ })).toBeNull();
-      expect(within(article).queryByRole('link', { name: /Directions/ })).toBeNull();
+      expect(article).toHaveTextContent('Verified');
+      expect(within(article).getByText('Closed · Opens at 8:00 AM')).toHaveClass('text-red-600');
+      expect(within(article).getByRole('link', { name: 'Sai Bike Works' })).toHaveAttribute('href', '/businesses/sai-bike-works');
+      expect(within(article).getByRole('link', { name: /Call - Sai Bike Works/ })).toHaveAttribute('href', 'tel:+919000000004');
+      expect(within(article).getByRole('link', { name: /WhatsApp - Sai Bike Works/ })).toHaveAttribute('href', 'https://wa.me/919000000004');
+      expect(within(article).getByRole('button', { name: 'Save - Sai Bike Works' })).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('finds bike mechanics by group and type, and keeps the type when the area changes', async () => {
-      const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories) });
+    it('filters by category, chip and search, and keeps the choice when the area changes', async () => {
+      const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories), 'GET /favorites': () => ok([]) });
       renderApp('/businesses?kind=service');
       const user = userEvent.setup();
-      await user.click(await screen.findByRole('button', { name: 'Vehicle Services' }));
-      const types = screen.getByRole('group', { name: 'Service type' });
-      expect(within(types).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Vehicle Services', 'Car Mechanics', 'Bike & Scooter Mechanics']);
-      expect(within(types).queryByRole('button', { name: 'Rentals' })).toBeNull();
-      await user.click(within(types).getByRole('button', { name: 'Bike & Scooter Mechanics' }));
-      await waitFor(() => expect(lastQuery(calls)).toEqual({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', page: '1', limit: '20' }));
-      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-veh', subcategoryId: 's-bike', area: 'Hostels' }));
+      await user.click(await screen.findByRole('button', { name: 'Vehicle Repair' }));
+      expect(await screen.findByRole('heading', { name: 'Vehicle Repair', level: 1 })).toBeInTheDocument();
+      await waitFor(() => expect(lastQuery(calls)).toEqual({ kind: 'service', categoryIds: 's-car,s-bike', page: '1', limit: '20' }));
 
-      // Home group shows home types only (no vehicle or superseded ones).
-      await user.click(screen.getByRole('button', { name: 'Home & Appliance Repairs' }));
-      const home = screen.getByRole('group', { name: 'Service type' });
-      expect(within(home).getAllByRole('button').map((b) => b.textContent)).toEqual(['All Home & Appliance Repairs', 'Plumbers', 'Electricians']);
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ kind: 'service', categoryId: 'c-home', area: 'Hostels' }));
-      expect(lastQuery(calls).subcategoryId).toBeUndefined();
+      await user.click(screen.getByRole('button', { name: 'Verified' }));
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryIds: 's-car,s-bike', isVerified: 'true' }));
+      await user.click(screen.getByRole('button', { name: 'Top Rated' }));
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ sort: 'rating' }));
+      expect(lastQuery(calls).isVerified).toBeUndefined();
+      await user.click(screen.getByRole('button', { name: 'Most Popular' }));
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ sort: 'popular' }));
+
+      await user.click(screen.getByRole('button', { name: 'Search services' }));
+      await user.type(screen.getByRole('searchbox'), 'sai{Enter}');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ q: 'sai', sort: 'popular', categoryIds: 's-car,s-bike' }));
+
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
+      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryIds: 's-car,s-bike', area: 'Hostels', sort: 'popular' }));
     });
 
-    it('drops a category that is not a Services group from the link', async () => {
-      const { calls } = mockApi({ 'GET /businesses': () => page([]), 'GET /categories': () => ok(categories) });
-      renderApp('/businesses?kind=service&categoryId=c-pro&subcategoryId=s-law');
-      await screen.findByRole('group', { name: 'Service groups' });
-      await waitFor(() => expect(lastQuery(calls)).toEqual({ kind: 'service', categoryIds: 'c-home,c-veh,c-other', page: '1', limit: '20' }));
-      expect(screen.getByRole('button', { name: 'All services' })).toHaveAttribute('aria-pressed', 'true');
+    it('saves a provider with the heart', async () => {
+      const { calls } = mockApi({
+        'GET /businesses': () => page([mechanic]),
+        'GET /categories': () => ok(categories),
+        'GET /favorites': () => ok([]),
+        'POST /favorites': () => ok({ id: 'f1', targetType: 'business', targetId: 'b5' }),
+      });
+      renderApp('/businesses?kind=service');
+      const heart = await screen.findByRole('button', { name: 'Save - Sai Bike Works' });
+      await waitFor(() => expect(heart).toBeEnabled());
+      await userEvent.setup().click(heart);
+      await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/favorites')).toBe(true));
+      expect(calls.find((c) => c.method === 'POST' && c.path === '/favorites').body).toEqual({ targetType: 'business', targetId: 'b5' });
+    });
+
+    it('shows an empty state with Clear filters, an error with Retry, and loads more', async () => {
+      let fail = true;
+      const { calls } = mockApi({
+        'GET /businesses': ({ query }) => {
+          if (fail) return { status: 500, body: { success: false, error: { code: 'INTERNAL', message: 'x' } } };
+          if (query.q === 'nothing') return page([]);
+          return query.page === '2' ? page([card({ id: 'b9', slug: 'b9', name: 'Second Page Repairs', kind: 'service' })], { page: 2, total: 21, totalPages: 2 }) : page([mechanic], { total: 21, totalPages: 2 });
+        },
+        'GET /categories': () => ok(categories),
+        'GET /favorites': () => ok([]),
+      });
+      renderApp('/businesses?kind=service&q=nothing');
+      const retry = await screen.findByRole('button', { name: /Try again|Retry/ }, { timeout: 4000 });
+      fail = false;
+      await userEvent.setup().click(retry);
+      expect(await screen.findByText('No service providers found nearby.')).toBeInTheDocument();
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Clear filters' }));
+      expect(await screen.findByText('Sai Bike Works')).toBeInTheDocument();
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Load more' }));
+      expect(await screen.findByText('Second Page Repairs')).toBeInTheDocument();
+      expect(calls.some((c) => c.path === '/businesses' && c.query.page === '2')).toBe(true);
     });
   });
 

@@ -56,3 +56,30 @@ export function openNowFilter(date = new Date()) {
     },
   };
 }
+
+/**
+ * When a place next opens, for "Opens at 8:00 AM" / "Opens Mon 9:00 AM":
+ * { inDays: 0 (later today) .. 7, day: 0-6, time: "HH:MM" }, or null when no
+ * hours are listed, it is open now, or no day has an opening time.
+ */
+export function nextOpening(hours, date = new Date()) {
+  if (!Array.isArray(hours) || hours.length === 0 || isOpenAt(hours, date)) return null;
+  const { day, time } = istNow(date);
+  for (let inDays = 0; inDays <= 7; inDays += 1) {
+    const d = (day + inDays) % 7;
+    const opens = hours
+      .filter((s) => s.day === d && !s.closed && s.open && s.close && (inDays > 0 || s.open > time))
+      .map((s) => s.open)
+      .sort();
+    if (opens.length) return { inDays, day: d, time: opens[0] };
+  }
+  return null;
+}
+
+/** Closing time ("HH:MM") of the slot open now, for "Open until 8:00 PM"; null when closed or no hours. */
+export function closingTime(hours, date = new Date()) {
+  if (!Array.isArray(hours) || hours.length === 0) return null;
+  const { day, time } = istNow(date);
+  const slot = hours.find((s) => slotOpen(s, day, time));
+  return slot ? slot.close : null;
+}

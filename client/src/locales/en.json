@@ -2642,5 +2642,42 @@
         ]
       }
     }
+  },
+  "svc": {
+    "openSearch": "Search services",
+    "closeSearch": "Close search",
+    "searchPlaceholder": "Search by name, service or area",
+    "categoriesLabel": "Service categories",
+    "filtersLabel": "Filter providers",
+    "save": "Save",
+    "unsave": "Remove from saved",
+    "verified": "Verified",
+    "openUntil": "Open now · until {{time}}",
+    "opensAt": "Closed · Opens at {{time}}",
+    "opensTomorrow": "Closed · Opens tomorrow at {{time}}",
+    "opensOn": "Closed · Opens {{day}} at {{time}}",
+    "chips": {
+      "all": "All",
+      "verified": "Verified",
+      "top": "Top Rated",
+      "popular": "Most Popular"
+    },
+    "types": {
+      "all": "All Services",
+      "electrician": "Electrician",
+      "plumbing": "Plumbing",
+      "ac": "AC Repair",
+      "fridge": "Refrigerator Repair",
+      "washing": "Washing Machine Repair",
+      "ro": "RO Water Purifier",
+      "carpenter": "Carpenter",
+      "painter": "Painter",
+      "cleaning": "Home Cleaning",
+      "pest": "Pest Control",
+      "computer": "Computer & Laptop Repair",
+      "mobile": "Mobile Repair",
+      "vehicle": "Vehicle Repair",
+      "other": "Other Services"
+    }
   }
 }

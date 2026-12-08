@@ -8,7 +8,8 @@ import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { generateUniqueSlug } from '../../common/utils/slug.js';
 import { toPoint, fromPoint, kmToMeters, clampRadiusKm, distanceMeters } from '../../common/utils/geo.js';
 import { matchFilter, relevance, rankPage, tokenize, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
-import { isOpenAt, openNowFilter } from '../../common/utils/hours.js';
+import { closingTime, isOpenAt, nextOpening, openNowFilter } from '../../common/utils/hours.js';
+import { Favorite } from '../favorites/favorites.model.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { getEnv } from '../../config/env.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
@@ -100,6 +101,9 @@ function toCard(b, categories, now) {
     ratingAvg: b.ratingAvg ?? 0,
     ratingCount: b.ratingCount ?? 0,
     isOpenNow: isOpenAt(b.openingHours, now),
+    closesAt: closingTime(b.openingHours, now), // open now: until when
+    nextOpen: nextOpening(b.openingHours, now), // closed now: { inDays, day, time } of the next opening
+    ...(b.popularity !== undefined ? { popularity: b.popularity } : {}),
     contact: { phone: b.contact?.phone ?? null, whatsapp: b.contact?.whatsapp ?? null },
     priceRange: b.priceRange ?? null,
     food: foodSummary(b),
@@ -365,6 +369,25 @@ async function areaCondition(area) {
 /** CARD_FIELDS as an aggregation projection (first photo only, like .slice('photos', 1)). */
 const CARD_PROJECTION = Object.fromEntries(CARD_FIELDS.split(/\s+/).filter(Boolean).map((f) => [f, f === 'photos' ? { $slice: ['$photos', 1] } : 1]));
 
+/**
+ * "Most popular": how many people saved the listing plus how many reviewed it, counted
+ * live from the saves (no stored counter to drift or backfill). Aggregation stages that
+ * add `popularity` to each business.
+ */
+const POPULARITY_STAGES = [
+  {
+    $lookup: {
+      from: Favorite.collection.name,
+      let: { id: '$_id' },
+      pipeline: [{ $match: { $expr: { $and: [{ $eq: ['$targetType', 'business'] }, { $eq: ['$targetId', '$$id'] }] } } }, { $count: 'n' }],
+      as: 'saves',
+    },
+  },
+  { $addFields: { popularity: { $add: [{ $ifNull: [{ $first: '$saves.n' }, 0] }, { $ifNull: ['$ratingCount', 0] }] } } },
+  { $project: { saves: 0 } },
+];
+const POPULAR_SORT = { popularity: -1, ratingAvg: -1, ratingCount: -1 };
+
 /** FR-BUS-1/2: published (approved) businesses only, with filters, distance, pagination. */
 export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
@@ -375,8 +398,14 @@ export async function listPublic(query, now = new Date()) {
   if (query.subcategoryId) filter.subcategoryId = new mongoose.Types.ObjectId(query.subcategoryId);
   if (query.kind) filter.kind = query.kind;
   // In-page search on a feature list (Hospitals, Schools...): same word matching as search.
+  // A business also matches when its category's name does ("plumber" finds the Plumbers).
   const words = query.q ? tokenize(query.q) : [];
-  if (words.length) and.push(matchFilter(words, SEARCH_FIELDS));
+  if (words.length) {
+    const cats = await categoriesService.findMatching('business', words);
+    const ids = cats.map((c) => new mongoose.Types.ObjectId(c.id));
+    const alsoMatch = ids.length ? [{ categoryId: { $in: ids } }, { subcategoryId: { $in: ids } }] : [];
+    and.push(matchFilter(words, SEARCH_FIELDS, { alsoMatch }));
+  }
   // With Near me on, distance decides; otherwise the chosen area (town-wide categories: that area first).
   const nearMe = query.lat !== undefined && query.lng !== undefined;
   let areaFirst = null;
@@ -395,9 +424,11 @@ export async function listPublic(query, now = new Date()) {
     const sort =
       query.sort === 'rating'
         ? { ratingAvg: -1, ratingCount: -1, distanceM: 1 }
-        : query.sort === 'newest'
-          ? { updatedAt: -1 }
-          : { distanceM: 1 };
+        : query.sort === 'popular'
+          ? { ...POPULAR_SORT, distanceM: 1 }
+          : query.sort === 'newest'
+            ? { updatedAt: -1 }
+            : { distanceM: 1 };
     const [result] = await Business.aggregate([
       {
         $geoNear: {
@@ -409,24 +440,28 @@ export async function listPublic(query, now = new Date()) {
           query: filter,
         },
       },
+      ...(query.sort === 'popular' ? POPULARITY_STAGES : []),
       { $sort: sort },
       { $facet: { items: [{ $skip: skip }, { $limit: limit }], total: [{ $count: 'n' }] } },
     ]);
     items = result.items;
     total = result.total[0]?.n ?? 0;
   } else {
-    const sort = query.sort === 'rating' ? { ratingAvg: -1, ratingCount: -1, _id: 1 } : { updatedAt: -1, _id: 1 };
-    const page$ = areaFirst
-      ? // The chosen area's listings first, then the rest of the town, each in the chosen order.
-        Business.aggregate([
-          { $match: filter },
-          { $addFields: { inArea: { $cond: [{ $eq: ['$address.area', areaFirst] }, 1, 0] } } },
-          { $sort: { inArea: -1, ...sort } },
-          { $skip: skip },
-          { $limit: limit },
-          { $project: CARD_PROJECTION },
-        ])
-      : Business.find(filter).select(CARD_FIELDS).slice('photos', 1).sort(sort).skip(skip).limit(limit).lean();
+    const popular = query.sort === 'popular';
+    const sort = query.sort === 'rating' ? { ratingAvg: -1, ratingCount: -1, _id: 1 } : popular ? { ...POPULAR_SORT, _id: 1 } : { updatedAt: -1, _id: 1 };
+    const page$ =
+      areaFirst || popular
+        ? // The chosen area's listings first (town-wide categories), each part in the chosen order.
+          Business.aggregate([
+            { $match: filter },
+            ...(popular ? POPULARITY_STAGES : []),
+            ...(areaFirst ? [{ $addFields: { inArea: { $cond: [{ $eq: ['$address.area', areaFirst] }, 1, 0] } } }] : []),
+            { $sort: areaFirst ? { inArea: -1, ...sort } : sort },
+            { $skip: skip },
+            { $limit: limit },
+            { $project: { ...CARD_PROJECTION, ...(popular ? { popularity: 1 } : {}) } },
+          ])
+        : Business.find(filter).select(CARD_FIELDS).slice('photos', 1).sort(sort).skip(skip).limit(limit).lean();
     [items, total] = await Promise.all([page$, Business.countDocuments(filter)]);
   }
 

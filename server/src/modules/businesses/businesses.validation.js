@@ -147,7 +147,7 @@ export const listQuery = z
       .string()
       .trim()
       .transform((v) => [...new Set(v.split(',').map((s) => s.trim()).filter(Boolean))])
-      .pipe(z.array(objectId).min(1).max(10))
+      .pipe(z.array(objectId).min(1).max(20))
       .optional(),
     subcategoryId: objectId.optional(),
     kind: z.enum(BUSINESS_KINDS).optional(),
@@ -158,7 +158,7 @@ export const listQuery = z
     lat: lat.optional(),
     lng: lng.optional(),
     radiusKm: z.coerce.number().positive().max(GEO.MAX_RADIUS_KM).optional(),
-    sort: z.enum(['distance', 'rating', 'newest']).optional(),
+    sort: z.enum(['distance', 'rating', 'newest', 'popular']).optional(), // popular: saves + reviews
     ...paginationFields,
   })
   .refine((q) => (q.lat === undefined) === (q.lng === undefined), { message: 'Give both lat and lng', path: ['lat'] })

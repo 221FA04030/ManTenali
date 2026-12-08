@@ -16,6 +16,7 @@ import { BusinessRow } from '../components/BusinessTiles.jsx';
 import { useBusinessList, KINDS } from '../api.js';
 import { useCategoryTree, categoryName } from '../../categories/api.js';
 import { allowedFilters, featureConfig, SERVICES, serviceGroups } from '../featureConfig.js';
+import { ServicesPage } from './ServicesPage.jsx';
 
 const FILTER_KEYS = ['kind', 'categoryId', 'subcategoryId', 'isVerified', 'openNow', 'sort', 'q'];
 
@@ -162,7 +163,8 @@ export function BusinessDirectory() {
   );
 }
 
-/** /businesses */
+/** /businesses (Services, ?kind=service, has its own screen). */
 export default function BusinessListPage() {
-  return <BusinessDirectory />;
+  const [searchParams] = useSearchParams();
+  return searchParams.get('kind') === 'service' ? <ServicesPage /> : <BusinessDirectory />;
 }
