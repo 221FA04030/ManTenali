@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { screen, within, waitFor } from '@testing-library/react';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok } from '../../test/mockApi.js';
+import { mockApi } from '../../test/mockApi.js';
 import { ENGAGEMENT, HOME_FEATURES } from '../../config/features.js';
 import { rankFeatures } from './engagement/scoring.js';
 
@@ -13,11 +13,11 @@ describe('Home shortcuts ranked by use (this device)', () => {
     window.localStorage.setItem(
       'mt.engagement.user.u1',
       // healthMedical: saved before Health was removed; it is ignored.
-      JSON.stringify({ features: { healthMedical: { score: 90, updatedAt: now, lastSession: 'old' }, educationCat: { score: 40, updatedAt: now, lastSession: 'old' }, offers: { score: 20, updatedAt: now, lastSession: 'old' } } }),
+      JSON.stringify({ features: { healthMedical: { score: 90, updatedAt: now, lastSession: 'old' }, educationCat: { score: 40, updatedAt: now, lastSession: 'old' }, vehicleRentals: { score: 20, updatedAt: now, lastSession: 'old' } } }),
     );
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
-    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Academics', 'Student offers']));
+    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Academics', 'Bike & Car Rentals']));
     expect(tileNames(grid)).not.toContain('Health'); // feature removed
     expect(tileNames(grid)).toHaveLength(7); // plus the More cell
     expect(tileNames(grid)).toContain('Campus services'); // seven features: all of them fit on Home
@@ -25,9 +25,9 @@ describe('Home shortcuts ranked by use (this device)', () => {
   });
 
   it('counts visits to a feature on this device, without any extra API call', async () => {
-    const { calls } = mockApi({ 'GET /offers': () => ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }) });
-    renderApp('/offers');
-    await waitFor(() => expect(JSON.parse(window.localStorage.getItem('mt.engagement.user.u1'))?.features?.offers?.score).toBeGreaterThan(0));
+    const { calls } = mockApi();
+    renderApp('/vehicle-rentals');
+    await waitFor(() => expect(JSON.parse(window.localStorage.getItem('mt.engagement.user.u1'))?.features?.vehicleRentals?.score).toBeGreaterThan(0));
     expect(calls.some((c) => c.path.includes('engagement'))).toBe(false);
   });
 

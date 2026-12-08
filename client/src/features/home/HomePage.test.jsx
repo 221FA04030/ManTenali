@@ -20,7 +20,7 @@ describe('Home screen and app shell', () => {
     // All seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Events', 'Classifieds', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Student offers', 'Academics']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Events', 'Classifieds', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Bike & Car Rentals', 'Academics']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     // Community is a bottom-navigation tab; Campus Guide and Careers were removed (Dec 2026).
     expect(within(grid).queryByRole('link', { name: /^Community$|Campus guide|Careers/ })).toBeNull();
@@ -34,7 +34,9 @@ describe('Home screen and app shell', () => {
     expect(within(grid).getByRole('link', { name: 'Hostels & Rentals' })).toHaveAttribute('href', '/hostels-rents');
     expect(within(grid).getByRole('link', { name: 'Food & Drinks' })).toHaveAttribute('href', '/food');
     expect(within(grid).getByRole('link', { name: 'Campus services' })).toHaveAttribute('href', '/businesses?kind=service');
-    expect(within(grid).getByRole('link', { name: 'Student offers' })).toHaveAttribute('href', '/offers');
+    // Bike & Car Rentals replaced Student offers (still in the menu and Discover).
+    expect(within(grid).getByRole('link', { name: 'Bike & Car Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
+    expect(within(grid).queryByRole('link', { name: 'Student offers' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 
     // Every feature fits on Home: More says so and lists nothing else.
@@ -377,7 +379,7 @@ describe('Home feed (GET /home)', () => {
     renderApp('/');
     expect(await screen.findByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     expect(await screen.findByText(/taking longer than usual/, {}, { timeout: 7000 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Student offers' })).toHaveAttribute('href', '/offers');
+    expect(screen.getByRole('link', { name: 'Bike & Car Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
   }, 12000);
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {

@@ -156,15 +156,16 @@ export function ListingRail({ items, categories, label }) {
  * An ad as a list card (the Marketplace category and search pages, in the shared list style):
  * the seller's photo on the left (else the category's photo), price, title, condition and
  * negotiable, place and when posted; Call and WhatsApp (the seller's number, shown on request);
- * the heart at the top right. The whole card opens the ad.
+ * the heart at the top right. The whole card opens the ad. `fallbackPhoto` (optional) picks the
+ * photo for an ad without one (e.g. a car for a car rental), instead of the category's.
  */
-export function ListingListCard({ listing, categories }) {
+export function ListingListCard({ listing, categories, fallbackPhoto }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const cat = findCategory(categories, listing.displayCategory ?? listing.category) ?? findCategory(categories, listing.category);
   const Icon = iconFor(cat);
   const condition = conditionGroup(listing.condition);
-  const catPhoto = MARKET_PHOTO[cat?.key] ?? MARKET_PHOTO[listing.category];
+  const catPhoto = fallbackPhoto?.(listing) ?? MARKET_PHOTO[cat?.key] ?? MARKET_PHOTO[listing.category];
   const fallback = catPhoto ? (
     <Photo name={catPhoto} sizes="140px" className="h-full w-full bg-gray-100" />
   ) : (
@@ -220,12 +221,12 @@ export function ListingListCard({ listing, categories }) {
 }
 
 /** The ads as list cards: one column on phones, two from tablets. */
-export function ListingList({ items, categories, label }) {
+export function ListingList({ items, categories, label, fallbackPhoto }) {
   return (
     <ul aria-label={label} className="grid gap-3.5 md:grid-cols-2 md:gap-4">
       {items.map((l) => (
         <li key={l.id} className="min-w-0">
-          <ListingListCard listing={l} categories={categories} />
+          <ListingListCard listing={l} categories={categories} fallbackPhoto={fallbackPhoto} />
         </li>
       ))}
     </ul>

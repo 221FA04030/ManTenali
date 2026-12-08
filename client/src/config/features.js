@@ -1,4 +1,4 @@
-import { BedDouble, CalendarDays, GraduationCap, ShoppingBag, Ticket, UtensilsCrossed, Wrench } from 'lucide-react';
+import { BedDouble, Bike, CalendarDays, GraduationCap, ShoppingBag, UtensilsCrossed, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -25,7 +25,8 @@ export const HOME_FEATURES = [
   // Food & Drinks: food places of the Tenali directory, by what they serve.
   { key: 'food', labelKey: 'tiles.food', icon: UtensilsCrossed, to: '/food', listing: { path: '/food' } },
   { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
-  { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
+  // Bike & Car Rentals: one shortcut (it replaced Student offers, Dec 2026); its screen offers Bike or Car Rentals.
+  { key: 'vehicleRentals', labelKey: 'tiles.vehicleRentals', icon: Bike, to: '/vehicle-rentals', listing: { path: '/vehicle-rentals' }, detail: /^\/(bike|car)-rentals$/ },
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
 ].map((f, i) => ({ ...f, descKey: `features.desc.${f.key}`, defaultRank: i, comingSoon: isComingSoon(f.key) }));
 

@@ -131,7 +131,8 @@
     "opportunities": "Careers",
     "campusGuide": "Campus guide",
     "hostelsRents": "Hostels & Rentals",
-    "food": "Food & Drinks"
+    "food": "Food & Drinks",
+    "vehicleRentals": "Bike & Car Rentals"
   },
   "home": {
     "categoriesLabel": "Browse categories",
@@ -1467,7 +1468,8 @@
       "opportunities": "Internships, placements, hackathons and competitions",
       "campusGuide": "Hostels, buses, library, health and contacts",
       "hostelsRents": "Hostels, PGs, rooms, houses and flats for rent",
-      "food": "Biryani, tiffins, snacks, juices and more in Tenali"
+      "food": "Biryani, tiffins, snacks, juices and more in Tenali",
+      "vehicleRentals": "Bikes, scooters and cars for rent"
     },
     "moreShort": "More"
   },
@@ -2922,5 +2924,59 @@
       "ice-creams-desserts": "Ice Creams & Desserts",
       "fast-foods": "Fast Foods"
     }
+  },
+  "vehicles": {
+    "landing": {
+      "title": "Bike & Car Rentals",
+      "intro": "Need a ride around Vignan and Tenali? Rent a bike, scooter or car from local owners.",
+      "bikes": {
+        "title": "Bike Rentals",
+        "body": "Motorcycles and scooters for a day, a week or a month",
+        "browse": "Browse bikes"
+      },
+      "cars": {
+        "title": "Car Rentals",
+        "body": "Cars for trips home, outings and family visits",
+        "browse": "Browse cars"
+      }
+    },
+    "kinds": {
+      "bikes": "Bike Rentals",
+      "cars": "Car Rentals"
+    },
+    "types": {
+      "all": "All bikes",
+      "motorcycles": "Motorcycles",
+      "scooters": "Scooters"
+    },
+    "kindsLabel": "Rentals",
+    "typesLabel": "Bike types",
+    "filtersLabel": "Sort and filters",
+    "openSearch": {
+      "bikes": "Search bike rentals",
+      "cars": "Search car rentals"
+    },
+    "closeSearch": "Close search",
+    "searchPlaceholder": {
+      "bikes": "Search bikes and scooters",
+      "cars": "Search cars"
+    },
+    "count": {
+      "bikes_one": "{{count}} bike",
+      "bikes_other": "{{count}} bikes",
+      "cars_one": "{{count}} car",
+      "cars_other": "{{count}} cars"
+    },
+    "empty": {
+      "bikes": "No bikes for rent yet.",
+      "cars": "No cars for rent yet.",
+      "body": "Owners can post a bike or car for rent. It shows here once approved."
+    },
+    "post": {
+      "title": "Rent out your bike or car",
+      "body": "Post it under Bikes & Cars, For rent. Free."
+    },
+    "postShort": "Post a rental",
+    "loadMore": "Load more"
   }
 }
