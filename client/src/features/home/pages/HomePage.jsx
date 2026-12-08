@@ -14,6 +14,7 @@ import { TodayInTenali } from '../components/TodayInTenali.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { BusinessSupport } from '../components/BusinessSupport.jsx';
+import { HomeServicesSection, LocalOlxSection } from '../components/CategoryRails.jsx';
 import { useHomeFeed } from '../api.js';
 
 const NEAR_ME_KM = 10;
@@ -49,8 +50,9 @@ function SectionSkeleton({ label }) {
 
 /**
  * Home, in the order people use it: the header (name, notices, account) with search, the campus
- * hero (greeting, welcome, the newest announcement), the feature shortcuts, then from one
- * GET /home request: the community feed, campus news and notices, upcoming events (or the campus
+ * hero (greeting, welcome, the newest announcement), the feature shortcuts, then the community
+ * feed, Local OLX (marketplace categories), Home Repairs & Services, News & Updates (from one
+ * GET /home request with the community feed), upcoming events (or the campus
  * banners when there are none), opportunities, offers, and the campus services card.
  *
  * The bar, hero and shortcuts need no data and show at once. While GET /home loads each section
@@ -92,6 +94,8 @@ export default function HomePage() {
         <FeatureGrid />
 
         <div className="page-wide mt-2 flex flex-col">
+          {/* Community, Local OLX, Home Repairs & Services, then News & Updates. The two category
+              rows need nothing from GET /home, so they show while it loads (or if it fails). */}
           {feed.isPending ? (
             <>
               {slow && (
@@ -100,19 +104,24 @@ export default function HomePage() {
                 </p>
               )}
               <SectionSkeleton label={t('home.communityTitle')} />
-              <SectionSkeleton label={t('home.todayTitle')} />
             </>
           ) : feed.isError ? (
             <div className="page-pad border-t border-line pt-4">
               <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
             </div>
           ) : (
-            <>
-              <CommunityCarousel posts={d.community ?? []} />
-              <div className="pb-3 pt-5">
+            <CommunityCarousel posts={d.community ?? []} />
+          )}
+          <LocalOlxSection />
+          <HomeServicesSection />
+          {feed.isPending ? (
+            <SectionSkeleton label={t('home.todayTitle')} />
+          ) : (
+            !feed.isError && (
+              <div className="border-t border-line pb-3 pt-5">
                 <TodayInTenali today={leadEvents.length ? { ...d.today, nextEvent: null } : d.today} news={d.news} />
               </div>
-            </>
+            )
           )}
           {/* Upcoming campus events; the campus banners when there are none. */}
           <EventSpotlight events={feed.isError ? [] : d?.events} loading={feed.isPending} />

@@ -140,7 +140,7 @@
     "bannerTitle": "What's Happening at Vignan",
     "bannerSubtitle": "What's on at Vignan this week",
     "viewNow": "View Now",
-    "todayTitle": "Campus news and notices",
+    "todayTitle": "News & Updates",
     "nearbyTitle": "Nearby Businesses",
     "offersTitle": "Offers at Vignan",
     "eventsTitle": "Upcoming events",
@@ -270,6 +270,18 @@
         "campus-library": "",
         "campus-sports": ""
       }
+    },
+    "olxTitle": "Local OLX",
+    "servicesTitle": "Home Repairs & Services",
+    "serviceTypes": {
+      "ac": "AC Repair & Service",
+      "ro": "RO Water Purifier Service",
+      "fridge": "Refrigerator Repair",
+      "electrician": "Electricians",
+      "plumbing": "Plumbers",
+      "carpenter": "Carpenters",
+      "painter": "Painters",
+      "washing": "Washing Machine Repair"
     }
   },
   "explore": {

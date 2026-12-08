@@ -83,6 +83,8 @@ describe('Home screen and app shell', () => {
           featured: [biz('b2', 'Sri Hardware')],
           community: [post],
         }),
+      'GET /marketplace/categories': () =>
+        ok({ categories: ['bicycles', 'mobiles', 'vehicles'].map((key) => ({ key, name: { en: key === 'bicycles' ? 'Bicycles' : key === 'mobiles' ? 'Mobiles' : 'Vehicles', te: null }, legacy: key === 'vehicles', subcategories: [] })) }),
     });
     renderApp('/');
     expect(await screen.findByRole('link', { name: 'Your profile (Ravi Kumar)' })).toHaveAttribute('href', '/profile');
@@ -105,9 +107,27 @@ describe('Home screen and app shell', () => {
     expect(screen.getAllByRole('link', { name: /Where is a good tailor\?/ })).toHaveLength(1);
     const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
     expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
-    expect(screen.queryByRole('region', { name: /Campus news and notices/ })).not.toHaveTextContent('Where is a good tailor?');
-    // Order: shortcuts, Community, Campus news and notices.
-    const order = ['Browse categories', /From the community/, /Campus news and notices/].map((name) => screen.getByRole('region', { name }));
+    expect(screen.queryByRole('region', { name: /News & Updates/ })).not.toHaveTextContent('Where is a good tailor?');
+    // Order: shortcuts, Community, Local OLX, Home Repairs & Services, News & Updates.
+    const olx = await screen.findByRole('region', { name: /Local OLX/ });
+    // Offered marketplace categories open their ads (older town categories are not shown).
+    expect(within(olx).getByRole('link', { name: 'Bicycles' })).toHaveAttribute('href', '/marketplace/category/bicycles');
+    expect(within(olx).getByRole('link', { name: 'Mobiles' })).toHaveAttribute('href', '/marketplace/category/mobiles');
+    expect(within(olx).queryByRole('link', { name: 'Vehicles' })).toBeNull();
+    expect(within(olx).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/marketplace');
+    const services = screen.getByRole('region', { name: /Home Repairs & Services/ });
+    expect(within(within(services).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['AC Repair & Service', '/businesses?kind=service&type=ac'],
+      ['RO Water Purifier Service', '/businesses?kind=service&type=ro'],
+      ['Refrigerator Repair', '/businesses?kind=service&type=fridge'],
+      ['Electricians', '/businesses?kind=service&type=electrician'],
+      ['Plumbers', '/businesses?kind=service&type=plumbing'],
+      ['Carpenters', '/businesses?kind=service&type=carpenter'],
+      ['Painters', '/businesses?kind=service&type=painter'],
+      ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
+    ]);
+    expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
+    const order = ['Browse categories', /From the community/, /Local OLX/, /Home Repairs & Services/, /News & Updates/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -265,7 +285,7 @@ describe('Home feed (GET /home)', () => {
     expect(within(happening).queryByText('Library reading week')).toBeNull();
     expect(within(happening).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/discover');
 
-    const today = screen.getByRole('region', { name: /Campus news and notices/ });
+    const today = screen.getByRole('region', { name: /News & Updates/ });
     expect(within(today).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/news');
     const notice = within(today).getByRole('link', { name: /Road work on On campus/ });
     expect(notice).toHaveAttribute('href', '/news/road-work');
@@ -300,7 +320,7 @@ describe('Home feed (GET /home)', () => {
   it('shows news only in Campus news and notices when there are no events or offers', async () => {
     mockApi({ 'GET /home': () => ok(feed({ banner: [], today: { notices: [], nextEvent: null }, offers: [], events: [] })) });
     renderApp('/');
-    const today = await screen.findByRole('region', { name: /Campus news and notices/ });
+    const today = await screen.findByRole('region', { name: /News & Updates/ });
     expect(within(today).getByRole('link', { name: 'Library reading week' })).toHaveAttribute('href', '/news/library');
     expect(within(today).queryByText('No updates right now. Check back later.')).toBeNull();
     expect(screen.queryByRole('region', { name: HAPPENING })).not.toBeInTheDocument();
@@ -385,7 +405,7 @@ describe('Home feed (GET /home)', () => {
     mockApi({ 'GET /home': () => ok(feed()) });
     await i18n.changeLanguage('te');
     renderApp('/');
-    expect(await screen.findByRole('region', { name: /క్యాంపస్ వార్తలు, ప్రకటనలు/ })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: /వార్తలు & అప్‌డేట్స్/ })).toBeInTheDocument();
     expect(screen.getByText('తదుపరి కార్యక్రమం')).toBeInTheDocument();
   });
 });
