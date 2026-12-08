@@ -7,6 +7,7 @@ import * as analyticsService from '../analytics/analytics.service.js';
 import * as moderationService from '../moderation/moderation.service.js';
 import * as accessService from '../access/access.service.js';
 import * as overviewService from './overview.service.js';
+import * as accountRemoval from './accountRemoval.service.js';
 import { ok, created } from '../../common/utils/response.js';
 
 /**
@@ -21,6 +22,10 @@ export async function listUsers(req, res) {
 export async function updateUser(req, res) {
   const user = await usersService.adminUpdateUser(req.user, req.validated.params.id, req.validated.body);
   return ok(res, user);
+}
+
+export async function removeUser(req, res) {
+  return ok(res, await accountRemoval.removeAccount(req.user, req.validated.params.id, req.validated.body?.reason));
 }
 
 export async function listBusinesses(req, res) {

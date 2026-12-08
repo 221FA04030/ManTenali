@@ -5,6 +5,7 @@ export const ADMIN_AUDIT_ACTIONS = Object.freeze([
   'user.role_change',
   'user.suspend',
   'user.reactivate',
+  'user.delete',
   'role.create',
   'role.update',
   'role.delete',

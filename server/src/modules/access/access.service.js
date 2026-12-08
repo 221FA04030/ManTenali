@@ -234,6 +234,18 @@ export async function assertCanChangeAccount(actor, target, { role, status }) {
   }
 }
 
+/**
+ * Removing an account: needs users.manage, never your own account, never someone
+ * with more access than you. Refusals are recorded like the other account changes.
+ */
+export async function assertCanRemoveAccount(actor, target) {
+  const label = `${target.name}${target.email ? ` <${target.email}>` : ''}`.slice(0, 120);
+  const entry = { targetType: 'user', targetId: String(target._id), targetLabel: label, action: 'user.delete', before: { status: target.status, role: target.role } };
+  if (!actor.permissions.includes('users.manage')) await deny(actor, entry, 'You do not have permission to remove accounts.');
+  if (String(actor.id) === String(target._id)) await deny(actor, entry, 'You cannot remove your own account.');
+  if (!within(await permissionsOf(target.role), actor.permissions)) await deny(actor, entry, 'You cannot remove someone with more access than you.');
+}
+
 /** Audit the changes that were made (after the write succeeded). */
 export async function recordAccountChanges(actor, before, after, reason) {
   const label = `${before.name}${before.email ? ` <${before.email}>` : ''}`.slice(0, 120);

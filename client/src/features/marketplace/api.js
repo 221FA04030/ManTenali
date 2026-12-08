@@ -33,6 +33,7 @@ export const marketApi = {
   approve: (id) => api.post(`/admin/marketplace/${id}/approve`, {}).then((r) => r.data),
   reject: (id, reason) => api.post(`/admin/marketplace/${id}/reject`, { reason }).then((r) => r.data),
   feature: (id, featured) => api.patch(`/admin/marketplace/${id}/feature`, { featured }).then((r) => r.data),
+  adminUpdate: (id, body) => api.patch(`/admin/marketplace/${id}`, body).then((r) => r.data),
 };
 
 /** Category tree, fields and rules (marketplace.categories.js on the server). Rarely changes. */
@@ -96,6 +97,8 @@ function useMarketMutation(mutationFn) {
 
 export const useCreateListing = () => useMarketMutation(marketApi.create);
 export const useUpdateListing = () => useMarketMutation(({ id, body }) => marketApi.update(id, body));
+/** Admin edit of anyone's ad: saved as is, without sending it back to review. */
+export const useAdminUpdateListing = () => useMarketMutation(({ id, body }) => marketApi.adminUpdate(id, body));
 export const useListingStatus = () => useMarketMutation(({ id, status }) => marketApi.setStatus(id, status));
 export const useRemoveListing = () => useMarketMutation(marketApi.remove);
 export const useRevealContact = () => useMutation({ mutationFn: marketApi.contact });

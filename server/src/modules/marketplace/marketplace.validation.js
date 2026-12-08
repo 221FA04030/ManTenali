@@ -118,8 +118,15 @@ export const adminListQuery = z.strictObject({
   status: z.enum(['pending', 'active', 'rejected', 'suspended', 'sold', 'rented', 'expired', 'draft']).default('pending'),
   q: z.string().trim().max(100).optional(),
   featured: queryBool.optional(),
+  // Admin views by feature: Hostels & Rentals (hostels, rooms), Bike & Car Rentals (vehicles + rent).
+  category: z.preprocess((v) => (typeof v === 'string' ? v.split(',').filter(Boolean) : v), z.array(z.enum(categoryKeys)).min(1).max(5)).optional(),
+  listingType: z.enum(LISTING_TYPES).optional(),
   ...paginationFields,
 });
+/** Admin edit of any ad: the same fields as the seller's edit; the ad keeps its status. */
+export const adminUpdateSchema = z
+  .strictObject({ ...optional })
+  .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 export const rejectSchema = z.strictObject({ reason: z.string().trim().min(5, 'Give a short reason (at least 5 characters)').max(500) });
 export const suspendSchema = z.strictObject({ reason: z.string().trim().max(500).optional() });
 export const featureSchema = z.strictObject({ featured: z.boolean() });

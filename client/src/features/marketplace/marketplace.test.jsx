@@ -374,3 +374,51 @@ describe('Marketplace', () => {
     expect(reasonsFor('listing')).toEqual(['fraud', 'wrong_info', 'duplicate', 'offensive', 'suspicious_seller', 'prohibited', 'other']);
   });
 });
+
+describe('Marketplace admin', () => {
+  const admin = () => ok(sampleUser({ id: 'me', role: 'admin', name: 'Admin Me' }));
+  const listed = (items) => ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1 });
+
+  it('the Hostels & Rentals view asks for those categories; Edit opens the admin form; Delete asks first, then deletes permanently', async () => {
+    const ad = phone({ status: 'active', seller: { name: 'Ravi', email: 'r@example.com' }, contact: { phone: '9876543210' } });
+    const { calls } = mockApi(
+      base({
+        'GET /auth/me': admin,
+        'GET /admin/marketplace': () => listed([ad]),
+        'GET /admin/marketplace/counts': () => ok({ pending: 0, active: 1, suspended: 0, rejected: 0 }),
+        'DELETE /admin/moderation/listing/6a0000000000000000000001': () => ok({ deleted: true }),
+      }),
+    );
+    renderApp('/admin/marketplace?view=housing');
+    expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/admin/marketplace').at(-1).query).toMatchObject({ status: 'active', category: 'hostels,rooms' });
+    expect(screen.getByRole('link', { name: 'Edit: Redmi Note 12' })).toHaveAttribute('href', '/admin/marketplace/6a0000000000000000000001/edit');
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Delete: Redmi Note 12' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Delete "Redmi Note 12" permanently?' });
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+    await user.click(within(dialog).getByRole('button', { name: 'Delete permanently' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'DELETE')?.body).toEqual({ confirm: true }));
+  });
+
+  it('an admin edit saves through the admin API without sending the ad for review', async () => {
+    const ad = phone({ status: 'active', description: 'Used for one year, no scratches, with box and charger.', images: [{ url: 'https://res.cloudinary.com/demo/image/upload/v1/manatenali/listings/a.jpg', publicId: 'manatenali/listings/a' }], location: { area: 'Hostels' }, contact: { phone: '9876543210' }, declaration: false, isMine: false });
+    const { calls } = mockApi(
+      base({
+        'GET /auth/me': admin,
+        'GET /marketplace/listings/6a0000000000000000000001': () => ok(ad),
+        'PATCH /admin/marketplace/6a0000000000000000000001': (req) => ok({ ...ad, ...req.body }),
+      }),
+    );
+    renderApp('/admin/marketplace/6a0000000000000000000001/edit');
+    const user = userEvent.setup();
+    for (let i = 0; i < 6 && !screen.queryByRole('button', { name: 'Save changes' }); i += 1) {
+      await user.click(await screen.findByRole('button', { name: /^(Next|Continue|Preview)/ }));
+    }
+    await user.click(await screen.findByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')?.path).toBe('/admin/marketplace/6a0000000000000000000001'));
+    expect(calls.find((c) => c.method === 'PATCH').body.submit).toBeUndefined();
+    expect(calls.some((c) => c.method === 'PATCH' && c.path.startsWith('/marketplace/'))).toBe(false);
+  });
+});

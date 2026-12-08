@@ -39,6 +39,14 @@ function Metric({ label, value, note, to, tone }) {
  * The operational dashboard: what needs attention first, then the state of
  * the app in real counts, then 7/30/90-day trends and recent activity.
  */
+/** Where each kind of recently added content is managed in the console. */
+const CONTENT_LINK = {
+  listing: () => '/admin/marketplace',
+  event: (c) => `/admin/events/${c.id}/edit`,
+  business: () => '/admin/businesses',
+  offer: () => '/admin/moderation?type=offer',
+};
+
 export default function DashboardPage() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
@@ -171,6 +179,25 @@ export default function DashboardPage() {
                       <span className="block truncate text-[12px] text-meta">{u.email}</span>
                     </span>
                     <span className="shrink-0 text-[12px] text-meta">{fmtAgo(u.createdAt, lang)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+        {recent.content?.length > 0 && (
+          <Panel title={t('console.dashboard.recentContent')} bodyClassName="p-0">
+            <ul className="divide-y divide-[#F0F2F7]">
+              {recent.content.map((c) => (
+                <li key={`${c.type}-${c.id}`}>
+                  <Link to={CONTENT_LINK[c.type](c)} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-[#F7F8FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
+                    <span className="min-w-0">
+                      <span className="block truncate text-[13.5px] font-semibold text-heading">{c.title}</span>
+                      <span className="text-[12px] text-meta">
+                        {t(`console.contentTypes.${c.type}`)} · {fmtAgo(c.createdAt, lang)}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-md bg-[#F0F2F7] px-1.5 py-0.5 text-[11px] font-semibold text-meta">{c.status}</span>
                   </Link>
                 </li>
               ))}

@@ -18,6 +18,7 @@ export const consoleApi = {
   users: (query) => api.get('/admin/users', { query }),
   user: (id) => api.get(`/admin/users/${id}`).then((r) => r.data),
   updateUser: ({ id, ...body }) => api.patch(`/admin/users/${id}`, body).then((r) => r.data),
+  removeUser: ({ id, reason }) => api.delete(`/admin/users/${id}`, { body: reason ? { reason } : {} }).then((r) => r.data),
   roles: () => api.get('/admin/roles').then((r) => r.data),
   permissions: () => api.get('/admin/permissions').then((r) => r.data),
   createRole: (body) => api.post('/admin/roles', body).then((r) => r.data),
@@ -40,6 +41,7 @@ export const useModerationAudit = (params, enabled = true) =>
   useQuery({ queryKey: consoleKeys.moderationAudit(params), queryFn: () => consoleApi.moderationAudit(params), enabled, placeholderData: keep });
 
 export const useUpdateUser = (options) => useAdminMutation(consoleApi.updateUser, options);
+export const useRemoveUser = (options) => useAdminMutation(consoleApi.removeUser, options);
 export const useCreateRole = (options) => useAdminMutation(consoleApi.createRole, options);
 export const useUpdateRole = (options) => useAdminMutation(consoleApi.updateRole, options);
 export const useDeleteRole = (options) => useAdminMutation(consoleApi.deleteRole, options);

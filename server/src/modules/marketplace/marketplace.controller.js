@@ -49,3 +49,4 @@ export const adminCounts = async (_req, res) => ok(res, await service.adminCount
 export const approve = async (req, res) => ok(res, await service.approve(req.user, v(req).params.id));
 export const reject = async (req, res) => ok(res, await service.reject(req.user, v(req).params.id, v(req).body.reason));
 export const feature = async (req, res) => ok(res, await service.setFeatured(req.user, v(req).params.id, v(req).body.featured));
+export const adminUpdate = async (req, res) => ok(res, await service.adminUpdate(req.user, v(req).params.id, v(req).body));

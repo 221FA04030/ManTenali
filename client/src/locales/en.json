@@ -1438,7 +1438,15 @@
     "auditActions": {
       "archive": "Archived",
       "restore": "Restored",
-      "delete": "Deleted"
+      "delete": "Deleted",
+      "approve": "Approved",
+      "reject": "Rejected",
+      "feature": "Featured",
+      "unfeature": "Unfeatured",
+      "create": "Created",
+      "edit": "Edited",
+      "publish": "Published",
+      "unpublish": "Unpublished"
     },
     "fromReport": "From a report"
   },
@@ -1971,7 +1979,22 @@
       "suspendTitle": "Suspend this ad",
       "rejectReason": "Reason (the seller will see it)",
       "rejectHint": "At least 5 characters.",
-      "suspendReasonLabel": "Reason (optional, kept in the audit log)"
+      "suspendReasonLabel": "Reason (optional, kept in the audit log)",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleted": "Ad deleted permanently",
+      "deleteTitle": "Delete \"{{title}}\" permanently?",
+      "deleteConfirm": "Delete permanently",
+      "deleteBody": "The ad, its photos and saves are deleted and cannot be restored. To only take it off the app, use Suspend instead.",
+      "saved": "Ad updated",
+      "saveChanges": "Save changes",
+      "editNote": "Admin edit: the ad keeps its current status (it is not sent back for review).",
+      "show": "Show",
+      "allAds": "All ads",
+      "views": {
+        "housing": "Hostels & Rentals",
+        "vehicleRentals": "Bike & Car Rentals"
+      }
     },
     "top": {
       "locationLabel": "Location: {{place}}. Change",
@@ -2140,7 +2163,9 @@
       "categories": "Categories",
       "reports": "Reported content",
       "moderation": "Content review",
-      "history": "Moderation history"
+      "history": "Moderation history",
+      "housing": "Hostels & Rentals",
+      "vehicleRentals": "Bike & Car Rentals"
     },
     "notifications": {
       "label": "Work waiting",
@@ -2176,7 +2201,8 @@
       "latestPosts": "Latest posts",
       "newPeople": "Newest members",
       "moderation": "Recent moderation",
-      "accessChanges": "Recent access changes"
+      "accessChanges": "Recent access changes",
+      "recentContent": "Recently added"
     },
     "metrics": {
       "usersTotal": "Registered users",
@@ -2249,7 +2275,13 @@
       "whatTheyCanDo": "What a {{role}} can do",
       "noAdminAccess": "No admin access. They use the app like everyone else.",
       "history": "Account history",
-      "noHistory": "No role or status changes yet."
+      "noHistory": "No role or status changes yet.",
+      "remove": "Delete account",
+      "removeHint": "Permanently deletes the account with its posts, comments, ads and reviews. This cannot be undone.",
+      "removeTitle": "Delete {{name}}'s account?",
+      "removeConfirm": "Delete permanently",
+      "removeBody": "The account is deleted at once and cannot be restored. Also deleted: {{posts}} posts, {{comments}} comments, {{listings}} ads and {{reviews}} reviews. Businesses they own stay listed without an owner.",
+      "removed": "Account deleted"
     },
     "roles": {
       "subtitle": "Who can do what in the admin area. Every rule is enforced by the server.",
@@ -2396,13 +2428,15 @@
       "fromReport": "from a report",
       "detailsOnly": "Name or description changed",
       "permCount_one": "{{count}} permission",
-      "permCount_other": "{{count}} permissions"
+      "permCount_other": "{{count}} permissions",
+      "removedWith": "With {{posts}} posts, {{comments}} comments, {{listings}} ads, {{reviews}} reviews"
     },
     "auditActions": {
       "user": {
         "role_change": "Role changed",
         "suspend": "Account suspended",
-        "reactivate": "Account reactivated"
+        "reactivate": "Account reactivated",
+        "delete": "Account deleted"
       },
       "role": {
         "create": "Role created",
@@ -2417,7 +2451,11 @@
       "approve": "Approved",
       "reject": "Rejected",
       "feature": "Featured",
-      "unfeature": "Unfeatured"
+      "unfeature": "Unfeatured",
+      "create": "Created",
+      "edit": "Edited",
+      "publish": "Published",
+      "unpublish": "Unpublished"
     },
     "contentTypes": {
       "business": "Business",

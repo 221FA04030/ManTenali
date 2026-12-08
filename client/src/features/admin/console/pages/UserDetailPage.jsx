@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Check, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Check, Minus, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../auth/AuthContext.jsx';
 import { can } from '../../../auth/access.js';
 import { PageHeader } from '../../../../components/ui/Header.jsx';
@@ -11,7 +11,7 @@ import { Button } from '../../../../components/ui/Button.jsx';
 import { useToast } from '../../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../../lib/apiClient.js';
 import { cn } from '../../../../lib/cn.js';
-import { useConsoleUser, useRoles, useUpdateUser } from '../api.js';
+import { useConsoleUser, useRemoveUser, useRoles, useUpdateUser } from '../api.js';
 import { Avatar, ConfirmDialog, Panel, RoleBadge, StatusBadge, fmtAgo, fmtDate, fmtDateTime, fmtNumber, selectCls } from '../ui.jsx';
 import { AuditChange } from './AuditPage.jsx';
 
@@ -132,6 +132,9 @@ export default function UserDetailPage() {
   const roles = useRoles();
   const [statusDialog, setStatusDialog] = useState(false);
   const [statusError, setStatusError] = useState(null);
+  const [removeDialog, setRemoveDialog] = useState(false);
+  const [removeError, setRemoveError] = useState(null);
+  const navigate = useNavigate();
   const lang = i18n.language;
   const update = useUpdateUser({
     onSuccess: (u) => {
@@ -139,6 +142,14 @@ export default function UserDetailPage() {
       setStatusDialog(false);
     },
     onError: (err) => setStatusError(err.status === 403 && err.message ? err.message : t(errorMessageKey(err))),
+  });
+  const remove = useRemoveUser({
+    onSuccess: () => {
+      toast.success(t('console.users.removed'), { description: q.data?.account?.name });
+      setRemoveDialog(false);
+      navigate('/admin/users', { replace: true });
+    },
+    onError: (err) => setRemoveError(err.status === 403 && err.message ? err.message : t(errorMessageKey(err))),
   });
 
   if (q.isPending || roles.isPending) return <PageLoader />;
@@ -197,6 +208,19 @@ export default function UserDetailPage() {
               >
                 {blocked ? t('console.users.reactivate') : t('console.users.suspend')}
               </Button>
+              <div className="mt-4 border-t border-[#F0F2F7] pt-4">
+                <p className="mb-3 text-[13.5px] text-meta">{t('console.users.removeHint')}</p>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    setRemoveError(null);
+                    setRemoveDialog(true);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  {t('console.users.remove')}
+                </Button>
+              </div>
             </Panel>
           )}
         </div>
@@ -313,6 +337,20 @@ export default function UserDetailPage() {
         onConfirm={(reason) => update.mutate({ id: a.id, status: blocked ? 'active' : 'blocked', reason: reason || undefined })}
       >
         {blocked ? t('console.users.reactivateBody') : t('console.users.suspendBody')}
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={removeDialog}
+        title={t('console.users.removeTitle', { name: a.name })}
+        confirmLabel={t('console.users.removeConfirm')}
+        tone="danger"
+        reason
+        pending={remove.isPending}
+        error={removeError}
+        onClose={() => setRemoveDialog(false)}
+        onConfirm={(reason) => remove.mutate({ id: a.id, reason: reason || undefined })}
+      >
+        {t('console.users.removeBody', { posts: counts.posts, comments: counts.comments, listings: counts.listings, reviews: counts.reviews })}
       </ConfirmDialog>
     </>
   );

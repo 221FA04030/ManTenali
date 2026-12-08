@@ -14,6 +14,7 @@ import {
   adminListQuery,
   rejectSchema,
   featureSchema,
+  adminUpdateSchema,
 } from './marketplace.validation.js';
 import * as c from './marketplace.controller.js';
 
@@ -50,5 +51,6 @@ export function buildMarketplaceAdminRoutes() {
   router.post('/:id/approve', validate({ params: idParams }), asyncHandler(c.approve));
   router.post('/:id/reject', validate({ params: idParams, body: rejectSchema }), asyncHandler(c.reject));
   router.patch('/:id/feature', validate({ params: idParams, body: featureSchema }), asyncHandler(c.feature));
+  router.patch('/:id', validate({ params: idParams, body: adminUpdateSchema }), asyncHandler(c.adminUpdate));
   return router;
 }

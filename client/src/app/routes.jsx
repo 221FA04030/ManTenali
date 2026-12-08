@@ -108,6 +108,7 @@ export const routes = [
           { path: 'reports', element: needs(['reports.manage'], <AdminReportsPage />) },
           { path: 'moderation', element: needs(['moderation.manage'], <AdminModerationPage />) },
           { path: 'marketplace', element: needs(['marketplace.manage'], <AdminMarketplacePage />) },
+          { path: 'marketplace/:id/edit', element: needs(['marketplace.manage'], <CreateListingPage admin />) },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

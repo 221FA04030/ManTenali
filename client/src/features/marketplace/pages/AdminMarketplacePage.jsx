@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Flag, PauseCircle, PlayCircle, Star, XCircle } from 'lucide-react';
+import { CheckCircle2, Flag, PauseCircle, Pencil, PlayCircle, Star, Trash2, XCircle } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
@@ -16,14 +16,20 @@ import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { formatDateTime } from '../../../lib/format.js';
-import { moderationApi } from '../../moderation/api.js';
+import { moderationApi, useModerationAction } from '../../moderation/api.js';
+import { ConfirmDialog } from '../../admin/console/ui.jsx';
 import { ListingStatusBadge } from '../components/ListingStatusBadge.jsx';
 import { useAdminCounts, useAdminListings, useApproveListing, useFeatureListing, useMarketCategories, useRejectListing, marketKeys } from '../api.js';
-import { attributeValue, findCategory, findSubcategory, nameOf, priceLabel } from '../marketUtils.js';
+import { attributeValue, findCategory, findSubcategory, nameOf, postableCategories, priceLabel } from '../marketUtils.js';
 
 const TABS = ['pending', 'active', 'suspended', 'rejected', 'expired', 'sold', 'rented'];
+/** Feature views over the same ads: Hostels & Rentals, Bike & Car Rentals (also linked from the console menu). */
+export const MARKET_VIEWS = {
+  housing: { category: 'hostels,rooms' },
+  vehicleRentals: { category: 'vehicles', listingType: 'rent' },
+};
 
-function AdminListing({ l, categories, onReject, onSuspend }) {
+function AdminListing({ l, categories, onReject, onSuspend, onDelete }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const toast = useToast();
@@ -143,6 +149,18 @@ function AdminListing({ l, categories, onReject, onSuspend }) {
             {t('market.admin.restore')}
           </Button>
         )}
+        <Link
+          to={`/admin/marketplace/${l.id}/edit`}
+          aria-label={`${t('market.admin.edit')}: ${l.title}`}
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-heading ring-1 ring-line hover:bg-primary-light"
+        >
+          <Pencil className="h-4 w-4" aria-hidden="true" />
+          {t('market.admin.edit')}
+        </Link>
+        <Button size="sm" variant="danger" onClick={() => onDelete(l)} aria-label={`${t('market.admin.delete')}: ${l.title}`}>
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          {t('market.admin.delete')}
+        </Button>
       </div>
     </li>
   );
@@ -150,13 +168,33 @@ function AdminListing({ l, categories, onReject, onSuspend }) {
 
 /** /admin/marketplace - review queue and management of Marketplace ads. */
 export default function AdminMarketplacePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const toast = useToast();
   const qc = useQueryClient();
-  const [tab, setTab] = useState('pending');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = MARKET_VIEWS[searchParams.get('view')] ? searchParams.get('view') : '';
+  const category = !view && searchParams.get('category') ? searchParams.get('category') : '';
+  const [tab, setTab] = useState(view ? 'active' : 'pending');
   const [page, setPage] = useState(1);
   const [q, setQ] = useState('');
-  const params = { status: tab, page, limit: 20, ...(q.trim() ? { q: q.trim() } : {}) };
+  const params = { status: tab, page, limit: 20, ...(q.trim() ? { q: q.trim() } : {}), ...(view ? MARKET_VIEWS[view] : category ? { category } : {}) };
+  const [deleting, setDeleting] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
+  const purge = useModerationAction({
+    onSuccess: () => {
+      toast.success(t('market.admin.deleted'), { description: deleting?.title });
+      setDeleting(null);
+    },
+    onError: (err) => setDeleteError(err.status === 400 || err.status === 409 ? err.message : t(errorMessageKey(err))),
+  });
+  const showValue = view ? `view:${view}` : category ? `cat:${category}` : '';
+  const choose = (value) => {
+    const next = new URLSearchParams();
+    if (value.startsWith('view:')) next.set('view', value.slice(5));
+    else if (value.startsWith('cat:')) next.set('category', value.slice(4));
+    setSearchParams(next, { replace: true });
+    setPage(1);
+  };
   const list = useAdminListings(params);
   const counts = useAdminCounts();
   const categories = useMarketCategories();
@@ -188,6 +226,19 @@ export default function AdminMarketplacePage() {
       <div className="page-wide flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <Input label={t('market.admin.search')} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="min-w-[14rem] flex-1" />
+          <Input as="select" label={t('market.admin.show')} value={showValue} onChange={(e) => choose(e.target.value)} className="min-w-[12rem]">
+            <option value="">{t('market.admin.allAds')}</option>
+            {Object.keys(MARKET_VIEWS).map((k) => (
+              <option key={k} value={`view:${k}`}>
+                {t(`market.admin.views.${k}`)}
+              </option>
+            ))}
+            {postableCategories(categories.data).map((c) => (
+              <option key={c.key} value={`cat:${c.key}`}>
+                {nameOf(c, i18n.language)}
+              </option>
+            ))}
+          </Input>
           <Link to="/admin/reports" className="inline-flex min-h-tap items-center gap-1.5 self-end text-sm font-semibold text-primary hover:underline">
             <Flag className="h-4 w-4" aria-hidden="true" />
             {t('market.admin.reports')}
@@ -211,7 +262,7 @@ export default function AdminMarketplacePage() {
           <>
             <ul className="flex flex-col gap-4">
               {items.map((l) => (
-                <AdminListing key={l.id} l={l} categories={categories.data} onReject={(x) => setDialog({ kind: 'reject', listing: x })} onSuspend={(x) => setDialog({ kind: 'suspend', listing: x })} />
+                <AdminListing key={l.id} l={l} categories={categories.data} onReject={(x) => setDialog({ kind: 'reject', listing: x })} onSuspend={(x) => setDialog({ kind: 'suspend', listing: x })} onDelete={(x) => { setDeleteError(null); setDeleting(x); }} />
               ))}
             </ul>
             {meta && meta.totalPages > 1 && <Pagination page={meta.page} totalPages={meta.totalPages} onChange={setPage} />}
@@ -243,6 +294,19 @@ export default function AdminMarketplacePage() {
           hint={dialog?.kind === 'reject' ? t('market.admin.rejectHint') : undefined}
         />
       </Modal>
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title={t('market.admin.deleteTitle', { title: deleting?.title ?? '' })}
+        confirmLabel={t('market.admin.deleteConfirm')}
+        tone="danger"
+        reason
+        pending={purge.isPending}
+        error={deleteError}
+        onClose={() => setDeleting(null)}
+        onConfirm={(reason) => purge.mutate({ action: 'delete', type: 'listing', id: deleting.id, reason: reason || undefined })}
+      >
+        {t('market.admin.deleteBody')}
+      </ConfirmDialog>
     </>
   );
 }

@@ -92,6 +92,20 @@ export async function overview(user, { days = 30 } = {}, now = Date.now()) {
     canModerate ? ModerationAudit.find().sort({ createdAt: -1 }).limit(5).lean() : [],
     canAudit ? AdminAudit.find().sort({ createdAt: -1 }).limit(5).lean() : [],
   ]);
+  // Recently added content across the app, newest first, for the modules this person manages.
+  const latest = (allowed, Model, type, nameField) =>
+    allowed ? Model.find().sort({ createdAt: -1 }).limit(6).select(`${nameField} status createdAt`).lean().then((rows) => rows.map((r) => ({ type, id: String(r._id), title: r[nameField] ?? '', status: r.status, createdAt: r.createdAt }))) : [];
+  const recentContent = (
+    await Promise.all([
+      latest(has('marketplace.manage'), Listing, 'listing', 'title'),
+      latest(has('events.manage'), Event, 'event', 'title'),
+      latest(has('businesses.manage'), Business, 'business', 'name'),
+      latest(has('moderation.manage'), Offer, 'offer', 'title'),
+    ])
+  )
+    .flat()
+    .sort((x, y) => new Date(y.createdAt) - new Date(x.createdAt))
+    .slice(0, 8);
   const moderators = new Map(
     (await User.find({ _id: { $in: recentModeration.map((m) => m.adminId) } }).select('name').lean()).map((u) => [String(u._id), u.name]),
   );
@@ -119,6 +133,7 @@ export async function overview(user, { days = 30 } = {}, now = Date.now()) {
     },
     trends: { days, registrations, posts: postsTrend, listings: listingsTrend, reports: reportsTrend },
     recent: {
+      content: recentContent,
       registrations: recentUsers.map((u) => ({ id: String(u._id), name: u.name, email: u.email ?? null, avatarUrl: u.avatarUrl ?? null, role: u.role, createdAt: u.createdAt })),
       posts: recentPosts.map((p) => ({ id: String(p._id), kind: p.kind, text: p.text.slice(0, 120), createdAt: p.createdAt })),
       moderation: recentModeration.map((m) => ({

@@ -116,6 +116,26 @@ describe('role assignment', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('more access than your own');
   });
 
+  it('deletes an account after a confirmation that lists what goes with it; sends the reason; back to the list', async () => {
+    const { calls } = mockApi({
+      'GET /auth/me': as('admin'),
+      'GET /admin/roles': () => ok(ROLES),
+      'GET /admin/users/u2': () => ok({ account: person(), counts: { posts: 3, comments: 2, listings: 1, reviews: 0, businesses: 0, reportsFiled: 0 }, content: { posts: [], listings: [], businesses: [] }, history: [] }),
+      'DELETE /admin/users/u2': () => ok({ id: 'u2', deleted: true, removed: { posts: 3, comments: 2, listings: 1, reviews: 0 } }),
+      'GET /admin/users': () => page([]),
+    });
+    const { router } = renderApp('/admin/users/u2');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Delete account' }));
+    const dialog = await screen.findByRole('dialog', { name: "Delete Lakshmi's account?" });
+    expect(dialog).toHaveTextContent('3 posts, 2 comments, 1 ads and 0 reviews');
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false); // nothing until confirmed
+    await user.type(within(dialog).getByLabelText(/Reason/), 'Spam account');
+    await user.click(within(dialog).getByRole('button', { name: 'Delete permanently' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'DELETE')?.body).toEqual({ reason: 'Spam account' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/users'));
+  });
+
   it('cannot change your own role', async () => {
     mockApi({
       'GET /auth/me': as('admin'),

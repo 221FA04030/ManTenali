@@ -10,7 +10,7 @@ import { cn } from '../../../../lib/cn.js';
 import { useAdminAudit, useModerationAudit, useRoles } from '../api.js';
 import { DataTable, Panel, RoleBadge, fmtDateTime, selectCls } from '../ui.jsx';
 
-const ACTIONS = ['user.role_change', 'user.suspend', 'user.reactivate', 'role.create', 'role.update', 'role.delete'];
+const ACTIONS = ['user.role_change', 'user.suspend', 'user.reactivate', 'user.delete', 'role.create', 'role.update', 'role.delete'];
 const MOD_TYPES = ['business', 'offer', 'event', 'news', 'post', 'comment', 'review', 'listing'];
 
 /** What changed, in words: "Role: User → Moderator", "Suspended", "Permissions: +2 −1". */
@@ -38,6 +38,8 @@ export function AuditChange({ entry: e, roles }) {
     );
   } else if ((e.action === 'role.create' || e.action === 'role.delete') && (e.after?.permissions || e.before?.permissions)) {
     detail = <span className="text-[12.5px] text-meta">{t('console.audit.permCount', { count: (e.after ?? e.before).permissions.length })}</span>;
+  } else if (e.action === 'user.delete' && e.after?.removed) {
+    detail = <span className="text-[12.5px] text-meta">{t('console.audit.removedWith', e.after.removed)}</span>;
   }
   return (
     <div className="text-[13.5px] text-heading">

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler.js';
 import { authenticate, requirePermission, requireStaff } from '../../common/middleware/authenticate.js';
 import { validate } from '../../common/middleware/validate.js';
-import { adminListUsersQuery, adminUpdateUserSchema, idParams } from '../users/users.validation.js';
+import { adminListUsersQuery, adminRemoveUserSchema, adminUpdateUserSchema, idParams } from '../users/users.validation.js';
 import {
   adminListQuery as businessListQuery,
   verifySchema,
@@ -59,6 +59,7 @@ export function buildAdminRoutes() {
     validate({ params: idParams, body: adminUpdateUserSchema }),
     asyncHandler(controller.updateUser),
   );
+  router.delete('/users/:id', need('users.manage'), validate({ params: idParams, body: adminRemoveUserSchema }), asyncHandler(controller.removeUser));
 
   // Roles and permissions (RBAC)
   router.get('/permissions', need('users.view', 'users.assign_roles', 'roles.manage'), asyncHandler(controller.permissions));

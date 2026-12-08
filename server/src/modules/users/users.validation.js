@@ -34,3 +34,6 @@ export const adminUpdateUserSchema = z
   .refine((v) => v.role || v.status, { message: 'Provide role or status' });
 
 export const idParams = z.strictObject({ id: objectId });
+
+/** Admin: permanently remove an account (DELETE body; the reason goes to the audit log). */
+export const adminRemoveUserSchema = z.strictObject({ reason: z.string().trim().max(200).optional() });

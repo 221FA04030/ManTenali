@@ -18,7 +18,7 @@ import { MarketplaceHeader } from '../components/MarketplaceHeader.jsx';
 import { PhotoManager } from '../components/PhotoManager.jsx';
 import { CategorySpecificFields } from '../components/CategorySpecificFields.jsx';
 import { ListingCard } from '../components/ListingCard.jsx';
-import { useCreateListing, useListing, useMarketCategories, useUpdateListing } from '../api.js';
+import { useAdminUpdateListing, useCreateListing, useListing, useMarketCategories, useUpdateListing } from '../api.js';
 import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf, postableCategories, priceLabel } from '../marketUtils.js';
 
 const STEPS = ['category', 'photos', 'details', 'seller', 'preview'];
@@ -62,8 +62,9 @@ function stepOfField(field) {
  * Saved through the API: a draft, or sent for review (nothing is published from the browser).
  * The same rules as the server are applied as people type, so mistakes show here;
  * the server checks everything again.
+ * `admin`: /admin/marketplace/:id/edit - an admin edits anyone's ad; it is saved as is (no review).
  */
-export default function CreateListingPage() {
+export default function CreateListingPage({ admin = false }) {
   const { id } = useParams();
   const editing = Boolean(id);
   const { t, i18n } = useTranslation();
@@ -75,7 +76,9 @@ export default function CreateListingPage() {
   const categories = useMarketCategories();
   const existing = useListing(id);
   const create = useCreateListing();
-  const update = useUpdateListing();
+  const ownerUpdate = useUpdateListing();
+  const adminUpdate = useAdminUpdateListing();
+  const update = admin ? adminUpdate : ownerUpdate;
   // "List your hostel" / "Post a property" open the form with their category chosen (always a rent).
   const [searchParams] = useSearchParams();
   const preset = !editing && ['hostels', 'rooms'].includes(searchParams.get('category')) ? searchParams.get('category') : '';
@@ -207,9 +210,14 @@ export default function CreateListingPage() {
 
   const send = (submit) => {
     const mutation = editing ? update : create;
-    const payload = { ...body, submit };
+    const payload = admin ? body : { ...body, submit };
     mutation.mutate(editing ? { id, body: payload } : payload, {
       onSuccess: (l) => {
+        if (admin) {
+          toast.success(t('market.admin.saved'), { description: l.title });
+          navigate(-1);
+          return;
+        }
         if (submit) toast.success(t('market.toasts.sentTitle'), { description: t('market.toasts.sentDesc') });
         else toast.success(t('market.toasts.draftTitle'));
         navigate(`/marketplace/my-listings?tab=${l.status === 'draft' ? 'draft' : 'pending'}`);
@@ -500,14 +508,22 @@ export default function CreateListingPage() {
                 <dd className="font-semibold">{body.images.length}</dd>
               </div>
             </dl>
-            <p className="text-xs text-meta">{t('market.form.reviewNote')}</p>
+            <p className="text-xs text-meta">{t(admin ? 'market.admin.editNote' : 'market.form.reviewNote')}</p>
             <div className="flex flex-col gap-2 sm:flex-row-reverse">
-              <Button size="lg" fullWidth loading={busy} loadingText={t('loading.sending')} onClick={() => send(true)}>
-                {t('market.form.submit')}
-              </Button>
-              <Button size="lg" variant="secondary" fullWidth disabled={busy} onClick={() => send(false)}>
-                {t('market.form.saveDraft')}
-              </Button>
+              {admin ? (
+                <Button size="lg" fullWidth loading={busy} loadingText={t('loading.sending')} onClick={() => send(false)}>
+                  {t('market.admin.saveChanges')}
+                </Button>
+              ) : (
+                <>
+                  <Button size="lg" fullWidth loading={busy} loadingText={t('loading.sending')} onClick={() => send(true)}>
+                    {t('market.form.submit')}
+                  </Button>
+                  <Button size="lg" variant="secondary" fullWidth disabled={busy} onClick={() => send(false)}>
+                    {t('market.form.saveDraft')}
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         )}

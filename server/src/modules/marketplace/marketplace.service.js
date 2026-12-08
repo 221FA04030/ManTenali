@@ -617,7 +617,7 @@ const ADMIN_STATUS = {
 };
 
 /** Review queue and management lists. Pending: oldest first; others newest first. */
-export async function adminList({ status = 'pending', q, featured, page, limit }, now = new Date()) {
+export async function adminList({ status = 'pending', q, featured, category, listingType, page, limit }, now = new Date()) {
   const p = getPagination({ page, limit });
   const and = [];
   if (status === 'active') and.push(publicFilter(now));
@@ -625,6 +625,8 @@ export async function adminList({ status = 'pending', q, featured, page, limit }
   else and.push(ADMIN_STATUS[status]);
   if (featured !== undefined) and.push({ featured });
   if (q) and.push({ title: new RegExp(escapeRegex(q), 'i') });
+  if (category?.length) and.push({ category: { $in: category } });
+  if (listingType) and.push({ listingType });
   const filter = { $and: and };
   const [items, total] = await Promise.all([
     Listing.find(filter)
@@ -683,6 +685,20 @@ export async function approve(admin, id, now = new Date()) {
   await doc.save();
   await auditService.record({ admin, contentType: 'listing', contentId: doc._id, action: 'approve', title: doc.title });
   return { id: String(doc._id), status: doc.status, expiresAt: doc.expiresAt };
+}
+
+/**
+ * Admin edit of any ad (wording, price, photos, contact, category). Unlike a seller's
+ * edit it does not send the ad back to review: it keeps its status. Removed ads can't
+ * be edited. Logged in the moderation history.
+ */
+export async function adminUpdate(admin, id, input, now = new Date()) {
+  const doc = await loadAny(id);
+  if (doc.status === S.REMOVED) throw AppError.notFound('Listing not found.');
+  applyInput(doc, input);
+  await doc.save();
+  await auditService.record({ admin, contentType: 'listing', contentId: doc._id, action: 'edit', title: doc.title });
+  return toDetail(doc.toObject(), { viewer: admin, seller: null, now });
 }
 
 /** Reject a pending ad with a reason the seller can read (they may edit and send it again). */
