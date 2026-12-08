@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SearchX } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
@@ -23,7 +23,15 @@ const KEYS = [...FILTER_KEYS, 'featured'];
  * subcategory chips and filters. Filters live in the address (shareable, Back works)
  * and are applied by the server, one page at a time.
  */
+/** Hostels and rents have their own screens: their old marketplace category links open those. */
+const OWN_SCREEN = { hostels: '/hostels', rooms: '/rents' };
+
 export default function MarketplaceCategoryPage() {
+  const { category } = useParams();
+  return OWN_SCREEN[category] ? <Navigate to={OWN_SCREEN[category]} replace /> : <CategoryBrowse />;
+}
+
+function CategoryBrowse() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const { category } = useParams();

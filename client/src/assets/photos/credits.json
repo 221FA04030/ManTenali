@@ -344,5 +344,125 @@
     "licence": "CC BY-SA 4.0",
     "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "source": "https://commons.wikimedia.org/wiki/File:Home_appliance_repair.jpg"
+  },
+  {
+    "key": "mk-bikes",
+    "title": "Hero Honda Splendor 2007.jpg",
+    "author": "Larry Tomlinson",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hero_Honda_Splendor_2007.jpg"
+  },
+  {
+    "key": "mk-cars",
+    "title": "Car on the platform.jpg",
+    "author": "Gausanchennai",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Car_on_the_platform.jpg"
+  },
+  {
+    "key": "mk-appliances",
+    "title": "The appliances section of a Home Depot store in Blairsville, Ga.jpg",
+    "author": "Harrison Keely",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:The_appliances_section_of_a_Home_Depot_store_in_Blairsville,_Ga.jpg"
+  },
+  {
+    "key": "hs-boys",
+    "title": "Hostel 6-bed dorm room, Kuching, Malaysia.jpg",
+    "author": "Sgroey",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hostel_6-bed_dorm_room,_Kuching,_Malaysia.jpg"
+  },
+  {
+    "key": "hs-girls",
+    "title": "1501 room, 1 July 2024 (15).jpg",
+    "author": "メイド理世",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:1501_room,_1_July_2024_(15).jpg"
+  },
+  {
+    "key": "hs-pg",
+    "title": "Tiny hotel rooms (7937963592).jpg",
+    "author": "shankar s. from Poona (pune), India, India",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Tiny_hotel_rooms_(7937963592).jpg"
+  },
+  {
+    "key": "hs-shared",
+    "title": "IITB Hostel room in hostel 1.JPG",
+    "author": "Prateek Karandikar",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:IITB_Hostel_room_in_hostel_1.JPG"
+  },
+  {
+    "key": "hs-facilities",
+    "title": "Hostel Room Common Area.jpg",
+    "author": "ManoBV16",
+    "licence": "CC0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hostel_Room_Common_Area.jpg"
+  },
+  {
+    "key": "rn-house",
+    "title": "Malikipuram, Andhra Pradesh 533250, India - panoramio - Mani Babu (1).jpg",
+    "author": "Mani Babu",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Malikipuram,_Andhra_Pradesh_533250,_India_-_panoramio_-_Mani_Babu_(1).jpg"
+  },
+  {
+    "key": "rn-room",
+    "title": "Twin room in a German youth hostel with single beds and wardrobe B.jpg",
+    "author": "Profpcde",
+    "licence": "CC0",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Twin_room_in_a_German_youth_hostel_with_single_beds_and_wardrobe_B.jpg"
+  },
+  {
+    "key": "rn-shared",
+    "title": "Two single beds in a room with a window and simple decor ready for guests at a hotel.jpg",
+    "author": "Shixart1985",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Two_single_beds_in_a_room_with_a_window_and_simple_decor_ready_for_guests_at_a_hotel.jpg"
+  },
+  {
+    "key": "rn-flat",
+    "title": "Residential Building, Hyderabad, 20022015.jpg",
+    "author": "Nikhilb239",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Residential_Building,_Hyderabad,_20022015.jpg"
+  },
+  {
+    "key": "rn-commercial",
+    "title": "Empty office in a coworking building.jpg",
+    "author": "Ser Amantio di Nicolao",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Empty_office_in_a_coworking_building.jpg"
+  },
+  {
+    "key": "rn-student",
+    "title": "Residential area, Vaishali, Delhi.jpg",
+    "author": "Nikhilb239",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Residential_area,_Vaishali,_Delhi.jpg"
+  },
+  {
+    "key": "hs-student",
+    "title": "Schronisko Magurka A 871.jpg",
+    "author": "Ciacho5",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Schronisko_Magurka_A_871.jpg"
   }
 ]

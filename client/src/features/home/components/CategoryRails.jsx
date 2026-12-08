@@ -2,10 +2,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Section } from '../../../components/ui/Section.jsx';
 import { Photo } from '../../../components/ui/Photo.jsx';
-import { Skeleton } from '../../../components/ui/Skeleton.jsx';
-import { MARKET_PHOTO } from '../../../lib/photos.js';
-import { useMarketCategories } from '../../marketplace/api.js';
-import { nameOf, offeredCategories } from '../../marketplace/marketUtils.js';
 import { SERVICE_TYPES } from '../../businesses/services.js';
 
 /** Card width: three and a bit on a phone (so the row reads as scrollable), fixed on wider screens. */
@@ -32,35 +28,27 @@ function PhotoRail({ label, items }) {
   );
 }
 
-function RailSkeleton({ count = 4 }) {
-  return (
-    <div className="flex gap-3 overflow-hidden px-4" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className={ITEM}>
-          <Skeleton className="aspect-square w-full rounded-2xl" />
-          <Skeleton className="mx-auto mt-2 h-3 w-3/4" />
-        </div>
-      ))}
-    </div>
-  );
-}
+/**
+ * Local OLX on Home: second-hand things students and townspeople sell, each opening its marketplace
+ * category (bikes and cars: the vehicle type chosen). Hostels and rentals are not here: they have
+ * their own Home shortcuts and screens.
+ */
+const OLX_ITEMS = [
+  { key: 'bikes', to: '/marketplace/category/vehicles?subcategory=motorcycles', photo: 'mk-bikes' },
+  { key: 'cars', to: '/marketplace/category/vehicles?subcategory=cars', photo: 'mk-cars' },
+  { key: 'mobiles', to: '/marketplace/category/mobiles', photo: 'mk-mobiles' },
+  { key: 'electronics', to: '/marketplace/category/electronics', photo: 'mk-electronics' },
+  { key: 'furniture', to: '/marketplace/category/furniture', photo: 'mk-furniture' },
+  { key: 'appliances', to: '/marketplace/category/household', photo: 'mk-appliances' },
+];
 
-/** Marketplace categories shown on Home, in this order (only those the marketplace offers). */
-const OLX_KEYS = ['bicycles', 'mobiles', 'computers', 'electronics', 'furniture', 'rooms', 'household', 'books'];
-
-/** "Local OLX": the student marketplace's categories; each opens that category's ads. */
+/** "Local OLX": photo cards for the main second-hand categories; See all opens the Marketplace. */
 export function LocalOlxSection() {
-  const { t, i18n } = useTranslation();
-  const categories = useMarketCategories();
-  const offered = offeredCategories(categories.data);
-  const items = OLX_KEYS.map((key) => offered.find((c) => c.key === key))
-    .filter((c) => c && MARKET_PHOTO[c.key])
-    .map((c) => ({ key: c.key, to: `/marketplace/category/${c.key}`, photo: MARKET_PHOTO[c.key], name: nameOf(c, i18n.language) }));
-  // Nothing to show if the categories cannot be loaded: the Marketplace shortcut above still works.
-  if (categories.isError || (categories.isSuccess && items.length === 0)) return null;
+  const { t } = useTranslation();
+  const items = OLX_ITEMS.map((it) => ({ ...it, name: t(`home.olxItems.${it.key}`) }));
   return (
     <Section band="line" id="home-olx" title={t('home.olxTitle')} to="/marketplace" className="pb-3">
-      {categories.isPending ? <RailSkeleton /> : <PhotoRail label={t('home.olxTitle')} items={items} />}
+      <PhotoRail label={t('home.olxTitle')} items={items} />
     </Section>
   );
 }

@@ -9,6 +9,7 @@ import {
   MARKET_CATEGORIES,
   PRICE_UNITS,
   PROHIBITED_TERMS,
+  SEPARATE_KEYS,
   categoryFilter,
   displayCategory,
 } from './marketplace.categories.js';
@@ -41,6 +42,7 @@ export function categoriesPayload() {
       name: c.name,
       icon: c.icon,
       legacy: Boolean(c.legacy), // older town category: shown on its ads, never offered
+      separate: Boolean(c.separate), // own screen (Hostels, Rents); not in the general marketplace
       listingTypes: c.listingTypes,
       condition: c.condition,
       noConditionFor: c.noConditionFor ?? [],
@@ -86,6 +88,10 @@ function cleanAttributes(cat, subcategory, listingType, raw = {}) {
     } else if (def.type === 'enum') {
       if (!def.options.includes(value)) details.push({ field: field(`attributes.${key}`), message: `Use one of: ${def.options.join(', ')}` });
       else out[key] = value;
+    } else if (def.type === 'multi') {
+      if (!Array.isArray(value) || value.some((v) => !def.options.includes(v))) {
+        details.push({ field: field(`attributes.${key}`), message: `Use any of: ${def.options.join(', ')}` });
+      } else if (value.length) out[key] = def.options.filter((o) => value.includes(o)); // known order, no repeats
     } else {
       const n = Number(value);
       const intOk = def.type !== 'int' || Number.isInteger(n);
@@ -192,6 +198,7 @@ export function displayStatus(l, now = new Date()) {
 }
 
 function toCard(l, now = new Date()) {
+  const shownUnder = displayCategory(l.category, l.subcategory);
   return {
     id: String(l._id),
     title: l.title,
@@ -201,15 +208,23 @@ function toCard(l, now = new Date()) {
     listingType: l.listingType,
     category: l.category,
     subcategory: l.subcategory,
-    displayCategory: displayCategory(l.category, l.subcategory), // older ads: the category they are listed under now
+    displayCategory: shownUnder, // older ads: the category they are listed under now
     condition: l.condition ?? null,
     image: l.images?.[0] ?? null,
     location: { area: l.location?.area, city: l.location?.city ?? DEFAULT_CITY },
     featured: Boolean(l.featured),
     status: displayStatus(l, now),
     postedAt: l.publishedAt ?? l.createdAt,
+    // Hostels and rents cards show fee details, facilities and availability.
+    ...(SEPARATE_KEYS.includes(shownUnder) ? { attributes: l.attributes ?? {}, hasWhatsapp: Boolean(l.contact?.whatsapp) } : {}),
   };
 }
+
+/** Ads outside the categories that have their own screen (Hostels, Rents). */
+const outsideSeparate = () => ({ $nor: SEPARATE_KEYS.map(categoryFilter) });
+
+/** "Either" values that also satisfy a filter (an AC filter matches "AC and non-AC rooms"). */
+const withBoth = (v) => ({ $in: [v, 'both'] });
 
 function toDetail(l, { viewer, seller, now = new Date() }) {
   const mine = isOwner(viewer, l);
@@ -264,6 +279,8 @@ const matchingSubcategories = (tokens) => [...new Set(matchingPairs(tokens).map(
 /** Conditions counted as "Used" in the filter (New and Like new are their own choices). */
 const USED_CONDITIONS = ['good', 'fair', 'for_parts'];
 
+const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt attributes contact.whatsapp';
+
 const SORTS = {
   newest: { featured: -1, publishedAt: -1, _id: -1 },
   price_asc: { price: 1, publishedAt: -1, _id: -1 },
@@ -275,6 +292,8 @@ export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
   const and = [publicFilter(now)];
   if (query.category) and.push(categoryFilter(query.category));
+  // Hostels and rents have their own screens; the general marketplace does not list them.
+  else if (!query.seller) and.push(outsideSeparate());
   if (query.subcategory) and.push({ subcategory: query.subcategory });
   if (query.listingType) and.push({ listingType: query.listingType });
   if (query.condition) and.push({ condition: query.condition === 'used' ? { $in: USED_CONDITIONS } : query.condition });
@@ -291,6 +310,15 @@ export async function listPublic(query, now = new Date()) {
   if (query.minYear) and.push({ 'attributes.year': { $gte: query.minYear } });
   if (query.brand) and.push({ 'attributes.brand': new RegExp(`^${escapeRegex(query.brand)}`, 'i') });
   if (query.breed) and.push({ 'attributes.breed': new RegExp(escapeRegex(query.breed), 'i') });
+  // Hostels and rents
+  if (query.bhk !== undefined) and.push({ 'attributes.bedrooms': query.bhk >= 3 ? { $gte: 3 } : query.bhk });
+  if (query.hostelFor) and.push({ 'attributes.hostelFor': query.hostelFor });
+  if (query.sharing) and.push({ 'attributes.sharing': withBoth(query.sharing) });
+  if (query.ac) and.push({ 'attributes.ac': withBoth(query.ac) });
+  if (query.food) and.push({ 'attributes.food': { $in: ['included', 'optional'] } });
+  if (query.facilities?.length) and.push({ 'attributes.facilities': { $all: query.facilities } });
+  if (query.available) and.push({ 'attributes.availability': { $in: ['available', 'few_left'] } });
+  if (query.postedBy) and.push({ 'attributes.postedBy': query.postedBy });
   const tokens = tokenize(query.q);
   if (tokens.length) {
     const subs = matchingSubcategories(tokens);
@@ -299,7 +327,7 @@ export async function listPublic(query, now = new Date()) {
   const filter = { $and: and };
   const [items, total] = await Promise.all([
     Listing.find(filter)
-      .select('title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt')
+      .select(CARD_SELECT)
       .slice('images', 1)
       .sort(SORTS[query.sort] ?? SORTS.newest)
       .skip(skip)
@@ -310,7 +338,7 @@ export async function listPublic(query, now = new Date()) {
   return { items: items.map((l) => toCard(l, now)), meta: buildMeta({ page, limit, total }) };
 }
 
-const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt';
+
 
 /**
  * Marketplace home:
@@ -321,7 +349,7 @@ const CARD_SELECT = 'title price priceUnit negotiable listingType category subca
  *   nearby       in the person's area, else on and around the Vignan campus (CAMPUS_AREAS)
  */
 export async function home({ area, categories = [] } = {}, now = new Date()) {
-  const base = publicFilter(now);
+  const base = { $and: [publicFilter(now), outsideSeparate()] }; // hostels and rents have their own screens
   const find = (extra, sort, limit) => Listing.find({ $and: [base, extra] }).select(CARD_SELECT).slice('images', 1).sort(sort).limit(limit).lean();
   const wanted = categories.filter((k) => CATEGORY_BY_KEY.has(k)).slice(0, 5);
   const near = area ? [new RegExp(`^${escapeRegex(area)}$`, 'i')] : CAMPUS_AREAS.map((a) => new RegExp(`^${escapeRegex(a)}$`, 'i'));

@@ -19,15 +19,15 @@ describe('Home screen and app shell', () => {
     // Seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Lost & found', 'Campus guide']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Hostels', 'Rents']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     expect(within(grid).getByRole('link', { name: 'Campus news' })).toHaveAttribute('href', '/news');
     // The Business and Food features were removed.
     expect(within(grid).queryByRole('link', { name: 'Food & Dining' })).toBeNull();
     expect(within(grid).queryByRole('link', { name: 'Businesses' })).toBeNull();
-    // Category shortcuts open the full list until categories load (none are mocked here).
-    expect(within(grid).getByRole('link', { name: 'Lost & found' })).toHaveAttribute('href', '/community?kind=lostfound');
-    expect(within(grid).getByRole('link', { name: 'Campus guide' })).toHaveAttribute('href', '/campus');
+    // Hostels and Rents: their own screens.
+    expect(within(grid).getByRole('link', { name: 'Hostels' })).toHaveAttribute('href', '/hostels');
+    expect(within(grid).getByRole('link', { name: 'Rents' })).toHaveAttribute('href', '/rents');
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 
@@ -83,8 +83,6 @@ describe('Home screen and app shell', () => {
           featured: [biz('b2', 'Sri Hardware')],
           community: [post],
         }),
-      'GET /marketplace/categories': () =>
-        ok({ categories: ['bicycles', 'mobiles', 'vehicles'].map((key) => ({ key, name: { en: key === 'bicycles' ? 'Bicycles' : key === 'mobiles' ? 'Mobiles' : 'Vehicles', te: null }, legacy: key === 'vehicles', subcategories: [] })) }),
     });
     renderApp('/');
     expect(await screen.findByRole('link', { name: 'Your profile (Ravi Kumar)' })).toHaveAttribute('href', '/profile');
@@ -110,10 +108,15 @@ describe('Home screen and app shell', () => {
     expect(screen.queryByRole('region', { name: /News & Updates/ })).not.toHaveTextContent('Where is a good tailor?');
     // Order: shortcuts, Community, Local OLX, Home Repairs & Services, News & Updates.
     const olx = await screen.findByRole('region', { name: /Local OLX/ });
-    // Offered marketplace categories open their ads (older town categories are not shown).
-    expect(within(olx).getByRole('link', { name: 'Bicycles' })).toHaveAttribute('href', '/marketplace/category/bicycles');
-    expect(within(olx).getByRole('link', { name: 'Mobiles' })).toHaveAttribute('href', '/marketplace/category/mobiles');
-    expect(within(olx).queryByRole('link', { name: 'Vehicles' })).toBeNull();
+    // Second-hand categories open their ads; hostels and rentals are not in this row.
+    expect(within(within(olx).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['Used Bikes', '/marketplace/category/vehicles?subcategory=motorcycles'],
+      ['Second Hand Cars', '/marketplace/category/vehicles?subcategory=cars'],
+      ['Second Hand Mobiles', '/marketplace/category/mobiles'],
+      ['Electronics', '/marketplace/category/electronics'],
+      ['Furniture', '/marketplace/category/furniture'],
+      ['Home Appliances', '/marketplace/category/household'],
+    ]);
     expect(within(olx).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/marketplace');
     const services = screen.getByRole('region', { name: /Home Repairs & Services/ });
     expect(within(within(services).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([

@@ -37,6 +37,8 @@ export const FEATURE_PHOTO = Object.freeze({
   events: 'campus-culture',
   educationCat: 'campus-library',
   campusGuide: 'campus-main',
+  hostels: 'hs-student',
+  rents: 'rn-house',
 });
 
 /** Directory landing pages, by main category slug. */
@@ -52,7 +54,8 @@ export const MARKET_PHOTO = Object.freeze({
   electronics: 'mk-electronics',
   books: 'mk-books',
   furniture: 'mk-furniture',
-  rooms: 'mk-rooms',
+  hostels: 'hs-student',
+  rooms: 'rn-house',
   bicycles: 'mk-bicycles',
   sports: 'mk-sports',
   fashion: 'mk-fashion',

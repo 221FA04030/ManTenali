@@ -59,6 +59,8 @@ const MarketplaceHomePage = lazyPage(() => import('../features/marketplace/pages
 const MarketplaceCategoryPage = lazyPage(() => import('../features/marketplace/pages/MarketplaceCategoryPage.jsx'), { path: /^\/marketplace\/(browse|category\/[^/]+)$/ });
 const MarketplaceListingDetailsPage = lazyPage(() => import('../features/marketplace/pages/MarketplaceListingDetailsPage.jsx'), { path: /^\/marketplace\/listing\/[^/]+$/ });
 const CreateListingPage = lazyPage(() => import('../features/marketplace/pages/CreateListingPage.jsx'), { path: /^\/marketplace\/create$/ });
+const HostelsPage = lazyPage(() => import('../features/housing/pages/HostelsPage.jsx'), { path: /^\/hostels\/?$/ });
+const RentsPage = lazyPage(() => import('../features/housing/pages/RentsPage.jsx'), { path: /^\/rents\/?$/ });
 const MyListingsPage = lazyPage(() => import('../features/marketplace/pages/MyListingsPage.jsx'), { path: /^\/marketplace\/(my-listings|favourites)$/ });
 const AdminDashboardPage = lazyPage(() => import('../features/admin/console/pages/DashboardPage.jsx'));
 const AdminConsoleUsersPage = lazyPage(() => import('../features/admin/console/pages/UsersPage.jsx'));
@@ -136,6 +138,9 @@ export const routes = [
           { path: 'community/:id', element: <PostDetailPage /> },
           { path: 'search', element: <SearchPage /> },
           // Marketplace (OLX-style local classifieds): one entry point, every category inside it.
+          // Hostels and Rents: their own screens over the marketplace's hostel and rental ads.
+          { path: 'hostels', element: <HostelsPage /> },
+          { path: 'rents', element: <RentsPage /> },
           { path: 'marketplace', element: <MarketplaceHomePage /> },
           { path: 'marketplace/browse', element: <MarketplaceCategoryPage /> },
           { path: 'marketplace/category/:category', element: <MarketplaceCategoryPage /> },

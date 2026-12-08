@@ -35,7 +35,7 @@ const roomRent = (over = {}) => ({
   title: 'PG room for two near the campus',
   description: 'Shared room with attached bathroom, Wi-Fi and meals, five minutes from the main gate.',
   category: 'rooms',
-  subcategory: 'pg-hostels',
+  subcategory: 'single-rooms',
   listingType: 'sale', // the subcategory fixes it to rent
   price: 4000,
   priceUnit: 'total',
@@ -55,14 +55,17 @@ async function postAndApprove(seller, body, admin) {
 }
 
 describe('categories', () => {
-  it('offers the twelve student categories; older town categories are kept, marked legacy, for existing ads', async () => {
+  it('offers the student categories plus Hostels and Rents (own screens); older town categories are kept, marked legacy, for existing ads', async () => {
     const res = await request(app).get('/api/v1/marketplace/categories');
     expect(res.status).toBe(200);
     const offered = res.body.data.categories.filter((c) => !c.legacy).map((c) => c.key);
-    expect(offered).toEqual(['mobiles', 'computers', 'electronics', 'books', 'furniture', 'rooms', 'bicycles', 'sports', 'fashion', 'household', 'music', 'others']);
-    expect(res.body.data.categories.filter((c) => c.legacy).map((c) => c.key)).toEqual(['properties', 'animals', 'vehicles', 'agriculture', 'services']);
+    expect(offered).toEqual(['mobiles', 'computers', 'electronics', 'books', 'vehicles', 'furniture', 'hostels', 'rooms', 'bicycles', 'sports', 'fashion', 'household', 'music', 'others']);
+    expect(res.body.data.categories.filter((c) => c.legacy).map((c) => c.key)).toEqual(['properties', 'animals', 'agriculture', 'services']);
+    expect(res.body.data.categories.filter((c) => c.separate).map((c) => c.key)).toEqual(['hostels', 'rooms']);
     const rooms = res.body.data.categories.find((c) => c.key === 'rooms');
-    expect(rooms.subcategories.find((s) => s.key === 'pg-hostels').listingType).toBe('rent');
+    expect(rooms.subcategories.find((s) => s.key === 'pg-hostels')).toMatchObject({ listingType: 'rent', legacy: true }); // now under Hostels
+    const vehicles = res.body.data.categories.find((c) => c.key === 'vehicles');
+    expect(vehicles.subcategories.filter((s) => !s.legacy).map((s) => s.key)).toEqual(['motorcycles', 'scooters', 'cars', 'other-vehicles']);
     const electronics = res.body.data.categories.find((c) => c.key === 'electronics');
     expect(electronics.subcategories.find((s) => s.key === 'mobile-phones').legacy).toBe(true);
   });
@@ -210,18 +213,19 @@ describe('browsing, search and filters', () => {
     await postAndApprove(seller2, phoneAd({ title: 'Samsung Galaxy M14', description: 'Six months old, 128GB storage, single owner, bill available.', price: 6000, attributes: { brand: 'Samsung' } }), admin);
     await postAndApprove(seller, roomRent(), admin);
 
+    // Rents have their own screen: the general list leaves the room out.
     const all = await request(app).get('/api/v1/marketplace/listings');
-    expect(all.body.meta.total).toBe(3);
+    expect(all.body.meta.total).toBe(2);
     const phones = await request(app).get('/api/v1/marketplace/listings?category=mobiles&sort=price_asc');
     expect(phones.body.data.map((l) => l.price)).toEqual([6000, 8500]);
     expect((await request(app).get('/api/v1/marketplace/listings?minPrice=7000&maxPrice=9000&category=mobiles')).body.data).toHaveLength(1);
-    expect((await request(app).get('/api/v1/marketplace/listings?listingType=rent')).body.data[0].priceUnit).toBe('month');
-    expect((await request(app).get('/api/v1/marketplace/listings?furnishing=furnished')).body.meta.total).toBe(1);
+    expect((await request(app).get('/api/v1/marketplace/listings?category=rooms&listingType=rent')).body.data[0].priceUnit).toBe('month');
+    expect((await request(app).get('/api/v1/marketplace/listings?category=rooms&furnishing=furnished')).body.meta.total).toBe(1);
     // Condition groups, negotiable, and a seller's other ads.
     expect((await request(app).get('/api/v1/marketplace/listings?condition=used')).body.meta.total).toBe(2); // 'good' counts as used
     expect((await request(app).get('/api/v1/marketplace/listings?condition=new')).body.meta.total).toBe(0);
     expect((await request(app).get('/api/v1/marketplace/listings?negotiable=true')).body.meta.total).toBe(2);
-    expect((await request(app).get('/api/v1/marketplace/listings?negotiable=false')).body.meta.total).toBe(1);
+    expect((await request(app).get('/api/v1/marketplace/listings?negotiable=false')).body.meta.total).toBe(0);
     const detail = (await request(app).get(`/api/v1/marketplace/listings/${phones.body.data[1].id}`)).body.data;
     expect(detail.seller).toMatchObject({ name: expect.any(String) });
     expect(Date.parse(detail.seller.memberSince)).toBeGreaterThan(0);
@@ -232,8 +236,8 @@ describe('browsing, search and filters', () => {
     expect((await request(app).get('/api/v1/marketplace/listings?q=smartphones')).body.meta.total).toBe(2); // subcategory name
     expect((await request(app).get('/api/v1/marketplace/listings?q=charger')).body.meta.total).toBe(1); // description
     expect((await request(app).get('/api/v1/marketplace/listings?minPrice=9&maxPrice=1')).status).toBe(400);
-    const page = await request(app).get('/api/v1/marketplace/listings?limit=2');
-    expect(page.body.data).toHaveLength(2);
+    const page = await request(app).get('/api/v1/marketplace/listings?limit=1');
+    expect(page.body.data).toHaveLength(1);
     expect(page.body.meta.totalPages).toBe(2);
 
     const suggest = await request(app).get('/api/v1/marketplace/suggest?q=sam');
@@ -241,16 +245,20 @@ describe('browsing, search and filters', () => {
     // Subcategory suggestions point to the current categories, never an older one with the same key.
     const cycles = (await request(app).get('/api/v1/marketplace/suggest?q=bicycles')).body.data.subcategories;
     expect(new Set(cycles.map((x) => x.category))).toEqual(new Set(['bicycles'])); // not vehicles/bicycles
-    const home = await request(app).get('/api/v1/marketplace/home?area=Near%20campus');
-    expect(home.body.data.recent).toHaveLength(3);
-    expect(home.body.data.nearby.map((l) => l.location.area)).toEqual(['Near campus']);
+    // Home: the two phones (the room is on the Rents screen, never in the marketplace feed).
+    const home = await request(app).get('/api/v1/marketplace/home?area=Hostels');
+    expect(home.body.data.recent).toHaveLength(2);
+    expect(home.body.data.nearby.map((l) => l.location.area)).toEqual(['Hostels', 'Hostels']);
+    expect((await request(app).get('/api/v1/marketplace/home?area=Near%20campus')).body.data.nearby).toEqual([]);
     // No area: on and around the campus. Recommended: viewed categories, else the most popular.
     const campus = (await request(app).get('/api/v1/marketplace/home')).body.data;
-    expect(campus.nearby).toHaveLength(3);
+    expect(campus.nearby).toHaveLength(2);
     expect(campus.recommendedFrom).toBe('popular');
-    const viewed = (await request(app).get('/api/v1/marketplace/home?categories=rooms,unknown')).body.data;
+    const viewed = (await request(app).get('/api/v1/marketplace/home?categories=mobiles,unknown')).body.data;
     expect(viewed.recommendedFrom).toBe('viewed');
-    expect(viewed.recommended.map((l) => l.category)).toEqual(['rooms']);
+    expect(viewed.recommended.map((l) => l.category)).toEqual(['mobiles', 'mobiles']);
+    const rentsOnly = (await request(app).get('/api/v1/marketplace/home?categories=rooms')).body.data;
+    expect(rentsOnly.recommended).toEqual([]);
   });
 
   it('featured listings show on the home; only live ads can be featured', async () => {
@@ -346,5 +354,111 @@ describe('sellers and buyers', () => {
 
     await admin.delete(`/api/v1/admin/moderation/listing/${id}`).send({ confirm: true }).expect(200);
     expect(await Listing.findById(id)).toBeNull();
+  });
+});
+
+describe('hostels and rents', () => {
+  const hostel = (over = {}) => ({
+    title: 'Sri Sai boys hostel near main gate',
+    description: 'Clean rooms with meals, Wi-Fi and laundry, ten minutes walk from the campus.',
+    category: 'hostels',
+    subcategory: 'student-hostels',
+    listingType: 'rent',
+    price: 6500,
+    priceUnit: 'month',
+    location: { area: 'Near campus' },
+    attributes: { hostelFor: 'boys', sharing: 'shared', food: 'included', ac: 'non_ac', facilities: ['laundry', 'wifi', 'wifi'], availability: 'available', distanceKm: 0.8, postedBy: 'owner' },
+    contact: { phone: '9876543210', whatsapp: '9876543210' },
+    submit: true,
+    ...over,
+  });
+  const rent = (over = {}) => ({
+    title: '2BHK flat for rent in Vadlamudi',
+    description: 'Semi furnished two bedroom flat, second floor, water and parking, near the bus stop.',
+    category: 'rooms',
+    subcategory: 'flats-rent',
+    listingType: 'rent',
+    price: 9000,
+    priceUnit: 'month',
+    location: { area: 'Vadlamudi' },
+    attributes: { bedrooms: 2, furnishing: 'semi_furnished', deposit: 20000, postedBy: 'broker' },
+    contact: { phone: '9876543210' },
+    submit: true,
+    ...over,
+  });
+
+  it('hostels need the hostel details; facilities are checked and kept in a fixed order', async () => {
+    const { agent } = await loginAs(app, 'user');
+    const missing = await agent.post('/api/v1/marketplace/listings').send(hostel({ attributes: { food: 'included' } }));
+    expect(missing.status).toBe(400);
+    expect(missing.body.error.details.map((d) => d.field)).toEqual(expect.arrayContaining(['body.attributes.hostelFor', 'body.attributes.sharing', 'body.attributes.availability']));
+    const bad = await agent.post('/api/v1/marketplace/listings').send(hostel({ attributes: { ...hostel().attributes, facilities: ['wifi', 'swimming_pool'] } }));
+    expect(bad.status).toBe(400);
+    const ok = await agent.post('/api/v1/marketplace/listings').send(hostel());
+    expect(ok.status).toBe(201);
+    expect(ok.body.data.attributes.facilities).toEqual(['wifi', 'laundry']);
+    expect(ok.body.data).toMatchObject({ listingType: 'rent', priceUnit: 'month' });
+  });
+
+  it('filters hostels and rents on their own screens and keeps them out of the general marketplace', async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+    await postAndApprove(seller, hostel(), admin);
+    await postAndApprove(seller, hostel({ title: 'Lakshmi girls PG with AC rooms', subcategory: 'pg-accommodation', price: 9000, attributes: { hostelFor: 'girls', sharing: 'both', food: 'not_available', ac: 'ac', facilities: ['wifi', 'cctv'], availability: 'full', postedBy: 'owner' } }), admin);
+    await postAndApprove(seller, rent(), admin);
+    await postAndApprove(seller, rent({ title: 'Independent house for rent, 3 BHK', subcategory: 'houses-rent', price: 15000, attributes: { bedrooms: 3, furnishing: 'unfurnished', postedBy: 'owner' } }), admin);
+    await postAndApprove(seller, phoneAd(), admin);
+
+    const list = (q) => request(app).get('/api/v1/marketplace/listings').query(q).then((r) => r.body);
+    const titles = (body) => body.data.map((l) => l.title).sort();
+    // General marketplace and its home: only the phone.
+    expect(titles(await list({}))).toEqual(['Redmi Note 12, 6GB RAM']);
+    const home = (await request(app).get('/api/v1/marketplace/home')).body.data;
+    expect([...home.recent, ...home.nearby, ...home.recommended].every((l) => l.category === 'mobiles')).toBe(true);
+
+    // Hostels: boys / girls, food, AC, single / shared, facilities, rooms available, budget.
+    const hostels = await list({ category: 'hostels' });
+    expect(hostels.meta.total).toBe(2);
+    const sriSai = hostels.data.find((l) => l.title.startsWith('Sri Sai'));
+    expect(sriSai.attributes).toMatchObject({ hostelFor: 'boys', facilities: ['wifi', 'laundry'], distanceKm: 0.8 });
+    expect(sriSai.hasWhatsapp).toBe(true);
+    expect(sriSai.contact).toBeUndefined(); // the number itself only after "Contact owner" (signed in)
+    expect(titles(await list({ category: 'hostels', hostelFor: 'girls' }))).toEqual(['Lakshmi girls PG with AC rooms']);
+    expect(titles(await list({ category: 'hostels', food: 'true' }))).toEqual(['Sri Sai boys hostel near main gate']);
+    expect(titles(await list({ category: 'hostels', ac: 'ac' }))).toEqual(['Lakshmi girls PG with AC rooms']);
+    expect((await list({ category: 'hostels', sharing: 'single' })).meta.total).toBe(1); // "both" counts
+    expect((await list({ category: 'hostels', sharing: 'shared' })).meta.total).toBe(2);
+    expect(titles(await list({ category: 'hostels', facilities: 'wifi,laundry' }))).toEqual(['Sri Sai boys hostel near main gate']);
+    expect((await list({ category: 'hostels', available: 'true' })).meta.total).toBe(1);
+    expect((await list({ category: 'hostels', maxPrice: 7000 })).meta.total).toBe(1);
+    expect((await request(app).get('/api/v1/marketplace/listings?category=hostels&facilities=pool')).status).toBe(400);
+
+    // Rents: BHK (3 = three or more), furnishing, house / flat, owner / broker, rent range.
+    expect((await list({ category: 'rooms' })).meta.total).toBe(2);
+    expect(titles(await list({ category: 'rooms', bhk: 3 }))).toEqual(['Independent house for rent, 3 BHK']);
+    expect(titles(await list({ category: 'rooms', bhk: 2 }))).toEqual(['2BHK flat for rent in Vadlamudi']);
+    expect(titles(await list({ category: 'rooms', furnishing: 'semi_furnished' }))).toEqual(['2BHK flat for rent in Vadlamudi']);
+    expect(titles(await list({ category: 'rooms', subcategory: 'houses-rent' }))).toEqual(['Independent house for rent, 3 BHK']);
+    expect(titles(await list({ category: 'rooms', postedBy: 'broker' }))).toEqual(['2BHK flat for rent in Vadlamudi']);
+    expect(titles(await list({ category: 'rooms', minPrice: 10000, maxPrice: 20000 }))).toEqual(['Independent house for rent, 3 BHK']);
+    // Cards outside hostels and rents carry no details.
+    expect((await list({ category: 'mobiles' })).data[0].attributes).toBeUndefined();
+  });
+
+  it('older PG / hostel ads show under Hostels, not Rents', async () => {
+    const { user } = await loginAs(app, 'user');
+    await Listing.create({
+      ...rent({ title: 'Old PG ad from Rooms & Rentals' }),
+      subcategory: 'pg-hostels',
+      attributes: { furnishing: 'furnished' },
+      sellerId: user._id ?? user.id,
+      images: [],
+      status: 'active',
+      publishedAt: new Date(),
+      expiresAt: new Date(Date.now() + 86_400_000),
+    });
+    const hostels = (await request(app).get('/api/v1/marketplace/listings?category=hostels')).body.data;
+    expect(hostels.map((l) => [l.title, l.displayCategory])).toEqual([['Old PG ad from Rooms & Rentals', 'hostels']]);
+    expect((await request(app).get('/api/v1/marketplace/listings?category=rooms')).body.meta.total).toBe(0);
   });
 });

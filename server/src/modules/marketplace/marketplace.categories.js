@@ -15,6 +15,8 @@
  *               for new ads and not shown as a category (on a category or a subcategory).
  * includes:     older category/subcategory pairs this category also lists (no data migration:
  *               a phone posted under Electronics > Mobile Phones shows under Mobiles).
+ * separate:     has its own screen in the app (Hostels, Rents) and is kept out of the general
+ *               marketplace feed, browse and categories.
  */
 
 const sub = (key, en, te, extra = {}) => ({ key, name: { en, te }, ...extra });
@@ -53,6 +55,18 @@ export const ATTRIBUTES = Object.freeze({
   material: { type: 'text', max: 60 },
   experienceYears: { type: 'int', min: 0, max: 70 },
   serviceArea: { type: 'text', max: 120 },
+  // Hostels and rents
+  hostelFor: { type: 'enum', options: ['boys', 'girls', 'co_living'] },
+  sharing: { type: 'enum', options: ['single', 'shared', 'both'] },
+  food: { type: 'enum', options: ['included', 'optional', 'not_available'] },
+  ac: { type: 'enum', options: ['ac', 'non_ac', 'both'] },
+  facilities: {
+    type: 'multi',
+    options: ['wifi', 'food', 'laundry', 'hot_water', 'power_backup', 'ro_water', 'cctv', 'security', 'housekeeping', 'study_room', 'gym', 'parking', 'attached_bathroom'],
+  },
+  availability: { type: 'enum', options: ['available', 'few_left', 'full'] },
+  distanceKm: { type: 'number', min: 0, max: 50, unit: 'km' },
+  postedBy: { type: 'enum', options: ['owner', 'broker'] },
 });
 
 const PROPERTY_LIVING = ['houses-sale', 'houses-rent', 'flats-sale', 'flats-rent', 'single-rooms', 'pg-hostels'];
@@ -186,8 +200,8 @@ export const MARKET_CATEGORIES = Object.freeze([
   },
   {
     key: 'vehicles',
-    legacy: true, // town marketplace: existing ads stay valid and visible; not offered for new ads
-    name: { en: 'Vehicles', te: 'వాహనాలు' },
+    // Offered again for bikes, scooters and cars; the town-only subcategories stay legacy.
+    name: { en: 'Bikes & Cars', te: 'బైకులు & కార్లు' },
     icon: 'car',
     listingTypes: ['sale', 'rent'],
     condition: true,
@@ -198,10 +212,11 @@ export const MARKET_CATEGORIES = Object.freeze([
       sub('motorcycles', 'Motorcycles', 'మోటార్ సైకిళ్లు'),
       sub('scooters', 'Scooters', 'స్కూటర్లు'),
       sub('cars', 'Cars', 'కార్లు'),
-      sub('bicycles', 'Bicycles', 'సైకిళ్లు'),
-      sub('tractors', 'Tractors', 'ట్రాక్టర్లు'),
-      sub('commercial-vehicles', 'Commercial Vehicles', 'వాణిజ్య వాహనాలు'),
       sub('other-vehicles', 'Other Vehicles', 'ఇతర వాహనాలు'),
+      // Before ManaVignan: bicycles are their own category; the farm and trade ones are not offered.
+      sub('bicycles', 'Bicycles', 'సైకిళ్లు', { legacy: true }),
+      sub('tractors', 'Tractors', 'ట్రాక్టర్లు', { legacy: true }),
+      sub('commercial-vehicles', 'Commercial Vehicles', 'వాణిజ్య వాహనాలు', { legacy: true }),
     ],
   },
   {
@@ -225,18 +240,47 @@ export const MARKET_CATEGORIES = Object.freeze([
     ],
   },
   {
-    key: 'rooms',
-    name: { en: 'Rooms & Rentals', te: 'రూమ్‌లు & అద్దెలు' },
-    icon: 'bed',
+    // Hostels: its own screen (/hostels). PG / hostel ads posted under Rooms or Properties show here.
+    key: 'hostels',
+    separate: true,
+    name: { en: 'Hostels & PG', te: 'హాస్టళ్లు & పీజీ' },
+    icon: 'bed-double',
     listingTypes: ['rent'],
     condition: false,
-    attributes: ['furnishing', 'deposit'],
-    includes: [{ category: 'properties', subcategories: ['single-rooms', 'pg-hostels', 'flats-rent', 'houses-rent'] }],
+    attributes: ['hostelFor', 'sharing', 'food', 'ac', 'facilities', 'availability', 'distanceKm', 'deposit', 'postedBy'],
+    required: ['hostelFor', 'sharing', 'availability'],
+    includes: [
+      { category: 'rooms', subcategories: ['pg-hostels'] },
+      { category: 'properties', subcategories: ['pg-hostels'] },
+    ],
     subcategories: [
-      sub('pg-hostels', 'PG / Hostels', 'పీజీ / హాస్టళ్లు', { listingType: 'rent' }),
+      sub('student-hostels', 'Student Hostels', 'విద్యార్థి హాస్టళ్లు', { listingType: 'rent' }),
+      sub('pg-accommodation', 'PG Accommodation', 'పీజీ వసతి', { listingType: 'rent' }),
+    ],
+  },
+  {
+    // Rents: its own screen (/rents). Key kept from "Rooms & Rentals" so earlier ads stay put.
+    key: 'rooms',
+    separate: true,
+    name: { en: 'Houses & Rooms for Rent', te: 'అద్దెకు ఇళ్లు & రూమ్‌లు' },
+    icon: 'house',
+    listingTypes: ['rent'],
+    condition: false,
+    attributes: ['bedrooms', 'furnishing', 'builtUpArea', 'deposit', 'distanceKm', 'postedBy'],
+    when: {
+      bedrooms: { subcategories: ['houses-rent', 'flats-rent'] },
+      builtUpArea: { subcategories: ['houses-rent', 'flats-rent', 'commercial-rent'] },
+    },
+    includes: [{ category: 'properties', subcategories: ['single-rooms', 'flats-rent', 'houses-rent'] }],
+    subcategories: [
+      sub('houses-rent', 'Houses for Rent', 'అద్దెకు ఇళ్లు', { listingType: 'rent' }),
+      sub('single-rooms', 'Individual Rooms', 'వ్యక్తిగత రూమ్‌లు', { listingType: 'rent' }),
       sub('shared-rooms', 'Shared Rooms', 'షేర్డ్ రూమ్‌లు', { listingType: 'rent' }),
-      sub('single-rooms', 'Single Rooms', 'సింగిల్ రూమ్‌లు', { listingType: 'rent' }),
-      sub('flats-rent', 'Flats for Rent', 'అద్దెకు ఫ్లాట్లు', { listingType: 'rent' }),
+      sub('flats-rent', 'Flats / Apartments', 'ఫ్లాట్లు / అపార్ట్‌మెంట్లు', { listingType: 'rent' }),
+      sub('student-accommodation', 'Student Accommodation', 'విద్యార్థుల వసతి', { listingType: 'rent' }),
+      sub('commercial-rent', 'Commercial Spaces', 'వాణిజ్య స్థలాలు', { listingType: 'rent' }),
+      // Before Hostels had its own screen: these ads now show under Hostels (see its `includes`).
+      sub('pg-hostels', 'PG / Hostels', 'పీజీ / హాస్టళ్లు', { listingType: 'rent', legacy: true }),
     ],
   },
   {
@@ -375,6 +419,9 @@ export const MARKET_CATEGORIES = Object.freeze([
 ]);
 
 export const CATEGORY_BY_KEY = new Map(MARKET_CATEGORIES.map((c) => [c.key, c]));
+
+/** Categories with their own screen (Hostels, Rents), kept out of the general marketplace. */
+export const SEPARATE_KEYS = Object.freeze(MARKET_CATEGORIES.filter((c) => c.separate).map((c) => c.key));
 
 /** Older subcategories another category now lists, per category: `electronics` -> ['mobile-phones', ...]. */
 const CLAIMED = new Map();

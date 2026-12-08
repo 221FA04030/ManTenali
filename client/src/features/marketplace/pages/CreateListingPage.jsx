@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, Info, UserRound } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
@@ -19,7 +19,7 @@ import { PhotoManager } from '../components/PhotoManager.jsx';
 import { CategorySpecificFields } from '../components/CategorySpecificFields.jsx';
 import { ListingCard } from '../components/ListingCard.jsx';
 import { useCreateListing, useListing, useMarketCategories, useUpdateListing } from '../api.js';
-import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf, offeredCategories, priceLabel } from '../marketUtils.js';
+import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf, postableCategories, priceLabel } from '../marketUtils.js';
 
 const STEPS = ['category', 'photos', 'details', 'seller', 'preview'];
 const select =
@@ -74,7 +74,10 @@ export default function CreateListingPage() {
   const existing = useListing(id);
   const create = useCreateListing();
   const update = useUpdateListing();
-  const [s, setS] = useState(() => ({ ...EMPTY, area: area || '' }));
+  // "List your hostel" / "Post a property" open the form with their category chosen (always a rent).
+  const [searchParams] = useSearchParams();
+  const preset = !editing && ['hostels', 'rooms'].includes(searchParams.get('category')) ? searchParams.get('category') : '';
+  const [s, setS] = useState(() => ({ ...EMPTY, area: area || '', ...(preset ? { category: preset, listingType: 'rent' } : {}) }));
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
   const [loaded, setLoaded] = useState(!editing);
@@ -259,7 +262,7 @@ export default function CreateListingPage() {
 
         {step === 0 && !cat && (
           <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-            {offeredCategories(data).map((c) => {
+            {postableCategories(data).map((c) => {
               const Icon = iconFor(c);
               return (
                 <li key={c.key}>

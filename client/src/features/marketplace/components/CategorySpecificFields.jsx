@@ -22,6 +22,27 @@ export function CategorySpecificFields({ category, subcategory, listingType, val
         const required = isRequired(category, f.key, subcategory);
         const label = `${t(`market.fields.${f.key}`)}${required ? ' *' : ''}`;
         const error = errors[`attributes.${f.key}`];
+        if (f.type === 'multi') {
+          const chosen = Array.isArray(value[f.key]) ? value[f.key] : [];
+          const toggle = (o) => set(f.key, chosen.includes(o) ? chosen.filter((x) => x !== o) : [...chosen, o]);
+          return (
+            <fieldset key={f.key} className="flex flex-col gap-1.5 sm:col-span-2">
+              <legend className="mb-1.5 text-sm font-semibold text-ink">{label}</legend>
+              <div className="flex flex-wrap gap-2">
+                {f.options.map((o) => (
+                  <label
+                    key={o}
+                    className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ring-1 ring-inset transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${chosen.includes(o) ? 'bg-primary text-white ring-primary' : 'bg-white text-heading ring-line hover:ring-primary/50'}`}
+                  >
+                    <input type="checkbox" className="sr-only" checked={chosen.includes(o)} onChange={() => toggle(o)} />
+                    {t(`market.options.${f.key}.${o}`)}
+                  </label>
+                ))}
+              </div>
+              {error && <span className="text-sm font-normal text-red-700">{error}</span>}
+            </fieldset>
+          );
+        }
         if (f.type === 'enum') {
           return (
             <label key={f.key} className="flex flex-col gap-1.5 text-sm font-semibold text-ink">

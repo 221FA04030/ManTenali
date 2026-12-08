@@ -48,7 +48,9 @@
       "addBusiness": "Add your business",
       "settings": "Settings",
       "help": "Help & support",
-      "about": "About ManaVignan"
+      "about": "About ManaVignan",
+      "hostels": "Hostels",
+      "rents": "Rents"
     }
   },
   "header": {
@@ -133,7 +135,9 @@
     "announcements": "Notices",
     "lostFound": "Lost & found",
     "campusGuide": "Campus guide",
-    "study": "Study corner"
+    "study": "Study corner",
+    "hostels": "Hostels",
+    "rents": "Rents"
   },
   "home": {
     "categoriesLabel": "Browse categories",
@@ -282,6 +286,14 @@
       "carpenter": "Carpenters",
       "painter": "Painters",
       "washing": "Washing Machine Repair"
+    },
+    "olxItems": {
+      "bikes": "Used Bikes",
+      "cars": "Second Hand Cars",
+      "mobiles": "Second Hand Mobiles",
+      "electronics": "Electronics",
+      "furniture": "Furniture",
+      "appliances": "Home Appliances"
     }
   },
   "explore": {
@@ -1628,7 +1640,9 @@
       "announcements": "Important notices from campus",
       "lostFound": "Report lost items and return found ones",
       "campusGuide": "Hostels, buses, library, health and contacts",
-      "study": "Notes, study groups and project partners"
+      "study": "Notes, study groups and project partners",
+      "hostels": "Boys and girls hostels and PGs near campus",
+      "rents": "Houses, rooms and flats for rent"
     },
     "moreShort": "More"
   },
@@ -1880,12 +1894,21 @@
       "size": "Size",
       "material": "Material",
       "experienceYears": "Years of experience",
-      "serviceArea": "Areas served"
+      "serviceArea": "Areas served",
+      "hostelFor": "Hostel for",
+      "sharing": "Room type",
+      "food": "Food",
+      "ac": "AC",
+      "facilities": "Facilities",
+      "availability": "Room availability",
+      "distanceKm": "Distance from campus",
+      "postedBy": "Posted by"
     },
     "fieldHints": {
       "ageMonths": "In months (2 years = 24)",
       "sqft": "In square feet",
-      "cents": "In cents (100 cents = 1 acre)"
+      "cents": "In cents (100 cents = 1 acre)",
+      "km": "Kilometres from the Vignan campus gate (e.g. 0.8)"
     },
     "fieldUnits": {
       "sqft": "{{n}} sq ft",
@@ -1894,7 +1917,8 @@
       "months_one": "{{count}} month",
       "months_other": "{{count}} months",
       "years_one": "{{count}} year",
-      "years_other": "{{count}} years"
+      "years_other": "{{count}} years",
+      "kmFromCampus": "{{n}} km from campus"
     },
     "options": {
       "furnishing": {
@@ -1919,6 +1943,50 @@
         "cng": "CNG",
         "lpg": "LPG",
         "hybrid": "Hybrid"
+      },
+      "hostelFor": {
+        "boys": "Boys",
+        "girls": "Girls",
+        "co_living": "Boys and girls (separate floors)"
+      },
+      "sharing": {
+        "single": "Single room",
+        "shared": "Shared room",
+        "both": "Single and shared rooms"
+      },
+      "food": {
+        "included": "Food included",
+        "optional": "Food optional",
+        "not_available": "No food"
+      },
+      "ac": {
+        "ac": "AC",
+        "non_ac": "Non-AC",
+        "both": "AC and non-AC rooms"
+      },
+      "facilities": {
+        "wifi": "Wi-Fi",
+        "food": "Food",
+        "laundry": "Laundry",
+        "hot_water": "Hot water",
+        "power_backup": "Power backup",
+        "ro_water": "RO water",
+        "cctv": "CCTV",
+        "security": "Security",
+        "housekeeping": "Housekeeping",
+        "study_room": "Study room",
+        "gym": "Gym",
+        "parking": "Parking",
+        "attached_bathroom": "Attached bathroom"
+      },
+      "availability": {
+        "available": "Rooms available",
+        "few_left": "Few beds left",
+        "full": "Full"
+      },
+      "postedBy": {
+        "owner": "Owner",
+        "broker": "Broker"
       }
     },
     "sort": {
@@ -2690,6 +2758,140 @@
       "mobile": "Mobile Repair",
       "vehicle": "Vehicle Repair",
       "other": "Other Services"
+    }
+  },
+  "housing": {
+    "call": "Call",
+    "contactOwner": "Contact owner",
+    "viewDetails": "View details",
+    "facilitiesLabel": "Facilities",
+    "bhk_one": "{{count}} BHK",
+    "bhk_other": "{{count}} BHK",
+    "deposit": "Deposit {{amount}}",
+    "for": {
+      "boys": "For boys",
+      "girls": "For girls",
+      "co_living": "Boys and girls"
+    },
+    "filtersTitle": "Filters",
+    "filtersButton": "Filters",
+    "filtersCount_one": "Filters ({{count}})",
+    "filtersCount_other": "Filters ({{count}})",
+    "clearAll": "Clear all",
+    "showResults": "Show results",
+    "sortTitle": "Sort by",
+    "sort": {
+      "newest": "Newest first",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    },
+    "closeSearch": "Close search",
+    "chosenFilters": "Filters",
+    "removeFilter": "Remove filter: {{name}}",
+    "filters": {
+      "hostelFor": {
+        "title": "Boys / Girls",
+        "boys": "Boys",
+        "girls": "Girls",
+        "co_living": "Boys and girls"
+      },
+      "budget": {
+        "title": "Monthly budget",
+        "3000": "Up to ₹3,000",
+        "5000": "Up to ₹5,000",
+        "8000": "Up to ₹8,000",
+        "12000": "Up to ₹12,000"
+      },
+      "food": {
+        "title": "Food",
+        "label": "Food available"
+      },
+      "ac": {
+        "title": "AC / Non-AC",
+        "ac": "AC",
+        "non_ac": "Non-AC"
+      },
+      "sharing": {
+        "title": "Single / Shared",
+        "single": "Single room",
+        "shared": "Shared room"
+      },
+      "facilities": {
+        "title": "Facilities"
+      },
+      "available": {
+        "title": "Availability",
+        "label": "Rooms available"
+      },
+      "rentRange": {
+        "title": "Monthly rent",
+        "0-5000": "Under ₹5,000",
+        "5000-10000": "₹5,000 – ₹10,000",
+        "10000-20000": "₹10,000 – ₹20,000",
+        "20000-": "₹20,000 and above"
+      },
+      "bhk": {
+        "title": "BHK",
+        "1": "1 BHK",
+        "2": "2 BHK",
+        "3": "3+ BHK"
+      },
+      "furnishing": {
+        "title": "Furnishing",
+        "furnished": "Furnished",
+        "semi_furnished": "Semi-furnished",
+        "unfurnished": "Unfurnished"
+      },
+      "property": {
+        "title": "Independent house / Flat",
+        "houses-rent": "Independent house",
+        "flats-rent": "Flat / Apartment"
+      },
+      "postedBy": {
+        "title": "Owner / Broker",
+        "owner": "Owner",
+        "broker": "Broker"
+      }
+    },
+    "hostels": {
+      "title": "Hostels",
+      "openSearch": "Search hostels",
+      "searchPlaceholder": "Search hostels by name or area",
+      "categoriesLabel": "Hostel types",
+      "count_one": "{{count}} hostel",
+      "count_other": "{{count}} hostels",
+      "emptyTitle": "No hostels found",
+      "emptyBody": "Hostel owners can list their hostel here for free.",
+      "post": "List your hostel",
+      "types": {
+        "all": "All Hostels",
+        "boys": "Boys Hostels",
+        "girls": "Girls Hostels",
+        "pg": "PG Accommodations",
+        "student": "Student Hostels",
+        "shared": "Shared Rooms",
+        "facilities": "Hostel Facilities"
+      }
+    },
+    "rents": {
+      "title": "Rents",
+      "openSearch": "Search rentals",
+      "searchPlaceholder": "Search houses, rooms and flats",
+      "categoriesLabel": "Rental types",
+      "count_one": "{{count}} property",
+      "count_other": "{{count}} properties",
+      "emptyTitle": "No rentals found",
+      "emptyBody": "Owners can list a house, room or flat here for free.",
+      "post": "Post a property",
+      "types": {
+        "all": "All Rentals",
+        "houses": "Houses for Rent",
+        "rooms": "Individual Rooms",
+        "shared": "Shared Rooms",
+        "flats": "Flats / Apartments",
+        "student": "Student Accommodation",
+        "commercial": "Commercial Spaces"
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { imageRef, objectId, queryBool } from '../../common/utils/validators.js';
 import { paginationFields } from '../../common/utils/pagination.js';
-import { CONDITIONS, LISTING_TYPES, MARKET_CATEGORIES } from './marketplace.categories.js';
+import { ATTRIBUTES, CONDITIONS, LISTING_TYPES, MARKET_CATEGORIES } from './marketplace.categories.js';
 import { MAX_PHOTOS } from './marketplace.model.js';
 
 const categoryKeys = MARKET_CATEGORIES.map((c) => c.key);
@@ -33,7 +33,7 @@ const fields = {
     city: z.string().trim().max(80).optional(),
     pincode: z.union([z.string().regex(/^\d{6}$/, '6-digit PIN code'), z.literal('')]).optional(),
   }),
-  attributes: z.record(z.string().regex(/^[a-zA-Z]{1,30}$/), z.union([z.string().max(300), z.number(), z.boolean(), z.null()])),
+  attributes: z.record(z.string().regex(/^[a-zA-Z]{1,30}$/), z.union([z.string().max(300), z.number(), z.boolean(), z.null(), z.array(z.string().max(40)).max(30)])),
   declaration: z.boolean(),
   contact: z.strictObject({
     phone,
@@ -86,6 +86,19 @@ export const listQuery = z
     fuel: z.enum(['petrol', 'diesel', 'electric', 'cng', 'lpg', 'hybrid']).optional(),
     minYear: z.coerce.number().int().min(1950).max(2100).optional(),
     breed: z.string().trim().max(60).optional(),
+    // hostels and rents
+    bhk: z.coerce.number().int().min(1).max(3).optional(), // 3: three or more
+    hostelFor: z.enum(['boys', 'girls', 'co_living']).optional(),
+    sharing: z.enum(['single', 'shared']).optional(),
+    ac: z.enum(['ac', 'non_ac']).optional(),
+    food: queryBool.optional(),
+    facilities: z
+      .string()
+      .transform((v) => v.split(',').filter(Boolean))
+      .pipe(z.array(z.enum(ATTRIBUTES.facilities.options)).max(13))
+      .optional(),
+    available: queryBool.optional(),
+    postedBy: z.enum(['owner', 'broker']).optional(),
     sort,
     ...paginationFields,
   })

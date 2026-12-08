@@ -1,4 +1,4 @@
-import { Bed, Bike, BookOpen, Car, Dumbbell, House, Lamp, Laptop, Music, Package, PawPrint, Shirt, Smartphone, Sofa, Tractor, Wrench } from 'lucide-react';
+import { Bed, BedDouble, Bike, BookOpen, Car, Dumbbell, House, Lamp, Laptop, Music, Package, PawPrint, Shirt, Smartphone, Sofa, Tractor, Wrench } from 'lucide-react';
 import { formatINR } from '../../lib/format.js';
 
 /** Icon per category key (marketplace.categories.js `icon`). */
@@ -7,6 +7,7 @@ export const CATEGORY_ICONS = {
   laptop: Laptop,
   book: BookOpen,
   bed: Bed,
+  'bed-double': BedDouble,
   bike: Bike,
   dumbbell: Dumbbell,
   lamp: Lamp,
@@ -26,7 +27,9 @@ export const iconFor = (cat) => CATEGORY_ICONS[cat?.icon] ?? Package;
 export const nameOf = (item, lang) => (item ? (lang === 'te' && item.name?.te) || item.name?.en || '' : '');
 
 /** Categories offered for new ads and shown in the grid (older town categories are only for existing ads). */
-export const offeredCategories = (data) => (data?.categories ?? []).filter((c) => !c.legacy);
+export const offeredCategories = (data) => (data?.categories ?? []).filter((c) => !c.legacy && !c.separate);
+/** Categories a new ad can go in: the marketplace ones plus Hostels and Rents (which have their own screens). */
+export const postableCategories = (data) => (data?.categories ?? []).filter((c) => !c.legacy);
 /** Subcategories offered for new ads and as filters. */
 export const offeredSubcategories = (cat) => (cat?.subcategories ?? []).filter((s) => !s.legacy);
 
@@ -72,7 +75,9 @@ export function isRequired(cat, key, subcategory) {
 /** Readable value of a detail for the listing page. */
 export function attributeValue(key, value, t) {
   if (value === null || value === undefined || value === '') return null;
-  if (['furnishing', 'parking', 'gender', 'fuel'].includes(key)) return t(`market.options.${key}.${value}`);
+  if (['furnishing', 'parking', 'gender', 'fuel', 'hostelFor', 'sharing', 'food', 'ac', 'availability', 'postedBy'].includes(key)) return t(`market.options.${key}.${value}`);
+  if (key === 'facilities') return Array.isArray(value) && value.length ? value.map((v) => t(`market.options.facilities.${v}`)).join(', ') : null;
+  if (key === 'distanceKm') return t('market.fieldUnits.kmFromCampus', { n: value });
   if (key === 'builtUpArea') return t('market.fieldUnits.sqft', { n: value });
   if (key === 'landArea') return t('market.fieldUnits.cents', { n: value });
   if (key === 'ageMonths') return value >= 24 && value % 12 === 0 ? t('market.fieldUnits.years', { count: value / 12 }) : t('market.fieldUnits.months', { count: value });
