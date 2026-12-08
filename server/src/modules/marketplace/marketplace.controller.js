@@ -13,6 +13,10 @@ export async function home(req, res) {
   return ok(res, await publicRead(req, 'market:home', `${area}|${categories.join(',')}`, () => service.home({ area: area || undefined, categories })));
 }
 
+export async function housing(req, res) {
+  return ok(res, await publicRead(req, 'market:housing', '', () => service.housingHome()));
+}
+
 export async function list(req, res) {
   const { items, meta } = await publicRead(req, 'market:list', v(req).query, () => service.listPublic(v(req).query));
   return ok(res, items, meta);

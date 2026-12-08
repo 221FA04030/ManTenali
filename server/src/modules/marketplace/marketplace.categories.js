@@ -266,7 +266,7 @@ export const MARKET_CATEGORIES = Object.freeze([
     icon: 'house',
     listingTypes: ['rent'],
     condition: false,
-    attributes: ['bedrooms', 'furnishing', 'builtUpArea', 'deposit', 'distanceKm', 'postedBy'],
+    attributes: ['bedrooms', 'furnishing', 'builtUpArea', 'deposit', 'availability', 'facilities', 'distanceKm', 'postedBy'],
     when: {
       bedrooms: { subcategories: ['houses-rent', 'flats-rent'] },
       builtUpArea: { subcategories: ['houses-rent', 'flats-rent', 'commercial-rent'] },

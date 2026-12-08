@@ -19,7 +19,7 @@ const OPTIONS = [
     icon: BedDouble,
     tone: 'from-[#0b3a2e]/90 via-[#0b3a2e]/45',
     badge: 'bg-emerald-50 text-emerald-800',
-    types: ['boys', 'girls', 'pg', 'student', 'shared'],
+    types: ['boys', 'girls', 'pg'],
     post: '/marketplace/create?category=hostels',
   },
   {
@@ -29,7 +29,7 @@ const OPTIONS = [
     icon: House,
     tone: 'from-[#1e2a5a]/90 via-[#1e2a5a]/45',
     badge: 'bg-primary-light text-primary-dark',
-    types: ['rooms', 'shared', 'houses', 'flats', 'student'],
+    types: ['rooms', 'shared', 'flats', 'houses'],
     post: '/marketplace/create?category=rooms',
   },
 ];
@@ -65,7 +65,7 @@ function OptionCard({ option: o }) {
                 to={`${o.to}?type=${type}`}
                 className={cn('inline-flex min-h-[36px] items-center rounded-full px-3.5 text-[13px] font-semibold transition-colors hover:brightness-95', o.badge, focusRing)}
               >
-                {t(`housing.${o.kind}.types.${type}`)}
+                {t(`housing.landing.${o.kind}.types.${type}`)}
               </Link>
             </li>
           ))}
@@ -85,7 +85,7 @@ function OptionCard({ option: o }) {
   );
 }
 
-/** /hostels-rents: the one Home shortcut for accommodation; choose Hostels or Houses & Rooms for Rent. */
+/** /hostels-rents: Hostels & Rentals (the Home shortcut and See all); choose Hostels or Houses for Rent. */
 export default function HostelsRentsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();

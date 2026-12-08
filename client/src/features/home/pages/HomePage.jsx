@@ -15,6 +15,7 @@ import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { BusinessSupport } from '../components/BusinessSupport.jsx';
 import { HomeServicesSection, LocalOlxSection } from '../components/CategoryRails.jsx';
+import { HousingRowSection } from '../../housing/components/HousingRow.jsx';
 import { useHomeFeed } from '../api.js';
 
 const NEAR_ME_KM = 10;
@@ -112,6 +113,7 @@ export default function HomePage() {
           ) : (
             <CommunityCarousel posts={d.community ?? []} />
           )}
+          <HousingRowSection />
           <LocalOlxSection />
           <HomeServicesSection />
           {feed.isPending ? (

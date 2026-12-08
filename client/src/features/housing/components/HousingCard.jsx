@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { BadgeCheck, MapPin, MessageCircle, Phone, UserRound } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { SmartImage } from '../../../components/ui/SmartImage.jsx';
@@ -133,7 +133,7 @@ export function HousingCard({ listing: l, kind, fallbackPhoto }) {
         ) : (
           fallback
         )}
-        {kind === 'hostels' && a.availability && (
+        {a.availability && (
           <span className={cn('absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-0.5 text-[10.5px] font-bold ring-1', availabilityTone[a.availability])}>
             {attributeValue('availability', a.availability, t)}
           </span>
@@ -158,7 +158,7 @@ export function HousingCard({ listing: l, kind, fallbackPhoto }) {
           </p>
         )}
         {lines.length > 0 && <p className="line-clamp-2 text-[12.5px] font-medium text-heading">{lines.join(' · ')}</p>}
-        {kind === 'hostels' && facilities.length > 0 && (
+        {facilities.length > 0 && (
           <ul className="flex flex-wrap gap-1" aria-label={t('housing.facilitiesLabel')}>
             {facilities.slice(0, 3).map((f) => (
               <li key={f} className="rounded-md bg-surface-soft px-1.5 py-0.5 text-[11px] font-semibold text-meta ring-1 ring-line">
@@ -172,6 +172,12 @@ export function HousingCard({ listing: l, kind, fallbackPhoto }) {
           <p className="inline-flex items-center gap-1 text-[12px] font-semibold text-meta">
             <BadgeCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             {attributeValue('postedBy', a.postedBy, t)}
+          </p>
+        )}
+        {l.owner?.name && (
+          <p className="flex min-w-0 items-center gap-1 text-[12px] text-meta">
+            <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t('housing.row.owner', { name: l.owner.name })}</span>
           </p>
         )}
         <span className="text-[12px] font-semibold text-primary" aria-hidden="true">

@@ -15,7 +15,6 @@ const HOSTEL_FILTERS = [
   { key: 'ac', options: ['ac', 'non_ac'] },
   { key: 'sharing', options: ['single', 'shared'] },
   { key: 'facilities', multi: true, options: ['wifi', 'laundry', 'hot_water', 'power_backup', 'ro_water', 'cctv', 'security', 'housekeeping', 'study_room', 'gym', 'parking', 'attached_bathroom'] },
-  { key: 'available', options: ['true'] },
 ];
 
 const RENT_FILTERS = [

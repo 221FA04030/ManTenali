@@ -19,14 +19,14 @@ describe('Home screen and app shell', () => {
     // Seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Hostels & Rents', 'Food & Drinks']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Hostels & Rentals', 'Food & Drinks']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     expect(within(grid).getByRole('link', { name: 'Campus news' })).toHaveAttribute('href', '/news');
     // The Business feature was removed; the old Food & Dining came back as Food & Drinks.
     expect(within(grid).queryByRole('link', { name: 'Food & Dining' })).toBeNull();
     expect(within(grid).queryByRole('link', { name: 'Businesses' })).toBeNull();
-    // Hostels & Rents: one shortcut, to the screen where people choose hostels or rentals.
-    expect(within(grid).getByRole('link', { name: 'Hostels & Rents' })).toHaveAttribute('href', '/hostels-rents');
+    // Hostels & Rentals: one shortcut, to the screen where people choose hostels or rentals.
+    expect(within(grid).getByRole('link', { name: 'Hostels & Rentals' })).toHaveAttribute('href', '/hostels-rents');
     expect(within(grid).getByRole('link', { name: 'Food & Drinks' })).toHaveAttribute('href', '/food');
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
@@ -106,7 +106,7 @@ describe('Home screen and app shell', () => {
     const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
     expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
     expect(screen.queryByRole('region', { name: /News & Updates/ })).not.toHaveTextContent('Where is a good tailor?');
-    // Order: shortcuts, Community, Local OLX, Home Repairs & Services, News & Updates.
+    // Order: shortcuts, Community, Hostels & Rentals, Local OLX, Home Repairs & Services, News & Updates.
     const olx = await screen.findByRole('region', { name: /Local OLX/ });
     // Second-hand categories open their ads; hostels and rentals are not in this row.
     expect(within(within(olx).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
@@ -130,7 +130,7 @@ describe('Home screen and app shell', () => {
       ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
     ]);
     expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
-    const order = ['Browse categories', /From the community/, /Local OLX/, /Home Repairs & Services/, /News & Updates/].map((name) => screen.getByRole('region', { name }));
+    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /Local OLX/, /Home Repairs & Services/, /News & Updates/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }

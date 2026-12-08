@@ -6,6 +6,7 @@ export const marketKeys = {
   all: ['market'],
   categories: ['market', 'categories'],
   home: (area, categories) => ['market', 'home', area ?? '', categories ?? ''],
+  housing: ['market', 'housing'],
   list: (params) => ['market', 'list', params],
   suggest: (q) => ['market', 'suggest', q],
   detail: (id) => ['market', 'detail', id],
@@ -17,6 +18,7 @@ export const marketKeys = {
 export const marketApi = {
   categories: () => api.get('/marketplace/categories').then((r) => r.data),
   home: (area, categories) => api.get('/marketplace/home', { query: { area, categories } }).then((r) => r.data),
+  housing: () => api.get('/marketplace/housing').then((r) => r.data.items),
   list: (query, opts) => api.get('/marketplace/listings', { query, ...opts }),
   suggest: (q) => api.get('/marketplace/suggest', { query: { q } }).then((r) => r.data),
   detail: (id) => api.get(`/marketplace/listings/${id}`).then((r) => r.data),
@@ -45,6 +47,11 @@ export function useMarketHome(area, categories) {
     queryFn: () => marketApi.home(area || undefined, categories || undefined),
     placeholderData: (prev) => prev,
   });
+}
+
+/** Home's Hostels & Rentals row: the newest approved hostels and rentals that still have room. */
+export function useHousingRow() {
+  return useQuery({ queryKey: marketKeys.housing, queryFn: marketApi.housing, staleTime: 60_000 });
 }
 
 /** A seller's other live ads (the listing page). */

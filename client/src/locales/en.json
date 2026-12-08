@@ -49,7 +49,7 @@
       "settings": "Settings",
       "help": "Help & support",
       "about": "About ManaVignan",
-      "hostelsRents": "Hostels & Rents",
+      "hostelsRents": "Hostels & Rentals",
       "food": "Food & Drinks"
     }
   },
@@ -136,7 +136,7 @@
     "lostFound": "Lost & found",
     "campusGuide": "Campus guide",
     "study": "Study corner",
-    "hostelsRents": "Hostels & Rents",
+    "hostelsRents": "Hostels & Rentals",
     "food": "Food & Drinks"
   },
   "home": {
@@ -2894,21 +2894,53 @@
       }
     },
     "landing": {
-      "title": "Hostels & Rents",
+      "title": "Hostels & Rentals",
       "intro": "Looking for a place to stay near Vignan? Choose a hostel or a place to rent.",
       "hostels": {
         "title": "Hostels",
         "body": "Boys and girls hostels, PGs and shared rooms near campus",
-        "browse": "Browse hostels"
+        "browse": "Browse hostels",
+        "types": {
+          "boys": "Boys Hostels",
+          "girls": "Girls Hostels",
+          "pg": "PG Accommodation"
+        }
       },
       "rents": {
-        "title": "Houses & Rooms for Rent",
+        "title": "Houses for Rent",
         "body": "Rooms, houses and flats from owners and brokers",
-        "browse": "Browse rentals"
+        "browse": "Browse rentals",
+        "types": {
+          "rooms": "Single Rooms",
+          "shared": "Shared Rooms",
+          "flats": "Apartments",
+          "houses": "Independent Houses"
+        }
       }
     },
     "loginToContact": "Log in to contact the owner",
-    "postedByLabel": "Posted by"
+    "postedByLabel": "Posted by",
+    "row": {
+      "title": "Hostels & Rentals",
+      "subtitle": "Find a place to stay near your college.",
+      "owner": "Owner: {{name}}",
+      "types": {
+        "pg": "PG",
+        "single": "Single",
+        "shared": "Shared",
+        "singleShared": "Single / Shared",
+        "flat": "Apartment",
+        "house": "House",
+        "student": "Student room",
+        "commercial": "Commercial"
+      },
+      "ownerTitle": "Own a hostel or a house?",
+      "ownerBody": "List it for free. It shows here once approved.",
+      "emptyTitle": "No hostels or rentals listed yet.",
+      "emptyBody": "Owners can list a hostel, PG, room or house. It shows here once approved.",
+      "listPlace": "List your place",
+      "error": "Couldn't load hostels and rentals."
+    }
   },
   "food": {
     "title": "Food & Drinks",

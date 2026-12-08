@@ -344,3 +344,12 @@ The owner approved community-submitted, admin-approved events. The spec changes 
 | FD.3 | Listings shown are published records only, as everywhere in the directory (self-submitted listings go live at once, admins hide or archive; "Verified" is the admin verification badge). Counts per type (`GET /businesses/food-types`) and ratings come only from real records and reviews; nothing is invented. | "Only display verified database records"; no fake listings, prices or ratings. |
 | FD.4 | A food listing needs at least one food type to go live (submit, publish, admin publish); edits to an already-live listing are not held up. | Every live food place appears under at least one category, without blocking owners of older listings. |
 | FD.5 | Category photos: 15 licence-checked Wikimedia Commons photos (`fd-*`, credited in `credits.json`), each used once. A place without its own photo shows the photo of what it serves. | Real photographs, no reuse across categories. |
+
+## Hostels & Rentals on Home (December 2026)
+
+| # | Decision | Reason |
+|---|----------|--------|
+| HR.1 | **Built on the existing marketplace ads** in the `hostels` and `rooms` categories (no new model): owners post from the marketplace form, admins approve from the marketplace queue, ads expire after the listing period, owners edit, renew, mark rented or delete from My ads. | Reuse the existing listing, moderation and owner-management code. |
+| HR.2 | Home row (`GET /marketplace/housing`): the newest approved, unexpired hostel and rental ads, between Community and Local OLX; See all opens `/hostels-rents`. Nothing is shown that an owner did not post. | Owner request. |
+| HR.3 | **Hostels and rentals marked Full leave every public list** (Home row and both screens); they still open from a link and stay in the owner's My ads. Rented ads already left the lists. The hostels "Rooms available" filter was removed as it no longer changes anything. | "Automatically hide unavailable or expired listings." |
+| HR.4 | Rentals can now give room availability and amenities (optional), like hostels. Cards show the owner's account name; the phone number is still shown only to signed-in people on request. | Owner name and availability on cards without exposing contact details. |

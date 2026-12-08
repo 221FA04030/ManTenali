@@ -41,27 +41,24 @@ const flat = {
 
 const lastList = (calls) => calls.filter((c) => c.path === '/marketplace/listings').at(-1).query;
 
-describe('Hostels & Rents', () => {
-  it('Home -> Hostels & Rents -> a type -> its listings -> the ad page', async () => {
+describe('Hostels & Rentals', () => {
+  it('Home -> Hostels & Rentals -> a type -> its listings -> the ad page', async () => {
     const { calls } = mockApi({ 'GET /marketplace/listings': () => page([hostel]), 'GET /favorites': () => ok([]) });
     renderApp('/hostels-rents');
-    expect(await screen.findByRole('heading', { name: 'Hostels & Rents', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hostels & Rentals', level: 1 })).toBeInTheDocument();
     // Two large photo cards, each with its types.
     const hostels = screen.getByRole('region', { name: 'Hostels' });
-    const rents = screen.getByRole('region', { name: 'Houses & Rooms for Rent' });
+    const rents = screen.getByRole('region', { name: 'Houses for Rent' });
     expect(within(within(hostels).getByRole('list')).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Boys Hostels', '/hostels?type=boys'],
       ['Girls Hostels', '/hostels?type=girls'],
-      ['PG Accommodations', '/hostels?type=pg'],
-      ['Student Hostels', '/hostels?type=student'],
-      ['Shared Hostel Rooms', '/hostels?type=shared'],
+      ['PG Accommodation', '/hostels?type=pg'],
     ]);
-    expect(within(within(rents).getByRole('list')).getAllByRole('link').map((a) => a.textContent)).toEqual([
-      'Individual Rooms',
-      'Shared Rooms',
-      'Houses for Rent',
-      'Flats / Apartments',
-      'Student Rental Accommodation',
+    expect(within(within(rents).getByRole('list')).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Single Rooms', '/rents?type=rooms'],
+      ['Shared Rooms', '/rents?type=shared'],
+      ['Apartments', '/rents?type=flats'],
+      ['Independent Houses', '/rents?type=houses'],
     ]);
     expect(within(rents).getByRole('link', { name: 'Browse rentals' })).toHaveAttribute('href', '/rents');
     expect(within(rents).getByRole('link', { name: 'Post a property' })).toHaveAttribute('href', '/marketplace/create?category=rooms');
@@ -108,13 +105,13 @@ describe('Hostels', () => {
     await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'hostels', hostelFor: 'boys' }));
   });
 
-  it('filters by boys / girls, budget, food, AC, room type, facilities and availability, with removable chips', async () => {
+  it('filters by boys / girls, budget, food, AC, room type, and facilities, with removable chips (Full places are never listed)', async () => {
     const { calls } = mockApi({ 'GET /marketplace/listings': () => page([hostel]), 'GET /favorites': () => ok([]) });
     renderApp('/hostels');
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Filters' }));
     const sheet = await screen.findByRole('dialog', { name: 'Filters' });
-    for (const name of ['Girls', 'Up to ₹5,000', 'Food available', 'AC', 'Single room', 'Wi-Fi', 'Laundry', 'Rooms available']) {
+    for (const name of ['Girls', 'Up to ₹5,000', 'Food available', 'AC', 'Single room', 'Wi-Fi', 'Laundry']) {
       await user.click(within(sheet).getByRole('button', { name }));
     }
     await user.click(within(sheet).getByRole('button', { name: 'Price: low to high' }));
@@ -128,11 +125,10 @@ describe('Hostels', () => {
         ac: 'ac',
         sharing: 'single',
         facilities: 'wifi,laundry',
-        available: 'true',
         sort: 'price_asc',
       }),
     );
-    expect(screen.getByRole('button', { name: 'Filters (8)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Filters (7)' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Remove filter: Laundry' }));
     await waitFor(() => expect(lastList(calls).facilities).toBe('wifi'));
     // "Hostel Facilities" opens the filters.
@@ -267,5 +263,57 @@ describe('ad page', () => {
     await userEvent.setup().click(contact);
     expect(await screen.findByRole('link', { name: 'Call 9876543210' })).toHaveAttribute('href', 'tel:9876543210');
     expect(screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919876543210/);
+  });
+});
+
+describe("Home's Hostels & Rentals row", () => {
+  const owned = (l, name) => ({ ...l, owner: { name } });
+  const region = () => screen.findByRole('region', { name: /^Hostels & Rentals/ });
+
+  it('shows real approved listings: photo, name, rent, place and distance, room type, availability and owner; each opens its page', async () => {
+    mockApi({
+      'GET /home': () => ok({ community: [] }),
+      'GET /marketplace/housing': () => ok({ items: [owned(hostel, 'Ramesh'), owned({ ...flat, attributes: { ...flat.attributes, availability: 'available' } }, 'Lakshmi')] }),
+    });
+    renderApp('/');
+    const row = await region();
+    expect(row).toHaveTextContent('Find a place to stay near your college.');
+    expect(within(row).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/hostels-rents');
+    await within(row).findByRole('link', { name: /Sri Sai boys hostel/ });
+    const cards = within(row).getAllByRole('listitem');
+    expect(cards).toHaveLength(3); // two listings and "Own a hostel or a house?"
+    const h = within(cards[0]).getByRole('link');
+    expect(h).toHaveAttribute('href', '/marketplace/listing/h1');
+    for (const text of ['Sri Sai boys hostel near main gate', '₹6,500', 'Near campus · 0.8 km from campus', 'Shared', 'Few beds left', 'Owner: Ramesh', 'View details']) expect(h).toHaveTextContent(text);
+    expect(h.querySelector('img').getAttribute('src')).toMatch(/hs-student/); // no photo: the hostel photo stands in
+    const r = within(cards[1]).getByRole('link');
+    expect(r).toHaveAttribute('href', '/marketplace/listing/r1');
+    for (const text of ['2BHK flat for rent in Vadlamudi', '₹9,000', 'Apartment', 'Rooms available', 'Owner: Lakshmi']) expect(r).toHaveTextContent(text);
+    expect(within(cards[2]).getByRole('link')).toHaveAttribute('href', '/hostels-rents');
+  });
+
+  it('nothing listed yet: says so and invites owners (no made-up places); errors offer a retry', async () => {
+    let fail = true;
+    mockApi({
+      'GET /home': () => ok({ community: [] }),
+      'GET /marketplace/housing': () => (fail ? { status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'x' } } } : ok({ items: [] })),
+    });
+    renderApp('/');
+    const row = await region();
+    const retry = await within(row).findByRole('button', { name: 'Try again - Hostels & Rentals' }, { timeout: 4000 });
+    fail = false;
+    await userEvent.setup().click(retry);
+    expect(await within(row).findByText('No hostels or rentals listed yet.')).toBeInTheDocument();
+    expect(within(row).queryByRole('list')).toBeNull();
+    expect(within(row).getByRole('link', { name: 'List your place' })).toHaveAttribute('href', '/hostels-rents');
+  });
+
+  it('rental cards on the Rents screen show availability, amenities and the owner', async () => {
+    mockApi({ 'GET /marketplace/listings': () => page([owned({ ...flat, attributes: { ...flat.attributes, availability: 'few_left', facilities: ['wifi', 'parking'] } }, 'Lakshmi')]), 'GET /favorites': () => ok([]) });
+    renderApp('/rents');
+    const card = (await screen.findByRole('link', { name: '2BHK flat for rent in Vadlamudi' })).closest('article');
+    expect(card).toHaveTextContent('Few beds left');
+    expect(within(card).getByRole('list', { name: /facilities/i })).toHaveTextContent('Wi-Fi');
+    expect(card).toHaveTextContent('Owner: Lakshmi');
   });
 });

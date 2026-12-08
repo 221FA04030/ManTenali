@@ -404,7 +404,7 @@ describe('hostels and rents', () => {
     const { agent: seller } = await loginAs(app, 'user');
     const { agent: admin } = await loginAs(app, 'admin');
     await postAndApprove(seller, hostel(), admin);
-    await postAndApprove(seller, hostel({ title: 'Lakshmi girls PG with AC rooms', subcategory: 'pg-accommodation', price: 9000, attributes: { hostelFor: 'girls', sharing: 'both', food: 'not_available', ac: 'ac', facilities: ['wifi', 'cctv'], availability: 'full', postedBy: 'owner' } }), admin);
+    await postAndApprove(seller, hostel({ title: 'Lakshmi girls PG with AC rooms', subcategory: 'pg-accommodation', price: 9000, attributes: { hostelFor: 'girls', sharing: 'both', food: 'not_available', ac: 'ac', facilities: ['wifi', 'cctv'], availability: 'few_left', postedBy: 'owner' } }), admin);
     await postAndApprove(seller, rent(), admin);
     await postAndApprove(seller, rent({ title: 'Independent house for rent, 3 BHK', subcategory: 'houses-rent', price: 15000, attributes: { bedrooms: 3, furnishing: 'unfurnished', postedBy: 'owner' } }), admin);
     await postAndApprove(seller, phoneAd(), admin);
@@ -429,7 +429,7 @@ describe('hostels and rents', () => {
     expect((await list({ category: 'hostels', sharing: 'single' })).meta.total).toBe(1); // "both" counts
     expect((await list({ category: 'hostels', sharing: 'shared' })).meta.total).toBe(2);
     expect(titles(await list({ category: 'hostels', facilities: 'wifi,laundry' }))).toEqual(['Sri Sai boys hostel near main gate']);
-    expect((await list({ category: 'hostels', available: 'true' })).meta.total).toBe(1);
+    expect((await list({ category: 'hostels', available: 'true' })).meta.total).toBe(2); // few left counts
     expect((await list({ category: 'hostels', maxPrice: 7000 })).meta.total).toBe(1);
     expect((await request(app).get('/api/v1/marketplace/listings?category=hostels&facilities=pool')).status).toBe(400);
 
@@ -443,6 +443,41 @@ describe('hostels and rents', () => {
     expect(titles(await list({ category: 'rooms', minPrice: 10000, maxPrice: 20000 }))).toEqual(['Independent house for rent, 3 BHK']);
     // Cards outside hostels and rents carry no details.
     expect((await list({ category: 'mobiles' })).data[0].attributes).toBeUndefined();
+  });
+
+  it("Home's Hostels & Rentals row: approved hostels and rentals only, with the owner's name; Full ones leave every list", async () => {
+    const { agent: seller, user } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+    const row = () => request(app).get('/api/v1/marketplace/housing').then((r) => r.body.data.items);
+    expect(await row()).toEqual([]); // nothing invented when there are no ads
+
+    // Waiting for an admin: not shown.
+    const pending = await seller.post('/api/v1/marketplace/listings').send(hostel());
+    expect(pending.status).toBe(201);
+    expect(await row()).toEqual([]);
+    await admin.post(`/api/v1/admin/marketplace/${pending.body.data.id}/approve`).send({});
+
+    // Rentals can say how many rooms are left and what comes with them.
+    const flatId = await postAndApprove(seller, rent({ attributes: { bedrooms: 2, furnishing: 'furnished', availability: 'available', facilities: ['wifi', 'parking'], postedBy: 'owner' } }), admin);
+    const fullId = await postAndApprove(seller, hostel({ title: 'Full girls hostel', attributes: { ...hostel().attributes, hostelFor: 'girls', availability: 'full' } }), admin);
+    await postAndApprove(seller, phoneAd(), admin);
+
+    const items = await row();
+    expect(items.map((l) => l.title).sort()).toEqual(['2BHK flat for rent in Vadlamudi', 'Sri Sai boys hostel near main gate']);
+    const flat = items.find((l) => l.id === flatId);
+    expect(flat.attributes).toMatchObject({ availability: 'available', facilities: ['wifi', 'parking'] });
+    expect(flat.owner).toEqual({ name: user.name });
+    expect(flat.contact).toBeUndefined();
+    expect(flat).not.toHaveProperty('sellerId');
+
+    // Full: out of the lists, still opens from a link, and the owner still has it.
+    expect((await request(app).get('/api/v1/marketplace/listings?category=hostels')).body.data.map((l) => l.title)).toEqual(['Sri Sai boys hostel near main gate']);
+    expect((await request(app).get(`/api/v1/marketplace/listings/${fullId}`)).status).toBe(200);
+    expect((await seller.get('/api/v1/marketplace/mine')).body.data.some((l) => l.id === fullId)).toBe(true);
+
+    // The owner marks it rented: it leaves the row.
+    expect((await seller.patch(`/api/v1/marketplace/listings/${flatId}/status`).send({ status: 'rented' })).status).toBe(200);
+    expect((await row()).map((l) => l.id)).not.toContain(flatId);
   });
 
   it('older PG / hostel ads show under Hostels, not Rents', async () => {

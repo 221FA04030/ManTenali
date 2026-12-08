@@ -7,6 +7,8 @@ configure({ asyncUtilTimeout: 3000 });
 
 // jsdom has no scrolling; React Router's ScrollRestoration calls window.scrollTo on navigation.
 window.scrollTo = vi.fn();
+// ...nor element scrolling (the Home carousels move their slides with el.scrollTo).
+if (!Element.prototype.scrollTo) Element.prototype.scrollTo = function scrollTo() {};
 import i18n from '../app/i18n.js';
 import { mockApi } from './mockApi.js';
 import { resetEngagementForTests } from '../features/home/engagement/engagementStore.js';

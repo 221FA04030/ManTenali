@@ -222,6 +222,22 @@ function toCard(l, now = new Date()) {
 
 /** Ads outside the categories that have their own screen (Hostels, Rents). */
 const outsideSeparate = () => ({ $nor: SEPARATE_KEYS.map(categoryFilter) });
+/** Hostel and rental ads (their own screens and the Home row). */
+const inSeparate = () => ({ $or: SEPARATE_KEYS.map(categoryFilter) });
+/** A hostel or rental marked Full leaves every list (it still opens from a link; the owner sees it in My ads). */
+const notFull = { 'attributes.availability': { $ne: 'full' } };
+
+/** Hostel and rental cards also show who posted them (the owner's name from their account). */
+async function withOwners(docs, cards) {
+  const ids = [...new Set(docs.filter((l) => SEPARATE_KEYS.includes(displayCategory(l.category, l.subcategory))).map((l) => String(l.sellerId)))];
+  if (!ids.length) return cards;
+  const owners = await usersService.getSummariesByIds(ids);
+  return cards.map((c, i) => {
+    if (c.attributes === undefined) return c; // not a hostel or rental
+    const name = owners.get(String(docs[i].sellerId))?.name;
+    return { ...c, owner: name ? { name } : null };
+  });
+}
 
 /** "Either" values that also satisfy a filter (an AC filter matches "AC and non-AC rooms"). */
 const withBoth = (v) => ({ $in: [v, 'both'] });
@@ -279,7 +295,7 @@ const matchingSubcategories = (tokens) => [...new Set(matchingPairs(tokens).map(
 /** Conditions counted as "Used" in the filter (New and Like new are their own choices). */
 const USED_CONDITIONS = ['good', 'fair', 'for_parts'];
 
-const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt attributes contact.whatsapp';
+const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt attributes contact.whatsapp sellerId';
 
 const SORTS = {
   newest: { featured: -1, publishedAt: -1, _id: -1 },
@@ -291,7 +307,10 @@ const SORTS = {
 export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
   const and = [publicFilter(now)];
-  if (query.category) and.push(categoryFilter(query.category));
+  if (query.category) {
+    and.push(categoryFilter(query.category));
+    if (SEPARATE_KEYS.includes(query.category) && !query.seller) and.push(notFull);
+  }
   // Hostels and rents have their own screens; the general marketplace does not list them.
   else if (!query.seller) and.push(outsideSeparate());
   if (query.subcategory) and.push({ subcategory: query.subcategory });
@@ -335,10 +354,19 @@ export async function listPublic(query, now = new Date()) {
       .lean(),
     Listing.countDocuments(filter),
   ]);
-  return { items: items.map((l) => toCard(l, now)), meta: buildMeta({ page, limit, total }) };
+  return { items: await withOwners(items, items.map((l) => toCard(l, now))), meta: buildMeta({ page, limit, total }) };
 }
 
-
+/** Home's "Hostels & Rentals" row: the newest live hostel and rental ads that still have room. */
+export async function housingHome(now = new Date()) {
+  const items = await Listing.find({ $and: [publicFilter(now), inSeparate(), notFull] })
+    .select(CARD_SELECT)
+    .slice('images', 1)
+    .sort({ featured: -1, publishedAt: -1, _id: -1 })
+    .limit(10)
+    .lean();
+  return { items: await withOwners(items, items.map((l) => toCard(l, now))) };
+}
 
 /**
  * Marketplace home:

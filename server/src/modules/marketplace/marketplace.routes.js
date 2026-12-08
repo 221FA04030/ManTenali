@@ -27,6 +27,7 @@ export function buildMarketplaceRoutes() {
 
   router.get('/categories', asyncHandler(c.categories));
   router.get('/home', asyncHandler(c.home));
+  router.get('/housing', asyncHandler(c.housing)); // Home's Hostels & Rentals row
   router.get('/listings', searchLimiter, validate({ query: listQuery }), asyncHandler(c.list));
   router.get('/suggest', searchLimiter, validate({ query: suggestQuery }), asyncHandler(c.suggest));
   router.get('/mine', authenticate, asyncHandler(c.mine));
