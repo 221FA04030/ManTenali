@@ -27,12 +27,12 @@ export function photo(key) {
 /** Home feature shortcuts and feature landing pages (keys from config/features.js). */
 export const FEATURE_PHOTO = Object.freeze({
   marketplace: 'mk-others',
-  community: 'campus-culture',
+  community: 'campus-h-block', // students on the H-Block steps
   opportunities: 'campus-innovation',
   services: 'svc-mechanic',
   offers: 'offers',
-  events: 'campus-culture',
-  educationCat: 'campus-library',
+  events: 'campus-sports', // the sports meet
+  educationCat: 'mk-books', // no licensed library photograph yet: books, not placeholder art
   campusGuide: 'campus-main',
   hostelsRents: 'hs-student',
   food: 'fd-banner',
@@ -40,7 +40,7 @@ export const FEATURE_PHOTO = Object.freeze({
 
 /** Directory landing pages, by main category slug. */
 export const CATEGORY_PHOTO = Object.freeze({
-  education: 'campus-library',
+  education: 'mk-books',
 });
 
 /** Marketplace categories (keys from GET /marketplace/categories). */

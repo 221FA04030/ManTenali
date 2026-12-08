@@ -25,7 +25,7 @@ export default function ExplorePage() {
   return (
     <div className="min-h-full bg-white">
       <PhotoBand
-        photo="campus-academics"
+        photo="campus-a-block"
         title={t('explore.title')}
         subtitle={t('explore.subtitle')}
         onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}

@@ -15,7 +15,7 @@ export default function AboutPage() {
   return (
     <>
       <PhotoBand
-        photo="campus-library"
+        photo="campus-main"
         title={t('pages.about')}
         subtitle={t('app.name')}
         onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
