@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ChevronLeft, CupSoda, MapPin, Search, Store, UtensilsCrossed } from 'lucide-react';
-import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
+import { ArrowRight, ChevronLeft, CupSoda, Search, Store, UtensilsCrossed } from 'lucide-react';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { cn } from '../../../lib/cn.js';
@@ -71,7 +70,6 @@ function TypeSection({ id, icon: Icon, title, types, counts, eagerFirst }) {
 export default function FoodPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { area } = useLocationContext();
   const counts = useFoodTypeCounts();
   const [q, setQ] = useState('');
   usePageTitle(t('food.title'));
@@ -96,10 +94,6 @@ export default function FoodPage() {
             <h1 className="truncate font-display text-[19px] font-bold leading-tight tracking-[-0.01em] text-heading">{t('food.title')}</h1>
             <p className="truncate text-[12.5px] text-meta">{t('food.subtitle')}</p>
           </div>
-          <span className="inline-flex max-w-[40%] shrink-0 items-center gap-1 rounded-full bg-primary-light px-2.5 py-1 text-[12px] font-semibold text-primary-dark">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{area || t('food.allTenali')}</span>
-          </span>
         </div>
       </header>
 

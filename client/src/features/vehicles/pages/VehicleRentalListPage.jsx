@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { CarFront } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { ListSearch } from '../../../components/ui/Header.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -86,7 +85,6 @@ export default function VehicleRentalListPage({ kind }) {
         </ChipBar>
 
         <div className="flex flex-col gap-3 px-4">
-          <LocationBar nearMe={false} />
           {query.isPending ? (
             <ListingListSkeleton />
           ) : query.isError && !items.length ? (

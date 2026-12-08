@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { FolderTree, Search, SearchX, Sparkles, Store } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { SearchBar } from '../../../components/ui/SearchBar.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { SectionHeader } from '../../../components/ui/SectionHeader.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -117,7 +116,6 @@ export default function SearchPage() {
           }}
         />
         {showSuggestions && <Suggestions text={typed} onPick={() => setTyped(q)} />}
-        <LocationBar />
 
         {!q ? (
           <EmptyState icon={Search} title={t('search.startTitle')} body={t('search.startBody')} />

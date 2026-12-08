@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft, LogIn, MapPin, Menu, Mic, Search } from 'lucide-react';
+import { ChevronLeft, LogIn, Menu, Mic, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,8 +7,6 @@ import { useAuth } from '../../features/auth/AuthContext.jsx';
 import { cldUrl } from '../../lib/cloudinary.js';
 import { cn } from '../../lib/cn.js';
 import { usePageTitle } from '../../lib/usePageTitle.js';
-import { useLocationContext } from '../../app/providers/LocationProvider.jsx';
-import { TENALI_AREAS } from '../../config/areas.js';
 import { useVoiceSearch } from '../../features/home/hooks/useVoiceSearch.js';
 import { useToast } from './Toast.jsx';
 import { Photo } from './Photo.jsx';
@@ -45,48 +43,6 @@ function AccountButton() {
 /** 40px round header button: white with a thin border, green icon. */
 const roundBtn =
   'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-primary ring-1 ring-line transition-colors hover:bg-primary-light active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
-
-const NEAR_ME = '__near';
-
-/**
- * "📍 Tenali ▾" under the name: the area Home is showing. A native select over
- * the text, so it works with every keyboard and screen reader; choices are the
- * whole town, Near me (asks for location only when picked) and each area.
- */
-function LocationSelector() {
-  const { t } = useTranslation();
-  const { area, setArea, coords, status, requestNearMe, clearNearMe } = useLocationContext();
-  const nearMeOn = Boolean(coords);
-  const current = nearMeOn ? t('location.nearMe') : area || t('home.header.town');
-  const onChange = (e) => {
-    const v = e.target.value;
-    if (v === NEAR_ME) {
-      requestNearMe();
-      return;
-    }
-    if (nearMeOn) clearNearMe();
-    setArea(v);
-  };
-  return (
-    <label className="relative -ml-0.5 flex min-w-0 max-w-full items-center gap-0.5 rounded-full text-[13px] text-meta focus-within:ring-2 focus-within:ring-primary">
-      <span className="sr-only">{t('home.header.chooseArea')}</span>
-      <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.25} aria-hidden="true" />
-      <span aria-hidden="true" className="truncate font-medium text-heading">
-        {status === 'locating' ? t('home.header.locating') : current}
-      </span>
-      <ChevronDown className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
-      <select value={nearMeOn ? NEAR_ME : area} onChange={onChange} className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0">
-        <option value="">{t('home.header.allTenali')}</option>
-        <option value={NEAR_ME}>{t('location.nearMe')}</option>
-        {TENALI_AREAS.map((a) => (
-          <option key={a} value={a}>
-            {a}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 /**
  * The Home search bar: opens the search page; the microphone (only where the
@@ -154,7 +110,6 @@ export function HomeHeader() {
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-primary-dark">{t('app.name')}</h1>
-          <LocationSelector />
         </div>
         <AccountButton />
       </div>

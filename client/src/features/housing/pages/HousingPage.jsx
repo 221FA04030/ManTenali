@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Plus, SlidersHorizontal, X } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { ListSearch } from '../../../components/ui/Header.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ChipBar, CircleRow, CircleTile, FeatureListHeader, FeaturePage, listCard, pillChip } from '../../../components/ui/FeatureList.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -224,7 +223,6 @@ export function HousingPage({ kind }) {
         </ChipBar>
 
         <div className="flex flex-col gap-3 px-4">
-          <LocationBar nearMe={false} />
           {!loading && !query.isError && (
             <p className="text-[12.5px] text-meta" aria-live="polite">
               {t(`housing.${kind}.count`, { count: total })}

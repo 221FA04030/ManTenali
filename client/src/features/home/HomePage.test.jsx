@@ -9,9 +9,9 @@ describe('Home screen and app shell', () => {
   it('renders header, search and tiles; later-phase tiles are not tappable', async () => {
     renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'ManaVignan' })).toBeInTheDocument();
-    // The area selector under the name (whole town by default) and the search bar.
-    expect(screen.getByRole('combobox', { name: 'Choose your area' })).toHaveValue('');
-    expect(screen.getByText('Vignan')).toBeInTheDocument();
+    // No area selector under the name (Near me / All areas removed, Dec 2026); the search bar.
+    expect(screen.queryByRole('combobox', { name: 'Choose your area' })).toBeNull();
+    expect(screen.queryByRole('option', { name: 'Near me' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Search ManaVignan' })).toHaveTextContent('Search events, ads, places...');
     // The updates bell only opened Campus News and Notices, which were removed.
     expect(screen.queryByRole('button', { name: 'Today at Vignan updates' })).toBeNull();
@@ -127,15 +127,14 @@ describe('Home screen and app shell', () => {
     expect(screen.queryByRole('region', { name: /Active offers/ })).toBeNull(); // empty sections are hidden
   });
 
-  it('the Campus services card is gone; the area selector changes the area', async () => {
+  it('the Campus services card is gone; there is no area selector', async () => {
     renderApp('/');
     expect(await screen.findByRole('region', { name: /Food & Drinks/ })).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Campus services' })).toBeNull();
     expect(screen.queryByText(/Campus services keep student life running/)).toBeNull();
     // No speech recognition in this browser: no microphone button.
     expect(screen.queryByRole('button', { name: 'Search by voice' })).toBeNull();
-    await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: 'Choose your area' }), 'Hostels');
-    expect(JSON.parse(window.localStorage.getItem('mt.area'))).toBe('Hostels');
+    expect(screen.queryByRole('combobox', { name: 'Choose your area' })).toBeNull();
   });
 
   it('the search button opens the search page', async () => {
@@ -300,7 +299,8 @@ describe('Home feed (GET /home)', () => {
     expect(screen.queryByText('Made in Tenali, for Tenali')).toBeNull();
     expect(document.querySelector('main')?.textContent ?? '').not.toMatch(/MANA\s*TENALI/);
     expect(screen.queryByRole('region', { name: /Active offers|Upcoming events|Latest news/ })).toBeNull();
-    expect(calls.find((c) => c.path === '/home').query).toEqual({ area: 'Hostels' });
+    // An area saved before the choosers were removed no longer filters Home.
+    expect(calls.find((c) => c.path === '/home').query).toEqual({});
   });
 
   it('Food & Drinks: exactly seven photo categories (Ice Creams & Desserts is one), each opening its list', async () => {

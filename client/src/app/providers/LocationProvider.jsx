@@ -1,49 +1,26 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { getCurrentPosition } from '../../lib/geo.js';
+import { createContext, useContext, useState } from 'react';
 import { storage, STORAGE_KEYS } from '../../lib/storage.js';
 
 const LocationContext = createContext(null);
 
 /**
- * Chosen location: either a manual area (saved locally) or "near me" coords
- * (memory only; permission requested only when the user asks).
+ * Location for the lists. The Near me / All areas choosers were removed from the app (Dec 2026),
+ * so every list shows all places: there is never an area or a near-me point, and nothing can set
+ * one (saving a preferred area on the profile does not filter the lists). An area saved on this
+ * device before then is cleared. The same shape as before, so the pages need no changes.
  */
+const NO_LOCATION = Object.freeze({
+  area: '',
+  coords: null,
+  status: 'idle',
+  setArea: () => {},
+  requestNearMe: async () => null,
+  clearNearMe: () => {},
+});
+
 export function LocationProvider({ children }) {
-  const [area, setAreaState] = useState(() => storage.get(STORAGE_KEYS.AREA, ''));
-  const [coords, setCoords] = useState(null);
-  const [status, setStatus] = useState('idle'); // idle | locating | ready | denied | unavailable
-
-  const setArea = useCallback((next) => {
-    setAreaState(next || '');
-    if (next) storage.set(STORAGE_KEYS.AREA, next);
-    else storage.remove(STORAGE_KEYS.AREA);
-    setCoords(null);
-    setStatus('idle');
-  }, []);
-
-  const requestNearMe = useCallback(async () => {
-    setStatus('locating');
-    try {
-      const position = await getCurrentPosition();
-      setCoords(position);
-      setStatus('ready');
-      return position;
-    } catch (err) {
-      setStatus(err.message === 'denied' ? 'denied' : 'unavailable');
-      return null;
-    }
-  }, []);
-
-  const clearNearMe = useCallback(() => {
-    setCoords(null);
-    setStatus('idle');
-  }, []);
-
-  const value = useMemo(
-    () => ({ area, setArea, coords, status, requestNearMe, clearNearMe }),
-    [area, setArea, coords, status, requestNearMe, clearNearMe],
-  );
-  return <LocationContext.Provider value={value}>{children}</LocationContext.Provider>;
+  useState(() => storage.remove(STORAGE_KEYS.AREA));
+  return <LocationContext.Provider value={NO_LOCATION}>{children}</LocationContext.Provider>;
 }
 
 export function useLocationContext() {

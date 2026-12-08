@@ -73,23 +73,21 @@ describe('business list', () => {
     expect(router.state.location.search).toContain('kind=shop');
   });
 
-  it('asks for location only on "Near me" and then sorts by distance', async () => {
-    const getCurrentPosition = vi.fn((success) => success({ coords: { latitude: 16.23791, longitude: 80.64441 } }));
+  it('has no Near me or area chooser, never asks for the location, and sends no area', async () => {
+    const getCurrentPosition = vi.fn();
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
-    const { calls } = mockApi({ 'GET /businesses': () => page([card({ distanceM: 420 })]), 'GET /categories': () => ok([]) });
+    window.localStorage.setItem('mt.area', JSON.stringify('Hostels')); // saved before the choosers were removed
+    const { calls } = mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok([]) });
     renderApp('/businesses');
-    const user = userEvent.setup();
     await screen.findByText('Annapurna Tiffins');
+    expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Area' })).toBeNull();
+    expect(screen.queryByText('All areas')).toBeNull();
     expect(getCurrentPosition).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Near me' }));
-    await waitFor(() => {
-      const last = calls.filter((c) => c.path === '/businesses').at(-1);
-      expect(last.query).toMatchObject({ lat: '16.23791', lng: '80.64441', sort: 'distance' });
-    });
-    expect(await screen.findByText('420 m')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/businesses').every((c) => !c.query.area && !c.query.lat)).toBe(true);
   });
 
-  it('a main category (Education): one compact row of types, Near me and All areas, server-filtered listings', async () => {
+  it('a main category (Education): one compact row of types, server-filtered listings', async () => {
     const cat = (id, slug, en, parentId = null) => ({ id, slug, name: { en, te: null }, type: 'business', parentId, icon: null, sortOrder: 0, isActive: true });
     const categories = [
       cat('c-edu', 'education', 'Education'),
@@ -126,10 +124,9 @@ describe('business list', () => {
     await user.click(within(types).getByRole('button', { name: 'All Education' }));
     await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toEqual({ categoryId: 'c-edu', page: '1', limit: '20' }));
 
-    // A chosen area is sent to the server.
-    expect(screen.getByRole('button', { name: 'Near me' })).toBeInTheDocument();
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
-    await waitFor(() => expect(calls.filter((c) => c.path === '/businesses').at(-1).query).toMatchObject({ categoryId: 'c-edu', area: 'Hostels' }));
+    // No location choosers (removed Dec 2026).
+    expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Area' })).toBeNull();
   });
 
   describe('feature-aware category screens', () => {
@@ -155,8 +152,8 @@ describe('business list', () => {
       expect(top).not.toHaveClass('bg-brand-700');
       expect(within(top).getByText('Schools, colleges and learning centres at Vignan.')).toBeInTheDocument(); // short subtitle
       const box = within(top).getByRole('searchbox', { name: 'Search schools, colleges, tuition centres' });
-      expect(within(top).getByRole('button', { name: 'Near me' })).toBeInTheDocument();
-      expect(within(top).getByRole('combobox', { name: 'Area' })).toBeInTheDocument();
+      expect(within(top).queryByRole('button', { name: 'Near me' })).toBeNull();
+      expect(within(top).queryByRole('combobox', { name: 'Area' })).toBeNull();
       expect(screen.queryByRole('group', { name: 'Category' })).toBeNull();
       expect(screen.getByText('1 result')).toBeInTheDocument();
       const user = userEvent.setup();
@@ -185,16 +182,6 @@ describe('business list', () => {
       expect(within(sheet).queryByRole('button', { name: 'Open now' })).toBeNull();
       expect(within(sheet).getByRole('button', { name: 'Verified' })).toBeInTheDocument();
       expect(within(sheet).getByRole('button', { name: 'Top rated' })).toBeInTheDocument();
-    });
-
-    it('changing the area keeps the chosen type', async () => {
-      const { calls } = mockApi({ 'GET /businesses': () => page([card()]), 'GET /categories': () => ok(categories) });
-      renderApp('/businesses?categoryId=c-edu&subcategoryId=s-college');
-      await screen.findByRole('heading', { name: 'Education', level: 1 });
-      const user = userEvent.setup();
-      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryId: 'c-edu', subcategoryId: 's-college', area: 'Hostels' }));
-      expect(screen.getByRole('button', { name: 'Colleges' })).toHaveAttribute('aria-pressed', 'true');
     });
   });
 
@@ -246,7 +233,7 @@ describe('business list', () => {
       expect(within(article).getByRole('button', { name: 'Save - Sai Bike Works' })).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('filters by category, chip and search, and keeps the choice when the area changes', async () => {
+    it('filters by category, chip and search; no location choosers', async () => {
       const { calls } = mockApi({ 'GET /businesses': () => page([mechanic]), 'GET /categories': () => ok(categories), 'GET /favorites': () => ok([]) });
       renderApp('/businesses?kind=service');
       const user = userEvent.setup();
@@ -265,9 +252,9 @@ describe('business list', () => {
       await user.click(screen.getByRole('button', { name: 'Search services' }));
       await user.type(screen.getByRole('searchbox'), 'sai{Enter}');
       await waitFor(() => expect(lastQuery(calls)).toMatchObject({ q: 'sai', sort: 'popular', categoryIds: 's-car,s-bike' }));
-
-      await user.selectOptions(screen.getByRole('combobox', { name: 'Area' }), 'Hostels');
-      await waitFor(() => expect(lastQuery(calls)).toMatchObject({ categoryIds: 's-car,s-bike', area: 'Hostels', sort: 'popular' }));
+      // No Near me / All areas on Services.
+      expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull();
+      expect(screen.queryByRole('combobox', { name: 'Area' })).toBeNull();
     });
 
     it('saves a provider with the heart', async () => {

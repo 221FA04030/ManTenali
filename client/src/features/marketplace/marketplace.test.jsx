@@ -124,7 +124,7 @@ describe('Marketplace', () => {
     renderApp('/marketplace');
     expect(await screen.findByRole('button', { name: 'Open menu' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Wishlist' })).toHaveAttribute('href', '/marketplace/favourites');
-    expect(screen.getByRole('button', { name: /Location: Vignan University/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Location:/ })).toBeNull(); // no location chooser (removed Dec 2026)
     expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search mobiles, books, furniture...');
     const cats = await screen.findByRole('list', { name: 'Categories' });
     expect(within(cats).getByRole('link', { name: /Mobiles/ })).toHaveAttribute('href', '/marketplace/category/mobiles');
@@ -173,18 +173,23 @@ describe('Marketplace', () => {
     expect(screen.getByText('1 ad')).toBeInTheDocument();
   });
 
-  it('the place chosen in the app filters the ads (header, request, filter count); changing it in Filters changes it app-wide', async () => {
+  it('no area filter: a saved area or an ?area= link does not narrow the ads, and Filters has no Area', async () => {
     storage.set(STORAGE_KEYS.AREA, 'Hostels');
     const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
-    renderApp('/marketplace/category/electronics');
+    const first = renderApp('/marketplace/category/electronics');
     expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
-    expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1).query).toMatchObject({ category: 'electronics', area: 'Hostels' });
-    expect(screen.getByText(/Hostels, Vignan/)).toBeInTheDocument();
+    const last = () => calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query;
+    expect(last()).toMatchObject({ category: 'electronics' });
+    expect(last().area).toBeUndefined();
+    expect(screen.queryByText(/Hostels, Vignan/)).toBeNull();
+    await userEvent.setup().click(screen.getByRole('button', { name: /^Filters/ }));
+    expect(screen.queryByLabelText('Area')).toBeNull();
+    first.unmount();
 
-    // A shared link's ?area= wins over the chosen place.
     calls.length = 0;
     renderApp('/marketplace/browse?area=On%20campus');
-    await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query).toMatchObject({ area: 'On campus' }));
+    await waitFor(() => expect(last()).toBeDefined());
+    expect(last().area).toBeUndefined();
   });
 
   it('quick chips sort by price and filter New, Used and Negotiable on the server', async () => {

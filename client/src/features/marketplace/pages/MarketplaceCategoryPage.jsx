@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ClipboardList, Heart, SearchX } from 'lucide-react';
-import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { ChipBar, CircleRow, CircleTile, FeatureListHeader, FeaturePage, HeaderLink, pillChip } from '../../../components/ui/FeatureList.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -35,7 +34,6 @@ function CategoryBrowse() {
   const lang = i18n.language;
   const { category } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { area, setArea } = useLocationContext();
   const categories = useMarketCategories();
   const cat = findCategory(categories.data, category);
 
@@ -47,25 +45,13 @@ function CategoryBrowse() {
     }
     return f;
   }, [searchParams]);
-  // The place the person chose (Home or any list) applies here too; an ?area= in the
-  // address (a shared link, "Nearby" View all) wins. Ads have no map point, so with
-  // Near me on, the chosen area (if any) is used.
-  const effectiveArea = filters.area ?? (area || undefined);
-  const params = useMemo(
-    () => ({ ...filters, ...(category ? { category } : {}), ...(effectiveArea ? { area: effectiveArea } : {}) }),
-    [filters, category, effectiveArea],
-  );
+  // No area filter: the Near me / All areas choosers were removed (Dec 2026); every ad shows.
+  const params = useMemo(() => ({ ...filters, ...(category ? { category } : {}) }), [filters, category]);
   const query = useMarketListings(params);
   const items = query.data?.pages.flatMap((p) => p.data) ?? [];
   const total = query.data?.pages[0]?.meta?.total ?? 0;
 
   const update = (patch, replaceAll = false) => {
-    // The area is the app-wide chosen place: changing it here changes it everywhere.
-    if (replaceAll || 'area' in patch) {
-      const nextArea = patch.area ?? '';
-      if (nextArea !== area) setArea(nextArea);
-      patch = { ...patch, area: undefined };
-    }
     const next = replaceAll ? new URLSearchParams() : new URLSearchParams(searchParams);
     for (const [k, v] of Object.entries(patch)) {
       if (v === undefined || v === '' || v === null) next.delete(k);
@@ -82,7 +68,6 @@ function CategoryBrowse() {
     <FeaturePage>
       <FeatureListHeader
         title={title}
-        place={effectiveArea ? t('market.areaTenali', { area: effectiveArea }) : null}
         backTo="/marketplace"
         actions={
           <>
@@ -130,7 +115,7 @@ function CategoryBrowse() {
           </ChipBar>
         )}
         <ChipBar label={t('market.quick.label')}>
-          <MarketplaceFilters value={{ ...filters, area: effectiveArea }} onApply={(f) => update(f, true)} category={category} categories={categories.data} chipClass={chip} />
+          <MarketplaceFilters value={filters} onApply={(f) => update(f, true)} category={category} categories={categories.data} chipClass={chip} />
           <QuickFilters value={filters} onChange={update} showCondition={!cat || cat.condition} chipClass={chip} />
         </ChipBar>
 

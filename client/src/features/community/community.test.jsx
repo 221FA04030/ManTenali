@@ -42,15 +42,14 @@ describe('community feed', () => {
     expect(calls.some((c) => c.path === '/posts' && c.query.kind === 'question')).toBe(true);
   });
 
-  it('the place chosen in the app filters the feed; an area without posts says so and offers the whole campus', async () => {
+  it('shows posts from the whole campus: no area chooser, and an area saved earlier is ignored and cleared', async () => {
     storage.set(STORAGE_KEYS.AREA, 'Hostels');
     const { calls } = mockApi({ 'GET /posts': ({ query }) => page(query.area === 'Hostels' ? [] : [post()]) });
     renderApp('/community');
-    expect(await screen.findByText('No posts from Hostels yet. Be the first, or see posts from the whole campus.')).toBeInTheDocument();
-    expect(calls.filter((c) => c.path === '/posts').at(-1).query).toMatchObject({ area: 'Hostels' });
-    expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull(); // posts have no map point
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Show the whole campus' }));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/posts').at(-1).query.area).toBeUndefined());
+    expect(await screen.findByText(/gongura chicken/)).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/posts').every((c) => c.query.area === undefined)).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Area' })).toBeNull();
     expect(storage.get(STORAGE_KEYS.AREA, '')).toBe('');
   });
 

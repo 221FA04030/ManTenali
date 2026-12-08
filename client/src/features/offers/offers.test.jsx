@@ -63,11 +63,12 @@ describe('/offers feed', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Food & Dining' }));
     await user.selectOptions(screen.getByLabelText('Sort'), 'newest');
-    await user.selectOptions(screen.getByLabelText('Area'), 'On campus');
+    expect(screen.queryByLabelText('Area')).toBeNull(); // no area chooser (removed Dec 2026)
     await waitFor(() => expect(router.state.location.search).toContain('sort=newest'));
     await waitFor(() => {
       const last = calls.filter((c) => c.path === '/offers').at(-1);
-      expect(last.query).toMatchObject({ categoryId: 'food', sort: 'newest', area: 'On campus', page: '1', limit: '20' });
+      expect(last.query).toMatchObject({ categoryId: 'food', sort: 'newest', page: '1', limit: '20' });
+      expect(last.query.area).toBeUndefined();
     });
   });
 

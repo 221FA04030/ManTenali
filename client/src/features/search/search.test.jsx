@@ -121,23 +121,18 @@ describe('/search', () => {
     await waitFor(() => expect(calls.filter((c) => c.path === '/search/suggest').at(-1).query).toEqual({ q: 'tiff' }));
   });
 
-  it('near me sends the location and offers distance sorting; otherwise the chosen area is sent', async () => {
-    const getCurrentPosition = vi.fn((success) => success({ coords: { latitude: 16.2379, longitude: 80.6444 } }));
+  it('has no Near me or area chooser: no location, no distance sort, and a saved area is not sent', async () => {
+    const getCurrentPosition = vi.fn();
     vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
     window.localStorage.setItem('mt.area', JSON.stringify('Hostels'));
     const { calls } = mockApi({ 'GET /search': () => allResults() });
     renderApp('/search?q=biryani');
-    const user = userEvent.setup();
     await screen.findByRole('heading', { name: 'Businesses (7)' });
-    expect(calls.filter((c) => c.path === '/search').at(-1).query).toMatchObject({ area: 'Hostels' });
+    expect(calls.filter((c) => c.path === '/search').at(-1).query).toEqual({ q: 'biryani', type: 'all' });
+    expect(screen.queryByRole('button', { name: 'Near me' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Area' })).toBeNull();
     expect(screen.queryByLabelText('Sort results')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Near me' }));
-    const sort = await screen.findByLabelText('Sort results');
-    await user.selectOptions(sort, 'distance');
-    await waitFor(() =>
-      expect(calls.filter((c) => c.path === '/search').at(-1).query).toMatchObject({ lat: '16.2379', lng: '80.6444', radiusKm: '10', sort: 'distance' }),
-    );
-    expect(calls.filter((c) => c.path === '/search').at(-1).query.area).toBeUndefined();
+    expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 
   it('has Telugu labels', async () => {

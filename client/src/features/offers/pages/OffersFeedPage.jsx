@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { TicketPercent, X } from 'lucide-react';
 import { ListHeader } from '../../../components/ui/Header.jsx';
 import { ResultBar } from '../../../components/ui/ResultBar.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
@@ -60,7 +59,6 @@ export default function OffersFeedPage() {
   return (
     <>
       <ListHeader title={t('pages.offers')} subtitle={t('feature.offers.subtitle')} photo="offers">
-        <LocationBar />
       </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
         {filters.businessId && (

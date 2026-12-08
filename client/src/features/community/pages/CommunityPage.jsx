@@ -8,7 +8,6 @@ import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { chip } from '../../businesses/components/BusinessFilters.jsx';
 import { PostCard } from '../components/PostCard.jsx';
@@ -36,7 +35,6 @@ export default function CommunityPage() {
   return (
     <>
       <ListHeader title={t('pages.community')} subtitle={t('feature.community.subtitle')} photo="community">
-        <LocationBar nearMe={false} />
       </ListHeader>
       <div className="page-wide flex flex-col gap-3 px-4 pb-4 pt-3">
         <Link

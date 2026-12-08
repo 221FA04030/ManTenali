@@ -5,10 +5,9 @@ import { Modal } from '../../../components/ui/Modal.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 import { chip } from '../../../components/ui/Chips.jsx';
-import { TENALI_AREAS } from '../../../config/areas.js';
 
 /** Filter keys kept in the address bar (and sent to GET /marketplace/listings). */
-export const FILTER_KEYS = ['q', 'subcategory', 'listingType', 'condition', 'negotiable', 'area', 'minPrice', 'maxPrice', 'sort', 'bedrooms', 'furnishing', 'brand', 'fuel', 'minYear', 'breed'];
+export const FILTER_KEYS = ['q', 'subcategory', 'listingType', 'condition', 'negotiable', 'minPrice', 'maxPrice', 'sort', 'bedrooms', 'furnishing', 'brand', 'fuel', 'minYear', 'breed'];
 
 /** Extra filters per category (server-side, see marketplace.validation.js listQuery). */
 const EXTRA = {
@@ -121,18 +120,6 @@ export function MarketplaceFilters({ value, onApply, category, categories, chipC
             <Input label={t('market.filters.min')} type="number" inputMode="numeric" min="0" value={draft.minPrice ?? ''} onChange={(e) => set('minPrice', e.target.value || undefined)} />
             <Input label={t('market.filters.max')} type="number" inputMode="numeric" min="0" value={draft.maxPrice ?? ''} onChange={(e) => set('maxPrice', e.target.value || undefined)} />
           </fieldset>
-
-          <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
-            {t('market.filters.area')}
-            <select className={select} value={draft.area ?? ''} onChange={(e) => set('area', e.target.value || undefined)}>
-              <option value="">{t('market.filters.anyArea')}</option>
-              {TENALI_AREAS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </label>
 
           {(!cat || cat.condition) && (
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Clock, Leaf, UtensilsCrossed } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { ListSearch } from '../../../components/ui/Header.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { ChipBar, CircleRow, CircleTile, FeatureListHeader, FeaturePage, focusRing, pillChip } from '../../../components/ui/FeatureList.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
@@ -139,7 +138,6 @@ function FoodList({ type }) {
         </ChipBar>
 
         <div className="flex flex-col gap-3 px-4">
-          <LocationBar nearMe={false} />
           {!query.isPending && !query.isError && (
             <p className="text-[12.5px] text-meta" aria-live="polite">
               {t('food.count', { count: total })}

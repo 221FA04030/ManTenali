@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Wrench } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { ListSearch } from '../../../components/ui/Header.jsx';
-import { LocationBar } from '../../../components/ui/LocationBar.jsx';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
@@ -137,7 +136,6 @@ export function ServicesPage() {
         </ChipBar>
 
         <div className="flex flex-col gap-3 px-4">
-          <LocationBar />
           {!loading && !query.isError && (
             <p className="text-[12.5px] text-meta" aria-live="polite">
               {t('business.count', { count: total })}
