@@ -78,7 +78,10 @@ function OfferDialog({ open, onClose, listing, contact }) {
  * signed-in person asks (POST /contact, counted and rate-limited); chat happens in
  * WhatsApp (or SMS), not inside ManaVignan.
  */
-function ContactSeller({ listing }) {
+/** Hostel and rental ads (their own screens): the person is the owner, and there is nothing to bargain over. */
+const HOUSING = new Set(['hostels', 'rooms']);
+
+function ContactSeller({ listing, housing }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -127,10 +130,10 @@ function ContactSeller({ listing }) {
       ) : (
         <Button size="lg" fullWidth onClick={() => ask()} loading={reveal.isPending} loadingText={t('market.revealing')}>
           <MessageCircle className="h-5 w-5" aria-hidden="true" />
-          {user ? t('market.chatWithSeller') : t('market.loginToContact')}
+          {housing ? t(user ? 'housing.contactOwner' : 'housing.loginToContact') : user ? t('market.chatWithSeller') : t('market.loginToContact')}
         </Button>
       )}
-      {listing.listingType !== 'service' && (
+      {listing.listingType !== 'service' && !housing && (
         <Button variant="secondary" size="lg" fullWidth disabled={reveal.isPending} onClick={() => ask(() => setOfferOpen(true))}>
           <HandCoins className="h-5 w-5" aria-hidden="true" />
           {t('market.makeOffer')}
@@ -142,7 +145,7 @@ function ContactSeller({ listing }) {
 }
 
 /** The seller: photo, name, member since, and their other live ads. */
-function SellerCard({ listing: l, categories }) {
+function SellerCard({ listing: l, categories, housing }) {
   const { t, i18n } = useTranslation();
   const others = useSellerListings(l.seller?.id, l.id);
   return (
@@ -157,7 +160,7 @@ function SellerCard({ listing: l, categories }) {
         )}
         <div className="min-w-0">
           <h2 id="mk-seller" className="text-xs text-meta">
-            {t(l.listingType === 'service' ? 'market.provider' : 'market.seller')}
+            {housing ? t('housing.postedByLabel') : t(l.listingType === 'service' ? 'market.provider' : 'market.seller')}
           </h2>
           <p className="truncate text-[16px] font-bold text-heading">{l.seller?.name ?? t('market.sellerUnknown')}</p>
           {l.seller?.memberSince && <p className="text-[12.5px] text-meta">{t('market.memberSince', { date: formatDate(l.seller.memberSince, i18n.language, { day: undefined }) })}</p>}
@@ -185,6 +188,7 @@ export default function MarketplaceListingDetailsPage() {
   const cat = l ? findCategory(categories.data, l.category) : null;
   const sub = l ? findSubcategory(categories.data, l.category, l.subcategory) : null;
   const shown = l ? findCategory(categories.data, l.displayCategory ?? l.category) : null;
+  const housing = Boolean(l) && HOUSING.has(l.displayCategory ?? l.category);
 
   // Recently viewed (this device only); not your own ads.
   useEffect(() => {
@@ -293,7 +297,7 @@ export default function MarketplaceListingDetailsPage() {
             {closed ? (
               <p className="rounded-xl bg-slate-100 p-3 text-sm font-semibold text-slate-800">{t(`market.closedNote.${l.status}`)}</p>
             ) : l.isMine ? null : (
-              <ContactSeller listing={l} />
+              <ContactSeller listing={l} housing={housing} />
             )}
             {!l.isMine && (
               <ItemActions targetType="listing" targetId={l.id} title={l.title} canSave={false} />
@@ -302,7 +306,7 @@ export default function MarketplaceListingDetailsPage() {
 
           {l.isMine && <SellerActions listing={l} />}
 
-          <SellerCard listing={l} categories={categories.data} />
+          <SellerCard listing={l} categories={categories.data} housing={housing} />
 
           <section aria-labelledby="mk-safety" className="order-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
             <h2 id="mk-safety" className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-900">

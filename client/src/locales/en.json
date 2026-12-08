@@ -49,8 +49,7 @@
       "settings": "Settings",
       "help": "Help & support",
       "about": "About ManaVignan",
-      "hostels": "Hostels",
-      "rents": "Rents"
+      "hostelsRents": "Hostels & Rents"
     }
   },
   "header": {
@@ -136,8 +135,7 @@
     "lostFound": "Lost & found",
     "campusGuide": "Campus guide",
     "study": "Study corner",
-    "hostels": "Hostels",
-    "rents": "Rents"
+    "hostelsRents": "Hostels & Rents"
   },
   "home": {
     "categoriesLabel": "Browse categories",
@@ -1641,8 +1639,7 @@
       "lostFound": "Report lost items and return found ones",
       "campusGuide": "Hostels, buses, library, health and contacts",
       "study": "Notes, study groups and project partners",
-      "hostels": "Boys and girls hostels and PGs near campus",
-      "rents": "Houses, rooms and flats for rent"
+      "hostelsRents": "Hostels, PGs, rooms, houses and flats for rent"
     },
     "moreShort": "More"
   },
@@ -2869,7 +2866,7 @@
         "girls": "Girls Hostels",
         "pg": "PG Accommodations",
         "student": "Student Hostels",
-        "shared": "Shared Rooms",
+        "shared": "Shared Hostel Rooms",
         "facilities": "Hostel Facilities"
       }
     },
@@ -2889,9 +2886,25 @@
         "rooms": "Individual Rooms",
         "shared": "Shared Rooms",
         "flats": "Flats / Apartments",
-        "student": "Student Accommodation",
+        "student": "Student Rental Accommodation",
         "commercial": "Commercial Spaces"
       }
-    }
+    },
+    "landing": {
+      "title": "Hostels & Rents",
+      "intro": "Looking for a place to stay near Vignan? Choose a hostel or a place to rent.",
+      "hostels": {
+        "title": "Hostels",
+        "body": "Boys and girls hostels, PGs and shared rooms near campus",
+        "browse": "Browse hostels"
+      },
+      "rents": {
+        "title": "Houses & Rooms for Rent",
+        "body": "Rooms, houses and flats from owners and brokers",
+        "browse": "Browse rentals"
+      }
+    },
+    "loginToContact": "Log in to contact the owner",
+    "postedByLabel": "Posted by"
   }
 }

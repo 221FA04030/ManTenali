@@ -9,7 +9,6 @@ import {
   HeartPulse,
   House,
   Info,
-  KeyRound,
   LifeBuoy,
   LogIn,
   LogOut,
@@ -225,8 +224,7 @@ export function MenuDrawer() {
           <Group label={t('menu.sections.browse')}>
             {nav('/', House, t('menu.items.home'))}
             {nav('/marketplace', Tag, t('menu.items.classifieds'), true)}
-            {nav('/hostels', BedDouble, t('menu.items.hostels'), true)}
-            {nav('/rents', KeyRound, t('menu.items.rents'), true)}
+            {nav('/hostels-rents', BedDouble, t('menu.items.hostelsRents'), true)}
             {nav('/community', Users, t('menu.items.community'), true)}
             {nav('/news', Newspaper, t('menu.items.news'), true)}
             {nav('/businesses?kind=service', Wrench, t('menu.items.services'))}

@@ -41,6 +41,38 @@ const flat = {
 
 const lastList = (calls) => calls.filter((c) => c.path === '/marketplace/listings').at(-1).query;
 
+describe('Hostels & Rents', () => {
+  it('Home -> Hostels & Rents -> a type -> its listings -> the ad page', async () => {
+    const { calls } = mockApi({ 'GET /marketplace/listings': () => page([hostel]), 'GET /favorites': () => ok([]) });
+    renderApp('/hostels-rents');
+    expect(await screen.findByRole('heading', { name: 'Hostels & Rents', level: 1 })).toBeInTheDocument();
+    // Two large photo cards, each with its types.
+    const hostels = screen.getByRole('region', { name: 'Hostels' });
+    const rents = screen.getByRole('region', { name: 'Houses & Rooms for Rent' });
+    expect(within(within(hostels).getByRole('list')).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Boys Hostels', '/hostels?type=boys'],
+      ['Girls Hostels', '/hostels?type=girls'],
+      ['PG Accommodations', '/hostels?type=pg'],
+      ['Student Hostels', '/hostels?type=student'],
+      ['Shared Hostel Rooms', '/hostels?type=shared'],
+    ]);
+    expect(within(within(rents).getByRole('list')).getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'Individual Rooms',
+      'Shared Rooms',
+      'Houses for Rent',
+      'Flats / Apartments',
+      'Student Rental Accommodation',
+    ]);
+    expect(within(rents).getByRole('link', { name: 'Browse rentals' })).toHaveAttribute('href', '/rents');
+    expect(within(rents).getByRole('link', { name: 'Post a property' })).toHaveAttribute('href', '/marketplace/create?category=rooms');
+
+    await userEvent.setup().click(within(hostels).getByRole('link', { name: 'Girls Hostels' }));
+    expect(await screen.findByRole('heading', { name: 'Girls Hostels', level: 1 })).toBeInTheDocument();
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'hostels', hostelFor: 'girls' }));
+    expect(await screen.findByRole('link', { name: 'Sri Sai boys hostel near main gate' })).toHaveAttribute('href', '/marketplace/listing/h1');
+  });
+});
+
 describe('Hostels', () => {
   it('shows hostel types, and cards with fee, place, distance, details, facilities, availability and View details', async () => {
     const { calls } = mockApi({ 'GET /marketplace/listings': () => page([hostel]), 'GET /favorites': () => ok([]) });
@@ -53,7 +85,7 @@ describe('Hostels', () => {
       'Girls Hostels',
       'PG Accommodations',
       'Student Hostels',
-      'Shared Rooms',
+      'Shared Hostel Rooms',
       'Hostel Facilities',
     ]);
     await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'hostels' }));
@@ -153,7 +185,7 @@ describe('Rents', () => {
       'Individual Rooms',
       'Shared Rooms',
       'Flats / Apartments',
-      'Student Accommodation',
+      'Student Rental Accommodation',
       'Commercial Spaces',
     ]);
     const card = (await screen.findByText('2BHK flat for rent in Vadlamudi')).closest('article');
@@ -215,5 +247,25 @@ describe('posting', () => {
     expect(await screen.findByText('Hostels & PG')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Student Hostels' })).toBeInTheDocument();
     expect(screen.queryByText('Mobiles')).toBeNull(); // the category grid is skipped
+  });
+});
+
+describe('ad page', () => {
+  it('a hostel ad offers Contact owner (no Make an offer) and shows the number with call and WhatsApp', async () => {
+    const detail = { ...hostel, description: 'Rooms with meals.', images: [], seller: { id: 'u9', name: 'Lakshmi' }, isMine: false };
+    mockApi({
+      'GET /marketplace/listings/:id': () => ok(detail),
+      'GET /marketplace/categories': () => ok({ categories: [] }),
+      'GET /marketplace/sellers/:id/listings': () => page([]),
+      'GET /favorites': () => ok([]),
+      'POST /marketplace/listings/h1/contact': () => ok({ phone: '9876543210', whatsapp: '9876543210' }),
+    });
+    renderApp('/marketplace/listing/h1');
+    const contact = await screen.findByRole('button', { name: 'Contact owner' });
+    expect(screen.queryByRole('button', { name: /Make an offer/ })).toBeNull();
+    expect(screen.getByText('Posted by')).toBeInTheDocument();
+    await userEvent.setup().click(contact);
+    expect(await screen.findByRole('link', { name: 'Call 9876543210' })).toHaveAttribute('href', 'tel:9876543210');
+    expect(screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919876543210/);
   });
 });

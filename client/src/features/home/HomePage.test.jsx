@@ -19,15 +19,14 @@ describe('Home screen and app shell', () => {
     // Seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Hostels', 'Rents']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Campus news', 'Events', 'Notices', 'Classifieds', 'Hostels & Rents', 'Lost & found']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     expect(within(grid).getByRole('link', { name: 'Campus news' })).toHaveAttribute('href', '/news');
     // The Business and Food features were removed.
     expect(within(grid).queryByRole('link', { name: 'Food & Dining' })).toBeNull();
     expect(within(grid).queryByRole('link', { name: 'Businesses' })).toBeNull();
-    // Hostels and Rents: their own screens.
-    expect(within(grid).getByRole('link', { name: 'Hostels' })).toHaveAttribute('href', '/hostels');
-    expect(within(grid).getByRole('link', { name: 'Rents' })).toHaveAttribute('href', '/rents');
+    // Hostels & Rents: one shortcut, to the screen where people choose hostels or rentals.
+    expect(within(grid).getByRole('link', { name: 'Hostels & Rents' })).toHaveAttribute('href', '/hostels-rents');
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 

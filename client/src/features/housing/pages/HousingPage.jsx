@@ -221,7 +221,7 @@ export function HousingPage({ kind }) {
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-white/95 pt-[max(env(safe-area-inset-top),6px)] backdrop-blur supports-[backdrop-filter]:bg-white/90">
         <div className="page-wide flex min-h-[56px] items-center gap-1 px-2 sm:px-4">
-          <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} aria-label={t('nav.back')} className={iconBtn}>
+          <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/hostels-rents'))} aria-label={t('nav.back')} className={iconBtn}>
             <ChevronLeft className="h-6 w-6" aria-hidden="true" />
           </button>
           <h1 className="min-w-0 flex-1 truncate text-center font-display text-[19px] font-bold tracking-[-0.01em] text-heading">{title}</h1>

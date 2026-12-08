@@ -37,8 +37,7 @@ export const FEATURE_PHOTO = Object.freeze({
   events: 'campus-culture',
   educationCat: 'campus-library',
   campusGuide: 'campus-main',
-  hostels: 'hs-student',
-  rents: 'rn-house',
+  hostelsRents: 'hs-student',
 });
 
 /** Directory landing pages, by main category slug. */
