@@ -7,12 +7,14 @@ import { SESSION_COOKIE } from '../utils/jwt.js';
 /**
  * Rate limiter factory that replies with the standard error envelope. By default it counts per
  * person (the signed-in session, else the IP: see clientKey); `by: 'ip'` counts a whole network,
- * and `keyGenerator` sets any other key.
+ * and `keyGenerator` sets any other key. `failuresOnly` counts only requests that fail
+ * (status 400 and up), e.g. wrong passwords.
  */
-export function createRateLimiter({ windowMs = 15 * 60 * 1000, limit = 300, by = 'client', keyGenerator } = {}) {
+export function createRateLimiter({ windowMs = 15 * 60 * 1000, limit = 300, by = 'client', keyGenerator, failuresOnly = false } = {}) {
   return rateLimit({
     windowMs,
     limit,
+    skipSuccessfulRequests: failuresOnly,
     // express-rate-limit's own key is the IP address.
     ...(keyGenerator ? { keyGenerator } : by === 'ip' ? {} : { keyGenerator: clientKey }),
     standardHeaders: 'draft-7',

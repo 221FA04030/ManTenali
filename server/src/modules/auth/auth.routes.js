@@ -10,7 +10,8 @@ import * as controller from './auth.controller.js';
 export function buildAuthRoutes() {
   const router = Router();
   // Stricter limits on credential endpoints (spec security checklist). Password guessing is
-  // limited per account and IP (10 per 15 min); a whole network (campus Wi-Fi, one public IP)
+  // limited per account and IP (10 failed sign-ins per 15 min; signing in correctly never
+  // counts, so a person who signs in on several devices is not locked out); a whole network (campus Wi-Fi, one public IP)
   // gets 200 sign-ins, sign-ups and Google sign-ins per 15 min, so one busy hour on campus
   // never blocks everyone.
   const test = getEnv().isTest;
@@ -20,6 +21,7 @@ export function buildAuthRoutes() {
     windowMs: WINDOW,
     limit: test ? 1000 : 10,
     keyGenerator: (req) => `${req.ip}|${String(req.body?.email ?? '').trim().toLowerCase().slice(0, 254)}`,
+    failuresOnly: true,
   });
 
   router.post('/register', perNetwork, validate({ body: registerSchema }), asyncHandler(controller.register));

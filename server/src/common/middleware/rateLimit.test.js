@@ -53,6 +53,20 @@ describe('API-wide rate limits', () => {
     expect((await request(net).get('/x').set('Cookie', `${SESSION_COOKIE}=b`)).status).toBe(429);
   });
 
+  it('a failures-only limit (wrong passwords) never counts successful requests', async () => {
+    const app = express();
+    app.use(express.json());
+    app.post('/login', createRateLimiter({ windowMs: 60_000, limit: 2, by: 'ip', failuresOnly: true }), (req, res) =>
+      res.status(req.body.ok ? 200 : 401).end(),
+    );
+    const login = (ok) => request(app).post('/login').send({ ok });
+    for (let i = 0; i < 5; i += 1) expect((await login(true)).status).toBe(200); // correct sign-ins: no limit
+    expect((await login(false)).status).toBe(401);
+    expect((await login(false)).status).toBe(401);
+    expect((await login(false)).status).toBe(429); // the third wrong password in the window
+    expect((await login(true)).status).toBe(429); // and the limit holds until the window ends
+  });
+
   it('keys a session by a hash of its cookie, never the token itself', () => {
     const key = clientKey({ cookies: { [SESSION_COOKIE]: 'secret.jwt.value' }, ip: '1.2.3.4' });
     expect(key).toMatch(/^s:[0-9a-f]{32}$/);
