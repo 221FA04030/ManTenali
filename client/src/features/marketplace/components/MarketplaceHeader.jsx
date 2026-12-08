@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ClipboardList, MapPin } from 'lucide-react';
+import { ChevronLeft, ClipboardList, Heart, MapPin } from 'lucide-react';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { PhotoBand } from '../../../components/ui/Header.jsx';
 
@@ -54,6 +54,9 @@ export function MarketplaceHeader({ title, area, subtitle, back = true, photo, c
             <p className="truncate text-[12.5px] leading-snug text-meta">{subtitle}</p>
           )}
         </div>
+        <Link to="/marketplace/favourites" className={iconBtn} aria-label={t('market.top.wishlist')}>
+          <Heart className="h-5 w-5" aria-hidden="true" />
+        </Link>
         <Link to="/marketplace/my-listings" className={iconBtn} aria-label={t('market.myAds')}>
           <ClipboardList className="h-5 w-5" aria-hidden="true" />
         </Link>

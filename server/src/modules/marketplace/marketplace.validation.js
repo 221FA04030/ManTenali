@@ -72,7 +72,9 @@ export const listQuery = z
     category: z.enum(categoryKeys).optional(),
     subcategory: slug.optional(),
     listingType: z.enum(LISTING_TYPES).optional(),
-    condition: z.enum(CONDITIONS).optional(),
+    condition: z.enum([...CONDITIONS, 'used']).optional(), // "used": good, fair or for parts
+    negotiable: queryBool.optional(),
+    seller: objectId.optional(), // the seller's other ads
     area: z.string().trim().max(80).optional(),
     minPrice: z.coerce.number().int().min(0).optional(),
     maxPrice: z.coerce.number().int().min(0).optional(),

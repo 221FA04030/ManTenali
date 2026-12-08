@@ -261,9 +261,9 @@ async function ensureOwnerRoleWrite(id) {
   await User.updateOne({ _id: id, role: ROLES.USER }, { $set: { role: ROLES.OWNER } });
 }
 
-export async function getSummariesByIds(ids) {
-  const users = await User.find({ _id: { $in: ids } }).select('name avatarUrl').lean();
-  return new Map(users.map((u) => [String(u._id), toPublicSummary(u)]));
+export async function getSummariesByIds(ids, { memberSince = false } = {}) {
+  const users = await User.find({ _id: { $in: ids } }).select(memberSince ? 'name avatarUrl createdAt' : 'name avatarUrl').lean();
+  return new Map(users.map((u) => [String(u._id), memberSince ? { ...toPublicSummary(u), memberSince: u.createdAt ?? null } : toPublicSummary(u)]));
 }
 
 /**

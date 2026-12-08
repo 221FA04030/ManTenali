@@ -9,7 +9,7 @@ import { errorMessageKey } from '../../../lib/apiClient.js';
 import { cn } from '../../../lib/cn.js';
 import { useSaved } from '../../favorites/api.js';
 import { useRequireLogin } from '../../engagement/ItemActions.jsx';
-import { findCategory, findSubcategory, iconFor, nameOf, priceLabel } from '../marketUtils.js';
+import { conditionGroup, findCategory, iconFor, priceLabel } from '../marketUtils.js';
 import { ListingStatusBadge } from './ListingStatusBadge.jsx';
 
 /** Heart on a listing: save / unsave (signed in; visitors are sent to log in first). */
@@ -49,33 +49,36 @@ export function FavouriteButton({ listing, className, large = false }) {
 }
 
 /**
- * Marketplace card: photo, price, title, category, place, when posted, and a heart.
- * `categories` is the GET /marketplace/categories payload (names and icons).
+ * Marketplace card: the seller's photo, a heart, the price (large), title, condition,
+ * place and when posted. `categories` is the GET /marketplace/categories payload.
+ * There is no "verified" mark: ManaVignan does not verify students yet.
  */
 export function ListingCard({ listing, categories, showStatus = false, to, showFavourite = true }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const cat = findCategory(categories, listing.category);
-  const sub = findSubcategory(categories, listing.category, listing.subcategory);
+  const cat = findCategory(categories, listing.displayCategory ?? listing.category) ?? findCategory(categories, listing.category);
   const Icon = iconFor(cat);
+  const condition = conditionGroup(listing.condition);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-white ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-lift hover:ring-primary/40">
-      <Link to={to ?? `/marketplace/listing/${listing.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card bg-white ring-1 ring-line transition duration-200 hover:shadow-lift hover:ring-primary/30">
+      <Link to={to ?? `/marketplace/listing/${listing.id}`} className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
           {listing.image ? (
             <SmartImage
               src={cldUrl(listing.image.url, { w: 480, h: 360 })}
+              alt={listing.title}
               width={480}
               height={360}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-meta/50">
-              <Icon className="h-10 w-10" strokeWidth={1.5} aria-hidden="true" />
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-meta/60">
+              <Icon className="h-9 w-9" strokeWidth={1.5} aria-hidden="true" />
+              <span className="text-[11px] font-medium">{t('market.noPhotos')}</span>
             </div>
           )}
           {listing.featured && (
-            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-white shadow-card">
+            <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-md bg-amber-400 px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-amber-950 shadow-sm">
               <Star className="h-3 w-3 fill-current" aria-hidden="true" />
               {t('market.featured')}
             </span>
@@ -83,26 +86,31 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
           {showStatus && listing.status !== 'active' ? (
             <ListingStatusBadge status={listing.status} className="absolute bottom-2 left-2" />
           ) : (
-            listing.listingType && (
-              <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-                {t(`market.types.${listing.listingType}`)}
-              </span>
+            listing.listingType &&
+            listing.listingType !== 'sale' && (
+              <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t(`market.types.${listing.listingType}`)}</span>
             )
           )}
         </div>
-        <div className="flex flex-1 flex-col p-3">
-          <p className="flex flex-wrap items-baseline gap-x-1.5 font-display text-[19px] font-bold leading-tight text-heading">
-            {priceLabel(listing, t, lang)}
-            {listing.negotiable && <span className="font-sans text-[11px] font-medium text-meta">{t('market.negotiable')}</span>}
-          </p>
-          <h3 className="mt-1 line-clamp-2 text-[14px] font-medium leading-snug text-heading">{listing.title}</h3>
-          <p className="mt-0.5 truncate text-[12px] text-primary">{nameOf(sub, lang) || nameOf(cat, lang)}</p>
-          <div className="mt-auto pt-2">
-            <p className="mt-1 flex items-center gap-1 border-t border-line pt-2 text-[12px] text-meta">
+        <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
+          <p className="font-display text-[18px] font-bold leading-tight text-heading sm:text-[19px]">{priceLabel(listing, t, lang)}</p>
+          <h3 className="line-clamp-2 text-[13.5px] leading-snug text-heading">{listing.title}</h3>
+          {(condition || listing.negotiable) && (
+            <p className="flex flex-wrap gap-1">
+              {condition && (
+                <span className={cn('rounded px-1.5 py-px text-[11px] font-semibold', condition === 'used' ? 'bg-gray-100 text-gray-700' : 'bg-emerald-50 text-emerald-800')}>
+                  {t(`market.conditionGroups.${condition}`)}
+                </span>
+              )}
+              {listing.negotiable && <span className="rounded bg-primary-light px-1.5 py-px text-[11px] font-semibold text-primary-dark">{t('market.negotiable')}</span>}
+            </p>
+          )}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-1.5 text-[11.5px] text-meta">
+            <span className="flex min-w-0 items-center gap-0.5">
               <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{listing.location?.area}</span>
-            </p>
-            <time dateTime={listing.postedAt} className="block pl-4 text-[11.5px] text-meta">
+            </span>
+            <time dateTime={listing.postedAt} className="shrink-0">
               {formatRelative(listing.postedAt, lang)}
             </time>
           </div>
@@ -113,10 +121,10 @@ export function ListingCard({ listing, categories, showStatus = false, to, showF
   );
 }
 
-/** Responsive grid of cards: 2 columns on phones, more on wider screens. */
-export function ListingGrid({ items, categories, showStatus = false }) {
+/** Grid of cards: always 2 columns on phones (from 320 px), 3 on tablets, 4 on desktops. */
+export function ListingGrid({ items, categories, showStatus = false, label }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <ul aria-label={label} className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
       {items.map((l) => (
         <li key={l.id} className="min-w-0">
           <ListingCard listing={l} categories={categories} showStatus={showStatus} />
@@ -126,12 +134,12 @@ export function ListingGrid({ items, categories, showStatus = false }) {
   );
 }
 
-/** A sideways row of cards (Home sections). */
+/** A sideways row of cards. */
 export function ListingRail({ items, categories, label }) {
   return (
-    <ul aria-label={label} className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+    <ul aria-label={label} className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1">
       {items.map((l) => (
-        <li key={l.id} className="w-[44vw] max-w-[13rem] shrink-0 snap-start">
+        <li key={l.id} className="w-[42vw] max-w-[12.5rem] shrink-0 snap-start">
           <ListingCard listing={l} categories={categories} />
         </li>
       ))}

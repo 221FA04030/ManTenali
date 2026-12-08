@@ -1,12 +1,40 @@
-import { Car, House, Package, PawPrint, Shirt, Smartphone, Sofa, Tractor, Wrench } from 'lucide-react';
+import { Bed, Bike, BookOpen, Car, Dumbbell, House, Lamp, Laptop, Music, Package, PawPrint, Shirt, Smartphone, Sofa, Tractor, Wrench } from 'lucide-react';
 import { formatINR } from '../../lib/format.js';
 
 /** Icon per category key (marketplace.categories.js `icon`). */
-export const CATEGORY_ICONS = { smartphone: Smartphone, house: House, 'paw-print': PawPrint, car: Car, sofa: Sofa, tractor: Tractor, shirt: Shirt, wrench: Wrench, package: Package };
+export const CATEGORY_ICONS = {
+  smartphone: Smartphone,
+  laptop: Laptop,
+  book: BookOpen,
+  bed: Bed,
+  bike: Bike,
+  dumbbell: Dumbbell,
+  lamp: Lamp,
+  music: Music,
+  house: House,
+  'paw-print': PawPrint,
+  car: Car,
+  sofa: Sofa,
+  tractor: Tractor,
+  shirt: Shirt,
+  wrench: Wrench,
+  package: Package,
+};
 export const iconFor = (cat) => CATEGORY_ICONS[cat?.icon] ?? Package;
 
 /** Name in the current language (falls back to English). */
 export const nameOf = (item, lang) => (item ? (lang === 'te' && item.name?.te) || item.name?.en || '' : '');
+
+/** Categories offered for new ads and shown in the grid (older town categories are only for existing ads). */
+export const offeredCategories = (data) => (data?.categories ?? []).filter((c) => !c.legacy);
+/** Subcategories offered for new ads and as filters. */
+export const offeredSubcategories = (cat) => (cat?.subcategories ?? []).filter((s) => !s.legacy);
+
+/** Condition shown on cards: New, Like new, or Used (good, fair, for parts). */
+export function conditionGroup(condition) {
+  if (!condition) return null;
+  return condition === 'new' || condition === 'like_new' ? condition : 'used';
+}
 
 export function findCategory(data, key) {
   return data?.categories?.find((c) => c.key === key) ?? null;

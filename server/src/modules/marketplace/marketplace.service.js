@@ -9,6 +9,8 @@ import {
   MARKET_CATEGORIES,
   PRICE_UNITS,
   PROHIBITED_TERMS,
+  categoryFilter,
+  displayCategory,
 } from './marketplace.categories.js';
 import * as usersService from '../users/users.service.js';
 import * as auditService from '../moderation/audit.service.js';
@@ -21,6 +23,10 @@ import { listForModeration, moderationRow, markArchived, markRestored, unusedIma
 import { can } from '../access/access.service.js';
 
 const DAY_MS = 86_400_000;
+/** City stored on new ads when none is given (Vadlamudi is in Guntur district). Older ads keep theirs. */
+const DEFAULT_CITY = 'Guntur';
+/** "Near you" without a chosen area: on and around the Vignan campus (the app's area list). */
+export const CAMPUS_AREAS = Object.freeze(['On campus', 'Hostels', 'Near campus', 'Vadlamudi']);
 const RENEW_WINDOW_DAYS = 7;
 const isAdmin = (user) => can(user, 'marketplace.manage');
 const isOwner = (user, l) => Boolean(user && String(l.sellerId) === String(user.id));
@@ -34,6 +40,7 @@ export function categoriesPayload() {
       key: c.key,
       name: c.name,
       icon: c.icon,
+      legacy: Boolean(c.legacy), // older town category: shown on its ads, never offered
       listingTypes: c.listingTypes,
       condition: c.condition,
       noConditionFor: c.noConditionFor ?? [],
@@ -135,7 +142,7 @@ function applyInput(doc, input) {
   if (set('location')) {
     doc.location = {
       area: input.location.area,
-      city: input.location.city || 'Tenali',
+      city: input.location.city || DEFAULT_CITY,
       state: 'Andhra Pradesh',
       pincode: input.location.pincode || undefined,
     };
@@ -147,6 +154,10 @@ function applyInput(doc, input) {
   if (!cat) throw invalid('category', 'Choose a category');
   const subcat = cat.subcategories.find((s) => s.key === doc.subcategory);
   if (!subcat) throw invalid('subcategory', 'Choose a subcategory of this category');
+  // Older categories stay valid for ads that already use them, but new or re-categorised ads use the current ones.
+  if ((cat.legacy || subcat.legacy) && (doc.isNew || doc.isModified('category') || doc.isModified('subcategory'))) {
+    throw invalid(cat.legacy ? 'category' : 'subcategory', 'This category is no longer offered. Choose another.');
+  }
   if (subcat.listingType) doc.listingType = subcat.listingType;
   if (!cat.listingTypes.includes(doc.listingType) || !LISTING_TYPES.includes(doc.listingType)) {
     throw invalid('listingType', `This category allows: ${cat.listingTypes.join(', ')}`);
@@ -154,7 +165,7 @@ function applyInput(doc, input) {
 
   const units = PRICE_UNITS[doc.listingType];
   if (set('priceUnit') || !units.includes(doc.priceUnit)) doc.priceUnit = units.includes(input.priceUnit) ? input.priceUnit : units[0];
-  if (cat.key === 'properties' && doc.listingType === 'rent') doc.priceUnit = 'month'; // rent of a home is monthly
+  if ((cat.key === 'properties' || cat.key === 'rooms') && doc.listingType === 'rent') doc.priceUnit = 'month'; // rent of a room or home is monthly
   if (doc.listingType !== 'service' && (doc.price === undefined || doc.price === null)) throw invalid('price', 'Enter a price');
 
   const usesCondition = cat.condition && !(cat.noConditionFor ?? []).includes(doc.subcategory);
@@ -190,9 +201,10 @@ function toCard(l, now = new Date()) {
     listingType: l.listingType,
     category: l.category,
     subcategory: l.subcategory,
+    displayCategory: displayCategory(l.category, l.subcategory), // older ads: the category they are listed under now
     condition: l.condition ?? null,
     image: l.images?.[0] ?? null,
-    location: { area: l.location?.area, city: l.location?.city ?? 'Tenali' },
+    location: { area: l.location?.area, city: l.location?.city ?? DEFAULT_CITY },
     featured: Boolean(l.featured),
     status: displayStatus(l, now),
     postedAt: l.publishedAt ?? l.createdAt,
@@ -206,7 +218,7 @@ function toDetail(l, { viewer, seller, now = new Date() }) {
     description: l.description,
     images: l.images ?? [],
     attributes: l.attributes ?? {},
-    location: { area: l.location?.area, city: l.location?.city ?? 'Tenali', pincode: l.location?.pincode ?? null },
+    location: { area: l.location?.area, city: l.location?.city ?? DEFAULT_CITY, pincode: l.location?.pincode ?? null },
     seller: seller ?? null,
     hasWhatsapp: Boolean(l.contact?.whatsapp),
     isMine: mine,
@@ -230,19 +242,27 @@ const isPubliclyVisible = (l, now) => (l.status === S.ACTIVE && l.expiresAt > no
 
 /* ----------------------------- public ----------------------------- */
 
-/** Category/subcategory keys whose names match every query word (for search). */
-function matchingSubcategories(tokens) {
+/** [category, subcategory] pairs whose names match every query word; `current`: only those offered today. */
+function matchingPairs(tokens, { current = false } = {}) {
   if (!tokens.length) return [];
   const rxs = tokens.map((t) => new RegExp(`(^|\\s)${escapeRegex(t)}`, 'i'));
   const out = [];
   for (const c of MARKET_CATEGORIES) {
+    if (current && c.legacy) continue;
     for (const s of c.subcategories) {
+      if (current && s.legacy) continue;
       const text = `${s.name.en} ${s.name.te ?? ''} ${c.name.en}`;
-      if (rxs.every((rx) => rx.test(text))) out.push(s.key);
+      if (rxs.every((rx) => rx.test(text))) out.push([c, s]);
     }
   }
   return out;
 }
+
+/** Subcategory keys whose names match every query word (for search; older ones included so their ads are found). */
+const matchingSubcategories = (tokens) => [...new Set(matchingPairs(tokens).map(([, s]) => s.key))];
+
+/** Conditions counted as "Used" in the filter (New and Like new are their own choices). */
+const USED_CONDITIONS = ['good', 'fair', 'for_parts'];
 
 const SORTS = {
   newest: { featured: -1, publishedAt: -1, _id: -1 },
@@ -254,10 +274,12 @@ const SORTS = {
 export async function listPublic(query, now = new Date()) {
   const { page, limit, skip } = getPagination(query);
   const and = [publicFilter(now)];
-  if (query.category) and.push({ category: query.category });
+  if (query.category) and.push(categoryFilter(query.category));
   if (query.subcategory) and.push({ subcategory: query.subcategory });
   if (query.listingType) and.push({ listingType: query.listingType });
-  if (query.condition) and.push({ condition: query.condition });
+  if (query.condition) and.push({ condition: query.condition === 'used' ? { $in: USED_CONDITIONS } : query.condition });
+  if (query.negotiable !== undefined) and.push(query.negotiable ? { negotiable: true } : { negotiable: { $ne: true } });
+  if (query.seller) and.push({ sellerId: new mongoose.Types.ObjectId(query.seller) });
   if (query.area) and.push({ 'location.area': new RegExp(`^${escapeRegex(query.area)}$`, 'i') });
   if (query.featured !== undefined) and.push({ featured: query.featured });
   if (query.minPrice !== undefined || query.maxPrice !== undefined) {
@@ -290,17 +312,29 @@ export async function listPublic(query, now = new Date()) {
 
 const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt';
 
-/** Marketplace home: featured, recently posted, and listings in the person's area. */
-export async function home({ area } = {}, now = new Date()) {
+/**
+ * Marketplace home:
+ *   featured     ads an admin featured
+ *   recommended  from the categories the person looked at on this device (sent by the app), else
+ *                the ads people save and open most; never a guess about the person
+ *   recent       newest first ("Fresh recommendations")
+ *   nearby       in the person's area, else on and around the Vignan campus (CAMPUS_AREAS)
+ */
+export async function home({ area, categories = [] } = {}, now = new Date()) {
   const base = publicFilter(now);
-  const find = (extra, sort, limit) => Listing.find({ ...base, ...extra }).select(CARD_SELECT).slice('images', 1).sort(sort).limit(limit).lean();
-  const [featured, recent, nearby] = await Promise.all([
+  const find = (extra, sort, limit) => Listing.find({ $and: [base, extra] }).select(CARD_SELECT).slice('images', 1).sort(sort).limit(limit).lean();
+  const wanted = categories.filter((k) => CATEGORY_BY_KEY.has(k)).slice(0, 5);
+  const near = area ? [new RegExp(`^${escapeRegex(area)}$`, 'i')] : CAMPUS_AREAS.map((a) => new RegExp(`^${escapeRegex(a)}$`, 'i'));
+  const [featured, recommended, recent, nearby] = await Promise.all([
     find({ featured: true }, { publishedAt: -1 }, 8),
+    find(wanted.length ? { $or: wanted.map(categoryFilter) } : {}, { favouritesCount: -1, viewsCount: -1, publishedAt: -1, _id: -1 }, 8),
     find({}, { publishedAt: -1, _id: -1 }, 12),
-    area ? find({ 'location.area': new RegExp(`^${escapeRegex(area)}$`, 'i') }, { publishedAt: -1 }, 8) : [],
+    find({ 'location.area': { $in: near } }, { publishedAt: -1, _id: -1 }, 8),
   ]);
   return {
     featured: featured.map((l) => toCard(l, now)),
+    recommended: recommended.map((l) => toCard(l, now)),
+    recommendedFrom: wanted.length ? 'viewed' : 'popular',
     recent: recent.map((l) => toCard(l, now)),
     nearby: nearby.map((l) => toCard(l, now)),
     area: area ?? null,
@@ -335,11 +369,9 @@ export async function suggest(q, now = new Date()) {
     .sort({ publishedAt: -1 })
     .limit(6)
     .lean();
-  const subs = matchingSubcategories(tokens).slice(0, 4);
-  const subcategories = subs.map((key) => {
-    const cat = MARKET_CATEGORIES.find((c) => c.subcategories.some((s) => s.key === key));
-    return { category: cat.key, subcategory: key, name: cat.subcategories.find((s) => s.key === key).name };
-  });
+  const subcategories = matchingPairs(tokens, { current: true })
+    .slice(0, 4)
+    .map(([c, sub]) => ({ category: c.key, subcategory: sub.key, name: sub.name }));
   return { titles: [...new Set(rows.map((r) => r.title))], subcategories };
 }
 
@@ -352,7 +384,7 @@ export async function getListing(id, viewer, now = new Date()) {
   const l = await Listing.findById(id).lean();
   if (!l || l.status === S.REMOVED) throw AppError.notFound('Listing not found.');
   if (!isPubliclyVisible(l, now) && !isOwner(viewer, l) && !isAdmin(viewer)) throw AppError.notFound('Listing not found.');
-  const sellers = await usersService.getSummariesByIds([l.sellerId]);
+  const sellers = await usersService.getSummariesByIds([l.sellerId], { memberSince: true });
   return toDetail(l, { viewer, seller: sellers.get(String(l.sellerId)) ?? null, now });
 }
 

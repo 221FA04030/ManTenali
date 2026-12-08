@@ -10,11 +10,11 @@ import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { CardGridSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { MarketplaceHeader } from '../components/MarketplaceHeader.jsx';
 import { MarketplaceSearch } from '../components/MarketplaceSearch.jsx';
-import { MarketplaceFilters, FILTER_KEYS } from '../components/MarketplaceFilters.jsx';
+import { MarketplaceFilters, FILTER_KEYS, QuickFilters } from '../components/MarketplaceFilters.jsx';
 import { ListingGrid } from '../components/ListingCard.jsx';
 import { PostAdButton } from './MarketplaceHomePage.jsx';
 import { useMarketCategories, useMarketListings } from '../api.js';
-import { findCategory, nameOf } from '../marketUtils.js';
+import { findCategory, nameOf, offeredSubcategories } from '../marketUtils.js';
 
 const KEYS = [...FILTER_KEYS, 'featured'];
 
@@ -82,7 +82,6 @@ export default function MarketplaceCategoryPage() {
               [undefined, 'all'],
               ['sale', 'sale'],
               ['rent', 'rent'],
-              ['service', 'service'],
             ].map(([value, key]) => (
               <button key={key} type="button" aria-pressed={filters.listingType === value} className={chip(filters.listingType === value)} onClick={() => update({ listingType: value })}>
                 {t(`market.types.${key}`)}
@@ -90,20 +89,23 @@ export default function MarketplaceCategoryPage() {
             ))}
           </ChipRow>
         )}
+        {cat && (
+          <ChipRow label={t('market.subcategories')}>
+            <button type="button" aria-pressed={!filters.subcategory} className={chip(!filters.subcategory)} onClick={() => update({ subcategory: undefined })}>
+              {t('market.types.all')}
+            </button>
+            {offeredSubcategories(cat).map((s) => (
+              <button key={s.key} type="button" aria-pressed={filters.subcategory === s.key} className={chip(filters.subcategory === s.key)} onClick={() => update({ subcategory: s.key })}>
+                {nameOf(s, lang)}
+              </button>
+            ))}
+          </ChipRow>
+        )}
         <div className="flex items-center gap-2">
           <MarketplaceFilters value={{ ...filters, area: effectiveArea }} onApply={(f) => update(f, true)} category={category} categories={categories.data} />
-          {cat && (
-            <ChipRow label={t('market.subcategories')} className="mx-0 flex-1 px-0">
-              <button type="button" aria-pressed={!filters.subcategory} className={chip(!filters.subcategory)} onClick={() => update({ subcategory: undefined })}>
-                {t('market.types.all')}
-              </button>
-              {cat.subcategories.map((s) => (
-                <button key={s.key} type="button" aria-pressed={filters.subcategory === s.key} className={chip(filters.subcategory === s.key)} onClick={() => update({ subcategory: s.key })}>
-                  {nameOf(s, lang)}
-                </button>
-              ))}
-            </ChipRow>
-          )}
+          <ChipRow label={t('market.quick.label')} className="mx-0 min-w-0 flex-1 px-0">
+            <QuickFilters value={filters} onChange={update} showCondition={!cat || cat.condition} />
+          </ChipRow>
         </div>
 
         {query.isPending ? (

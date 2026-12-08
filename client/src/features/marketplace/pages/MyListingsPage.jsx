@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Heart, Plus, ShoppingBag } from 'lucide-react';
+import { Eye, Heart, MessageCircle, Plus, ShoppingBag } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { ChipRow, chip } from '../../../components/ui/Chips.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
+import { formatINR, formatRelative } from '../../../lib/format.js';
 import { useFavorites } from '../../favorites/api.js';
 import { MarketplaceHeader } from '../components/MarketplaceHeader.jsx';
 import { ListingGrid } from '../components/ListingCard.jsx';
@@ -15,9 +16,39 @@ import { ListingStatusBadge } from '../components/ListingStatusBadge.jsx';
 import { SellerActions } from '../components/SellerActions.jsx';
 import { useMarketCategories, useMyListings } from '../api.js';
 import { iconFor, findCategory, priceLabel } from '../marketUtils.js';
+import { useMarketMemory } from '../marketMemory.js';
 
 /** Dashboard tabs: the ad statuses a seller sees, then saved ads. */
-export const TABS = ['active', 'pending', 'rejected', 'sold', 'rented', 'draft', 'expired', 'suspended', 'favourites'];
+export const TABS = ['active', 'pending', 'rejected', 'sold', 'rented', 'draft', 'expired', 'suspended', 'favourites', 'enquiries', 'viewed'];
+/** Tabs kept on this device only (marketMemory.js), not on the server. */
+const LOCAL = new Set(['enquiries', 'viewed']);
+
+/** An ad the person contacted the seller about or made an offer on (this device). */
+function EnquiryRow({ item, categories }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const Icon = iconFor(findCategory(categories, item.displayCategory ?? item.category));
+  return (
+    <li>
+      <Link to={`/marketplace/listing/${item.id}`} className="flex gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.05] hover:bg-primary-light/30">
+        {item.image ? (
+          <img src={cldUrl(item.image.url, { w: 160, h: 160 })} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+        ) : (
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary/60">
+            <Icon className="h-7 w-7" aria-hidden="true" />
+          </span>
+        )}
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="truncate text-[15px] font-bold text-heading">{item.title}</span>
+          <span className="text-sm text-heading">{priceLabel(item, t, lang)}</span>
+          <span className="text-[12.5px] text-meta">
+            {item.how === 'offer' ? t('market.enquiry.offered', { amount: formatINR(item.offer, lang) }) : t('market.enquiry.contacted')} · {formatRelative(item.at, lang)}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
 
 function MyListingRow({ listing: l, categories }) {
   const { t, i18n } = useTranslation();
@@ -52,16 +83,20 @@ export default function MyListingsPage({ initialTab }) {
   const categories = useMarketCategories();
   const mine = useMyListings();
   const favs = useFavorites();
+  const enquiries = useMarketMemory('enquiries');
+  const viewed = useMarketMemory('viewed');
 
   const groups = useMemo(() => {
     const g = Object.fromEntries(TABS.map((k) => [k, []]));
     for (const l of mine.data ?? []) (g[l.status] ?? g.draft).push(l);
     g.favourites = (favs.data ?? []).filter((f) => f.targetType === 'listing' && f.item).map((f) => f.item);
+    g.enquiries = enquiries;
+    g.viewed = viewed;
     return g;
-  }, [mine.data, favs.data]);
+  }, [mine.data, favs.data, enquiries, viewed]);
 
-  const loading = tab === 'favourites' ? favs.isPending : mine.isPending;
-  const error = tab === 'favourites' ? favs.error : mine.error;
+  const loading = LOCAL.has(tab) ? false : tab === 'favourites' ? favs.isPending : mine.isPending;
+  const error = LOCAL.has(tab) ? null : tab === 'favourites' ? favs.error : mine.error;
   const items = groups[tab];
 
   return (
@@ -90,15 +125,29 @@ export default function MyListingsPage({ initialTab }) {
           <ErrorState error={error} onRetry={() => (tab === 'favourites' ? favs.refetch() : mine.refetch())} />
         ) : items.length === 0 ? (
           <EmptyState
-            icon={tab === 'favourites' ? Heart : ShoppingBag}
+            icon={{ favourites: Heart, enquiries: MessageCircle, viewed: Eye }[tab] ?? ShoppingBag}
             title={t(`market.emptyTabs.${tab}`)}
-            body={tab === 'favourites' ? t('market.emptyFavouritesBody') : t('market.emptyMineBody')}
+            body={t({ favourites: 'market.emptyFavouritesBody', enquiries: 'market.emptyEnquiriesBody', viewed: 'market.emptyViewedBody' }[tab] ?? 'market.emptyMineBody')}
             action={
-              <Link to={tab === 'favourites' ? '/marketplace' : '/marketplace/create'} className="inline-flex min-h-tap items-center font-semibold text-primary hover:underline">
-                {t(tab === 'favourites' ? 'market.browseAds' : 'market.postAd')}
+              <Link to={tab === 'favourites' || LOCAL.has(tab) ? '/marketplace' : '/marketplace/create'} className="inline-flex min-h-tap items-center font-semibold text-primary hover:underline">
+                {t(tab === 'favourites' || LOCAL.has(tab) ? 'market.browseAds' : 'market.postAd')}
               </Link>
             }
           />
+        ) : tab === 'enquiries' ? (
+          <>
+            <p className="text-[12.5px] text-meta">{t('market.deviceOnly')}</p>
+            <ul className="grid gap-3 md:grid-cols-2">
+              {items.map((x) => (
+                <EnquiryRow key={x.id} item={x} categories={categories.data} />
+              ))}
+            </ul>
+          </>
+        ) : tab === 'viewed' ? (
+          <>
+            <p className="text-[12.5px] text-meta">{t('market.deviceOnly')}</p>
+            <ListingGrid items={items} categories={categories.data} />
+          </>
         ) : tab === 'favourites' ? (
           <ListingGrid items={items} categories={categories.data} />
         ) : (

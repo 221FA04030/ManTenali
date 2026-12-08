@@ -46,9 +46,17 @@ export function ListingImageGallery({ images, title, category }) {
           ))}
         </ul>
         {images.length > 1 && (
-          <span className="absolute bottom-2 right-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white" aria-hidden="true">
-            {index + 1} / {images.length}
-          </span>
+          <>
+            <span className="absolute right-2 top-2 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white" aria-hidden="true">
+              {index + 1} / {images.length}
+            </span>
+            {/* Swipe indicators (the thumbnails below are the buttons). */}
+            <span className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1.5" aria-hidden="true">
+              {images.map((img, i) => (
+                <span key={img.publicId} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-4 bg-white' : 'w-1.5 bg-white/60'} shadow-[0_0_2px_rgba(0,0,0,0.5)]`} />
+              ))}
+            </span>
+          </>
         )}
       </div>
       {images.length > 1 && (

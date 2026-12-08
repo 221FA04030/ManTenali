@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, Info } from 'lucide-react';
+import { Check, Info, UserRound } from 'lucide-react';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { Photo } from '../../../components/ui/Photo.jsx';
+import { MARKET_PHOTO } from '../../../lib/photos.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
@@ -16,9 +19,9 @@ import { PhotoManager } from '../components/PhotoManager.jsx';
 import { CategorySpecificFields } from '../components/CategorySpecificFields.jsx';
 import { ListingCard } from '../components/ListingCard.jsx';
 import { useCreateListing, useListing, useMarketCategories, useUpdateListing } from '../api.js';
-import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf, priceLabel } from '../marketUtils.js';
+import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf, offeredCategories, priceLabel } from '../marketUtils.js';
 
-const STEPS = ['category', 'subcategory', 'type', 'photos', 'details', 'preview'];
+const STEPS = ['category', 'photos', 'details', 'seller', 'preview'];
 const select =
   'min-h-tap w-full rounded-xl border bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-line';
 
@@ -41,18 +44,20 @@ const EMPTY = {
   declaration: false,
 };
 
+const SELLER_FIELDS = ['area', 'pincode', 'phone', 'whatsapp'];
+
 /** Which step a server or form error belongs to. */
 function stepOfField(field) {
-  if (['category'].includes(field)) return 0;
-  if (field === 'subcategory') return 1;
-  if (field === 'listingType') return 2;
-  if (field.startsWith('images')) return 3;
-  return 4;
+  if (['category', 'subcategory', 'listingType'].includes(field)) return 0;
+  if (field.startsWith('images')) return 1;
+  if (field.startsWith('location') || field.startsWith('contact') || SELLER_FIELDS.includes(field)) return 3;
+  return 2;
 }
 
 /**
- * /marketplace/create and /marketplace/listing/:id/edit - posting an ad in steps:
- * category, subcategory, sale/rent (or service), photos, details, preview, submit.
+ * /marketplace/create and /marketplace/listing/:id/edit - posting an ad in five steps:
+ * category (with subcategory and sell/rent), photos, details, seller info, preview.
+ * Saved through the API: a draft, or sent for review (nothing is published from the browser).
  * The same rules as the server are applied as people type, so mistakes show here;
  * the server checks everything again.
  */
@@ -64,6 +69,7 @@ export default function CreateListingPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const { area } = useLocationContext();
+  const { user } = useAuth();
   const categories = useMarketCategories();
   const existing = useListing(id);
   const create = useCreateListing();
@@ -95,7 +101,7 @@ export default function CreateListingPage() {
       whatsapp: l.contact?.whatsapp ?? '',
       declaration: Boolean(l.declaration),
     });
-    setStep(4);
+    setStep(2);
     setLoaded(true);
   }, [editing, existing.data, loaded]);
 
@@ -104,7 +110,10 @@ export default function CreateListingPage() {
   const sub = cat?.subcategories.find((x) => x.key === s.subcategory);
   const types = sub?.listingType ? [sub.listingType] : (cat?.listingTypes ?? []);
   const units = useMemo(() => (s.listingType ? (data?.priceUnits?.[s.listingType] ?? []) : []), [s.listingType, data]);
-  const fixedMonthly = s.category === 'properties' && s.listingType === 'rent';
+  const fixedMonthly = (s.category === 'properties' || s.category === 'rooms') && s.listingType === 'rent';
+  // Older categories are kept only for an ad that already uses them.
+  const subChoices = cat ? cat.subcategories.filter((x) => !x.legacy || (editing && x.key === s.subcategory)) : [];
+  const categoryDone = Boolean(cat && sub && s.listingType);
   const usesCondition = Boolean(cat?.condition && !(cat.noConditionFor ?? []).includes(s.subcategory));
   const needsDeclaration = Boolean(cat?.declaration && (!cat.declarationFor || cat.declarationFor.includes(s.subcategory)));
   const set = (patch) => setS((x) => ({ ...x, ...patch }));
@@ -135,16 +144,27 @@ export default function CreateListingPage() {
   );
 
   /** The same checks as the server, so people see problems at once. */
-  function checkDetails() {
+  function checkStep(n) {
+    const e = n === 2 ? detailErrors() : n === 3 ? sellerErrors() : {};
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  }
+
+  function sellerErrors() {
+    const e = {};
+    if (body.location.area.length < 2) e.area = t('market.form.errors.area');
+    if (body.location.pincode && !/^\d{6}$/.test(body.location.pincode)) e.pincode = t('market.form.errors.pincode');
+    if (body.contact.phone.replace(/\D/g, '').length < 10) e.phone = t('market.form.errors.phone');
+    if (body.contact.whatsapp && body.contact.whatsapp.replace(/\D/g, '').length < 10) e.whatsapp = t('market.form.errors.phone');
+    return e;
+  }
+
+  function detailErrors() {
     const e = {};
     if (body.title.length < 5) e.title = t('market.form.errors.title');
     if (body.description.length < 20) e.description = t('market.form.errors.description');
     if (s.listingType !== 'service' && (s.price === '' || Number(s.price) < 0)) e.price = t('market.form.errors.price');
     if (usesCondition && !s.condition) e.condition = t('market.form.errors.condition');
-    if (body.location.area.length < 2) e.area = t('market.form.errors.area');
-    if (body.location.pincode && !/^\d{6}$/.test(body.location.pincode)) e.pincode = t('market.form.errors.pincode');
-    if (body.contact.phone.replace(/\D/g, '').length < 10) e.phone = t('market.form.errors.phone');
-    if (body.contact.whatsapp && body.contact.whatsapp.replace(/\D/g, '').length < 10) e.whatsapp = t('market.form.errors.phone');
     for (const f of cat?.attributes ?? []) {
       if (fieldApplies(f, s.subcategory, s.listingType) && isRequired(cat, f.key, s.subcategory)) {
         const v = s.attributes[f.key];
@@ -156,19 +176,25 @@ export default function CreateListingPage() {
       e['attributes.ageMonths'] = t('market.form.errors.tooYoung');
     }
     if (needsDeclaration && !s.declaration) e.declaration = t('market.form.errors.declaration');
-    setErrors(e);
-    return Object.keys(e).length === 0;
+    return e;
   }
 
   const next = () => {
-    if (step === 4 && !checkDetails()) {
+    if (!checkStep(step)) {
       toast.warning(t('market.form.fixErrors'));
       return;
     }
     setStep((x) => Math.min(x + 1, STEPS.length - 1));
     window.scrollTo({ top: 0 });
   };
-  const back = () => setStep((x) => Math.max(x - 1, 0));
+  const back = () => {
+    if (step === 0 && cat && !editing) {
+      set({ category: '', subcategory: '', listingType: '' });
+      return;
+    }
+    setErrors({});
+    setStep((x) => Math.max(x - 1, 0));
+  };
 
   const send = (submit) => {
     const mutation = editing ? update : create;
@@ -202,6 +228,7 @@ export default function CreateListingPage() {
     listingType: body.listingType,
     category: body.category,
     subcategory: body.subcategory,
+    condition: body.condition,
     image: body.images[0] ?? null,
     location: { area: body.location.area },
     postedAt: new Date().toISOString(),
@@ -216,33 +243,39 @@ export default function CreateListingPage() {
       <MarketplaceHeader title={t(editing ? 'market.form.editTitle' : 'market.form.title')} area={area} />
       <div className="page-wide flex max-w-2xl flex-col gap-5 p-4 pb-10">
         <div>
-          <p className="text-[13px] font-semibold text-primary">{t('market.form.stepOf', { n: step + 1, total: STEPS.length + 1 })}</p>
+          <p className="text-[13px] font-semibold text-primary">{t('market.form.stepOf', { n: step + 1, total: STEPS.length })}</p>
           <h2 className="text-[19px] font-bold text-heading">{t(`market.form.steps.${STEPS[step]}`)}</h2>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary-light" aria-hidden="true">
-            <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${((step + 1) / (STEPS.length + 1)) * 100}%` }} />
-          </div>
+          <ol className="mt-2 grid grid-cols-5 gap-1" aria-label={t('market.form.progress')}>
+            {STEPS.map((k, i) => (
+              <li key={k} className={`h-1.5 rounded-full ${i <= step ? 'bg-primary' : 'bg-primary-light'}`}>
+                <span className="sr-only">
+                  {t(`market.form.steps.${k}`)}
+                  {i === step ? ` (${t('market.form.current')})` : ''}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        {step === 0 && (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {data.categories.map((c) => {
+        {step === 0 && !cat && (
+          <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+            {offeredCategories(data).map((c) => {
               const Icon = iconFor(c);
               return (
                 <li key={c.key}>
                   <button
                     type="button"
-                    className={tile}
-                    onClick={() => {
-                      set({ category: c.key, subcategory: '', listingType: c.listingTypes.length === 1 ? c.listingTypes[0] : '', attributes: {}, condition: '', declaration: false });
-                      setStep(1);
-                    }}
-                    aria-pressed={s.category === c.key}
+                    className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-left shadow-soft ring-1 ring-black/[0.05] transition-colors hover:ring-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    onClick={() => set({ category: c.key, subcategory: '', listingType: c.listingTypes.length === 1 ? c.listingTypes[0] : '', attributes: {}, condition: '', declaration: false })}
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-light text-primary">
-                      <Icon className="h-6 w-6" aria-hidden="true" />
-                    </span>
-                    <span className="flex-1 font-semibold text-heading">{nameOf(c, lang)}</span>
-                    <ChevronRight className="h-5 w-5 text-meta" aria-hidden="true" />
+                    {MARKET_PHOTO[c.key] ? (
+                      <Photo name={MARKET_PHOTO[c.key]} sizes="(min-width: 640px) 200px, 45vw" className="aspect-[4/3] w-full" />
+                    ) : (
+                      <span className="flex aspect-[4/3] w-full items-center justify-center bg-primary-light text-primary">
+                        <Icon className="h-8 w-8" aria-hidden="true" />
+                      </span>
+                    )}
+                    <span className="p-2.5 text-[14px] font-semibold leading-tight text-heading">{nameOf(c, lang)}</span>
                   </button>
                 </li>
               );
@@ -250,57 +283,64 @@ export default function CreateListingPage() {
           </ul>
         )}
 
-        {step === 1 && cat && (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {cat.subcategories.map((x) => (
-              <li key={x.key}>
-                <button
-                  type="button"
-                  className={tile}
-                  aria-pressed={s.subcategory === x.key}
-                  onClick={() => {
-                    const fixed = x.listingType ?? (cat.listingTypes.length === 1 ? cat.listingTypes[0] : '');
-                    set({ subcategory: x.key, listingType: fixed || (cat.listingTypes.includes(s.listingType) ? s.listingType : '') });
-                    setStep(fixed ? 3 : 2);
-                  }}
-                >
-                  <span className="flex-1 font-semibold text-heading">{nameOf(x, lang)}</span>
-                  <ChevronRight className="h-5 w-5 text-meta" aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
+        {step === 0 && cat && (
+          <div className="flex flex-col gap-5">
+            <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.05]">
+              {MARKET_PHOTO[cat.key] && <Photo name={MARKET_PHOTO[cat.key]} sizes="64px" className="h-12 w-16 shrink-0 rounded-lg" />}
+              <span className="min-w-0 flex-1 font-semibold text-heading">{nameOf(cat, lang)}</span>
+              {!editing && (
+                <Button variant="ghost" size="sm" onClick={() => set({ category: '', subcategory: '', listingType: '' })}>
+                  {t('market.form.change')}
+                </Button>
+              )}
+            </div>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold text-ink">{t('market.form.steps.subcategory')}</legend>
+              <div className="flex flex-wrap gap-2">
+                {subChoices.map((x) => (
+                  <button
+                    key={x.key}
+                    type="button"
+                    aria-pressed={s.subcategory === x.key}
+                    className={chip(s.subcategory === x.key)}
+                    onClick={() => {
+                      const fixed = x.listingType ?? (cat.listingTypes.length === 1 ? cat.listingTypes[0] : '');
+                      set({ subcategory: x.key, listingType: fixed || (cat.listingTypes.includes(s.listingType) ? s.listingType : '') });
+                    }}
+                  >
+                    {nameOf(x, lang)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            {sub && types.length > 1 && (
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-2 text-sm font-semibold text-ink">{t('market.form.steps.type')}</legend>
+                {types.map((ty) => (
+                  <button
+                    key={ty}
+                    type="button"
+                    className={`${tile} ${s.listingType === ty ? 'ring-2 ring-primary' : ''}`}
+                    aria-pressed={s.listingType === ty}
+                    onClick={() => set({ listingType: ty, priceUnit: '' })}
+                  >
+                    <span className="flex flex-1 flex-col">
+                      <span className="font-semibold text-heading">{t(`market.form.typeChoice.${ty}`)}</span>
+                      <span className="text-sm text-meta">{t(`market.form.typeHint.${ty}`)}</span>
+                    </span>
+                    {s.listingType === ty && <Check className="h-5 w-5 text-primary" aria-hidden="true" />}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+          </div>
         )}
 
-        {step === 2 && (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">{t('market.form.steps.type')}</legend>
-            {types.map((ty) => (
-              <button
-                key={ty}
-                type="button"
-                className={tile}
-                aria-pressed={s.listingType === ty}
-                onClick={() => {
-                  set({ listingType: ty, priceUnit: '' });
-                  setStep(3);
-                }}
-              >
-                <span className="flex flex-1 flex-col">
-                  <span className="font-semibold text-heading">{t(`market.form.typeChoice.${ty}`)}</span>
-                  <span className="text-sm text-meta">{t(`market.form.typeHint.${ty}`)}</span>
-                </span>
-                <ChevronRight className="h-5 w-5 text-meta" aria-hidden="true" />
-              </button>
-            ))}
-          </fieldset>
-        )}
-
-        {step === 3 && (
+        {step === 1 && (
           <PhotoManager value={s.images} onChange={(images) => set({ images })} max={data.maxPhotos} error={errors.images} />
         )}
 
-        {step === 4 && cat && (
+        {step === 2 && cat && (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-meta">
               {nameOf(cat, lang)} › {nameOf(sub, lang)} · {t(`market.types.${s.listingType}`)}
@@ -358,6 +398,38 @@ export default function CreateListingPage() {
               </fieldset>
             )}
             <CategorySpecificFields category={cat} subcategory={s.subcategory} listingType={s.listingType} value={s.attributes} onChange={(attributes) => set({ attributes })} errors={errors} />
+            {needsDeclaration && (
+              <label className={`flex items-start gap-3 rounded-2xl p-3 text-sm ${errors.declaration ? 'bg-red-50 ring-1 ring-red-300' : 'bg-amber-50 ring-1 ring-amber-200'}`}>
+                <input type="checkbox" checked={s.declaration} onChange={(e) => set({ declaration: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
+                <span>
+                  {(data.declarations[cat.declaration] ?? {})[lang] ?? data.declarations[cat.declaration]?.en}
+                  {errors.declaration && <span className="mt-1 block font-semibold text-red-700">{errors.declaration}</span>}
+                </span>
+              </label>
+            )}
+            <p className="flex items-start gap-2 rounded-xl bg-primary-light/60 p-3 text-xs text-primary-dark">
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              {t('market.form.rules')}
+            </p>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.05]">
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-cover" />
+              ) : (
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-light text-primary">
+                  <UserRound className="h-5 w-5" aria-hidden="true" />
+                </span>
+              )}
+              <span className="min-w-0">
+                <span className="block text-xs text-meta">{t('market.form.postingAs')}</span>
+                <span className="block truncate font-semibold text-heading">{user?.name}</span>
+              </span>
+            </div>
+            <p className="text-xs text-meta">{t('market.form.sellerHint')}</p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
                 {t('market.form.area')} *
@@ -381,23 +453,10 @@ export default function CreateListingPage() {
               <Input label={`${t('market.form.phone')} *`} type="tel" value={s.phone} onChange={(e) => set({ phone: e.target.value })} error={errors.phone ?? errors['contact.phone']} hint={t('market.form.phoneHint')} />
               <Input label={t('market.form.whatsapp')} type="tel" value={s.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} error={errors.whatsapp ?? errors['contact.whatsapp']} />
             </div>
-            {needsDeclaration && (
-              <label className={`flex items-start gap-3 rounded-2xl p-3 text-sm ${errors.declaration ? 'bg-red-50 ring-1 ring-red-300' : 'bg-amber-50 ring-1 ring-amber-200'}`}>
-                <input type="checkbox" checked={s.declaration} onChange={(e) => set({ declaration: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-brand-700" />
-                <span>
-                  {(data.declarations[cat.declaration] ?? {})[lang] ?? data.declarations[cat.declaration]?.en}
-                  {errors.declaration && <span className="mt-1 block font-semibold text-red-700">{errors.declaration}</span>}
-                </span>
-              </label>
-            )}
-            <p className="flex items-start gap-2 rounded-xl bg-primary-light/60 p-3 text-xs text-primary-dark">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              {t('market.form.rules')}
-            </p>
           </div>
         )}
 
-        {step === 5 && (
+        {step === 4 && (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-meta">{t('market.form.previewIntro')}</p>
             <div className="max-w-[16rem]">
@@ -439,14 +498,15 @@ export default function CreateListingPage() {
         )}
 
         <div className="flex justify-between gap-3">
-          {step > 0 ? (
+          {step > 0 || (cat && !editing) ? (
             <Button variant="ghost" onClick={back}>
               {t('market.form.back')}
             </Button>
           ) : (
             <span />
           )}
-          {(step === 3 || step === 4) && <Button onClick={next}>{t('market.form.next')}</Button>}
+          {step >= 1 && step <= 3 && <Button onClick={next}>{t('market.form.next')}</Button>}
+          {step === 0 && categoryDone && <Button onClick={next}>{t('market.form.next')}</Button>}
         </div>
       </div>
     </>

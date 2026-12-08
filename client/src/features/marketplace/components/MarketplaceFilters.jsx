@@ -8,16 +8,40 @@ import { chip } from '../../../components/ui/Chips.jsx';
 import { TENALI_AREAS } from '../../../config/areas.js';
 
 /** Filter keys kept in the address bar (and sent to GET /marketplace/listings). */
-export const FILTER_KEYS = ['q', 'subcategory', 'listingType', 'condition', 'area', 'minPrice', 'maxPrice', 'sort', 'bedrooms', 'furnishing', 'brand', 'fuel', 'minYear', 'breed'];
+export const FILTER_KEYS = ['q', 'subcategory', 'listingType', 'condition', 'negotiable', 'area', 'minPrice', 'maxPrice', 'sort', 'bedrooms', 'furnishing', 'brand', 'fuel', 'minYear', 'breed'];
 
 /** Extra filters per category (server-side, see marketplace.validation.js listQuery). */
 const EXTRA = {
+  mobiles: ['brand'],
+  computers: ['brand'],
+  electronics: ['brand'],
+  rooms: ['furnishing'],
+  bicycles: ['brand'],
+  // older town categories (their existing ads)
   properties: ['bedrooms', 'furnishing'],
   vehicles: ['brand', 'fuel', 'minYear'],
-  electronics: ['brand'],
   animals: ['breed'],
 };
-const CONDITION_CATEGORIES = new Set(['electronics', 'vehicles', 'furniture', 'agriculture', 'fashion', 'others']);
+/** Condition choices in the filter: "Used" covers good, fair and for parts. */
+const CONDITION_CHOICES = ['new', 'like_new', 'used'];
+
+/** One-tap sort and filter chips above the results: newest, price, New, Used, Negotiable. */
+export function QuickFilters({ value, onChange, showCondition = true }) {
+  const { t } = useTranslation();
+  const sort = value.sort ?? 'newest';
+  const chips = [
+    ...['newest', 'price_asc', 'price_desc'].map((k) => ({ key: k, label: t(`market.quick.${k}`), on: sort === k, patch: { sort: k === 'newest' ? undefined : k } })),
+    ...(showCondition
+      ? ['new', 'used'].map((k) => ({ key: k, label: t(`market.conditionGroups.${k}`), on: value.condition === k, patch: { condition: value.condition === k ? undefined : k } }))
+      : []),
+    { key: 'negotiable', label: t('market.negotiable'), on: value.negotiable === 'true', patch: { negotiable: value.negotiable === 'true' ? undefined : 'true' } },
+  ];
+  return chips.map((c) => (
+    <button key={c.key} type="button" aria-pressed={c.on} className={chip(c.on)} onClick={() => onChange(c.patch)}>
+      {c.label}
+    </button>
+  ));
+}
 
 const select =
   'min-h-tap w-full rounded-xl border border-line bg-white px-3 text-[15px] text-ink focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-line';
@@ -30,7 +54,7 @@ export function MarketplaceFilters({ value, onApply, category, categories }) {
   const cat = categories?.categories?.find((c) => c.key === category);
   const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const activeCount = FILTER_KEYS.filter((k) => k !== 'q' && k !== 'sort' && k !== 'subcategory' && value[k]).length;
-  const types = cat ? cat.listingTypes : ['sale', 'rent', 'service'];
+  const types = cat ? cat.listingTypes : ['sale', 'rent'];
 
   const openSheet = () => {
     setDraft(value);
@@ -110,19 +134,24 @@ export function MarketplaceFilters({ value, onApply, category, categories }) {
             </select>
           </label>
 
-          {(!category || CONDITION_CATEGORIES.has(category)) && (
+          {(!cat || cat.condition) && (
             <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink">
               {t('market.filters.condition')}
               <select className={select} value={draft.condition ?? ''} onChange={(e) => set('condition', e.target.value || undefined)}>
                 <option value="">{t('market.filters.any')}</option>
-                {(categories?.conditions ?? []).map((c) => (
+                {CONDITION_CHOICES.map((c) => (
                   <option key={c} value={c}>
-                    {t(`market.conditions.${c}`)}
+                    {t(`market.conditionGroups.${c}`)}
                   </option>
                 ))}
               </select>
             </label>
           )}
+
+          <label className="flex min-h-tap items-center gap-3 text-[15px] text-ink">
+            <input type="checkbox" checked={draft.negotiable === 'true'} onChange={(e) => set('negotiable', e.target.checked ? 'true' : undefined)} className="h-5 w-5 accent-brand-700" />
+            {t('market.filters.negotiableOnly')}
+          </label>
 
           {(EXTRA[category] ?? []).map((k) =>
             k === 'furnishing' || k === 'fuel' ? (

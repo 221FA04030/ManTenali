@@ -17,30 +17,30 @@ const photo = (id) => ({ url: `https://res.cloudinary.com/test-cloud/image/uploa
 const phoneAd = (over = {}) => ({
   title: 'Redmi Note 12, 6GB RAM',
   description: 'Used for one year, no scratches, with box and charger. Battery is good.',
-  category: 'electronics',
-  subcategory: 'mobile-phones',
+  category: 'mobiles',
+  subcategory: 'smartphones',
   listingType: 'sale',
   price: 8500,
   negotiable: true,
   condition: 'good',
   images: [photo('p1'), photo('p2')],
-  location: { area: 'Kothapeta' },
+  location: { area: 'Hostels' },
   attributes: { brand: 'Redmi', model: 'Note 12' },
   contact: { phone: '+91 98765 43210', whatsapp: '9876543210' },
   submit: true,
   ...over,
 });
 
-const houseRent = (over = {}) => ({
-  title: '2BHK house for rent near Bose Road',
-  description: 'Ground floor independent house, 24 hour water, two wheeler parking.',
-  category: 'properties',
-  subcategory: 'houses-rent',
+const roomRent = (over = {}) => ({
+  title: 'PG room for two near the campus',
+  description: 'Shared room with attached bathroom, Wi-Fi and meals, five minutes from the main gate.',
+  category: 'rooms',
+  subcategory: 'pg-hostels',
   listingType: 'sale', // the subcategory fixes it to rent
-  price: 9000,
+  price: 4000,
   priceUnit: 'total',
-  location: { area: 'Bose Road' },
-  attributes: { bedrooms: 2, bathrooms: 2, builtUpArea: 950, furnishing: 'semi_furnished', parking: 'two_wheeler', deposit: 30000, breed: 'ignored' },
+  location: { area: 'Near campus' },
+  attributes: { furnishing: 'furnished', deposit: 5000, bedrooms: 2, breed: 'ignored' },
   contact: { phone: '9876543210' },
   submit: true,
   ...over,
@@ -55,14 +55,16 @@ async function postAndApprove(seller, body, admin) {
 }
 
 describe('categories', () => {
-  it('lists the nine categories with subcategories, types, fields and declarations', async () => {
+  it('offers the twelve student categories; older town categories are kept, marked legacy, for existing ads', async () => {
     const res = await request(app).get('/api/v1/marketplace/categories');
     expect(res.status).toBe(200);
-    const keys = res.body.data.categories.map((c) => c.key);
-    expect(keys).toEqual(['electronics', 'properties', 'animals', 'vehicles', 'furniture', 'agriculture', 'fashion', 'services', 'others']);
-    const props = res.body.data.categories.find((c) => c.key === 'properties');
-    expect(props.subcategories.find((s) => s.key === 'houses-rent').listingType).toBe('rent');
-    expect(res.body.data.declarations.animals.en).toMatch(/not a wild or protected animal/);
+    const offered = res.body.data.categories.filter((c) => !c.legacy).map((c) => c.key);
+    expect(offered).toEqual(['mobiles', 'computers', 'electronics', 'books', 'furniture', 'rooms', 'bicycles', 'sports', 'fashion', 'household', 'music', 'others']);
+    expect(res.body.data.categories.filter((c) => c.legacy).map((c) => c.key)).toEqual(['properties', 'animals', 'vehicles', 'agriculture', 'services']);
+    const rooms = res.body.data.categories.find((c) => c.key === 'rooms');
+    expect(rooms.subcategories.find((s) => s.key === 'pg-hostels').listingType).toBe('rent');
+    const electronics = res.body.data.categories.find((c) => c.key === 'electronics');
+    expect(electronics.subcategories.find((s) => s.key === 'mobile-phones').legacy).toBe(true);
   });
 });
 
@@ -128,53 +130,47 @@ describe('category rules and safety', () => {
   it('rejects unknown categories, a subcategory of another category and server-owned fields', async () => {
     const { agent } = await loginAs(app, 'user');
     expect((await agent.post('/api/v1/marketplace/listings').send(phoneAd({ category: 'weapons' }))).status).toBe(400);
-    const wrongSub = await agent.post('/api/v1/marketplace/listings').send(phoneAd({ subcategory: 'cows' }));
+    const wrongSub = await agent.post('/api/v1/marketplace/listings').send(phoneAd({ subcategory: 'textbooks' }));
     expect(wrongSub.status).toBe(400);
     expect((await agent.post('/api/v1/marketplace/listings').send(phoneAd({ status: 'active' }))).status).toBe(400);
     expect((await agent.post('/api/v1/marketplace/listings').send(phoneAd({ featured: true }))).status).toBe(400);
     expect((await agent.post('/api/v1/marketplace/listings').send(phoneAd({ listingType: 'service' }))).status).toBe(400);
   });
 
-  it('house rent: type fixed to rent, monthly price, property details kept, others dropped', async () => {
+  it('rooms: type fixed to rent, monthly price, room details kept, others dropped; new ads use Guntur as the city', async () => {
     const { agent } = await loginAs(app, 'user');
-    const res = await agent.post('/api/v1/marketplace/listings').send(houseRent());
+    const res = await agent.post('/api/v1/marketplace/listings').send(roomRent());
     expect(res.status).toBe(201);
-    expect(res.body.data).toMatchObject({ listingType: 'rent', priceUnit: 'month', condition: null });
-    expect(res.body.data.attributes).toEqual({ bedrooms: 2, bathrooms: 2, builtUpArea: 950, furnishing: 'semi_furnished', parking: 'two_wheeler', deposit: 30000 });
-    const noBedrooms = await agent.post('/api/v1/marketplace/listings').send(houseRent({ title: 'Another house', attributes: { bathrooms: 1 } }));
-    expect(noBedrooms.status).toBe(400);
-    expect(noBedrooms.body.error.details[0].field).toBe('body.attributes.bedrooms');
+    expect(res.body.data).toMatchObject({ listingType: 'rent', priceUnit: 'month', condition: null, location: { area: 'Near campus', city: 'Guntur' } });
+    expect(res.body.data.attributes).toEqual({ furnishing: 'furnished', deposit: 5000 });
   });
 
-  it('animals need the welfare statement; puppies under 8 weeks and protected wildlife are refused', async () => {
-    const { agent } = await loginAs(app, 'user');
-    const puppy = {
-      title: 'Labrador puppy',
-      description: 'Healthy Labrador puppy, dewormed, playful and friendly with kids.',
-      category: 'animals',
-      subcategory: 'dogs',
-      listingType: 'sale',
-      price: 12000,
-      location: { area: 'Ithanagar' },
-      attributes: { breed: 'Labrador', ageMonths: 3, gender: 'male', health: 'Dewormed, active', vaccination: 'First vaccine done' },
-      contact: { phone: '9876543210' },
-      submit: true,
-    };
-    expect((await agent.post('/api/v1/marketplace/listings').send(puppy)).status).toBe(400); // no declaration
-    const young = await agent.post('/api/v1/marketplace/listings').send({ ...puppy, declaration: true, attributes: { ...puppy.attributes, ageMonths: 1 } });
-    expect(young.status).toBe(400);
-    expect(young.body.error.details[0].field).toBe('body.attributes.ageMonths');
-    const noVaccine = await agent.post('/api/v1/marketplace/listings').send({ ...puppy, declaration: true, attributes: { ...puppy.attributes, vaccination: '' } });
-    expect(noVaccine.status).toBe(400);
-    expect((await agent.post('/api/v1/marketplace/listings').send({ ...puppy, declaration: true })).status).toBe(201);
-
-    const parrot = await agent.post('/api/v1/marketplace/listings').send({
-      ...puppy,
-      title: 'Talking parrot for sale',
-      subcategory: 'other-pets',
-      declaration: true,
-      attributes: { ageMonths: 12, gender: 'male', health: 'Healthy' },
+  it('older town categories are refused for new ads; ads already in them stay valid, editable and listed under the new categories', async () => {
+    const { agent, user } = await loginAs(app, 'user');
+    const animals = await agent.post('/api/v1/marketplace/listings').send(phoneAd({ category: 'animals', subcategory: 'dogs', title: 'Labrador puppy' }));
+    expect(animals.status).toBe(400);
+    expect(animals.body.error.message).toMatch(/no longer offered/);
+    const oldSub = await agent.post('/api/v1/marketplace/listings').send(phoneAd({ category: 'electronics', subcategory: 'mobile-phones' }));
+    expect(oldSub.status).toBe(400);
+    // An ad posted before ManaVignan, under Electronics > Mobile Phones.
+    const old = await Listing.create({
+      ...phoneAd({ title: 'Old Tenali phone ad' }),
+      category: 'electronics',
+      subcategory: 'mobile-phones',
+      sellerId: user._id ?? user.id,
+      images: [],
+      priceUnit: 'total',
+      status: 'active',
+      publishedAt: new Date(),
+      expiresAt: new Date(Date.now() + 86_400_000),
     });
+    const mobiles = (await request(app).get('/api/v1/marketplace/listings?category=mobiles')).body.data;
+    expect(mobiles.map((l) => [l.title, l.category, l.displayCategory])).toEqual([['Old Tenali phone ad', 'electronics', 'mobiles']]);
+    expect((await request(app).get('/api/v1/marketplace/listings?category=electronics')).body.meta.total).toBe(0);
+    // Its seller can still edit it without changing the category.
+    expect((await agent.patch(`/api/v1/marketplace/listings/${old._id}`).send({ title: 'Old phone ad, price dropped' })).status).toBe(200);
+    // Protected wildlife is still refused in any category.
+    const parrot = await agent.post('/api/v1/marketplace/listings').send(phoneAd({ category: 'others', subcategory: 'other-items', title: 'Talking parrot for sale' }));
     expect(parrot.status).toBe(400);
     expect(parrot.body.error.message).toMatch(/parrot/);
   });
@@ -212,18 +208,28 @@ describe('browsing, search and filters', () => {
     const { agent: admin } = await loginAs(app, 'admin');
     await postAndApprove(seller, phoneAd(), admin);
     await postAndApprove(seller2, phoneAd({ title: 'Samsung Galaxy M14', description: 'Six months old, 128GB storage, single owner, bill available.', price: 6000, attributes: { brand: 'Samsung' } }), admin);
-    await postAndApprove(seller, houseRent(), admin);
+    await postAndApprove(seller, roomRent(), admin);
 
     const all = await request(app).get('/api/v1/marketplace/listings');
     expect(all.body.meta.total).toBe(3);
-    const phones = await request(app).get('/api/v1/marketplace/listings?category=electronics&sort=price_asc');
+    const phones = await request(app).get('/api/v1/marketplace/listings?category=mobiles&sort=price_asc');
     expect(phones.body.data.map((l) => l.price)).toEqual([6000, 8500]);
-    expect((await request(app).get('/api/v1/marketplace/listings?minPrice=7000&maxPrice=9000&category=electronics')).body.data).toHaveLength(1);
+    expect((await request(app).get('/api/v1/marketplace/listings?minPrice=7000&maxPrice=9000&category=mobiles')).body.data).toHaveLength(1);
     expect((await request(app).get('/api/v1/marketplace/listings?listingType=rent')).body.data[0].priceUnit).toBe('month');
-    expect((await request(app).get('/api/v1/marketplace/listings?bedrooms=2&furnishing=semi_furnished')).body.meta.total).toBe(1);
+    expect((await request(app).get('/api/v1/marketplace/listings?furnishing=furnished')).body.meta.total).toBe(1);
+    // Condition groups, negotiable, and a seller's other ads.
+    expect((await request(app).get('/api/v1/marketplace/listings?condition=used')).body.meta.total).toBe(2); // 'good' counts as used
+    expect((await request(app).get('/api/v1/marketplace/listings?condition=new')).body.meta.total).toBe(0);
+    expect((await request(app).get('/api/v1/marketplace/listings?negotiable=true')).body.meta.total).toBe(2);
+    expect((await request(app).get('/api/v1/marketplace/listings?negotiable=false')).body.meta.total).toBe(1);
+    const detail = (await request(app).get(`/api/v1/marketplace/listings/${phones.body.data[1].id}`)).body.data;
+    expect(detail.seller).toMatchObject({ name: expect.any(String) });
+    expect(Date.parse(detail.seller.memberSince)).toBeGreaterThan(0);
+    const bySeller = await request(app).get(`/api/v1/marketplace/listings?seller=${detail.seller.id}`);
+    expect(bySeller.body.data.map((l) => l.title).sort()).toEqual(['PG room for two near the campus', 'Redmi Note 12, 6GB RAM']);
     expect((await request(app).get('/api/v1/marketplace/listings?brand=sams')).body.meta.total).toBe(1);
     expect((await request(app).get('/api/v1/marketplace/listings?q=redmi')).body.data[0].title).toMatch(/Redmi/);
-    expect((await request(app).get('/api/v1/marketplace/listings?q=mobile phones')).body.meta.total).toBe(2); // subcategory name
+    expect((await request(app).get('/api/v1/marketplace/listings?q=smartphones')).body.meta.total).toBe(2); // subcategory name
     expect((await request(app).get('/api/v1/marketplace/listings?q=charger')).body.meta.total).toBe(1); // description
     expect((await request(app).get('/api/v1/marketplace/listings?minPrice=9&maxPrice=1')).status).toBe(400);
     const page = await request(app).get('/api/v1/marketplace/listings?limit=2');
@@ -232,9 +238,19 @@ describe('browsing, search and filters', () => {
 
     const suggest = await request(app).get('/api/v1/marketplace/suggest?q=sam');
     expect(suggest.body.data.titles).toEqual(['Samsung Galaxy M14']);
-    const home = await request(app).get('/api/v1/marketplace/home?area=Bose%20Road');
+    // Subcategory suggestions point to the current categories, never an older one with the same key.
+    const cycles = (await request(app).get('/api/v1/marketplace/suggest?q=bicycles')).body.data.subcategories;
+    expect(new Set(cycles.map((x) => x.category))).toEqual(new Set(['bicycles'])); // not vehicles/bicycles
+    const home = await request(app).get('/api/v1/marketplace/home?area=Near%20campus');
     expect(home.body.data.recent).toHaveLength(3);
-    expect(home.body.data.nearby.map((l) => l.location.area)).toEqual(['Bose Road']);
+    expect(home.body.data.nearby.map((l) => l.location.area)).toEqual(['Near campus']);
+    // No area: on and around the campus. Recommended: viewed categories, else the most popular.
+    const campus = (await request(app).get('/api/v1/marketplace/home')).body.data;
+    expect(campus.nearby).toHaveLength(3);
+    expect(campus.recommendedFrom).toBe('popular');
+    const viewed = (await request(app).get('/api/v1/marketplace/home?categories=rooms,unknown')).body.data;
+    expect(viewed.recommendedFrom).toBe('viewed');
+    expect(viewed.recommended.map((l) => l.category)).toEqual(['rooms']);
   });
 
   it('featured listings show on the home; only live ads can be featured', async () => {

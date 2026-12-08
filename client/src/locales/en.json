@@ -1703,7 +1703,7 @@
   },
   "market": {
     "title": "Marketplace",
-    "tenali": "Vignan",
+    "tenali": "Vignan University",
     "areaTenali": "{{area}}, Vignan",
     "myAds": "My ads",
     "myAdsIntro": "Your ads, by status, and the ads you saved.",
@@ -1712,7 +1712,7 @@
     "browseAds": "Browse ads",
     "seeAll": "See all",
     "searchLabel": "Search the Marketplace",
-    "searchPlaceholder": "Search phones, houses, vehicles, furniture...",
+    "searchPlaceholder": "Search mobiles, books, furniture...",
     "clearSearch": "Clear search",
     "categoriesTitle": "Categories",
     "featuredTitle": "Featured ads",
@@ -1802,7 +1802,9 @@
       "draft": "Drafts",
       "expired": "Expired",
       "suspended": "Suspended",
-      "favourites": "Saved"
+      "favourites": "Saved",
+      "enquiries": "My enquiries",
+      "viewed": "Recently viewed"
     },
     "emptyTabs": {
       "active": "No live ads",
@@ -1813,7 +1815,9 @@
       "draft": "No drafts",
       "expired": "No expired ads",
       "suspended": "No suspended ads",
-      "favourites": "No saved ads"
+      "favourites": "No saved ads",
+      "enquiries": "No enquiries yet",
+      "viewed": "Nothing viewed yet"
     },
     "emptyMineBody": "Ads you post appear here with their status.",
     "emptyFavouritesBody": "Tap the heart on an ad to keep it here.",
@@ -1925,14 +1929,15 @@
       "condition": "Condition",
       "any": "Any",
       "bedroomsAtLeast": "{{n}}+",
-      "minYear": "From year"
+      "minYear": "From year",
+      "negotiableOnly": "Negotiable price only"
     },
     "safety": {
       "title": "Stay safe",
       "meet": "Meet in a busy public spot on campus and bring a friend along.",
       "inspect": "See the item, animal or property in person before paying.",
       "noAdvance": "Never pay an advance or share OTPs, card or UPI PINs.",
-      "documents": "For vehicles and property, check the papers and ownership."
+      "documents": "For rooms, see the place and the agreement before you pay a deposit."
     },
     "toasts": {
       "saved": "Ad saved",
@@ -1962,11 +1967,12 @@
       "stepOf": "Step {{n}} of {{total}}",
       "steps": {
         "category": "What are you posting?",
-        "subcategory": "Choose a subcategory",
-        "type": "Sell, rent or offer a service?",
+        "subcategory": "Choose a type",
+        "type": "Sell or rent out?",
         "photos": "Add photos",
         "details": "Describe it",
-        "preview": "Check and submit"
+        "preview": "Check and submit",
+        "seller": "Your details"
       },
       "typeChoice": {
         "sale": "Sell",
@@ -1998,7 +2004,7 @@
       "negotiable": "Price is negotiable",
       "choose": "Choose...",
       "area": "Area or village",
-      "areaPlaceholder": "For example Kothapeta or Angalakuduru",
+      "areaPlaceholder": "For example Hostels or Near campus",
       "pincode": "PIN code",
       "phone": "Phone number",
       "phoneHint": "Shown only to signed-in people who ask for it.",
@@ -2023,7 +2029,12 @@
         "required": "Required for this category.",
         "tooYoung": "Puppies and kittens can be given away only from 2 months (8 weeks) old.",
         "declaration": "Please confirm this statement."
-      }
+      },
+      "progress": "Progress",
+      "current": "current step",
+      "change": "Change",
+      "postingAs": "Posting as",
+      "sellerHint": "Buyers see your name. Your phone number is shown only to signed-in people who ask for it."
     },
     "admin": {
       "title": "Marketplace ads",
@@ -2050,6 +2061,59 @@
       "rejectReason": "Reason (the seller will see it)",
       "rejectHint": "At least 5 characters.",
       "suspendReasonLabel": "Reason (optional, kept in the audit log)"
+    },
+    "top": {
+      "locationLabel": "Location: {{place}}. Change",
+      "university": "Vignan University",
+      "chooseLocation": "Choose your place",
+      "wholeCampus": "Whole campus",
+      "wishlist": "Wishlist"
+    },
+    "home": {
+      "recommended": "Recommended for you",
+      "recommendedViewed": "Based on ads you viewed on this device",
+      "recommendedPopular": "The most saved and viewed ads right now",
+      "fresh": "Fresh recommendations",
+      "freshNote": "Newest ads first",
+      "nearVignan": "Available near you",
+      "nearVignanNote": "On campus, in the hostels and around Vadlamudi",
+      "viewed": "Recently viewed",
+      "viewedNote": "On this device"
+    },
+    "conditionGroups": {
+      "new": "New",
+      "like_new": "Like new",
+      "used": "Used"
+    },
+    "quick": {
+      "label": "Sort and quick filters",
+      "newest": "Newest",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    },
+    "chatHello": "Hi, is \"{{title}}\" still available? (seen on ManaVignan)",
+    "chatWithSeller": "Chat with seller",
+    "chatWhatsapp": "Chat on WhatsApp",
+    "chatSms": "Send a message",
+    "makeOffer": "Make an offer",
+    "offer": {
+      "title": "Make an offer",
+      "intro": "Asking price: {{price}}. Your offer goes to the seller on WhatsApp or SMS. Agree on the price before you meet.",
+      "amount": "Your offer (₹)",
+      "hint": "In whole rupees",
+      "message": "Hi, I would like to offer {{amount}} for \"{{title}}\" (listed at {{price}} on ManaVignan). Is that OK?",
+      "sendWhatsapp": "Send offer on WhatsApp",
+      "sendSms": "Send offer by SMS"
+    },
+    "memberSince": "Member since {{date}}",
+    "notVerified": "ManaVignan does not verify students yet. Check the item and the person when you meet.",
+    "moreFromSeller": "More from this seller",
+    "emptyEnquiriesBody": "Ads you contact a seller about or make an offer on appear here.",
+    "emptyViewedBody": "Ads you open appear here.",
+    "deviceOnly": "Kept on this device only.",
+    "enquiry": {
+      "contacted": "You contacted the seller",
+      "offered": "You offered {{amount}}"
     }
   },
   "feature": {

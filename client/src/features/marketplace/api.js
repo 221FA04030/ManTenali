@@ -5,7 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 export const marketKeys = {
   all: ['market'],
   categories: ['market', 'categories'],
-  home: (area) => ['market', 'home', area ?? ''],
+  home: (area, categories) => ['market', 'home', area ?? '', categories ?? ''],
   list: (params) => ['market', 'list', params],
   suggest: (q) => ['market', 'suggest', q],
   detail: (id) => ['market', 'detail', id],
@@ -16,7 +16,7 @@ export const marketKeys = {
 
 export const marketApi = {
   categories: () => api.get('/marketplace/categories').then((r) => r.data),
-  home: (area) => api.get('/marketplace/home', { query: { area } }).then((r) => r.data),
+  home: (area, categories) => api.get('/marketplace/home', { query: { area, categories } }).then((r) => r.data),
   list: (query, opts) => api.get('/marketplace/listings', { query, ...opts }),
   suggest: (q) => api.get('/marketplace/suggest', { query: { q } }).then((r) => r.data),
   detail: (id) => api.get(`/marketplace/listings/${id}`).then((r) => r.data),
@@ -38,8 +38,23 @@ export function useMarketCategories() {
   return useQuery({ queryKey: marketKeys.categories, queryFn: marketApi.categories, staleTime: 60 * 60_000 });
 }
 
-export function useMarketHome(area) {
-  return useQuery({ queryKey: marketKeys.home(area), queryFn: () => marketApi.home(area || undefined), placeholderData: (prev) => prev });
+/** `categories`: keys of categories viewed on this device, comma-separated (for "Recommended for you"). */
+export function useMarketHome(area, categories) {
+  return useQuery({
+    queryKey: marketKeys.home(area, categories),
+    queryFn: () => marketApi.home(area || undefined, categories || undefined),
+    placeholderData: (prev) => prev,
+  });
+}
+
+/** A seller's other live ads (the listing page). */
+export function useSellerListings(sellerId, exceptId) {
+  return useQuery({
+    queryKey: marketKeys.list({ seller: sellerId, limit: 7 }),
+    queryFn: () => marketApi.list({ seller: sellerId, limit: 7 }).then((r) => r.data),
+    enabled: Boolean(sellerId),
+    select: (items) => items.filter((l) => l.id !== exceptId).slice(0, 6),
+  });
 }
 
 /** Browse / search with "load more" (server-side filters and pagination). */

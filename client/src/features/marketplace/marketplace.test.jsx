@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { storage, STORAGE_KEYS } from '../../lib/storage.js';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 import { reasonsFor } from '../reports/api.js';
 
 const CATEGORIES = {
@@ -27,7 +27,44 @@ const CATEGORIES = {
       subcategories: [{ key: 'mobile-phones', name: { en: 'Mobile Phones', te: 'మొబైల్ ఫోన్లు' } }],
     },
     {
+      key: 'mobiles',
+      name: { en: 'Mobiles', te: 'మొబైల్స్' },
+      icon: 'smartphone',
+      listingTypes: ['sale'],
+      condition: true,
+      noConditionFor: [],
+      attributes: [{ key: 'brand', type: 'text', max: 60, when: null }],
+      required: [],
+      requiredFor: {},
+      minAgeMonths: {},
+      declaration: null,
+      declarationFor: null,
+      subcategories: [{ key: 'smartphones', name: { en: 'Smartphones', te: 'స్మార్ట్‌ఫోన్లు' } }],
+    },
+    {
+      key: 'rooms',
+      name: { en: 'Rooms & Rentals', te: 'రూమ్‌లు & అద్దెలు' },
+      icon: 'bed',
+      listingTypes: ['rent'],
+      condition: false,
+      noConditionFor: [],
+      attributes: [
+        { key: 'furnishing', type: 'enum', options: ['unfurnished', 'semi_furnished', 'furnished'], when: null },
+        { key: 'deposit', type: 'int', min: 0, max: 100000000, when: { listingTypes: ['rent'] } },
+      ],
+      required: [],
+      requiredFor: {},
+      minAgeMonths: {},
+      declaration: null,
+      declarationFor: null,
+      subcategories: [
+        { key: 'pg-hostels', name: { en: 'PG / Hostels', te: 'పీజీ / హాస్టళ్లు' }, listingType: 'rent' },
+        { key: 'shared-rooms', name: { en: 'Shared Rooms', te: 'షేర్డ్ రూమ్‌లు' }, listingType: 'rent' },
+      ],
+    },
+    {
       key: 'properties',
+      legacy: true,
       name: { en: 'Properties', te: 'ఆస్తులు' },
       icon: 'house',
       listingTypes: ['sale', 'rent'],
@@ -73,7 +110,8 @@ const phone = (over = {}) => ({
   postedAt: new Date().toISOString(),
   ...over,
 });
-const house = phone({ id: '6a0000000000000000000002', title: '2BHK house', price: 9000, priceUnit: 'month', listingType: 'rent', category: 'properties', subcategory: 'houses-rent', condition: null });
+const house = phone({ id: '6a0000000000000000000002', title: 'PG room near campus', price: 4000, priceUnit: 'month', listingType: 'rent', category: 'rooms', subcategory: 'pg-hostels', condition: null, negotiable: false });
+const homeData = (over = {}) => ({ featured: [], recommended: [], recommendedFrom: 'popular', recent: [phone(), house], nearby: [], area: null, ...over });
 
 const base = (extra = {}) => ({
   'GET /marketplace/categories': () => ok(CATEGORIES),
@@ -81,15 +119,49 @@ const base = (extra = {}) => ({
 });
 
 describe('Marketplace', () => {
-  it('home shows search, categories, recent ads with price, place and a Post Ad button', async () => {
-    mockApi(base({ 'GET /marketplace/home': () => ok({ featured: [], recent: [phone(), house], nearby: [], area: null }) }));
+  it('home: menu, brand, wishlist, Vignan University, search; the twelve student categories only; real ads with price and condition', async () => {
+    mockApi(base({ 'GET /marketplace/home': () => ok(homeData({ recommended: [phone()] })) }));
     renderApp('/marketplace');
-    expect(await screen.findByRole('heading', { name: 'Marketplace', level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole('search')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /Electronics/ })).toHaveAttribute('href', '/marketplace/category/electronics');
-    expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
-    expect(screen.getByText('₹9,000 / month')).toBeInTheDocument(); // rent is never shown as a sale price
+    expect(await screen.findByRole('button', { name: 'Open menu' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Wishlist' })).toHaveAttribute('href', '/marketplace/favourites');
+    expect(screen.getByRole('button', { name: /Location: Vignan University/ })).toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search mobiles, books, furniture...');
+    const cats = await screen.findByRole('list', { name: 'Categories' });
+    expect(within(cats).getByRole('link', { name: /Mobiles/ })).toHaveAttribute('href', '/marketplace/category/mobiles');
+    expect(within(cats).queryByRole('link', { name: /Properties/ })).toBeNull(); // older town category: existing ads only
+    const rec = await screen.findByRole('list', { name: 'Recommended for you' });
+    expect(within(rec).getByText('Redmi Note 12')).toBeInTheDocument();
+    expect(screen.getByText('The most saved and viewed ads right now')).toBeInTheDocument();
+    const fresh = screen.getByRole('list', { name: 'Fresh recommendations' });
+    expect(within(fresh).getByText('₹4,000 / month')).toBeInTheDocument(); // rent is never shown as a sale price
+    expect(within(fresh).getByText('Used')).toBeInTheDocument(); // 'good' condition
+    expect(screen.queryByRole('heading', { name: 'Featured ads' })).toBeNull(); // no promotions, no banner
     expect(screen.getAllByRole('link', { name: /Post Ad/ })[0]).toHaveAttribute('href', '/marketplace/create');
+  });
+
+  it('home shows a featured strip only for real featured ads, and near-campus ads when no place is chosen', async () => {
+    mockApi(base({ 'GET /marketplace/home': () => ok(homeData({ featured: [phone({ featured: true })], nearby: [house] })) }));
+    renderApp('/marketplace');
+    expect(await screen.findByRole('heading', { name: 'Featured ads' })).toBeInTheDocument();
+    const near = await screen.findByRole('list', { name: 'Available near you' });
+    expect(within(near).getByText('PG room near campus')).toBeInTheDocument();
+  });
+
+  it('ads opened on this device are remembered: Recently viewed, and their categories drive Recommended', async () => {
+    const detail = { ...phone({ category: 'electronics', subcategory: 'mobile-phones', displayCategory: 'mobiles' }), description: 'One year old, with box.', images: [], attributes: {}, seller: { id: 'u9', name: 'Lakshmi' }, isMine: false };
+    const { calls } = mockApi(
+      base({
+        'GET /marketplace/listings/:id': () => ok(detail),
+        'GET /marketplace/listings': () => ok([], { page: 1, limit: 7, total: 0, totalPages: 0 }),
+        'GET /marketplace/home': () => ok(homeData({ recommendedFrom: 'viewed', recommended: [phone()] })),
+      }),
+    );
+    renderApp(`/marketplace/listing/${detail.id}`);
+    expect(await screen.findByRole('heading', { name: 'Redmi Note 12' })).toBeInTheDocument();
+    renderApp('/marketplace');
+    expect(await screen.findByRole('list', { name: 'Recently viewed' })).toHaveTextContent('Redmi Note 12');
+    await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/home').at(-1).query).toMatchObject({ categories: 'mobiles' }));
+    expect(await screen.findByText('Based on ads you viewed on this device')).toBeInTheDocument();
   });
 
   it('a category page asks the server for that category and subcategory, with filters in the address', async () => {
@@ -115,16 +187,22 @@ describe('Marketplace', () => {
     await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query).toMatchObject({ area: 'On campus' }));
   });
 
-  it('home type pills link to the right lists', async () => {
-    mockApi(base({ 'GET /marketplace/home': () => ok({ featured: [], recent: [phone()], nearby: [], area: null }) }));
-    renderApp('/marketplace');
-    const row = await screen.findByRole('group', { name: 'Ad type' });
-    expect(within(row).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
-      ['All', '/marketplace/browse'],
-      ['For Sale', '/marketplace/browse?listingType=sale'],
-      ['For Rent', '/marketplace/browse?listingType=rent'],
-      ['Services', '/marketplace/category/services'],
-    ]);
+  it('quick chips sort by price and filter New, Used and Negotiable on the server', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
+    renderApp('/marketplace/category/mobiles');
+    const quick = await screen.findByRole('group', { name: 'Sort and quick filters' });
+    const last = () => calls.filter((c) => c.path === '/marketplace/listings').at(-1).query;
+    const user = userEvent.setup();
+    await user.click(within(quick).getByRole('button', { name: 'Price: low to high' }));
+    await waitFor(() => expect(last()).toMatchObject({ category: 'mobiles', sort: 'price_asc' }));
+    await user.click(within(quick).getByRole('button', { name: 'Used' }));
+    await waitFor(() => expect(last()).toMatchObject({ condition: 'used' }));
+    await user.click(within(quick).getByRole('button', { name: 'Negotiable' }));
+    await waitFor(() => expect(last()).toMatchObject({ negotiable: 'true', condition: 'used', sort: 'price_asc' }));
+    await user.click(within(quick).getByRole('button', { name: 'Used' }));
+    await waitFor(() => expect(last().condition).toBeUndefined());
+    // Subcategory chips: only current ones.
+    expect(screen.getByRole('group', { name: 'Subcategories' })).toHaveTextContent('Smartphones');
   });
 
   it('on All ads the type pills filter by type and show which one is selected', async () => {
@@ -150,28 +228,66 @@ describe('Marketplace', () => {
     expect(calls.find((c) => c.path === '/marketplace/listings').query.area).toBeUndefined();
   });
 
-  it('details hide the phone; visitors are sent to log in, signed-in people get Call and WhatsApp', async () => {
-    const detail = { ...phone(), description: 'One year old, with box.', images: [], attributes: { brand: 'Redmi' }, seller: { id: 'u9', name: 'Lakshmi' }, hasWhatsapp: true, isMine: false };
+  it('details: chat and offers go to the seller only after a signed-in person asks; seller since, other ads, and My enquiries', async () => {
+    const detail = {
+      ...phone(),
+      description: 'One year old, with box.',
+      images: [],
+      attributes: { brand: 'Redmi' },
+      seller: { id: '6a00000000000000000000aa', name: 'Lakshmi', memberSince: '2025-07-01T00:00:00.000Z' },
+      hasWhatsapp: true,
+      isMine: false,
+    };
     const user = userEvent.setup();
     const { calls } = mockApi(
       base({
         'GET /auth/me': () => ok(sampleUser()),
         'GET /favorites': () => ok([]),
         'GET /marketplace/listings/:id': () => ok(detail),
+        'GET /marketplace/listings': () => ok([phone(), phone({ id: '6a0000000000000000000009', title: 'Casio fx-991ES calculator', price: 600 })], { page: 1, limit: 7, total: 2, totalPages: 1 }),
         'POST /marketplace/listings/:id/contact': () => ok({ phone: '+91 98765 43210', whatsapp: '9876543210' }),
+        'GET /marketplace/mine': () => ok([]),
       }),
     );
     renderApp(`/marketplace/listing/${detail.id}`);
     expect(await screen.findByRole('heading', { name: 'Redmi Note 12' })).toBeInTheDocument();
     expect(screen.getByText('Lakshmi')).toBeInTheDocument();
+    expect(screen.getByText('Member since Jul 2025')).toBeInTheDocument();
+    expect(screen.getByText(/does not verify students yet/)).toBeInTheDocument(); // no fake verified badge
+    const more = await screen.findByRole('list', { name: 'More from this seller' });
+    expect(within(more).getByText('Casio fx-991ES calculator')).toBeInTheDocument();
+    expect(within(more).queryByText('Redmi Note 12')).toBeNull(); // not the ad itself
+    expect(calls.find((c) => c.path === '/marketplace/listings').query).toMatchObject({ seller: detail.seller.id });
     expect(screen.queryByText(/98765/)).toBeNull();
-    await user.click(await screen.findByRole('button', { name: /Show phone number/ }));
-    expect(await screen.findByRole('link', { name: /Call \+91 98765 43210/ })).toHaveAttribute('href', 'tel:+919876543210');
-    expect(screen.getByRole('link', { name: /WhatsApp/ })).toBeInTheDocument();
-    expect(calls.filter((c) => c.path.endsWith('/contact'))).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: /Chat with seller/ }));
+    const chat = await screen.findByRole('link', { name: /Chat on WhatsApp/ });
+    expect(chat.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/919876543210\?text=Hi%2C%20is%20%22Redmi%20Note%2012%22/);
+    expect(screen.getByRole('link', { name: /Call \+91 98765 43210/ })).toHaveAttribute('href', 'tel:+919876543210');
+
+    await user.click(screen.getByRole('button', { name: /Make an offer/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Make an offer' });
+    await user.type(within(dialog).getByLabelText(/Your offer/), '7500');
+    const send = within(dialog).getByRole('link', { name: /Send offer on WhatsApp/ });
+    expect(decodeURIComponent(send.getAttribute('href'))).toContain('offer ₹7,500 for "Redmi Note 12"');
+    await user.click(send);
+    expect(calls.filter((c) => c.path.endsWith('/contact'))).toHaveLength(1); // asked once
+
+    renderApp('/marketplace/my-listings?tab=enquiries');
+    expect(await screen.findByText('You offered ₹7,500', { exact: false })).toBeInTheDocument();
+    expect(screen.getByText('Kept on this device only.')).toBeInTheDocument();
   });
 
-  it('posting a rental: subcategory fixes the type, required details are checked, and rent is sent per month', async () => {
+  it('signed-out visitors get the login screen, not the ad or its contact', async () => {
+    const detail = { ...phone(), description: 'One year old, with box.', images: [], attributes: {}, seller: { id: 'u9', name: 'Lakshmi' }, isMine: false };
+    const { calls } = mockApi(base({ 'GET /auth/me': signedOut, 'GET /marketplace/listings/:id': () => ok(detail) }));
+    renderApp(`/marketplace/listing/${detail.id}`);
+    expect(await screen.findByText("Log in to see what's happening at Vignan.")).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Chat with seller/ })).toBeNull();
+    expect(calls.filter((c) => c.path.endsWith('/contact'))).toHaveLength(0);
+  });
+
+  it('posting in five steps: category (subcategory fixes rent), photos, details, seller info, preview; saved through the API', async () => {
     const user = userEvent.setup();
     const { calls } = mockApi(
       base({
@@ -182,42 +298,49 @@ describe('Marketplace', () => {
       }),
     );
     renderApp('/marketplace/create');
-    await user.click(await screen.findByRole('button', { name: /Properties/ }));
-    await user.click(await screen.findByRole('button', { name: /Houses for Rent/ }));
-    // Sale/rent is fixed by the subcategory, so it goes straight to photos.
+    expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Properties/ })).toBeNull(); // older categories are not offered
+    await user.click(screen.getByRole('button', { name: /Rooms & Rentals/ }));
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull(); // choose a subcategory first
+    await user.click(await screen.findByRole('button', { name: 'PG / Hostels' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
     expect(await screen.findByRole('heading', { name: 'Add photos' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    await user.click(await screen.findByRole('button', { name: 'Next' })); // empty details
+    expect(await screen.findByRole('heading', { name: 'Describe it' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' })); // empty details
     expect(await screen.findByText('Write a title of at least 5 characters.')).toBeInTheDocument();
-    expect(screen.getAllByText('Required for this category.').length).toBeGreaterThan(0);
+    await user.type(screen.getByLabelText(/^Title/), 'PG room for two near the campus');
+    await user.type(screen.getByLabelText(/^Description/), 'Shared room with Wi-Fi and meals, five minutes away.');
+    await user.type(screen.getByLabelText(/^Rent/), '4000');
+    await user.type(screen.getByLabelText(/^Deposit/), '5000');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    await user.type(screen.getByLabelText(/^Title/), '2BHK house for rent');
-    await user.type(screen.getByLabelText(/^Description/), 'Ground floor house with water and parking.');
-    await user.type(screen.getByLabelText(/^Rent/), '9000');
-    await user.type(screen.getByLabelText(/^Bedrooms/), '2');
-    await user.type(screen.getByLabelText(/^Deposit/), '30000');
-    await user.type(screen.getByLabelText(/^Area or village/), 'On campus');
+    expect(await screen.findByRole('heading', { name: 'Your details' })).toBeInTheDocument();
+    expect(screen.getByText('Posting as')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Enter a 10-digit phone number.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText(/^Area or village/), 'Near campus');
     await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
-    expect((await screen.findAllByText('₹9,000 / month')).length).toBeGreaterThan(0); // preview
+    expect((await screen.findAllByText('₹4,000 / month')).length).toBeGreaterThan(0); // preview
     await user.click(screen.getByRole('button', { name: 'Submit for review' }));
     await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/marketplace/listings')).toBe(true));
     const sent = calls.find((c) => c.method === 'POST' && c.path === '/marketplace/listings').body;
     expect(sent).toMatchObject({
-      category: 'properties',
-      subcategory: 'houses-rent',
+      category: 'rooms',
+      subcategory: 'pg-hostels',
       listingType: 'rent',
       priceUnit: 'month',
-      price: 9000,
+      price: 4000,
       condition: null,
-      attributes: { bedrooms: 2, deposit: 30000 },
-      location: { area: 'On campus' },
+      attributes: { deposit: 5000 },
+      location: { area: 'Near campus' },
       contact: { phone: '9876543210' },
       submit: true,
     });
-    expect(sent.attributes.landArea).toBeUndefined(); // not for houses
   });
 
   it('my ads: grouped by status with the review note; marking sold calls the server', async () => {

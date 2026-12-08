@@ -11,6 +11,10 @@
  *               `when` limits a field to some subcategories or listing types.
  * condition:    whether the item's condition (new / used...) is asked.
  * declaration:  a statement the seller must confirm before posting (animals, seeds).
+ * legacy:       kept only so ads posted before ManaVignan stay valid and visible; not offered
+ *               for new ads and not shown as a category (on a category or a subcategory).
+ * includes:     older category/subcategory pairs this category also lists (no data migration:
+ *               a phone posted under Electronics > Mobile Phones shows under Mobiles).
  */
 
 const sub = (key, en, te, extra = {}) => ({ key, name: { en, te }, ...extra });
@@ -57,27 +61,77 @@ const MOTOR_VEHICLES = ['motorcycles', 'scooters', 'cars', 'tractors', 'commerci
 
 export const MARKET_CATEGORIES = Object.freeze([
   {
+    key: 'mobiles',
+    name: { en: 'Mobiles', te: 'మొబైల్స్' },
+    icon: 'smartphone',
+    listingTypes: ['sale'],
+    condition: true,
+    attributes: ['brand', 'model'],
+    includes: [{ category: 'electronics', subcategories: ['mobile-phones'] }],
+    subcategories: [
+      sub('smartphones', 'Smartphones', 'స్మార్ట్‌ఫోన్లు'),
+      sub('feature-phones', 'Feature Phones', 'ఫీచర్ ఫోన్లు'),
+      sub('mobile-accessories', 'Chargers, Cases & Accessories', 'ఛార్జర్లు, కేసులు, యాక్సెసరీలు'),
+    ],
+  },
+  {
+    key: 'computers',
+    name: { en: 'Laptops & Computers', te: 'ల్యాప్‌టాప్‌లు & కంప్యూటర్లు' },
+    icon: 'laptop',
+    listingTypes: ['sale', 'rent'],
+    condition: true,
+    attributes: ['brand', 'model'],
+    includes: [{ category: 'electronics', subcategories: ['laptops', 'desktops', 'tablets'] }],
+    subcategories: [
+      sub('laptops', 'Laptops', 'ల్యాప్‌టాప్‌లు'),
+      sub('desktops', 'Desktop Computers', 'డెస్క్‌టాప్ కంప్యూటర్లు'),
+      sub('tablets', 'Tablets', 'టాబ్లెట్లు'),
+      sub('computer-accessories', 'Monitors, Keyboards & Accessories', 'మానిటర్లు, కీబోర్డులు, యాక్సెసరీలు'),
+    ],
+  },
+  {
     key: 'electronics',
-    name: { en: 'Electronics', te: 'ఎలక్ట్రానిక్స్' },
+    name: { en: 'Electronics & Accessories', te: 'ఎలక్ట్రానిక్స్ & యాక్సెసరీలు' },
     icon: 'smartphone',
     listingTypes: ['sale', 'rent'],
     condition: true,
     attributes: ['brand', 'model'],
     subcategories: [
-      sub('mobile-phones', 'Mobile Phones', 'మొబైల్ ఫోన్లు'),
-      sub('laptops', 'Laptops', 'ల్యాప్‌టాప్‌లు'),
-      sub('desktops', 'Desktop Computers', 'డెస్క్‌టాప్ కంప్యూటర్లు'),
-      sub('tablets', 'Tablets', 'టాబ్లెట్లు'),
+      sub('headphones-speakers', 'Headphones & Speakers', 'హెడ్‌ఫోన్లు & స్పీకర్లు'),
+      sub('calculators', 'Calculators', 'కాలిక్యులేటర్లు'),
+      sub('smartwatches', 'Smartwatches & Wearables', 'స్మార్ట్‌వాచ్‌లు'),
       sub('televisions', 'Televisions', 'టీవీలు'),
       sub('refrigerators', 'Refrigerators', 'రిఫ్రిజిరేటర్లు'),
       sub('washing-machines', 'Washing Machines', 'వాషింగ్ మెషీన్లు'),
       sub('air-conditioners', 'Air Conditioners', 'ఏసీలు'),
       sub('cameras', 'Cameras', 'కెమెరాలు'),
       sub('other-electronics', 'Other Electronics', 'ఇతర ఎలక్ట్రానిక్స్'),
+      // Before ManaVignan: now under Mobiles and Laptops & Computers (see their `includes`).
+      sub('mobile-phones', 'Mobile Phones', 'మొబైల్ ఫోన్లు', { legacy: true }),
+      sub('laptops', 'Laptops', 'ల్యాప్‌టాప్‌లు', { legacy: true }),
+      sub('desktops', 'Desktop Computers', 'డెస్క్‌టాప్ కంప్యూటర్లు', { legacy: true }),
+      sub('tablets', 'Tablets', 'టాబ్లెట్లు', { legacy: true }),
+    ],
+  },
+  {
+    key: 'books',
+    name: { en: 'Books & Study Materials', te: 'పుస్తకాలు & స్టడీ మెటీరియల్' },
+    icon: 'book',
+    listingTypes: ['sale', 'rent'],
+    condition: true,
+    attributes: [],
+    includes: [{ category: 'others', subcategories: ['books'] }],
+    subcategories: [
+      sub('textbooks', 'Textbooks', 'పాఠ్యపుస్తకాలు'),
+      sub('exam-prep', 'Competitive Exam Books', 'పోటీ పరీక్షల పుస్తకాలు'),
+      sub('lab-equipment', 'Lab Coats, Drafters & Instruments', 'ల్యాబ్ కోట్లు, డ్రాఫ్టర్లు, పరికరాలు'),
+      sub('stationery', 'Stationery', 'స్టేషనరీ'),
+      sub('novels', 'Novels & Other Books', 'నవలలు & ఇతర పుస్తకాలు'),
     ],
   },
   {
     key: 'properties',
+    legacy: true, // town marketplace: existing ads stay valid and visible; not offered for new ads
     name: { en: 'Properties', te: 'ఆస్తులు' },
     icon: 'house',
     listingTypes: ['sale', 'rent'],
@@ -108,6 +162,7 @@ export const MARKET_CATEGORIES = Object.freeze([
   },
   {
     key: 'animals',
+    legacy: true, // town marketplace: existing ads stay valid and visible; not offered for new ads
     name: { en: 'Animals & Livestock', te: 'జంతువులు & పశువులు' },
     icon: 'paw-print',
     listingTypes: ['sale'],
@@ -131,6 +186,7 @@ export const MARKET_CATEGORIES = Object.freeze([
   },
   {
     key: 'vehicles',
+    legacy: true, // town marketplace: existing ads stay valid and visible; not offered for new ads
     name: { en: 'Vehicles', te: 'వాహనాలు' },
     icon: 'car',
     listingTypes: ['sale', 'rent'],
@@ -156,10 +212,12 @@ export const MARKET_CATEGORIES = Object.freeze([
     condition: true,
     attributes: ['material'],
     subcategories: [
-      sub('sofas', 'Sofas', 'సోఫాలు'),
-      sub('beds', 'Beds', 'మంచాలు'),
-      sub('tables', 'Tables', 'టేబుళ్లు'),
+      sub('study-tables', 'Study Tables', 'స్టడీ టేబుళ్లు'),
       sub('chairs', 'Chairs', 'కుర్చీలు'),
+      sub('beds', 'Beds & Mattresses', 'మంచాలు & పరుపులు'),
+      sub('shelves', 'Shelves & Racks', 'షెల్ఫ్‌లు & ర్యాక్‌లు'),
+      sub('tables', 'Tables', 'టేబుళ్లు'),
+      sub('sofas', 'Sofas', 'సోఫాలు'),
       sub('wardrobes', 'Wardrobes', 'బీరువాలు'),
       sub('office-furniture', 'Office Furniture', 'ఆఫీస్ ఫర్నిచర్'),
       sub('kitchen-furniture', 'Kitchen Furniture', 'వంటగది ఫర్నిచర్'),
@@ -167,7 +225,52 @@ export const MARKET_CATEGORIES = Object.freeze([
     ],
   },
   {
+    key: 'rooms',
+    name: { en: 'Rooms & Rentals', te: 'రూమ్‌లు & అద్దెలు' },
+    icon: 'bed',
+    listingTypes: ['rent'],
+    condition: false,
+    attributes: ['furnishing', 'deposit'],
+    includes: [{ category: 'properties', subcategories: ['single-rooms', 'pg-hostels', 'flats-rent', 'houses-rent'] }],
+    subcategories: [
+      sub('pg-hostels', 'PG / Hostels', 'పీజీ / హాస్టళ్లు', { listingType: 'rent' }),
+      sub('shared-rooms', 'Shared Rooms', 'షేర్డ్ రూమ్‌లు', { listingType: 'rent' }),
+      sub('single-rooms', 'Single Rooms', 'సింగిల్ రూమ్‌లు', { listingType: 'rent' }),
+      sub('flats-rent', 'Flats for Rent', 'అద్దెకు ఫ్లాట్లు', { listingType: 'rent' }),
+    ],
+  },
+  {
+    key: 'bicycles',
+    name: { en: 'Bicycles', te: 'సైకిళ్లు' },
+    icon: 'bike',
+    listingTypes: ['sale', 'rent'],
+    condition: true,
+    attributes: ['brand'],
+    includes: [{ category: 'vehicles', subcategories: ['bicycles'] }],
+    subcategories: [
+      sub('bicycles', 'Bicycles', 'సైకిళ్లు'),
+      sub('electric-cycles', 'Electric Cycles', 'ఎలక్ట్రిక్ సైకిళ్లు'),
+      sub('cycle-accessories', 'Locks, Helmets & Accessories', 'తాళాలు, హెల్మెట్లు, యాక్సెసరీలు'),
+    ],
+  },
+  {
+    key: 'sports',
+    name: { en: 'Sports & Fitness', te: 'క్రీడలు & ఫిట్‌నెస్' },
+    icon: 'dumbbell',
+    listingTypes: ['sale', 'rent'],
+    condition: true,
+    attributes: ['brand'],
+    includes: [{ category: 'others', subcategories: ['sports'] }],
+    subcategories: [
+      sub('cricket', 'Cricket', 'క్రికెట్'),
+      sub('racket-sports', 'Badminton & Tennis', 'బ్యాడ్మింటన్ & టెన్నిస్'),
+      sub('fitness', 'Gym & Fitness Equipment', 'జిమ్ & ఫిట్‌నెస్ పరికరాలు'),
+      sub('other-sports', 'Other Sports Equipment', 'ఇతర క్రీడా సామగ్రి'),
+    ],
+  },
+  {
     key: 'agriculture',
+    legacy: true, // town marketplace: existing ads stay valid and visible; not offered for new ads
     name: { en: 'Agriculture', te: 'వ్యవసాయం' },
     icon: 'tractor',
     listingTypes: ['sale', 'rent'],
@@ -201,10 +304,42 @@ export const MARKET_CATEGORIES = Object.freeze([
       sub('footwear', 'Footwear', 'పాదరక్షలు'),
       sub('watches', 'Watches', 'గడియారాలు'),
       sub('accessories', 'Accessories', 'యాక్సెసరీలు'),
+      sub('bags', 'Bags & Backpacks', 'బ్యాగులు'),
+    ],
+  },
+  {
+    key: 'household',
+    name: { en: 'Household Items', te: 'గృహోపకరణాలు' },
+    icon: 'lamp',
+    listingTypes: ['sale', 'rent'],
+    condition: true,
+    attributes: ['brand'],
+    subcategories: [
+      sub('kitchen', 'Kettles, Cookers & Kitchen Items', 'కెటిల్స్, కుక్కర్లు, వంటగది వస్తువులు'),
+      sub('fans-coolers', 'Fans, Coolers & Heaters', 'ఫ్యాన్లు, కూలర్లు, హీటర్లు'),
+      sub('lamps', 'Lamps & Extension Boards', 'ల్యాంప్‌లు & ఎక్స్‌టెన్షన్ బోర్డులు'),
+      sub('hostel-essentials', 'Buckets, Storage & Hostel Essentials', 'బకెట్లు, స్టోరేజ్, హాస్టల్ వస్తువులు'),
+      sub('other-household', 'Other Household Items', 'ఇతర గృహోపకరణాలు'),
+    ],
+  },
+  {
+    key: 'music',
+    name: { en: 'Musical Instruments', te: 'సంగీత వాయిద్యాలు' },
+    icon: 'music',
+    listingTypes: ['sale', 'rent'],
+    condition: true,
+    attributes: ['brand'],
+    includes: [{ category: 'others', subcategories: ['musical-instruments'] }],
+    subcategories: [
+      sub('guitars', 'Guitars', 'గిటార్లు'),
+      sub('keyboards', 'Keyboards & Pianos', 'కీబోర్డులు & పియానోలు'),
+      sub('percussion', 'Drums & Percussion', 'డ్రమ్స్ & పెర్కషన్'),
+      sub('other-instruments', 'Other Instruments', 'ఇతర వాయిద్యాలు'),
     ],
   },
   {
     key: 'services',
+    legacy: true, // town marketplace: existing ads stay valid and visible; not offered for new ads
     name: { en: 'Services', te: 'సేవలు' },
     icon: 'wrench',
     listingTypes: ['service'],
@@ -223,22 +358,50 @@ export const MARKET_CATEGORIES = Object.freeze([
   },
   {
     key: 'others',
-    name: { en: 'Others', te: 'ఇతరాలు' },
+    name: { en: 'Other Items', te: 'ఇతర వస్తువులు' },
     icon: 'package',
     listingTypes: ['sale', 'rent'],
     condition: true,
     attributes: ['brand'],
     subcategories: [
-      sub('books', 'Books', 'పుస్తకాలు'),
-      sub('sports', 'Sports Equipment', 'క్రీడా సామగ్రి'),
-      sub('musical-instruments', 'Musical Instruments', 'సంగీత వాయిద్యాలు'),
-      sub('toys', 'Toys', 'బొమ్మలు'),
       sub('other-items', 'Other Items', 'ఇతర వస్తువులు'),
+      sub('toys', 'Toys & Games', 'బొమ్మలు & ఆటలు'),
+      // Before ManaVignan: now their own categories (see `includes`).
+      sub('books', 'Books', 'పుస్తకాలు', { legacy: true }),
+      sub('sports', 'Sports Equipment', 'క్రీడా సామగ్రి', { legacy: true }),
+      sub('musical-instruments', 'Musical Instruments', 'సంగీత వాయిద్యాలు', { legacy: true }),
     ],
   },
 ]);
 
 export const CATEGORY_BY_KEY = new Map(MARKET_CATEGORIES.map((c) => [c.key, c]));
+
+/** Older subcategories another category now lists, per category: `electronics` -> ['mobile-phones', ...]. */
+const CLAIMED = new Map();
+for (const c of MARKET_CATEGORIES) {
+  for (const inc of c.includes ?? []) CLAIMED.set(inc.category, [...(CLAIMED.get(inc.category) ?? []), ...inc.subcategories]);
+}
+
+/**
+ * Mongo filter for "ads in category `key`": its own ads (minus older subcategories another
+ * category took over) plus the older pairs it includes.
+ */
+export function categoryFilter(key) {
+  const cat = CATEGORY_BY_KEY.get(key);
+  if (!cat) return { category: key };
+  const claimed = CLAIMED.get(key) ?? [];
+  const own = claimed.length ? { category: key, subcategory: { $nin: claimed } } : { category: key };
+  const inc = (cat.includes ?? []).map((i) => ({ category: i.category, subcategory: { $in: i.subcategories } }));
+  return inc.length ? { $or: [own, ...inc] } : own;
+}
+
+/** The category an ad is shown under now (a phone posted under Electronics > Mobile Phones -> mobiles). */
+export function displayCategory(category, subcategory) {
+  for (const c of MARKET_CATEGORIES) {
+    if ((c.includes ?? []).some((i) => i.category === category && i.subcategories.includes(subcategory))) return c.key;
+  }
+  return category;
+}
 
 /** Statements a seller must confirm before posting (shown in the app, stored as `declaration: true`). */
 export const DECLARATIONS = Object.freeze({

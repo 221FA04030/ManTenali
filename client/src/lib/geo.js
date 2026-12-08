@@ -49,8 +49,14 @@ export function telUrl(phone) {
   return `tel:${String(phone).replace(/[^\d+]/g, '')}`;
 }
 
-export function whatsappUrl(phone) {
+/** WhatsApp chat link; `text` pre-fills the message (the person still presses send). */
+export function whatsappUrl(phone, text) {
   let digits = String(phone).replace(/\D/g, '');
   if (digits.length === 10) digits = `91${digits}`;
-  return `https://wa.me/${digits}`;
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+}
+
+/** SMS link with a pre-filled message (for sellers without WhatsApp). */
+export function smsUrl(phone, text) {
+  return `sms:${String(phone).replace(/[^\d+]/g, '')}${text ? `?body=${encodeURIComponent(text)}` : ''}`;
 }

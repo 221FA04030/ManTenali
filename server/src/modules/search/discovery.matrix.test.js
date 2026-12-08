@@ -164,8 +164,9 @@ describe('Marketplace and Community: category x area', () => {
     await ad('electronics', 'laptops-computers', 'sale', 'Bose Road');
     await ad('furniture', 'sofas-dining', 'sale', 'Kothapeta');
     const list = async (q) => (await get('/marketplace/listings', q)).map((l) => `${l.category}/${l.subcategory}@${l.location?.area ?? l.area}`).sort();
-    expect(await list({ category: 'electronics' })).toEqual(['electronics/laptops-computers@Bose Road', 'electronics/mobile-phones@Kothapeta']);
-    expect(await list({ category: 'electronics', area: 'Kothapeta' })).toEqual(['electronics/mobile-phones@Kothapeta']);
+    // An older Electronics > Mobile Phones ad is listed under Mobiles now, not Electronics.
+    expect(await list({ category: 'electronics' })).toEqual(['electronics/laptops-computers@Bose Road']);
+    expect(await list({ category: 'mobiles', area: 'Kothapeta' })).toEqual(['electronics/mobile-phones@Kothapeta']);
     expect(await list({ area: 'Kothapeta' })).toEqual(['electronics/mobile-phones@Kothapeta', 'furniture/sofas-dining@Kothapeta']);
     expect(await list({ category: 'furniture', area: 'Bose Road' })).toEqual([]);
     expect(await list({ area: 'Sultanabad' })).toEqual([]);

@@ -47,15 +47,24 @@ export const CATEGORY_PHOTO = Object.freeze({
 
 /** Marketplace categories (keys from GET /marketplace/categories). */
 export const MARKET_PHOTO = Object.freeze({
+  mobiles: 'mk-mobiles',
+  computers: 'mk-computers',
   electronics: 'mk-electronics',
+  books: 'mk-books',
+  furniture: 'mk-furniture',
+  rooms: 'mk-rooms',
+  bicycles: 'mk-bicycles',
+  sports: 'mk-sports',
+  fashion: 'mk-fashion',
+  household: 'mk-household',
+  music: 'mk-music',
+  others: 'mk-others',
+  // Older town categories (existing ads only).
   properties: 'mk-properties',
   animals: 'mk-animals',
   vehicles: 'mk-vehicles',
-  furniture: 'mk-furniture',
   agriculture: 'mk-agriculture',
-  fashion: 'mk-fashion',
   services: 'mk-services',
-  others: 'mk-others',
 });
 
 /** Campus banner keys, in Home showcase order (each section of the app gets its own). */

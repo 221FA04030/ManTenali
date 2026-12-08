@@ -1,26 +1,83 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, MapPin, MessageCircle, Phone, ShieldAlert, Tag, UserRound } from 'lucide-react';
+import { CalendarClock, HandCoins, MapPin, MessageCircle, Phone, Send, ShieldAlert, Tag, UserRound } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { Input } from '../../../components/ui/Input.jsx';
+import { Modal } from '../../../components/ui/Modal.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { PageLoader } from '../../../components/ui/GreenAppleLoader.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
-import { formatDate, formatRelative } from '../../../lib/format.js';
-import { telUrl, whatsappUrl } from '../../../lib/geo.js';
+import { formatDate, formatINR, formatRelative } from '../../../lib/format.js';
+import { smsUrl, telUrl, whatsappUrl } from '../../../lib/geo.js';
 import { MarketplaceHeader } from '../components/MarketplaceHeader.jsx';
 import { ListingImageGallery } from '../components/ListingImageGallery.jsx';
 import { ListingStatusBadge } from '../components/ListingStatusBadge.jsx';
-import { FavouriteButton } from '../components/ListingCard.jsx';
+import { FavouriteButton, ListingRail } from '../components/ListingCard.jsx';
 import { SellerActions } from '../components/SellerActions.jsx';
-import { useListing, useMarketCategories, useRevealContact } from '../api.js';
-import { attributeValue, findCategory, findSubcategory, nameOf, priceLabel } from '../marketUtils.js';
+import { useListing, useMarketCategories, useRevealContact, useSellerListings } from '../api.js';
+import { attributeValue, conditionGroup, findCategory, findSubcategory, nameOf, priceLabel } from '../marketUtils.js';
+import { rememberEnquiry, rememberViewed } from '../marketMemory.js';
 
-/** Call / WhatsApp: the number is fetched only when a signed-in person asks for it. */
+/** The message a buyer sends with an offer (they can still edit it in WhatsApp or SMS). */
+function offerText(t, listing, amount, lang) {
+  return t('market.offer.message', { title: listing.title, amount: formatINR(Number(amount), lang), price: priceLabel(listing, t, lang) });
+}
+
+/** "Make an offer": an amount, then the seller's WhatsApp (or SMS) opens with the message filled in. */
+function OfferDialog({ open, onClose, listing, contact }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const [amount, setAmount] = useState('');
+  const valid = /^\d{1,9}$/.test(amount) && Number(amount) > 0;
+  const text = valid ? offerText(t, listing, amount, lang) : '';
+  const href = contact?.whatsapp ? whatsappUrl(contact.whatsapp, text) : contact ? smsUrl(contact.phone, text) : '#';
+  return (
+    <Modal open={open} onClose={onClose} title={t('market.offer.title')}>
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-meta">{t('market.offer.intro', { price: priceLabel(listing, t, lang) })}</p>
+        <Input
+          label={t('market.offer.amount')}
+          type="number"
+          inputMode="numeric"
+          min="1"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 9))}
+          hint={t('market.offer.hint')}
+        />
+        {valid && <p className="rounded-xl bg-gray-50 p-3 text-sm text-heading ring-1 ring-line">{text}</p>}
+        <a
+          href={valid ? href : undefined}
+          target={contact?.whatsapp ? '_blank' : undefined}
+          rel="noopener noreferrer"
+          aria-disabled={!valid}
+          onClick={(e) => {
+            if (!valid) {
+              e.preventDefault();
+              return;
+            }
+            rememberEnquiry(listing, 'offer', Number(amount));
+            onClose();
+          }}
+          className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 font-semibold text-white ${valid ? 'bg-primary hover:bg-primary-dark' : 'pointer-events-none bg-primary/40'}`}
+        >
+          <Send className="h-5 w-5" aria-hidden="true" />
+          {t(contact?.whatsapp ? 'market.offer.sendWhatsapp' : 'market.offer.sendSms')}
+        </a>
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * Chat with the seller, make an offer, or call. The number is fetched only when a
+ * signed-in person asks (POST /contact, counted and rate-limited); chat happens in
+ * WhatsApp (or SMS), not inside ManaVignan.
+ */
 function ContactSeller({ listing }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -28,37 +85,92 @@ function ContactSeller({ listing }) {
   const toast = useToast();
   const reveal = useRevealContact();
   const [contact, setContact] = useState(null);
-  const ask = () => {
+  const [offerOpen, setOfferOpen] = useState(false);
+  const ask = (then) => {
     if (!user) {
       navigate(`/login?next=${encodeURIComponent(`/marketplace/listing/${listing.id}`)}`);
       return;
     }
+    if (contact) {
+      then?.();
+      return;
+    }
     reveal.mutate(listing.id, {
-      onSuccess: setContact,
+      onSuccess: (c) => {
+        setContact(c);
+        rememberEnquiry(listing, 'contact');
+        then?.();
+      },
       onError: (err) => toast.error(t('market.toasts.contactFailed'), { description: t(errorMessageKey(err)) }),
     });
   };
-  if (contact) {
-    return (
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <a href={telUrl(contact.phone)} className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 font-semibold text-white hover:bg-primary-dark">
-          <Phone className="h-5 w-5" aria-hidden="true" />
-          {t('market.call', { phone: contact.phone })}
-        </a>
-        {contact.whatsapp && (
-          <a href={whatsappUrl(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#1fa855] px-5 font-semibold text-white hover:bg-[#178a45]">
-            <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            {t('market.whatsapp')}
-          </a>
-        )}
-      </div>
-    );
-  }
+  const hello = t('market.chatHello', { title: listing.title });
+  const pill = 'inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-semibold';
   return (
-    <Button size="lg" fullWidth onClick={ask} loading={reveal.isPending} loadingText={t('market.revealing')}>
-      <Phone className="h-5 w-5" aria-hidden="true" />
-      {user ? t('market.showContact') : t('market.loginToContact')}
-    </Button>
+    <div className="flex flex-col gap-2">
+      {contact ? (
+        <div className="flex flex-col gap-2 min-[400px]:flex-row">
+          <a
+            href={contact.whatsapp ? whatsappUrl(contact.whatsapp, hello) : smsUrl(contact.phone, hello)}
+            target={contact.whatsapp ? '_blank' : undefined}
+            rel="noopener noreferrer"
+            className={`${pill} bg-primary text-white hover:bg-primary-dark`}
+          >
+            <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            {t(contact.whatsapp ? 'market.chatWhatsapp' : 'market.chatSms')}
+          </a>
+          <a href={telUrl(contact.phone)} className={`${pill} bg-white text-primary-dark ring-1 ring-primary/40 hover:bg-primary-light/60`}>
+            <Phone className="h-5 w-5" aria-hidden="true" />
+            {t('market.call', { phone: contact.phone })}
+          </a>
+        </div>
+      ) : (
+        <Button size="lg" fullWidth onClick={() => ask()} loading={reveal.isPending} loadingText={t('market.revealing')}>
+          <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          {user ? t('market.chatWithSeller') : t('market.loginToContact')}
+        </Button>
+      )}
+      {listing.listingType !== 'service' && (
+        <Button variant="secondary" size="lg" fullWidth disabled={reveal.isPending} onClick={() => ask(() => setOfferOpen(true))}>
+          <HandCoins className="h-5 w-5" aria-hidden="true" />
+          {t('market.makeOffer')}
+        </Button>
+      )}
+      <OfferDialog key={offerOpen ? 'open' : 'closed'} open={offerOpen} onClose={() => setOfferOpen(false)} listing={listing} contact={contact} />
+    </div>
+  );
+}
+
+/** The seller: photo, name, member since, and their other live ads. */
+function SellerCard({ listing: l, categories }) {
+  const { t, i18n } = useTranslation();
+  const others = useSellerListings(l.seller?.id, l.id);
+  return (
+    <section aria-labelledby="mk-seller" className="order-5 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+      <div className="flex items-center gap-3">
+        {l.seller?.avatarUrl ? (
+          <img src={l.seller.avatarUrl} alt="" width={52} height={52} className="h-[52px] w-[52px] rounded-full object-cover" />
+        ) : (
+          <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-primary-light text-primary">
+            <UserRound className="h-6 w-6" aria-hidden="true" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h2 id="mk-seller" className="text-xs text-meta">
+            {t(l.listingType === 'service' ? 'market.provider' : 'market.seller')}
+          </h2>
+          <p className="truncate text-[16px] font-bold text-heading">{l.seller?.name ?? t('market.sellerUnknown')}</p>
+          {l.seller?.memberSince && <p className="text-[12.5px] text-meta">{t('market.memberSince', { date: formatDate(l.seller.memberSince, i18n.language, { day: undefined }) })}</p>}
+        </div>
+      </div>
+      <p className="text-[12px] text-meta">{t('market.notVerified')}</p>
+      {others.data?.length > 0 && (
+        <div className="flex flex-col gap-2 border-t border-line pt-3">
+          <h3 className="text-[14px] font-bold text-heading">{t('market.moreFromSeller')}</h3>
+          <ListingRail items={others.data} categories={categories} label={t('market.moreFromSeller')} />
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -72,6 +184,12 @@ export default function MarketplaceListingDetailsPage() {
   const l = query.data;
   const cat = l ? findCategory(categories.data, l.category) : null;
   const sub = l ? findSubcategory(categories.data, l.category, l.subcategory) : null;
+  const shown = l ? findCategory(categories.data, l.displayCategory ?? l.category) : null;
+
+  // Recently viewed (this device only); not your own ads.
+  useEffect(() => {
+    if (l && !l.isMine && l.status === 'active') rememberViewed(l);
+  }, [l]);
 
   if (query.isPending) return <PageLoader message={t('market.loadingAd')} />;
   if (query.isError) {
@@ -102,7 +220,7 @@ export default function MarketplaceListingDetailsPage() {
             dissolves into the grid so its parts can be ordered); wide screens: two columns. */}
         <div className="contents lg:flex lg:flex-col lg:gap-4">
           <div className="order-1 min-w-0">
-            <ListingImageGallery images={l.images} title={l.title} category={cat} />
+            <ListingImageGallery images={l.images} title={l.title} category={shown ?? cat} />
           </div>
           <section aria-labelledby="mk-desc" className="order-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
             <h2 id="mk-desc" className="mb-2 text-[16px] font-bold text-heading">
@@ -139,7 +257,6 @@ export default function MarketplaceListingDetailsPage() {
               <div className="min-w-0">
                 <p className="text-[24px] font-extrabold leading-tight text-heading">{priceLabel(l, t, lang)}</p>
                 {l.listingType === 'rent' && <p className="text-xs font-semibold text-primary-dark">{t('market.rentNote')}</p>}
-                {l.negotiable && <p className="text-xs text-meta">{t('market.negotiable')}</p>}
                 {l.attributes?.deposit !== undefined && (
                   <p className="text-sm text-meta">{t('market.depositLine', { amount: attributeValue('deposit', l.attributes.deposit, t) })}</p>
                 )}
@@ -147,13 +264,22 @@ export default function MarketplaceListingDetailsPage() {
               {!l.isMine && !closed && <FavouriteButton listing={l} large />}
             </div>
             <h1 className="font-display text-[23px] font-bold leading-tight text-heading">{l.title}</h1>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {l.status !== 'active' && <ListingStatusBadge status={l.status} />}
-              <span className="rounded-full bg-primary-light px-2.5 py-0.5 text-xs font-semibold text-primary-dark">{t(`market.types.${l.listingType}`)}</span>
-              <span className="text-xs text-meta">
-                {nameOf(cat, lang)} · {nameOf(sub, lang)}
-              </span>
+              {l.condition && (
+                <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${conditionGroup(l.condition) === 'used' ? 'bg-gray-100 text-gray-800' : 'bg-emerald-50 text-emerald-800'}`}>
+                  {t(`market.conditions.${l.condition}`)}
+                </span>
+              )}
+              {l.negotiable && <span className="rounded-md bg-primary-light px-2 py-0.5 text-xs font-semibold text-primary-dark">{t('market.negotiable')}</span>}
+              {l.listingType !== 'sale' && <span className="rounded-md bg-primary-light px-2 py-0.5 text-xs font-semibold text-primary-dark">{t(`market.types.${l.listingType}`)}</span>}
             </div>
+            <p className="text-xs text-meta">
+              <Link to={`/marketplace/category/${shown?.key ?? l.category}`} className="font-semibold text-primary hover:underline">
+                {nameOf(shown ?? cat, lang)}
+              </Link>
+              {sub && <> · {nameOf(sub, lang)}</>}
+            </p>
             <ul className="flex flex-col gap-1.5 text-sm text-meta">
               <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -176,21 +302,7 @@ export default function MarketplaceListingDetailsPage() {
 
           {l.isMine && <SellerActions listing={l} />}
 
-          <section aria-labelledby="mk-seller" className="order-5 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
-            {l.seller?.avatarUrl ? (
-              <img src={l.seller.avatarUrl} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
-            ) : (
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-light text-primary">
-                <UserRound className="h-6 w-6" aria-hidden="true" />
-              </span>
-            )}
-            <div className="min-w-0">
-              <h2 id="mk-seller" className="text-xs text-meta">
-                {t(l.listingType === 'service' ? 'market.provider' : 'market.seller')}
-              </h2>
-              <p className="truncate text-[15px] font-bold text-heading">{l.seller?.name ?? t('market.sellerUnknown')}</p>
-            </div>
-          </section>
+          <SellerCard listing={l} categories={categories.data} />
 
           <section aria-labelledby="mk-safety" className="order-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
             <h2 id="mk-safety" className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-900">

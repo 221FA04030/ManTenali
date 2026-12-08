@@ -54,7 +54,7 @@ const listingSchema = new mongoose.Schema(
     },
     location: {
       area: { type: String, required: true, trim: true, maxlength: 80 },
-      city: { type: String, trim: true, maxlength: 80, default: 'Tenali' },
+      city: { type: String, trim: true, maxlength: 80, default: 'Guntur' },
       state: { type: String, trim: true, maxlength: 60, default: 'Andhra Pradesh' },
       pincode: { type: String, trim: true, match: /^\d{6}$/ },
     },

@@ -8,7 +8,9 @@ export const categories = (_req, res) => ok(res, service.categoriesPayload());
 
 export async function home(req, res) {
   const area = typeof req.query.area === 'string' ? req.query.area.trim().slice(0, 80) : '';
-  return ok(res, await publicRead(req, 'market:home', area, () => service.home({ area: area || undefined })));
+  // Category keys the person viewed on this device (for "Recommended for you"); unknown keys are ignored.
+  const categories = typeof req.query.categories === 'string' ? [...new Set(req.query.categories.split(',').map((k) => k.trim()).filter((k) => /^[a-z]{2,20}$/.test(k)))].slice(0, 5).sort() : [];
+  return ok(res, await publicRead(req, 'market:home', `${area}|${categories.join(',')}`, () => service.home({ area: area || undefined, categories })));
 }
 
 export async function list(req, res) {
