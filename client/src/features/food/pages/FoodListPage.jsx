@@ -13,7 +13,7 @@ import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { cn } from '../../../lib/cn.js';
 import { useBusinessList } from '../../businesses/api.js';
 import { FoodCard, FoodCardSkeleton } from '../components/FoodCard.jsx';
-import { FOOD_TYPES, PRICE_RANGES, findFoodType } from '../food.js';
+import { FOOD_TYPES, PRICE_RANGES, findFoodCategory } from '../food.js';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 const iconBtn = cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light', focusRing);
@@ -46,13 +46,14 @@ function useLoadMoreOnView(query) {
 }
 
 /**
- * /food/:type (or /food/all): the places in Tenali that serve one food type: search, the other
+ * /food/:type (or /food/all): the places in Tenali that serve one food type, or one of Home's food
+ * categories (which may combine types, e.g. Ice Creams & Desserts): search, the other
  * types to switch to, filters (veg, open now, verified, price) and sort; then the listings, with
  * more loading as you scroll. Only real, published listings are shown.
  */
 export default function FoodListPage() {
   const { type: typeKey } = useParams();
-  const type = findFoodType(typeKey);
+  const type = findFoodCategory(typeKey);
   if (!type && typeKey !== 'all') return <Navigate to="/food" replace />;
   return <FoodList key={typeKey} type={type} />;
 }
@@ -64,7 +65,8 @@ function FoodList({ type }) {
   const { area } = useLocationContext();
   const q = searchParams.get('q') ?? '';
   const [searchOpen, setSearchOpen] = useState(Boolean(q));
-  const title = type ? t(`food.types.${type.key}.name`) : t('food.allTitle');
+  const title = type ? t(type.labelKey) : t('food.allTitle');
+  const isType = (key) => type?.types.length === 1 && type.types[0] === key;
   usePageTitle(title);
 
   const flag = (k) => searchParams.get(k) === 'true';
@@ -81,7 +83,7 @@ function FoodList({ type }) {
 
   const params = useMemo(() => {
     const p = { kind: 'food' };
-    if (type) p.foodType = type.key;
+    if (type) p.foodType = type.types.join(',');
     if (q) p.q = q;
     if (area) p.area = area;
     for (const { key } of TOGGLES) if (searchParams.get(key) === 'true') p[key] = true;
@@ -126,7 +128,7 @@ function FoodList({ type }) {
             </li>
             {FOOD_TYPES.map((x) => (
               <li key={x.key} className="shrink-0 snap-start">
-                <Link to={`/food/${x.key}`} aria-current={type?.key === x.key ? 'page' : undefined} className={cn(pill(type?.key === x.key), 'pl-1')}>
+                <Link to={`/food/${x.key}`} aria-current={isType(x.key) ? 'page' : undefined} className={cn(pill(isType(x.key)), 'pl-1')}>
                   <Photo name={x.photo} sizes="32px" className="h-7 w-7 shrink-0 rounded-full" />
                   {t(`food.types.${x.key}.name`)}
                 </Link>

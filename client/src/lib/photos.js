@@ -66,9 +66,6 @@ export const MARKET_PHOTO = Object.freeze({
   services: 'mk-services',
 });
 
-/** Campus banner keys, in Home showcase order (each section of the app gets its own). */
-export const CAMPUS_SCENES = Object.freeze(['campus-main', 'campus-academics', 'campus-library', 'campus-innovation', 'campus-culture', 'campus-sports']);
-
 /** { src, srcSet?, credit, isArt } for a campus banner: the photograph when one was added, else the art. */
 function campusPhoto(key) {
   const credit = credits.find((c) => c.key === key && c.file);

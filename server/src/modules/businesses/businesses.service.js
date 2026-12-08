@@ -420,7 +420,7 @@ export async function listPublic(query, now = new Date()) {
   if (query.kind) filter.kind = query.kind;
   if (query.foodType) {
     filter.kind = 'food';
-    filter['food.cuisines'] = { $in: foodTypeValues(query.foodType) };
+    filter['food.cuisines'] = { $in: [query.foodType].flat().flatMap(foodTypeValues) };
   }
   if (query.veg) filter['food.isVegFriendly'] = true;
   if (query.priceRange) filter.priceRange = query.priceRange;

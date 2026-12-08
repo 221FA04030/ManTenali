@@ -134,11 +134,9 @@
   },
   "home": {
     "categoriesLabel": "Browse categories",
-    "bannerTitle": "What's Happening at Vignan",
     "bannerSubtitle": "What's on at Vignan this week",
     "viewNow": "View Now",
     "nearbyTitle": "Nearby Businesses",
-    "offersTitle": "Offers at Vignan",
     "eventsTitle": "Upcoming events",
     "nearbyArea": "Businesses in {{area}}",
     "popularTitle": "Businesses at Vignan",
@@ -148,8 +146,6 @@
     },
     "featuredTitle": "Verified businesses",
     "communityTitle": "From the community",
-    "tenali": "Vignan",
-    "heroLabel": "Highlights at Vignan",
     "slideOf": "{{n}} of {{total}}",
     "slidesLabel": "Choose a highlight",
     "showSlide": "Show highlight {{n}} of {{total}}",
@@ -161,10 +157,6 @@
       "restaurants": "Restaurants",
       "places": "Places to Visit",
       "events": "Events"
-    },
-    "badge": {
-      "event": "Event",
-      "offer": "Offer"
     },
     "nearbySubtitle": "Shops, food and services around you",
     "featuredSubtitle": "Checked by the ManaVignan team",
@@ -183,23 +175,7 @@
       "micDenied": "Microphone access is blocked. Allow it in your browser settings to search by voice.",
       "micFailed": "Couldn't hear that. Please try again."
     },
-    "support": {
-      "title": "Campus services",
-      "body": "Campus services keep student life running. Need help listing or updating one?",
-      "call": "Call us",
-      "whatsapp": "WhatsApp",
-      "contact": "Contact us",
-      "explore": "Get help listing"
-    },
     "readMore": "Read more",
-    "scenes": {
-      "campus-main": "Life at Vignan",
-      "campus-academics": "Campus guide",
-      "campus-library": "Library",
-      "campus-innovation": "Opportunities",
-      "campus-culture": "Fests and events",
-      "campus-sports": "Sports and clubs"
-    },
     "photoBy": "Photo: {{name}}",
     "greeting": {
       "morning": "Good morning",
@@ -207,33 +183,10 @@
       "evening": "Good evening",
       "named": "{{hello}}, {{name}}"
     },
-    "spotlight": {
-      "kicker": "Upcoming events",
-      "title": "Happening at Vignan",
-      "all": "All events",
-      "now": "On now"
-    },
-    "showcase": {
-      "placesKicker": "Vignan",
-      "placesTitle": "Explore ManaVignan"
-    },
     "opportunities": {
       "title": "Opportunities",
       "subtitle": "Internships, placements, hackathons and workshops"
     },
-    "sceneNotes": {
-      "campus-main": "Discussions and questions from students",
-      "campus-academics": "Hostels, buses, library and contacts",
-      "campus-library": "Find it in the campus guide",
-      "campus-innovation": "Internships, hackathons and competitions",
-      "campus-culture": "Technical and cultural fests, workshops",
-      "campus-sports": "Matches, tournaments and club activities"
-    },
-    "sceneAlt": {
-      "campus-main": "A Vignan University academic building, Vadlamudi",
-      "campus-innovation": "Students demonstrating Vignan's drones at the Amaravati Drone Summit"
-    },
-    "photoNote": "{{caption}}. Photo: {{name}}, {{licence}}",
     "top": {
       "label": "Offers and campus",
       "offer": "Offer",
@@ -358,7 +311,7 @@
     "campus": "Campus guide"
   },
   "about": {
-    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find campus news, events, opportunities, discussions and student classifieds, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
+    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find events, opportunities, discussions, student classifieds, hostels and rentals, and food places, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
   },
   "errors": {
     "VALIDATION_ERROR": "Please check the highlighted fields.",
@@ -2956,6 +2909,15 @@
         "desc": "Soda, soft drinks and coolers",
         "alt": "A tall glass of cola with ice and a straw"
       }
+    },
+    "home": {
+      "biryani": "Biryani",
+      "juices": "Juices",
+      "tea": "Tea",
+      "bakery": "Bakery",
+      "tiffins": "Tiffins",
+      "ice-creams-desserts": "Ice Creams & Desserts",
+      "fast-foods": "Fast Foods"
     }
   }
 }

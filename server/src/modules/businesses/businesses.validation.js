@@ -151,8 +151,13 @@ export const listQuery = z
       .optional(),
     subcategoryId: objectId.optional(),
     kind: z.enum(BUSINESS_KINDS).optional(),
-    // Food & Drinks: food businesses serving this type; veg-friendly only; price range (1 budget - 3 premium).
-    foodType: z.enum(FOOD_TYPES).optional(),
+    // Food & Drinks: food businesses serving this type (or any of up to 4, comma-separated: Home's
+    // "Ice Creams & Desserts" is ice-cream,sweets-desserts); veg-friendly only; price range (1 budget - 3 premium).
+    foodType: z
+      .string()
+      .transform((v) => [...new Set(v.split(',').map((s) => s.trim()).filter(Boolean))])
+      .pipe(z.array(z.enum(FOOD_TYPES)).min(1).max(4))
+      .optional(),
     veg: queryBool.optional(),
     priceRange: z.coerce.number().int().min(1).max(3).optional(),
     q: z.string().trim().max(100).optional(), // in-page search within the list

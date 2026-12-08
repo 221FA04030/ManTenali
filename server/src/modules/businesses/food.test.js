@@ -67,6 +67,11 @@ describe('Food & Drinks listings', () => {
     expect(names(await list({ kind: 'food', priceRange: 2 }))).toEqual(['Paradise Biryani Point']);
     expect(names(await list({ kind: 'food' }))).toEqual(['Annapurna Tiffins', 'Cake Corner', 'Paradise Biryani Point']);
     expect((await request(app).get('/api/v1/businesses').query({ foodType: 'pasta' })).status).toBe(400);
+    // Several types at once (Home's combined categories): places serving any of them, each once.
+    expect(names(await list({ foodType: 'ice-cream,sweets-desserts' }))).toEqual(['Cake Corner']);
+    expect(names(await list({ foodType: 'biryani,south-indian' }))).toEqual(['Annapurna Tiffins', 'Paradise Biryani Point']);
+    expect((await request(app).get('/api/v1/businesses').query({ foodType: 'biryani,pasta' })).status).toBe(400);
+    expect((await request(app).get('/api/v1/businesses').query({ foodType: 'biryani,ice-cream,tea-coffee,chinese,cool-drinks' })).status).toBe(400);
   });
 
   it('cards carry the food types, a short description and the lowest menu price (never the whole menu)', async () => {

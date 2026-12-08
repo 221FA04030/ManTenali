@@ -110,7 +110,7 @@ describe('Home screen and app shell', () => {
     const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
     expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
     expect(screen.queryByRole('region', { name: /News & Updates/ })).toBeNull(); // Campus News and Notices were removed
-    // Order: shortcuts, Community, Hostels & Rentals, Local OLX, Home Repairs & Services.
+    // Order: shortcuts, Community, Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services.
     const olx = await screen.findByRole('region', { name: /Local OLX/ });
     // Second-hand categories open their ads; hostels and rentals are not in this row.
     expect(within(within(olx).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
@@ -134,19 +134,18 @@ describe('Home screen and app shell', () => {
       ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
     ]);
     expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
-    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /Local OLX/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
+    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /Local OLX/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     expect(screen.queryByRole('region', { name: /Active offers/ })).toBeNull(); // empty sections are hidden
   });
 
-  it('Business Support offers the contact page when no support number is configured; the area selector changes the area', async () => {
+  it('the Campus services card is gone; the area selector changes the area', async () => {
     renderApp('/');
-    const support = await screen.findByRole('region', { name: 'Campus services' });
-    expect(within(support).getByText(/Campus services keep student life running/)).toBeInTheDocument();
-    expect(within(support).getByRole('link', { name: 'Get help listing' })).toHaveAttribute('href', '/suggest');
-    expect(within(support).queryByRole('link', { name: /Call us|WhatsApp/ })).toBeNull(); // no made-up numbers
+    expect(await screen.findByRole('region', { name: /Food & Drinks/ })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Campus services' })).toBeNull();
+    expect(screen.queryByText(/Campus services keep student life running/)).toBeNull();
     // No speech recognition in this browser: no microphone button.
     expect(screen.queryByRole('button', { name: 'Search by voice' })).toBeNull();
     await userEvent.setup().selectOptions(screen.getByRole('combobox', { name: 'Choose your area' }), 'Hostels');
@@ -266,32 +265,32 @@ const feed = (o = {}) => ({
   news: [],
   ...o,
 });
-const HERO = 'Highlights at Vignan';
-const HAPPENING = "What's Happening at Vignan";
+const FOOD = [
+  ['Biryani', '/food/biryani'],
+  ['Juices', '/food/juices'],
+  ['Tea', '/food/tea'],
+  ['Bakery', '/food/bakery'],
+  ['Tiffins', '/food/tiffins'],
+  ['Ice Creams & Desserts', '/food/ice-creams-desserts'],
+  ['Fast Foods', '/food/fast-foods'],
+];
+/** Event and highlight sections removed from Home in December 2026. */
+const GONE = /Happening at Vignan|Highlights at Vignan|What's Happening|Explore ManaVignan|Campus services/;
 
 describe('Home feed (GET /home)', () => {
-  it('shows the hero and What\'s Happening, with links to each item and list; no Campus news or notices section', async () => {
+  it('has no event cards, banners or highlights carousel, and no Campus news or notices section, even when the feed has events', async () => {
     window.localStorage.setItem('mt.area', JSON.stringify('Hostels'));
     const { calls } = mockApi({ 'GET /home': () => ok(feed()) });
     renderApp('/');
-    // Hero carousel: the real banner items (a pinned opportunity and an event), each with its place, title and line under it.
-    const hero = await screen.findByRole('region', { name: HERO });
-    const slides = within(hero).getAllByRole('link');
-    expect(slides.map((a) => a.getAttribute('href'))).toEqual(['/news/internship-drive', '/events/food-festival']); // offers lead the top banner instead
-    expect(slides[0]).toHaveTextContent(/Vignan.*Summer internship drive/);
-    expect(slides[1]).toHaveTextContent(/On campus.*Andhra Food Festival.*29 Nov 2026, School Grounds/);
-    expect(within(hero).getAllByRole('button', { name: /^Show highlight \d of 2$/ })).toHaveLength(2);
-    expect(within(hero).getByRole('button', { name: 'Show highlight 1 of 2' })).toHaveAttribute('aria-current', 'true');
-    await userEvent.setup().click(within(hero).getByRole('button', { name: 'Pause highlights' }));
-    expect(within(hero).getByRole('button', { name: 'Play highlights' })).toBeInTheDocument();
-
-    // What's Happening: events and offers in turns, with badges and real dates and places.
-    const happening = screen.getByRole('region', { name: HAPPENING });
-    const cards = within(happening).getAllByRole('link').filter((a) => a.getAttribute('href') !== '/discover');
-    expect(cards.map((a) => a.getAttribute('href'))).toEqual(['/events/food-festival', '/offers/o1']);
-    expect(cards[0]).toHaveTextContent(/Event.*Andhra Food Festival.*29 Nov 2026.*On campus/);
-    expect(cards[1]).toHaveTextContent(/Offer.*Free sweet with family meals.*Padma Meals/);
-    expect(within(happening).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/discover');
+    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
+    // Happening at Vignan, the highlights carousel and What's Happening were removed.
+    const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label') ?? r.textContent.slice(0, 40));
+    expect(regions.filter((r) => GONE.test(r))).toEqual([]);
+    expect(screen.queryByText('Andhra Food Festival')).toBeNull(); // the feed's event is not shown as a card or banner
+    expect(screen.queryByText('Summer internship drive')).toBeNull(); // the old highlight
+    expect(document.querySelector('main a[href^="/events/"]')).toBeNull();
+    // The only dots left are the top offers banner's.
+    expect(screen.queryAllByRole('button', { name: /^Show highlight \d of 2$/ })).toHaveLength(0);
 
     // Campus News and Notices were removed: no "News & Updates" section and no links to the news list.
     expect(screen.queryByRole('region', { name: /News & Updates/ })).toBeNull();
@@ -304,18 +303,40 @@ describe('Home feed (GET /home)', () => {
     // No ManaVignan sign-off at the bottom of Home.
     expect(screen.queryByText('Made in Tenali, for Tenali')).toBeNull();
     expect(document.querySelector('main')?.textContent ?? '').not.toMatch(/MANA\s*TENALI/);
-    // Offers and events appear once, in What's Happening (no separate lists).
     expect(screen.queryByRole('region', { name: /Active offers|Upcoming events|Latest news/ })).toBeNull();
     expect(calls.find((c) => c.path === '/home').query).toEqual({ area: 'Hostels' });
+  });
+
+  it('Food & Drinks: exactly seven photo categories (Ice Creams & Desserts is one), each opening its list', async () => {
+    const { router } = renderApp('/');
+    const food = await screen.findByRole('region', { name: /^Food & Drinks/ });
+    const list = within(food).getByRole('list', { name: 'Food & Drinks' });
+    const cards = within(list).getAllByRole('link');
+    expect(cards.map((a) => [a.textContent, a.getAttribute('href')])).toEqual(FOOD);
+    expect(within(list).queryByText(/^Ice Creams?$|^Desserts$/)).toBeNull(); // combined, never separate
+    // A real photo in every card, all different, in the same rounded square frame.
+    const imgs = cards.map((a) => a.querySelector('img'));
+    expect(imgs.every(Boolean)).toBe(true);
+    expect(new Set(imgs.map((i) => i.getAttribute('src'))).size).toBe(7);
+    expect(imgs.every((i) => i.getAttribute('src').endsWith('.webp'))).toBe(true);
+    expect(cards.every((a) => a.querySelector('.aspect-square.rounded-xl'))).toBe(true);
+    expect(list).toHaveClass('overflow-x-auto');
+    expect(within(food).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/food');
+    // Same look as Local OLX.
+    const olx = within(screen.getByRole('region', { name: /Local OLX/ })).getByRole('list');
+    expect(list.className).toBe(olx.className);
+    await userEvent.setup().click(within(list).getByRole('link', { name: 'Ice Creams & Desserts' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/food/ice-creams-desserts'));
   });
 
   it('hides the banner and empty sections, leaving no gap', async () => {
     mockApi({ 'GET /home': () => ok(feed({ banner: [], today: { notices: [], nextEvent: null }, nearby: { mode: 'all', items: [] }, offers: [], events: [], news: [] })) });
     renderApp('/');
     expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: HERO })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: HAPPENING })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^Food & Drinks/ })).toBeInTheDocument();
     expect(screen.queryByText('No updates right now. Check back later.')).toBeNull();
+    // No empty section boxes left behind.
+    expect([...document.querySelectorAll('main section')].filter((sec) => !sec.textContent.trim())).toHaveLength(0);
     expect(screen.getByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
   });
 
@@ -351,25 +372,28 @@ describe('Home feed (GET /home)', () => {
   });
 
   it('a repeat visit shows the last feed at once, then the fresh one; nothing is shown from another place', async () => {
-    let title = 'Old internship drive';
-    const banner = () => [{ type: 'news', item: newsItem({ title }) }];
-    const { calls } = mockApi({ 'GET /home': () => ok(feed({ banner: banner() })) });
+    const post = (text) => ({
+      id: 'p1', kind: 'update', text, photo: null, area: null, business: null, author: { id: 'u9', name: 'Lakshmi', avatarUrl: null },
+      likeCount: 0, commentCount: 0, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
+    });
+    let text = 'Old campus update';
+    const { calls } = mockApi({ 'GET /home': () => ok(feed({ community: [post(text)] })) });
     const first = renderApp('/');
-    expect(await screen.findByRole('link', { name: /Old internship drive/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Old campus update/ })).toBeInTheDocument();
     first.unmount();
 
     // Next visit: the saved copy is on screen before the request returns.
     let release;
-    title = 'New internship drive';
+    text = 'New campus update';
     mockApi({
-      'GET /home': () => new Promise((resolve) => { release = () => resolve(ok(feed({ banner: banner() }))); }),
+      'GET /home': () => new Promise((resolve) => { release = () => resolve(ok(feed({ community: [post(text)] }))); }),
     });
     renderApp('/');
-    expect(await screen.findByRole('link', { name: /Old internship drive/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Old campus update/ })).toBeInTheDocument();
     expect(screen.queryByText('Loading...')).toBeNull();
     await waitFor(() => expect(release).toBeTypeOf('function'));
     release();
-    expect(await screen.findByRole('link', { name: /New internship drive/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /New campus update/ })).toBeInTheDocument();
     expect(calls.length).toBeGreaterThan(0);
   });
 
@@ -390,8 +414,8 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     fail = false;
     await userEvent.setup().click(retry);
-    expect(await screen.findByRole('region', { name: HERO })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: HAPPENING })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('has Telugu labels', async () => {
@@ -403,42 +427,19 @@ describe('Home feed (GET /home)', () => {
   });
 });
 
-describe('Home showcase: upcoming events, otherwise the campus banners (one carousel)', () => {
-  const future = (o = {}) =>
-    eventItem({
-      id: 'e9', slug: 'kite-festival', title: 'Sankranti Kite Festival', description: 'Kites, music and food stalls by the canal.',
-      startAt: '2030-01-14T03:30:00.000Z', endAt: '2030-01-14T12:30:00.000Z', startLocal: '2030-01-14T09:00', endLocal: '2030-01-14T18:00',
-      venue: { name: 'Canal Grounds', address: 'x', area: 'Hostels' }, ...o,
+describe('Happening at Vignan was removed', () => {
+  it('upcoming events never show as cards, banners or a carousel on Home; Events stays one tap away', async () => {
+    const future = eventItem({
+      id: 'e9', slug: 'kite-festival', title: 'Sankranti Kite Festival', startAt: '2030-01-14T03:30:00.000Z', endAt: '2030-01-14T12:30:00.000Z',
+      startLocal: '2030-01-14T09:00', endLocal: '2030-01-14T18:00',
     });
-
-  it('shows real upcoming events (name, date, time, venue, description) in the showcase in place of the places', async () => {
-    mockApi({ 'GET /home': () => ok(feed({ events: [future()], banner: [{ type: 'event', item: future() }] })) });
+    mockApi({ 'GET /home': () => ok(feed({ events: [future], banner: [{ type: 'event', item: future }] })) });
     renderApp('/');
-    const lead = await screen.findByRole('region', { name: 'Happening at Vignan' });
-    const card = within(lead).getByRole('link', { name: /Sankranti Kite Festival/ });
-    expect(card).toHaveAttribute('href', '/events/kite-festival');
-    expect(card).toHaveTextContent(/Mon, 14 Jan, 9:00 am – 6:00 pm/);
-    expect(card).toHaveTextContent(/Canal Grounds, Hostels. Kites, music and food stalls/);
-    // The same carousel as the places: a slide, in a carousel, with its heading.
-    expect(lead).toHaveAttribute('aria-roledescription', 'carousel');
-    expect(within(lead).getByRole('heading', { name: 'Happening at Vignan' })).toBeInTheDocument();
-    expect(within(lead).getByRole('link', { name: /All events/ })).toHaveAttribute('href', '/events');
-    expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
-    // Not repeated in What's Happening or the highlights.
-    expect(screen.getAllByText('Sankranti Kite Festival')).toHaveLength(1);
-  });
-
-  it('shows the campus banners when there are no upcoming events (ended and cancelled ones do not count)', async () => {
-    mockApi({ 'GET /home': () => ok(feed({ events: [eventItem(), future({ id: 'e8', isCancelled: true })] })) });
-    renderApp('/');
-    expect(await screen.findByRole('region', { name: 'Explore ManaVignan' })).toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Happening at Vignan' })).toBeNull();
-  });
-
-  it('shows the places when the feed fails', async () => {
-    mockApi({ 'GET /home': () => ({ status: 500, body: { error: { code: 'INTERNAL', message: 'x' } } }) });
-    renderApp('/');
-    expect(await screen.findByRole('region', { name: 'Explore ManaVignan' })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: /From the community/ })).toBeInTheDocument();
+    expect(screen.queryByText('Sankranti Kite Festival')).toBeNull();
+    expect(screen.queryByRole('region', { name: GONE })).toBeNull();
+    expect(document.querySelectorAll('[aria-roledescription="carousel"]')).toHaveLength(1); // only the top offers banner
+    expect(within(screen.getByRole('region', { name: 'Browse categories' })).getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events');
   });
 });
 
@@ -474,8 +475,6 @@ describe('Home top banner', () => {
     expect(first).toHaveTextContent(/Offer · 20% off.*Student meal combo.*Padma Meals · Valid till 1 Jan 2099.*View offer/);
     expect(within(first).getByRole('link')).toHaveAttribute('href', '/offers/o7');
     expect(within(top).queryByText('Old deal')).toBeNull();
-    // Offers are not repeated in the highlights further down.
-    expect(within(screen.getByRole('region', { name: 'Highlights at Vignan' })).queryByText('Free sweet with family meals')).toBeNull();
   });
 
   it('moves on by itself, and by the arrows and dots; it can be paused', async () => {

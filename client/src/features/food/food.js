@@ -27,6 +27,21 @@ export const FOOD_TYPES = Object.freeze([
   { key: 'cool-drinks', photo: 'fd-cool', group: 'drinks' },
 ]);
 
+/**
+ * Home's Food & Drinks row: seven categories, each one or more of the types above (Ice Creams &
+ * Desserts and Fast Foods each combine two). Each opens /food/<key>, which lists places serving any
+ * of its types. Labels: food.home.<key>. Every photo is a different licensed photograph.
+ */
+export const HOME_FOOD = Object.freeze([
+  { key: 'biryani', types: ['biryani'], photo: 'fd-biryani' },
+  { key: 'juices', types: ['fresh-juices'], photo: 'fd-juice' },
+  { key: 'tea', types: ['tea-coffee'], photo: 'fd-tea' },
+  { key: 'bakery', types: ['bakery-cakes'], photo: 'fd-bakery' },
+  { key: 'tiffins', types: ['south-indian'], photo: 'fd-south' },
+  { key: 'ice-creams-desserts', types: ['ice-cream', 'sweets-desserts'], photo: 'fd-icecream' },
+  { key: 'fast-foods', types: ['fast-food', 'pizza-burgers'], photo: 'fd-pizza' },
+]);
+
 export const FOOD_BANNER_PHOTO = 'fd-banner';
 export const MAX_FOOD_TYPES = 8;
 export const PRICE_RANGES = [1, 2, 3];
@@ -41,6 +56,14 @@ const ALIASES = {
 };
 
 export const findFoodType = (key) => FOOD_TYPES.find((x) => x.key === key) ?? null;
+
+/** What /food/:key lists: a Home category (one or more types) or a single food type; null if neither. */
+export function findFoodCategory(key) {
+  const home = HOME_FOOD.find((c) => c.key === key);
+  if (home) return { key: home.key, types: home.types, photo: home.photo, labelKey: `food.home.${home.key}` };
+  const type = findFoodType(key);
+  return type ? { key: type.key, types: [type.key], photo: type.photo, labelKey: `food.types.${type.key}.name` } : null;
+}
 
 /** A listing's food types (older cuisines mapped to today's types), in the screen's order. */
 export function typesOf(cuisines = []) {

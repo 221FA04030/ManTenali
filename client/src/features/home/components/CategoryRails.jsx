@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Section } from '../../../components/ui/Section.jsx';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { SERVICE_TYPES } from '../../businesses/services.js';
+import { HOME_FOOD } from '../../food/food.js';
 
 /** Card width: three and a bit on a phone (so the row reads as scrollable), fixed on wider screens. */
 const ITEM = 'w-[29%] min-w-[96px] max-w-[148px] shrink-0 snap-start sm:w-[132px] lg:w-[148px]';
@@ -49,6 +50,20 @@ export function LocalOlxSection() {
   return (
     <Section band="line" id="home-olx" title={t('home.olxTitle')} to="/marketplace" className="pb-3">
       <PhotoRail label={t('home.olxTitle')} items={items} />
+    </Section>
+  );
+}
+
+/**
+ * "Food & Drinks": the seven food categories as photo cards in the same style as Local OLX; each
+ * opens its list of real places (/food/<key>); See all opens the Food & Drinks screen.
+ */
+export function FoodDrinksSection() {
+  const { t } = useTranslation();
+  const items = HOME_FOOD.map((c) => ({ key: c.key, to: `/food/${c.key}`, photo: c.photo, name: t(`food.home.${c.key}`) }));
+  return (
+    <Section band="line" id="home-food" title={t('tiles.food')} to="/food" className="pb-3">
+      <PhotoRail label={t('tiles.food')} items={items} />
     </Section>
   );
 }

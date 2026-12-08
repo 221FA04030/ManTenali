@@ -138,6 +138,23 @@ describe('a food category', () => {
     expect(screen.getByRole('link', { name: 'Add a food listing' })).toHaveAttribute('href', '/manage/new?category=food');
   });
 
+  it("Home's combined categories list places serving any of their types", async () => {
+    const { calls } = mockApi({ 'GET /businesses': () => page([place()]), 'GET /favorites': () => ok([]) });
+    const { unmount } = renderApp('/food/ice-creams-desserts');
+    expect(await screen.findByRole('heading', { name: 'Ice Creams & Desserts', level: 1 })).toBeInTheDocument();
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ kind: 'food', foodType: 'ice-cream,sweets-desserts' }));
+    unmount();
+    renderApp('/food/fast-foods');
+    expect(await screen.findByRole('heading', { name: 'Fast Foods', level: 1 })).toBeInTheDocument();
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ foodType: 'fast-food,pizza-burgers' }));
+    for (const [path, heading, type] of [['/food/tiffins', 'Tiffins', 'south-indian'], ['/food/tea', 'Tea', 'tea-coffee'], ['/food/juices', 'Juices', 'fresh-juices'], ['/food/bakery', 'Bakery', 'bakery-cakes']]) {
+      const r = renderApp(path);
+      expect(await screen.findByRole('heading', { name: heading, level: 1 })).toBeInTheDocument();
+      await waitFor(() => expect(lastList(calls)).toMatchObject({ foodType: type }));
+      r.unmount();
+    }
+  });
+
   it('an unknown category goes back to Food & Drinks', async () => {
     mockApi({ 'GET /businesses/food-types': () => counts() });
     const { router } = renderApp('/food/pasta');
