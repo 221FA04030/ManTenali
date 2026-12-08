@@ -22,6 +22,7 @@ import { LocationMap } from '../../../components/ui/LocationMap.jsx';
 import { track, useTrackOnce } from '../../../lib/analytics.js';
 import { ItemActions } from '../../engagement/ItemActions.jsx';
 import { ReviewsSection } from '../../reviews/components/ReviewsSection.jsx';
+import { FoodDetails } from '../../food/components/FoodDetails.jsx';
 import { can } from '../../auth/access.js';
 
 /**
@@ -205,6 +206,8 @@ export default function BusinessDetailPage() {
             )}
           </Card>
         )}
+
+        {b.kind === 'food' && <FoodDetails business={b} />}
 
         <Card>
           <h2 className="mb-2 flex items-center gap-2 text-base font-bold">

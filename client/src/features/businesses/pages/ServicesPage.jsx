@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import {
   BadgeCheck,
   ChevronLeft,
-  Heart,
   LayoutGrid,
   MapPin,
   MessageCircle,
@@ -24,18 +23,15 @@ import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { FeatureCta } from '../../../components/ui/FeatureCta.jsx';
-import { useToast } from '../../../components/ui/Toast.jsx';
-import { errorMessageKey } from '../../../lib/apiClient.js';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { telUrl, whatsappUrl } from '../../../lib/geo.js';
 import { track } from '../../../lib/analytics.js';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { cn } from '../../../lib/cn.js';
-import { useSaved } from '../../favorites/api.js';
-import { useRequireLogin } from '../../engagement/ItemActions.jsx';
 import { useCategoryTree } from '../../categories/api.js';
 import { useBusinessList } from '../api.js';
 import { serviceGroups } from '../featureConfig.js';
+import { SaveBusinessButton } from '../components/SaveBusinessButton.jsx';
 import { SERVICE_CHIPS, openStatus, serviceTypes, typeOf } from '../services.js';
 
 const focusRing =
@@ -130,41 +126,6 @@ function TypeTile({ label, photo, active, onClick }) {
   );
 }
 
-/** Heart on a provider: save / unsave (visitors are sent to log in first). */
-function SaveProvider({ business: b }) {
-  const { t } = useTranslation();
-  const toast = useToast();
-  const { saved, toggle, pending, ready } = useSaved('business', b.id);
-  const requireLogin = useRequireLogin();
-  const onClick = requireLogin(async () => {
-    try {
-      await toggle();
-      toast.success(t(saved ? 'saved.removed' : 'saved.added'));
-    } catch (err) {
-      toast.error(t('toasts.saveFailed'), { description: t(errorMessageKey(err)) });
-    }
-  });
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick();
-      }}
-      disabled={pending || !ready}
-      aria-pressed={saved}
-      aria-label={`${t(saved ? 'svc.unsave' : 'svc.save')} - ${b.name}`}
-      className={cn(
-        '-mr-1.5 -mt-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-meta transition-colors hover:text-red-600 disabled:opacity-60',
-        focusRing,
-      )}
-    >
-      <Heart className={cn('h-5 w-5', saved && 'fill-red-500 text-red-500')} aria-hidden="true" />
-    </button>
-  );
-}
-
 const statusTone = { open: 'text-emerald-700', closed: 'text-red-600', unknown: 'text-meta' };
 
 /** A provider: photo on the left; name, place, open status, then Call and WhatsApp. The card opens the provider's page. */
@@ -214,7 +175,7 @@ export function ProviderCard({ business: b, types }) {
             </Link>
           </h3>
           <span className="relative z-10">
-            <SaveProvider business={b} />
+            <SaveBusinessButton business={b} />
           </span>
         </div>
         {(b.isVerified || b.ratingCount > 0) && (

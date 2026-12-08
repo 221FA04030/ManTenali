@@ -49,7 +49,8 @@
       "settings": "Settings",
       "help": "Help & support",
       "about": "About ManaVignan",
-      "hostelsRents": "Hostels & Rents"
+      "hostelsRents": "Hostels & Rents",
+      "food": "Food & Drinks"
     }
   },
   "header": {
@@ -135,7 +136,8 @@
     "lostFound": "Lost & found",
     "campusGuide": "Campus guide",
     "study": "Study corner",
-    "hostelsRents": "Hostels & Rents"
+    "hostelsRents": "Hostels & Rents",
+    "food": "Food & Drinks"
   },
   "home": {
     "categoriesLabel": "Browse categories",
@@ -1639,7 +1641,8 @@
       "lostFound": "Report lost items and return found ones",
       "campusGuide": "Hostels, buses, library, health and contacts",
       "study": "Notes, study groups and project partners",
-      "hostelsRents": "Hostels, PGs, rooms, houses and flats for rent"
+      "hostelsRents": "Hostels, PGs, rooms, houses and flats for rent",
+      "food": "Biryani, tiffins, snacks, juices and more in Tenali"
     },
     "moreShort": "More"
   },
@@ -2906,5 +2909,155 @@
     },
     "loginToContact": "Log in to contact the owner",
     "postedByLabel": "Posted by"
+  },
+  "food": {
+    "title": "Food & Drinks",
+    "subtitle": "Discover what tastes good in Tenali",
+    "allTenali": "All of Tenali",
+    "bannerAlt": "A South Indian meal served on a banana leaf",
+    "bannerTitle": "Craving something delicious?",
+    "bannerBody": "Explore your favourite food around Tenali.",
+    "exploreAll": "Explore all places",
+    "searchLabel": "Search food and places",
+    "searchPlaceholder": "Search biryani, dosa, juice, a place...",
+    "foodTitle": "Food",
+    "drinksTitle": "Drinks",
+    "ownerTitle": "Run a restaurant, bakery or juice shop?",
+    "ownerBody": "Add your place for free, with your menu, prices and timings.",
+    "addListing": "Add a food listing",
+    "ownerShort": "Own a food place in Tenali?",
+    "places_one": "{{count}} place",
+    "places_other": "{{count}} places",
+    "allTitle": "All food & drinks",
+    "allShort": "All",
+    "openSearch": "Search food places",
+    "closeSearch": "Close search",
+    "typesLabel": "Food and drink types",
+    "filtersLabel": "Filters",
+    "filters": {
+      "veg": "Veg-friendly",
+      "openNow": "Open now",
+      "verified": "Verified"
+    },
+    "price": {
+      "1": "Budget",
+      "2": "Moderate",
+      "3": "Premium"
+    },
+    "sortLabel": "Sort by",
+    "sort": {
+      "newest": "Newest",
+      "rating": "Top rated",
+      "popular": "Most popular"
+    },
+    "count_one": "{{count}} place",
+    "count_other": "{{count}} places",
+    "emptyTitle": "No food listings here yet.",
+    "emptyBody": "Be the first to add a food listing.",
+    "fromPrice": "From {{price}}",
+    "vegFriendly": "Veg",
+    "ratingLabel": "Rated {{rating}} out of 5 from {{count}} reviews",
+    "menuTitle": "Food & menu",
+    "noMenu": "No menu added yet. Call the place to ask what is available today.",
+    "vegOnly": "Veg items only",
+    "menuNote": "Prices are given by the place and may have changed.",
+    "veg": "Veg",
+    "nonVeg": "Non-veg",
+    "form": {
+      "title": "Food details",
+      "types": "What do you serve? (up to {{max}})",
+      "typesHint": "Your place appears under each of these on the Food & Drinks screen.",
+      "vegFriendly": "Good for vegetarians (veg items available)",
+      "priceRange": "Price range",
+      "menu": "Menu (optional)",
+      "menuHint": "Add sections like Tiffins or Juices, with items and prices in rupees.",
+      "section": "Section",
+      "sectionPlaceholder": "e.g. Tiffins",
+      "removeSection": "Remove this section",
+      "item": "Item",
+      "price": "Price (₹)",
+      "removeItem": "Remove this item",
+      "addItem": "Add item",
+      "addSection": "Add menu section"
+    },
+    "v": {
+      "types": "Choose at least one thing you serve.",
+      "section": "Give each menu section a name.",
+      "items": "Add at least one item to each menu section.",
+      "itemName": "Give each menu item a name.",
+      "price": "Enter a price between ₹0 and ₹1,00,000 for each item."
+    },
+    "types": {
+      "biryani": {
+        "name": "Biryani",
+        "desc": "Dum biryani, chicken, mutton and veg",
+        "alt": "A plate of Hyderabadi chicken biryani"
+      },
+      "south-indian": {
+        "name": "South Indian Food",
+        "desc": "Idli, dosa, vada and meals",
+        "alt": "A masala dosa with chutney and sambar"
+      },
+      "north-indian": {
+        "name": "North Indian Food",
+        "desc": "Curries, naan and roti",
+        "alt": "Paneer butter masala with butter naan"
+      },
+      "fast-food": {
+        "name": "Fast Food",
+        "desc": "Rolls, fries and quick bites",
+        "alt": "Corn frankie rolls on a wooden board"
+      },
+      "pizza-burgers": {
+        "name": "Pizza & Burgers",
+        "desc": "Pizzas, burgers and fries",
+        "alt": "A pizza with a burger and fries behind it"
+      },
+      "chinese": {
+        "name": "Chinese Food",
+        "desc": "Noodles, fried rice and manchurian",
+        "alt": "A bowl of vegetable hakka noodles with chopsticks"
+      },
+      "snacks-street-food": {
+        "name": "Snacks & Street Food",
+        "desc": "Pani puri, chaat, bajji and more",
+        "alt": "Pani puri with a bowl of spiced water"
+      },
+      "bakery-cakes": {
+        "name": "Bakery & Cakes",
+        "desc": "Cakes, puffs, breads and biscuits",
+        "alt": "Cakes in a bakery display"
+      },
+      "sweets-desserts": {
+        "name": "Sweets & Desserts",
+        "desc": "Mithai, laddu, kova and more",
+        "alt": "A plate of Indian sweets"
+      },
+      "ice-cream": {
+        "name": "Ice Cream",
+        "desc": "Cones, cups and sundaes",
+        "alt": "A chocolate ice cream cone"
+      },
+      "fresh-juices": {
+        "name": "Fresh Juices",
+        "desc": "Fruit juices made fresh",
+        "alt": "A glass and a jug of orange juice with oranges"
+      },
+      "milkshakes": {
+        "name": "Milkshakes",
+        "desc": "Thick shakes and falooda",
+        "alt": "A chocolate milkshake in a tall glass"
+      },
+      "tea-coffee": {
+        "name": "Tea & Coffee",
+        "desc": "Chai, filter coffee and snacks",
+        "alt": "Masala tea in clay cups"
+      },
+      "cool-drinks": {
+        "name": "Cool Drinks",
+        "desc": "Soda, soft drinks and coolers",
+        "alt": "A tall glass of cola with ice and a straw"
+      }
+    }
   }
 }

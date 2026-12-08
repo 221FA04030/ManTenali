@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Info } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
@@ -23,6 +23,9 @@ export default function AddBusinessPage() {
   const [serverErrors, setServerErrors] = useState({});
   const [submissionKey] = useState(newSubmissionKey);
   const [duplicate, setDuplicate] = useState(null); // { kind, existing }
+  // ?category=food: from Food & Drinks, with the Food main category chosen.
+  const [params] = useSearchParams();
+  const presetMainSlug = params.get('category') === 'food' ? 'food-dining' : undefined;
 
   const mutation = useBusinessMutation(({ body, submit }) => businessesApi.submit({ ...body, submit, submissionKey }), {
     onSuccess: (b) => {
@@ -68,6 +71,7 @@ export default function AddBusinessPage() {
         <BusinessForm
           mode="submission"
           canSubmitForReview
+          presetMainSlug={presetMainSlug}
           onSubmit={(body, { submit }) => mutation.mutate({ body, submit })}
           submitting={mutation.isPending}
           serverErrors={serverErrors}

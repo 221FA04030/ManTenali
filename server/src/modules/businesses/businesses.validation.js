@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BUSINESS_KINDS, BUSINESS_STATUS, MAX_PHOTOS, FOOD_CUISINES, MENU_LIMITS } from './businesses.model.js';
+import { BUSINESS_KINDS, BUSINESS_STATUS, MAX_PHOTOS, FOOD_CUISINES, FOOD_TYPES, MENU_LIMITS } from './businesses.model.js';
 import { paginationFields } from '../../common/utils/pagination.js';
 import { GEO } from '../../config/constants.js';
 import { imageRef, lat, lng, objectId, queryBool, slugParam } from '../../common/utils/validators.js';
@@ -53,8 +53,8 @@ const menuSection = z.strictObject({
 const food = z.strictObject({
   cuisines: z
     .array(z.enum(FOOD_CUISINES))
-    .max(5)
-    .refine((v) => new Set(v).size === v.length, 'Each cuisine only once')
+    .max(8)
+    .refine((v) => new Set(v).size === v.length, 'Each food type only once')
     .optional(),
   isVegFriendly: z.boolean().optional(),
   menu: z
@@ -151,6 +151,10 @@ export const listQuery = z
       .optional(),
     subcategoryId: objectId.optional(),
     kind: z.enum(BUSINESS_KINDS).optional(),
+    // Food & Drinks: food businesses serving this type; veg-friendly only; price range (1 budget - 3 premium).
+    foodType: z.enum(FOOD_TYPES).optional(),
+    veg: queryBool.optional(),
+    priceRange: z.coerce.number().int().min(1).max(3).optional(),
     q: z.string().trim().max(100).optional(), // in-page search within the list
     area: z.string().trim().max(80).optional(),
     isVerified: queryBool.optional(),

@@ -26,6 +26,7 @@ export function buildBusinessesRoutes() {
 
   // Public
   router.get('/', validate({ query: listQuery }), asyncHandler(controller.list));
+  router.get('/food-types', asyncHandler(controller.foodTypes));
 
   // Signed-in users: their own listings and submissions
   router.get('/mine', authenticate, asyncHandler(controller.mine));

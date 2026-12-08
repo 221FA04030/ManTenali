@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Business, BUSINESS_STATUS, MAX_PHOTOS, NON_BLOCKING_STATUSES, dupKeys, normaliseName, phoneKey } from './businesses.model.js';
+import { Business, BUSINESS_STATUS, MAX_PHOTOS, NON_BLOCKING_STATUSES, FOOD_TYPES, FOOD_TYPE_ALIASES, foodTypeValues, dupKeys, normaliseName, phoneKey } from './businesses.model.js';
 import * as categoriesService from '../categories/categories.service.js';
 import * as usersService from '../users/users.service.js';
 import { assertOwnImages } from '../media/media.service.js';
@@ -18,7 +18,7 @@ import { can } from '../access/access.service.js';
 const S = BUSINESS_STATUS;
 
 // Paths under /businesses that must never become a slug.
-const RESERVED_SLUGS = new Set(['mine', 'new', 'manage', 'admin', 'search', 'submissions']);
+const RESERVED_SLUGS = new Set(['mine', 'new', 'manage', 'admin', 'search', 'submissions', 'food-types']);
 
 /** Identity/placement ("material") fields: owners may change them only before approval. */
 const MATERIAL_FIELDS = ['name', 'categoryId', 'subcategoryId', 'kind', 'address', 'location'];
@@ -31,21 +31,35 @@ const OPEN_SUBMISSION_STATUSES = [S.DRAFT, S.PENDING, S.REJECTED];
 export const SUBMISSION_LIMITS = Object.freeze({ maxOpen: 10, maxPerDay: 10 });
 
 /**
- * Kind of a new listing when none is given: "service". (Food and shop were
- * derived from the Food & Dining and Local Businesses categories, which are
- * retired; see categoriesService.RETIRED_MAIN_SLUGS.)
+ * Kind of a listing: every listing in the Food & Drinks main category is "food" (it has food
+ * types and a menu); otherwise the kind given, or "service". (Shop came from Local Businesses,
+ * which is retired; see categoriesService.RETIRED_MAIN_SLUGS.)
  */
-const kindFor = (_mainCategory, explicit) => explicit ?? 'service';
+const kindFor = (mainCategory, explicit) => (mainCategory?.slug === categoriesService.FOOD_MAIN_SLUG ? 'food' : (explicit ?? 'service'));
 
+// description: a short summary on food cards; food.menu.items.price: the lowest menu price ("from ₹...").
 const CARD_FIELDS =
-  'name slug kind categoryId subcategoryId address location contact.phone contact.whatsapp photos isVerified isSeed ratingAvg ratingCount openingHours updatedAt priceRange food.cuisines food.isVegFriendly';
+  'name slug kind categoryId subcategoryId address location contact.phone contact.whatsapp photos isVerified isSeed ratingAvg ratingCount openingHours updatedAt priceRange description food.cuisines food.isVegFriendly food.menu.items.price';
+
+/** The first sentence or so of a description, for a card. */
+function shortText(text, max = 140) {
+  const s = (text ?? '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s || null;
+  return `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
 
 /* ----------------------------- food (Step 4) ----------------------------- */
 
 /** Card-level food summary (no menu, to keep list payloads small). */
 function foodSummary(b) {
   if (b.kind !== 'food') return null;
-  return { cuisines: b.food?.cuisines ?? [], isVegFriendly: Boolean(b.food?.isVegFriendly) };
+  const prices = (b.food?.menu ?? []).flatMap((s) => (s.items ?? []).map((i) => i.price)).filter((p) => Number.isFinite(p));
+  return {
+    cuisines: b.food?.cuisines ?? [],
+    isVegFriendly: Boolean(b.food?.isVegFriendly),
+    fromPrice: prices.length ? Math.min(...prices) : null, // lowest price on the menu, when there is one
+    summary: shortText(b.description),
+  };
 }
 
 function foodDetail(b) {
@@ -76,6 +90,13 @@ function applyFoodFields(doc, input) {
     doc.food = { cuisines: [], isVegFriendly: false, menu: [], ...current, ...input.food };
   }
   if (doc.kind !== 'food' && doc.food) doc.food = undefined;
+}
+
+/** A food listing goes live only with at least one food type, so it appears under a Food & Drinks category. */
+function assertFoodReady(doc) {
+  if (doc.kind === 'food' && !(doc.food?.cuisines?.length > 0)) {
+    throw AppError.validation('Choose what you serve.', [{ field: 'body.food.cuisines', message: 'Choose at least one food type' }]);
+  }
 }
 
 const isAdmin = (user) => can(user, 'businesses.manage');
@@ -397,6 +418,12 @@ export async function listPublic(query, now = new Date()) {
   else if (query.categoryIds?.length) and.push(categoryCondition(query.categoryIds));
   if (query.subcategoryId) filter.subcategoryId = new mongoose.Types.ObjectId(query.subcategoryId);
   if (query.kind) filter.kind = query.kind;
+  if (query.foodType) {
+    filter.kind = 'food';
+    filter['food.cuisines'] = { $in: foodTypeValues(query.foodType) };
+  }
+  if (query.veg) filter['food.isVegFriendly'] = true;
+  if (query.priceRange) filter.priceRange = query.priceRange;
   // In-page search on a feature list (Hospitals, Schools...): same word matching as search.
   // A business also matches when its category's name does ("plumber" finds the Plumbers).
   const words = query.q ? tokenize(query.q) : [];
@@ -467,6 +494,27 @@ export async function listPublic(query, now = new Date()) {
 
   const categories = await categoryMapFor(items);
   return { items: items.map((b) => toCard(b, categories, now)), meta: buildMeta({ page, limit, total }) };
+}
+
+/**
+ * Food & Drinks: how many published food businesses serve each food type (a listing with
+ * older cuisines counts under the types they are shown under, once per type).
+ */
+export async function foodTypeCounts() {
+  const groups = await Business.aggregate([
+    { $match: await publicFilter({ kind: 'food' }) },
+    { $group: { _id: '$food.cuisines', n: { $sum: 1 } } },
+  ]);
+  const counts = Object.fromEntries(FOOD_TYPES.map((t) => [t, 0]));
+  for (const { _id: cuisines, n } of groups) {
+    const types = new Set();
+    for (const c of cuisines ?? []) {
+      if (counts[c] !== undefined) types.add(c);
+      for (const [type, aliases] of Object.entries(FOOD_TYPE_ALIASES)) if (aliases.includes(c)) types.add(type);
+    }
+    for (const t of types) counts[t] += n;
+  }
+  return { types: FOOD_TYPES.map((key) => ({ key, count: counts[key] })) };
 }
 
 /* ----------------------------- search (Step 8) ----------------------------- */
@@ -615,6 +663,7 @@ export async function submitBusiness(user, input) {
     submittedAt: input.submit ? now : undefined,
   });
   applyFoodFields(doc, input);
+  if (input.submit) assertFoodReady(doc);
   try {
     await saveListing(doc, user);
   } catch (err) {
@@ -640,6 +689,7 @@ export async function submitForReview(user, id) {
   if (![S.DRAFT, S.REJECTED, S.PENDING].includes(doc.status)) {
     throw AppError.conflict('Only a draft can be published.');
   }
+  assertFoodReady(doc);
   await assertDailyLimit(user.id, doc._id);
   await assertNoDuplicate(doc.toObject(), user, doc._id);
   doc.status = S.PUBLISHED;
@@ -704,6 +754,8 @@ export async function updateBusiness(user, id, input) {
   await applyCategoryChange(doc, input);
   applyCommonFields(doc, input);
   applyFoodFields(doc, input);
+  // Going live (an admin publishing it) needs a food type; edits to a live listing do not.
+  if (admin && input.status === S.PUBLISHED && doc.status !== S.PUBLISHED) assertFoodReady(doc);
   if (admin) {
     if (input.status !== undefined) doc.status = input.status;
     if (input.ownerId !== undefined) doc.ownerId = input.ownerId === null ? undefined : await prepareOwner(input.ownerId);
@@ -812,6 +864,7 @@ export async function createBusiness(user, input) {
     createdBy: user.id,
   });
   applyFoodFields(doc, input);
+  if (doc.status === S.PUBLISHED) assertFoodReady(doc);
   if (input.ownerId) doc.ownerId = await prepareOwner(input.ownerId);
   await saveListing(doc, user);
   return toDetail(doc.toObject(), await categoryMapFor([doc]), user);

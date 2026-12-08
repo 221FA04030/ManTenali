@@ -1,4 +1,4 @@
-import { BedDouble, BookOpen, Briefcase, CalendarDays, GraduationCap, HeartPulse, MapPinned, Megaphone, Newspaper, SearchCheck, ShoppingBag, Ticket, Users, Wrench } from 'lucide-react';
+import { BedDouble, BookOpen, Briefcase, CalendarDays, GraduationCap, HeartPulse, MapPinned, Megaphone, Newspaper, SearchCheck, ShoppingBag, Ticket, Users, UtensilsCrossed, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -21,6 +21,8 @@ export const HOME_FEATURES = [
   { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
   // Hostels & Rents: one shortcut; its screen offers Hostels or Houses & Rooms for Rent (never in the OLX feed).
   { key: 'hostelsRents', labelKey: 'tiles.hostelsRents', icon: BedDouble, to: '/hostels-rents', listing: { path: '/hostels-rents' } },
+  // Food & Drinks: food places of the Tenali directory, by what they serve.
+  { key: 'food', labelKey: 'tiles.food', icon: UtensilsCrossed, to: '/food', listing: { path: '/food' } },
   { key: 'lostFound', labelKey: 'tiles.lostFound', icon: SearchCheck, to: '/community?kind=lostfound', listing: { path: '/community', params: { kind: 'lostfound' } } },
   { key: 'campusGuide', labelKey: 'tiles.campusGuide', icon: MapPinned, to: '/campus', listing: { path: '/campus' } },
   { key: 'study', labelKey: 'tiles.study', icon: BookOpen, to: '/community?kind=study', listing: { path: '/community', params: { kind: 'study' } } },
@@ -46,7 +48,7 @@ export const ENGAGEMENT = {
   /** Scores halve every this many days, so the order follows changing interests. */
   halfLifeDays: 14,
   /** The default order is a small head start, so one tap never reshuffles Home. */
-  defaultHeadStart: 9, // spread over the shortcuts, so keep it above about half their count (14 now)
+  defaultHeadStart: 9, // spread over the shortcuts, so keep it above about half their count (15 now)
   /** Opening the same feature again within this time is not counted (double taps, back and forth). */
   repeatOpenMs: 30_000,
   /** A new session starts after this long without using the app. */

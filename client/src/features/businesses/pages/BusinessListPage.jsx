@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { FOOD_MAIN_SLUG } from '../../food/food.js';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BedDouble, GraduationCap, HeartPulse, Store, Wrench } from 'lucide-react';
 import { ListHeader, ListSearch } from '../../../components/ui/Header.jsx';
@@ -101,6 +102,9 @@ export function BusinessDirectory() {
   const loading = query.isPending;
   // Filters the person chose (not the feature itself), for "Clear filters" on an empty list.
   const chosen = ['subcategoryId', 'openNow', 'isVerified', 'q'].filter((k) => filters[k]);
+
+  // Food places have their own screen (Food & Drinks).
+  if (main?.slug === FOOD_MAIN_SLUG) return <Navigate to="/food" replace />;
 
   return (
     <>

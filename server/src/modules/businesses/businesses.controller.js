@@ -2,6 +2,11 @@ import * as businessesService from './businesses.service.js';
 import { ok, created } from '../../common/utils/response.js';
 import { publicRead } from '../../common/utils/readCache.js';
 
+/** GET /businesses/food-types: listings per Food & Drinks type. */
+export async function foodTypes(req, res) {
+  return ok(res, await publicRead(req, 'businesses:food-types', '', () => businessesService.foodTypeCounts()));
+}
+
 export async function list(req, res) {
   const { items, meta } = await publicRead(req, 'businesses', req.validated.query, () => businessesService.listPublic(req.validated.query));
   return ok(res, items, meta);

@@ -6,8 +6,8 @@ import { Business } from './businesses.model.js';
 
 /*
  * Hospitals (Health & Medical) uploaded by people must show in the Hospital
- * section and in search by the same rules; and the retired Food & Dining and
- * Local Businesses features must not appear anywhere public.
+ * section and in search by the same rules; and the retired Local Businesses
+ * feature must not appear anywhere public.
  */
 
 let app;
@@ -17,7 +17,6 @@ let dental;
 let education;
 let schools;
 let food;
-let restaurants;
 let shopping;
 let grocery;
 beforeAll(async () => {
@@ -33,7 +32,7 @@ beforeEach(async () => {
   education = await createCategory({ slug: 'education', name: { en: 'Education' } });
   schools = await createCategory({ slug: 'schools', name: { en: 'Schools' }, parentId: education._id });
   food = await createCategory({ slug: 'food-dining', name: { en: 'Food & Dining' } });
-  restaurants = await createCategory({ slug: 'restaurants', name: { en: 'Restaurants' }, parentId: food._id });
+  await createCategory({ slug: 'restaurants', name: { en: 'Restaurants' }, parentId: food._id });
   shopping = await createCategory({ slug: 'shopping', name: { en: 'Shopping' } });
   grocery = await createCategory({ slug: 'grocery-kirana', name: { en: 'Grocery' }, parentId: shopping._id });
 });
@@ -125,30 +124,28 @@ describe('hospital uploads: Hospital section and search agree', () => {
   });
 });
 
-describe('retired features: Food & Dining and Local Businesses', () => {
-  it('their categories are not offered, and new listings in them are refused', async () => {
+describe('retired feature: Local Businesses (Food & Dining came back as Food & Drinks)', () => {
+  it('its categories are not offered, and new listings in it are refused', async () => {
     const cats = (await request(app).get('/api/v1/categories').query({ type: 'business' })).body.data.map((c) => c.slug);
-    expect(cats).toEqual(expect.arrayContaining(['health-medical', 'hospitals', 'education']));
-    for (const slug of ['food-dining', 'restaurants', 'shopping', 'grocery-kirana']) expect(cats).not.toContain(slug);
+    expect(cats).toEqual(expect.arrayContaining(['health-medical', 'hospitals', 'education', 'food-dining', 'restaurants']));
+    for (const slug of ['shopping', 'grocery-kirana']) expect(cats).not.toContain(slug);
     const { agent } = await loginAs(app, 'user');
     const res = await agent
       .post('/api/v1/businesses/submissions')
-      .send({ ...hospital('Tiffin Corner', 'Bose Road'), categoryId: String(food._id), subcategoryId: String(restaurants._id) });
+      .send({ ...hospital('Kirana Corner', 'Bose Road'), categoryId: String(shopping._id), subcategoryId: String(grocery._id) });
     expect(res.status).toBe(400);
   });
 
-  it('their existing listings are kept in the database but never shown publicly', async () => {
-    const meals = await createBusiness({ name: 'Padma Meals', slug: 'padma-meals', kind: 'food', categoryId: food._id, subcategoryId: restaurants._id });
-    await createBusiness({ name: 'Padma Kirana', kind: 'shop', categoryId: shopping._id, subcategoryId: grocery._id });
+  it('its existing listings are kept in the database but never shown publicly', async () => {
+    const kirana = await createBusiness({ name: 'Padma Kirana', slug: 'padma-kirana', kind: 'shop', categoryId: shopping._id, subcategoryId: grocery._id });
     await createBusiness({ name: 'Padma Hospital', categoryId: health._id, subcategoryId: hospitals._id });
 
     expect(names(await list({}))).toEqual(['Padma Hospital']);
-    expect(names(await list({ categoryId: String(food._id) }))).toEqual([]);
+    expect(names(await list({ categoryId: String(shopping._id) }))).toEqual([]);
     expect(await searchNames({ q: 'padma' })).toEqual(['Padma Hospital']);
-    expect(await searchNames({ q: 'restaurants' })).toEqual([]);
     const suggest = (await request(app).get('/api/v1/search/suggest').query({ q: 'padma' })).body.data;
     expect(suggest.businesses.map((b) => b.name)).toEqual(['Padma Hospital']);
-    expect((await request(app).get('/api/v1/businesses/padma-meals')).status).toBe(404);
-    expect(await Business.exists({ _id: meals._id, status: 'published' })).toBeTruthy(); // data untouched
+    expect((await request(app).get('/api/v1/businesses/padma-kirana')).status).toBe(404);
+    expect(await Business.exists({ _id: kirana._id, status: 'published' })).toBeTruthy(); // data untouched
   });
 });

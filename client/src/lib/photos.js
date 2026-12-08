@@ -38,6 +38,7 @@ export const FEATURE_PHOTO = Object.freeze({
   educationCat: 'campus-library',
   campusGuide: 'campus-main',
   hostelsRents: 'hs-student',
+  food: 'fd-banner',
 });
 
 /** Directory landing pages, by main category slug. */

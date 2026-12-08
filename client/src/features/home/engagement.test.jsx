@@ -36,6 +36,5 @@ describe('Home shortcuts ranked by use (this device)', () => {
     expect(order[0]).toBe('community');
     expect(order.indexOf('events')).toBeLessThan(ENGAGEMENT.visibleCount);
     expect(order).not.toContain('businesses');
-    expect(order).not.toContain('food');
   });
 });

@@ -22,21 +22,44 @@ export const BUSINESS_STATUS = Object.freeze({
 export const MAX_PHOTOS = 8;
 
 /**
- * Fixed cuisine list (FR-FOOD-1/2). A fixed list keeps the cuisine filter
- * reliable; labels (English/Telugu) live in the client locale files.
+ * Food & Drinks types (stored in food.cuisines): what a food business serves, one or more.
+ * Each is a category on the Food & Drinks screen; labels live in the client locale files.
  */
-export const FOOD_CUISINES = Object.freeze([
-  'south-indian',
-  'andhra',
-  'north-indian',
-  'chinese',
+export const FOOD_TYPES = Object.freeze([
   'biryani',
-  'bakery-sweets',
-  'snacks-chaat',
-  'juices-beverages',
-  'cafe',
-  'multi-cuisine',
+  'south-indian',
+  'north-indian',
+  'fast-food',
+  'pizza-burgers',
+  'chinese',
+  'snacks-street-food',
+  'bakery-cakes',
+  'sweets-desserts',
+  'ice-cream',
+  'fresh-juices',
+  'milkshakes',
+  'tea-coffee',
+  'cool-drinks',
 ]);
+
+/**
+ * Cuisines of the earlier Food & Dining feature. Listings that use them stay valid and are
+ * shown under the matching food types (no data migration); new choices use FOOD_TYPES.
+ */
+export const LEGACY_CUISINES = Object.freeze(['andhra', 'bakery-sweets', 'snacks-chaat', 'juices-beverages', 'cafe', 'multi-cuisine']);
+export const FOOD_TYPE_ALIASES = Object.freeze({
+  'south-indian': ['andhra'],
+  'bakery-cakes': ['bakery-sweets'],
+  'sweets-desserts': ['bakery-sweets'],
+  'snacks-street-food': ['snacks-chaat'],
+  'fresh-juices': ['juices-beverages'],
+  'cool-drinks': ['juices-beverages'],
+  'tea-coffee': ['cafe'],
+});
+/** Every stored value a food type matches: the type and the older cuisines shown under it. */
+export const foodTypeValues = (type) => [type, ...(FOOD_TYPE_ALIASES[type] ?? [])];
+
+export const FOOD_CUISINES = Object.freeze([...FOOD_TYPES, ...LEGACY_CUISINES]);
 export const MENU_LIMITS = Object.freeze({ sections: 20, itemsPerSection: 60, totalItems: 200, maxPrice: 100_000 });
 
 // Embedded: the menu is always read with its business (spec section 7).

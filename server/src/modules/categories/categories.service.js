@@ -67,14 +67,17 @@ async function allCategories() {
 /* ----------------------------- business category rules ----------------------------- */
 
 /**
- * Business main categories whose feature was removed from the app (Food &
- * Dining, Local Businesses). Their categories and listings stay in the
+ * Business main categories whose feature was removed from the app (Local
+ * Businesses; Food & Dining came back as Food & Drinks). Their categories and listings stay in the
  * database untouched, but they are not offered publicly: not listed, not
  * matched by search, not accepted for new listings, and their businesses are
  * left out of every public read (see businessesService.publicFilter).
  * Taking a slug out of this list brings the feature back as it was.
  */
-export const RETIRED_MAIN_SLUGS = Object.freeze(['food-dining', 'shopping']);
+export const RETIRED_MAIN_SLUGS = Object.freeze(['shopping']);
+
+/** The main category of food businesses (Food & Drinks): its listings are of kind "food". */
+export const FOOD_MAIN_SLUG = 'food-dining';
 
 /**
  * Business main categories that serve the whole town (Health & Medical:

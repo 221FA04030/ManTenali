@@ -75,6 +75,11 @@ describe('Add your business', () => {
     await user.type(screen.getByLabelText('Street / landmark'), 'Near Clock Tower');
     await user.selectOptions(screen.getByLabelText('Area'), 'On campus');
     await user.type(screen.getByLabelText('Phone *'), '+91 98765 43210');
+    // A food place must say what it serves before it goes live.
+    await user.click(screen.getByRole('button', { name: 'Publish now' }));
+    expect(await screen.findByText('Choose at least one thing you serve.')).toBeInTheDocument();
+    await user.click(screen.getByLabelText('South Indian Food'));
+    await user.click(screen.getByLabelText('Good for vegetarians (veg items available)'));
     await user.click(screen.getByRole('button', { name: 'Publish now' }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/manage'));
@@ -86,6 +91,8 @@ describe('Add your business', () => {
       subcategoryId: 'tiffin',
       address: { line: 'Near Clock Tower', area: 'On campus', pincode: '' },
       contact: { phone: '+91 98765 43210' },
+      food: { cuisines: ['south-indian'], isVegFriendly: true, menu: [] },
+      priceRange: null,
       submit: true,
       submissionKey: expect.stringMatching(/^[A-Za-z0-9_-]{8,64}$/),
     });
@@ -118,6 +125,7 @@ describe('Add your business', () => {
     await user.type(screen.getByLabelText('Street / landmark'), 'Near Clock Tower');
     await user.selectOptions(screen.getByLabelText('Area'), 'On campus');
     await user.type(screen.getByLabelText('Phone *'), '+91 98765 43210');
+    await user.click(screen.getByLabelText('South Indian Food'));
     await user.click(screen.getByRole('button', { name: 'Publish now' }));
     const box = (await screen.findAllByText('You have already listed this service.')).map((n) => n.closest('[role="alert"]')).find(Boolean);
     expect(within(box).getByRole('link', { name: 'View the existing listing' })).toHaveAttribute('href', '/businesses/lakshmi-tiffins');

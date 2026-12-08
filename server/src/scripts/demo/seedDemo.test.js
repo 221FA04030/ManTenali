@@ -102,8 +102,8 @@ describe('demo data load', () => {
     const user = await login(app, 'user@demo.example', 'DemoUser#2026');
     const saved = (await user.agent.get('/api/v1/favorites')).body.data;
     expect(saved).toHaveLength(4);
-    // "No longer available": the hidden business, and the demo food places (Food & Dining is a retired category).
-    expect(saved.filter((f) => f.item === null)).toHaveLength(3);
+    // "No longer available": only the hidden business (food places are public again under Food & Drinks).
+    expect(saved.filter((f) => f.item === null)).toHaveLength(1);
     const admin = await login(app, 'admin@demo.example', 'DemoAdmin#2026');
     const queue = (await admin.agent.get('/api/v1/admin/reports')).body.data;
     expect(queue.map((r) => r.targetType).sort()).toEqual(['business', 'review', 'suggestion']);
@@ -164,7 +164,7 @@ describe('demo data load', () => {
     const offers = await pub('/offers?limit=50');
     const offerTitles = offers.body.data.map((o) => o.title);
     expect(offerTitles).toContain('10% off wiring inspection (Demo)');
-    expect(offerTitles).not.toContain('Free sweet with family meals (Demo)'); // a food place's offer: Food & Dining is retired
+    expect(offerTitles).toContain('Free sweet with family meals (Demo)'); // a food place's offer (Food & Drinks)
     for (const t of ['expired', 'hidden', 'draft', 'upcoming', 'business hidden']) expect(offerTitles.some((x) => x.includes(`Demo - ${t}`))).toBe(false);
 
     const news = (await pub('/news?limit=50')).body.data;
@@ -180,8 +180,8 @@ describe('demo data load', () => {
 
     const businesses = (await pub('/businesses?limit=50')).body.data.map((b) => b.slug);
     expect(businesses).toContain('demo-suresh-electricals');
-    expect(businesses).not.toContain('demo-padma-andhra-meals'); // published, but Food & Dining is retired
-    expect((await pub('/businesses/demo-padma-andhra-meals')).status).toBe(404);
+    expect(businesses).toContain('demo-padma-andhra-meals'); // published food place (Food & Drinks)
+    expect((await pub('/businesses/demo-padma-andhra-meals')).status).toBe(200);
     for (const s of ['demo-padma-home-bakery', 'demo-suresh-cycle-store', 'demo-suresh-photo-studio', 'demo-anil-tea-stall', 'demo-lakshmi-mobile-repairs']) {
       expect(businesses).not.toContain(s);
     }

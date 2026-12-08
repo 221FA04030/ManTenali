@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LocateFixed, Send } from 'lucide-react';
 import { Card } from '../../../components/ui/Card.jsx';
@@ -6,6 +6,9 @@ import { Input } from '../../../components/ui/Input.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { ImageUpload } from '../../../components/ui/ImageUpload.jsx';
 import { CategoryPicker } from '../../categories/components/CategoryPicker.jsx';
+import { useCategories } from '../../categories/api.js';
+import { FoodFieldsEditor, foodToState, stateToFood, validateFood } from '../../food/components/FoodFieldsEditor.jsx';
+import { FOOD_MAIN_SLUG } from '../../food/food.js';
 import { TENALI_AREAS } from '../../../config/areas.js';
 import { getCurrentPosition } from '../../../lib/geo.js';
 import { HoursEditor, hoursToRows, rowsToHours } from './HoursEditor.jsx';
@@ -46,6 +49,7 @@ function initialState(b) {
     hours: hoursToRows(b?.openingHours),
     photos: b?.photos ?? [],
     owner: b?.ownerId ? { id: b.ownerId } : null,
+    food: foodToState(b),
   };
 }
 
@@ -73,8 +77,8 @@ export function validateForm(s, mode) {
   return e;
 }
 
-/** Build the API payload. Each mode sends only the fields it may change. */
-export function toPayload(s, mode, original) {
+/** Build the API payload. Each mode sends only the fields it may change; food places also send their food details. */
+export function toPayload(s, mode, original, { isFood = false } = {}) {
   const payload = {
     description: s.description.trim(),
     tags: s.tags
@@ -85,6 +89,7 @@ export function toPayload(s, mode, original) {
     openingHours: rowsToHours(s.hours),
     photos: s.photos,
   };
+  if (isFood) Object.assign(payload, stateToFood(s.food));
   if (!showsListingFields(mode)) return payload;
   Object.assign(payload, {
     name: s.name.trim(),
@@ -109,7 +114,7 @@ export function toPayload(s, mode, original) {
  * Shared create/edit form. `onSubmit(payload, { submit })` - in submission
  * mode `submit` is true when the user chose "Publish now" (it goes live at once).
  */
-export function BusinessForm({ mode, business, onSubmit, submitting, serverErrors = {}, canSubmitForReview = false }) {
+export function BusinessForm({ mode, business, onSubmit, submitting, serverErrors = {}, canSubmitForReview = false, presetMainSlug }) {
   const { t } = useTranslation();
   const [s, setS] = useState(() => initialState(business));
   const [clientErrors, setClientErrors] = useState({});
@@ -120,8 +125,17 @@ export function BusinessForm({ mode, business, onSubmit, submitting, serverError
   const admin = mode === 'admin';
   const listing = showsListingFields(mode);
   const submission = mode === 'submission';
-  // Food is no longer a kind people can choose; a listing that already is one keeps it.
-  const kindOptions = ALL_KINDS.filter((k) => k !== 'food' || business?.kind === 'food');
+  const kindOptions = ALL_KINDS;
+  // Food & Drinks places (the Food main category) also give what they serve, price and menu.
+  const categories = useCategories('business');
+  const mainSlug = categories.data?.find((c) => c.id === s.categoryId)?.slug;
+  const isFood = mainSlug ? mainSlug === FOOD_MAIN_SLUG : business?.kind === 'food';
+  // "Add your food place" links open the form with the Food main category chosen.
+  useEffect(() => {
+    if (!presetMainSlug || business) return;
+    const main = categories.data?.find((c) => c.slug === presetMainSlug && !c.parentId);
+    if (main) setS((prev) => (prev.categoryId ? prev : { ...prev, categoryId: main.id, subcategoryId: '' }));
+  }, [presetMainSlug, business, categories.data]);
 
   const fillMyLocation = async () => {
     setLocating(true);
@@ -136,14 +150,16 @@ export function BusinessForm({ mode, business, onSubmit, submitting, serverError
   };
 
   const send = (submit) => {
-    const errors = validateForm(s, mode);
+    // Going live: a food place must say what it serves (edits to a live listing are not held up).
+    const publishing = submit || (admin && s.status === 'published' && business?.status !== 'published');
+    const errors = { ...validateForm(s, mode), ...(isFood ? validateFood(s.food, { publishing }) : {}) };
     setClientErrors(errors);
     if (Object.keys(errors).length) {
       const first = document.querySelector('[aria-invalid="true"]');
       first?.focus?.();
       return;
     }
-    onSubmit(toPayload(s, mode, business), { submit });
+    onSubmit(toPayload(s, mode, business, { isFood }), { submit });
   };
 
   return (
@@ -222,6 +238,8 @@ export function BusinessForm({ mode, business, onSubmit, submitting, serverError
           </Button>
         </Card>
       )}
+
+      {isFood && <FoodFieldsEditor value={s.food} onChange={(food) => set({ food })} errors={{ 'food.cuisines': err('food.cuisines'), 'food.menu': err('food.menu') }} />}
 
       <Card className="flex flex-col gap-4">
         <h2 className="text-base font-bold">{t('form.contact')}</h2>
