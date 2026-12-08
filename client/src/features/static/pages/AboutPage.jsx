@@ -31,7 +31,7 @@ export default function AboutPage() {
           </h2>
           <p className="mt-1 text-[13px] text-meta">{t('photoCredits.intro')}</p>
           <ul className="mt-3 divide-y divide-line border-y border-line">
-            {PHOTO_CREDITS.map((c) => (
+            {PHOTO_CREDITS.filter((c) => c.author && c.source).map((c) => (
               <li key={c.key} className="py-2.5 text-[13px] leading-snug">
                 <a href={c.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-heading hover:text-primary hover:underline">
                   {t('photoCredits.line', { title: c.title.replace(/\.(jpe?g|png|webp)$/i, ''), author: c.author })}

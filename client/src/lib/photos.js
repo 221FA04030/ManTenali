@@ -66,12 +66,17 @@ export const MARKET_PHOTO = Object.freeze({
   services: 'mk-services',
 });
 
-/** { src, srcSet?, credit, isArt } for a campus banner: the photograph when one was added, else the art. */
+/**
+ * { src, srcSet?, credit, isArt } for a campus banner: the photograph when one was added, else the art.
+ * A photograph comes in the widths its credit lists (default 480, 960, 1600; never upscaled).
+ */
 function campusPhoto(key) {
   const credit = credits.find((c) => c.key === key && c.file);
   if (credit) {
     const f = credit.file;
-    return { src: `${f}-960.webp`, srcSet: `${f}-480.webp 480w, ${f}-960.webp 960w, ${f}-1600.webp 1600w`, credit, isArt: false };
+    const widths = credit.widths ?? [480, 960, 1600];
+    const main = widths.filter((w) => w <= 960).at(-1) ?? widths[0];
+    return { src: `${f}-${main}.webp`, srcSet: widths.map((w) => `${f}-${w}.webp ${w}w`).join(', '), credit, isArt: false };
   }
   const art = campusFiles[`../assets/campus/${key}.svg`];
   return art ? { src: art, srcSet: undefined, credit: null, isArt: true } : null;

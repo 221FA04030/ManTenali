@@ -449,20 +449,25 @@ describe('Home top banner', () => {
   const slideTitles = (region) => within(region).getAllByRole('group', { hidden: false }).length;
   const realSlides = (region) => [...region.querySelectorAll('[aria-roledescription="slide"]')];
 
-  it('shows only genuine campus photos (credited) when there are no offers; never a placeholder', async () => {
+  it('shows only real campus photos when there are no offers (A-Block and H-Block first); never a placeholder', async () => {
     mockApi({ 'GET /home': () => ok(feed({ offers: [] })) });
     renderApp('/');
     expect(await screen.findByText(/Good (morning|afternoon|evening), Ravi/)).toBeInTheDocument();
     const top = await screen.findByRole('region', { name: TOP });
     const slides = realSlides(top);
-    expect(slides.map((li) => li.querySelector('a .font-display').textContent)).toEqual(['Vignan campus', 'Innovation at Vignan']);
-    expect(slides[0]).toHaveTextContent('Photo: Vin09, CC BY-SA 4.0');
-    expect(slides[0].querySelector('img').getAttribute('src')).toBe('/assets/manavignan/campus/vignan-academic-building-960.webp');
-    expect(slides[0].querySelector('img')).toHaveAttribute('loading', 'eager');
-    // Every slide is a credited photograph (library and sports have none licensed yet: skipped).
-    expect(slides.every((li) => /Photo: /.test(li.textContent) && li.querySelector('img').getAttribute('src').endsWith('.webp'))).toBe(true);
-    expect(top).not.toHaveTextContent(/Photo coming soon|NTR Library|Sports grounds/);
-    expect(within(top).getAllByRole('button', { name: /^Show highlight \d of 2$/ })).toHaveLength(2);
+    expect(slides.map((li) => li.querySelector('a .font-display').textContent)).toEqual(['A-Block', 'H-Block', 'Vignan campus', 'Innovation at Vignan', 'Sports grounds']);
+    const img = (i) => slides[i].querySelector('img');
+    expect(img(0).getAttribute('src')).toBe('/assets/manavignan/campus/vignan-a-block-750.webp'); // never upscaled
+    expect(img(0).getAttribute('srcset')).toBe('/assets/manavignan/campus/vignan-a-block-480.webp 480w, /assets/manavignan/campus/vignan-a-block-750.webp 750w');
+    expect(img(0)).toHaveAttribute('loading', 'eager');
+    expect(img(1).getAttribute('src')).toBe('/assets/manavignan/campus/vignan-h-block-960.webp');
+    expect(img(4).getAttribute('srcset')).toContain('vignan-sports-track-1280.webp 1280w');
+    // The owner's photographs carry no made-up credit; Commons photographs keep theirs.
+    expect(slides[0]).not.toHaveTextContent('Photo:');
+    expect(slides[2]).toHaveTextContent('Photo: Vin09, CC BY-SA 4.0');
+    expect(slides.every((li) => li.querySelector('img').getAttribute('src').endsWith('.webp'))).toBe(true);
+    expect(top).not.toHaveTextContent(/Photo coming soon|NTR Library/); // no library photograph yet: skipped
+    expect(within(top).getAllByRole('button', { name: /^Show highlight \d of 5$/ })).toHaveLength(5);
     expect(slideTitles(top)).toBe(1); // one dot group
   });
 
@@ -472,7 +477,7 @@ describe('Home top banner', () => {
     mockApi({ 'GET /home': () => ok(feed({ offers: [live, expired] })) });
     renderApp('/');
     const top = await screen.findByRole('region', { name: TOP });
-    await waitFor(() => expect(realSlides(top)).toHaveLength(3));
+    await waitFor(() => expect(realSlides(top)).toHaveLength(6));
     const first = realSlides(top)[0];
     expect(first).toHaveTextContent(/Offer · 20% off.*Student meal combo.*Padma Meals · Valid till 1 Jan 2099.*View offer/);
     expect(within(first).getByRole('link')).toHaveAttribute('href', '/offers/o7');
@@ -484,21 +489,22 @@ describe('Home top banner', () => {
     renderApp('/');
     const top = await screen.findByRole('region', { name: TOP });
     const user = userEvent.setup();
-    const dot = (n) => within(top).getByRole('button', { name: `Show highlight ${n} of 2` });
+    const dot = (n) => within(top).getByRole('button', { name: `Show highlight ${n} of 5` });
     expect(dot(1)).toHaveAttribute('aria-current', 'true');
     await user.click(within(top).getByRole('button', { name: 'Next slide' }));
     expect(dot(2)).toHaveAttribute('aria-current', 'true');
+    await user.click(dot(5));
+    expect(dot(5)).toHaveAttribute('aria-current', 'true');
     await user.click(within(top).getByRole('button', { name: 'Next slide' })); // loops round
     expect(dot(1)).toHaveAttribute('aria-current', 'true');
-    await user.click(dot(2));
-    expect(dot(2)).toHaveAttribute('aria-current', 'true');
+    await user.click(dot(4));
     await user.click(within(top).getByRole('button', { name: 'Previous slide' }));
-    expect(dot(1)).toHaveAttribute('aria-current', 'true');
+    expect(dot(3)).toHaveAttribute('aria-current', 'true');
     await user.click(within(top).getByRole('button', { name: 'Pause highlights' }));
     expect(within(top).getByRole('button', { name: 'Play highlights' })).toBeInTheDocument();
     await user.click(within(top).getByRole('button', { name: 'Play highlights' }));
     await user.unhover(top);
-    await waitFor(() => expect(dot(2)).toHaveAttribute('aria-current', 'true'), { timeout: 6000 }); // the timer
+    await waitFor(() => expect(dot(4)).toHaveAttribute('aria-current', 'true'), { timeout: 6000 }); // the timer
   }, 10000);
 
   it('is there even when the feed fails', async () => {

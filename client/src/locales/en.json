@@ -195,16 +195,20 @@
       "prev": "Previous slide",
       "next": "Next slide",
       "places": {
+        "campus-a-block": "A-Block",
+        "campus-h-block": "H-Block",
         "campus-main": "Vignan campus",
         "campus-innovation": "Innovation at Vignan",
         "campus-library": "NTR Library",
         "campus-sports": "Sports grounds"
       },
       "captions": {
+        "campus-a-block": "Vignan's Foundation, Vadlamudi",
+        "campus-h-block": "Students on the H-Block steps",
         "campus-main": "An academic building, Vadlamudi",
         "campus-innovation": "Vignan's drones at the Amaravati Drone Summit",
         "campus-library": "",
-        "campus-sports": ""
+        "campus-sports": "Track events at the sports meet"
       }
     },
     "olxTitle": "Local OLX",

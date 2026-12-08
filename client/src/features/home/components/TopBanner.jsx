@@ -20,6 +20,8 @@ const MAX_OFFERS = 4;
  * so adding a photograph (credits.json `file`) is all it takes to bring a slide back.
  */
 const CAMPUS_SLIDES = [
+  { key: 'campus-a-block', to: '/campus', center: true },
+  { key: 'campus-h-block', to: '/campus', center: true },
   { key: 'campus-main', to: '/campus' },
   { key: 'campus-innovation', to: '/news?type=opportunity' },
   { key: 'campus-library', to: '/campus' },
@@ -49,17 +51,18 @@ function useSlides(offers) {
       validity: o.validToDate ? t('home.top.validTill', { date: formatIsoDate(o.validToDate, i18n.language) }) : null,
       cta: t('home.top.viewOffer'),
     }));
-    const campusSlides = CAMPUS_SLIDES.map(({ key, to }) => {
+    const campusSlides = CAMPUS_SLIDES.map(({ key, to, center }) => {
       const p = photo(key);
       if (!p || p.isArt) return null; // real photographs only
       return {
         id: key,
         kind: 'campus',
+        center: Boolean(center),
         to,
         image: { src: p.src, srcSet: p.srcSet },
         title: t(`home.top.places.${key}`),
         line: t(`home.top.captions.${key}`),
-        credit: p.credit,
+        credit: p.credit?.author ? p.credit : null, // the owner's own photographs carry no credit line
       };
     }).filter(Boolean);
     return [...offerSlides, ...campusSlides];
@@ -88,7 +91,7 @@ function Slide({ s, eager, hidden }) {
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
           {...(eager ? { fetchpriority: 'high' } : {})}
-          className={cn('absolute inset-0 h-full w-full object-cover', s.kind === 'campus' && 'object-[70%_50%]')}
+          className={cn('absolute inset-0 h-full w-full object-cover', s.kind === 'campus' && (s.center ? 'object-center' : 'object-[70%_50%]'))}
         />
       )}
       {/* Contrast only where the words sit: bottom-left, never a full dark wash over the photo. */}

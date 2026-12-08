@@ -544,5 +544,48 @@
     "licence": "CC BY 2.0",
     "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
     "source": "https://commons.wikimedia.org/wiki/File:A_Thali,_famous_South_Indian_meal_served_on_a_banana_leaf.jpg"
+  },
+  {
+    "key": "campus-a-block",
+    "title": "A-Block, Vignan University",
+    "file": "/assets/manavignan/campus/vignan-a-block",
+    "widths": [
+      480,
+      750
+    ],
+    "author": null,
+    "licence": null,
+    "licenceUrl": null,
+    "source": null,
+    "suppliedByOwner": true
+  },
+  {
+    "key": "campus-h-block",
+    "title": "H-Block, Vignan University",
+    "file": "/assets/manavignan/campus/vignan-h-block",
+    "widths": [
+      480,
+      960
+    ],
+    "author": null,
+    "licence": null,
+    "licenceUrl": null,
+    "source": null,
+    "suppliedByOwner": true
+  },
+  {
+    "key": "campus-sports",
+    "title": "Sports meet, running track",
+    "file": "/assets/manavignan/campus/vignan-sports-track",
+    "widths": [
+      480,
+      960,
+      1280
+    ],
+    "author": null,
+    "licence": null,
+    "licenceUrl": null,
+    "source": null,
+    "suppliedByOwner": true
   }
 ]

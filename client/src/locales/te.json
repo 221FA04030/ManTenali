@@ -195,16 +195,20 @@
       "prev": "మునుపటి స్లైడ్",
       "next": "తదుపరి స్లైడ్",
       "places": {
+        "campus-a-block": "ఎ-బ్లాక్",
+        "campus-h-block": "హెచ్-బ్లాక్",
         "campus-main": "విజ్ఞాన్ క్యాంపస్",
         "campus-innovation": "విజ్ఞాన్‌లో ఆవిష్కరణ",
         "campus-library": "NTR లైబ్రరీ",
         "campus-sports": "క్రీడా మైదానాలు"
       },
       "captions": {
+        "campus-a-block": "విజ్ఞాన్స్ ఫౌండేషన్, వడ్లమూడి",
+        "campus-h-block": "హెచ్-బ్లాక్ మెట్లపై విద్యార్థులు",
         "campus-main": "వడ్లమూడిలో ఒక అకడమిక్ భవనం",
         "campus-innovation": "అమరావతి డ్రోన్ సమ్మిట్‌లో విజ్ఞాన్ డ్రోన్లు",
         "campus-library": "",
-        "campus-sports": ""
+        "campus-sports": "క్రీడోత్సవంలో ట్రాక్ ఈవెంట్లు"
       }
     },
     "olxTitle": "లోకల్ OLX",
