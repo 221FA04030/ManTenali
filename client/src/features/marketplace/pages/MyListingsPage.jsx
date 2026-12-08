@@ -29,7 +29,7 @@ function EnquiryRow({ item, categories }) {
   const lang = i18n.language;
   const Icon = iconFor(findCategory(categories, item.displayCategory ?? item.category));
   return (
-    <li>
+    <li className="min-w-0">
       <Link to={`/marketplace/listing/${item.id}`} className="flex gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.05] hover:bg-primary-light/30">
         {item.image ? (
           <img src={cldUrl(item.image.url, { w: 160, h: 160 })} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
@@ -54,7 +54,7 @@ function MyListingRow({ listing: l, categories }) {
   const { t, i18n } = useTranslation();
   const Icon = iconFor(findCategory(categories, l.category));
   return (
-    <li className="flex flex-col gap-2">
+    <li className="flex min-w-0 flex-col gap-2">
       <Link to={`/marketplace/listing/${l.id}`} className="flex gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.05] hover:bg-primary-light/30">
         {l.image ? (
           <img src={cldUrl(l.image.url, { w: 160, h: 160 })} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
