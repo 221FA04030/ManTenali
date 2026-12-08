@@ -30,12 +30,10 @@ export function photo(key) {
 export const FEATURE_PHOTO = Object.freeze({
   marketplace: 'mk-others',
   community: 'campus-h-block', // students on the H-Block steps
-  opportunities: 'campus-innovation',
   services: 'svc-mechanic',
   offers: 'offers',
   events: 'campus-sports', // the sports meet
   educationCat: 'mk-books', // no licensed library photograph yet: books, not placeholder art
-  campusGuide: 'campus-main',
   hostelsRents: 'hs-student',
   food: 'fd-banner',
 });

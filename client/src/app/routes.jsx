@@ -14,7 +14,6 @@ import HomePage from '../features/home/pages/HomePage.jsx';
 // Route-level code splitting (spec NFR: Vite code splitting per route).
 const ExplorePage = lazyPage(() => import('../features/explore/pages/ExplorePage.jsx'), { path: /^\/discover\/?$/ });
 const AboutPage = lazyPage(() => import('../features/static/pages/AboutPage.jsx'));
-const CampusGuidePage = lazyPage(() => import('../features/campus/pages/CampusGuidePage.jsx'));
 const NotFoundPage = lazyPage(() => import('../features/static/pages/NotFoundPage.jsx'));
 const ProfilePage = lazyPage(() => import('../features/profile/pages/ProfilePage.jsx'), { path: /^\/profile\/?$/ });
 const BusinessListPage = lazyPage(() => import('../features/businesses/pages/BusinessListPage.jsx'), { path: /^\/businesses\/?$/ });
@@ -40,10 +39,6 @@ const AdminEventSubmissionsPage = lazyPage(() => import('../features/admin/pages
 const AdminEventReviewPage = lazyPage(() => import('../features/admin/pages/AdminEventReviewPage.jsx'));
 const AdminEventsPage = lazyPage(() => import('../features/admin/pages/AdminEventsPage.jsx'));
 const AdminEventFormPage = lazyPage(() => import('../features/admin/pages/AdminEventFormPage.jsx'));
-const NewsListPage = lazyPage(() => import('../features/news/pages/NewsListPage.jsx'), { path: /^\/news\/?$/ });
-const NewsDetailPage = lazyPage(() => import('../features/news/pages/NewsDetailPage.jsx'), { path: /^\/news\/[^/]+$/ });
-const AdminNewsPage = lazyPage(() => import('../features/admin/pages/AdminNewsPage.jsx'));
-const AdminNewsFormPage = lazyPage(() => import('../features/admin/pages/AdminNewsFormPage.jsx'));
 const SearchPage = lazyPage(() => import('../features/search/pages/SearchPage.jsx'), { path: /^\/search\/?$/ });
 const CommunityPage = lazyPage(() => import('../features/community/pages/CommunityPage.jsx'), { path: /^\/community\/?$/ });
 const PostDetailPage = lazyPage(() => import('../features/community/pages/PostDetailPage.jsx'), { path: /^\/community\/(?!new$)[^/]+$/ });
@@ -107,9 +102,6 @@ export const routes = [
           { path: 'events', element: needs(['events.manage'], <AdminEventsPage />) },
           { path: 'events/new', element: needs(['events.manage'], <AdminEventFormPage />) },
           { path: 'events/:id/edit', element: needs(['events.manage'], <AdminEventFormPage />) },
-          { path: 'news', element: needs(['news.manage'], <AdminNewsPage />) },
-          { path: 'news/new', element: needs(['news.manage'], <AdminNewsFormPage />) },
-          { path: 'news/:id/edit', element: needs(['news.manage'], <AdminNewsFormPage />) },
           { path: 'reports', element: needs(['reports.manage'], <AdminReportsPage />) },
           { path: 'moderation', element: needs(['moderation.manage'], <AdminModerationPage />) },
           { path: 'marketplace', element: needs(['marketplace.manage'], <AdminMarketplacePage />) },
@@ -131,8 +123,6 @@ export const routes = [
           { path: 'events/submissions', element: signedIn(<MySubmissionsPage />) },
           { path: 'events/submissions/:id', element: signedIn(<SubmissionPage />) },
           { path: 'events/:slug', element: <EventDetailPage /> },
-          { path: 'news', element: <NewsListPage /> },
-          { path: 'news/:slug', element: <NewsDetailPage /> },
           { path: 'community', element: <CommunityPage /> },
           { path: 'community/new', element: signedIn(<PostEditorPage />) },
           { path: 'community/:id/edit', element: signedIn(<PostEditorPage />) },
@@ -175,7 +165,6 @@ export const routes = [
           { path: 'manage/businesses/:businessId/offers', element: ownerOrAdmin(<ManageOffersPage />) },
           { path: 'manage/businesses/:businessId/offers/new', element: ownerOrAdmin(<OfferEditorPage />) },
           { path: 'manage/offers/:offerId/edit', element: ownerOrAdmin(<OfferEditorPage />) },
-          { path: 'campus', element: <CampusGuidePage /> },
           { path: 'about', element: <AboutPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

@@ -20,7 +20,7 @@ describe('Home shortcuts ranked by use (this device)', () => {
     await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Academics', 'Student offers']));
     expect(tileNames(grid)).not.toContain('Health'); // feature removed
     expect(tileNames(grid)).toHaveLength(7); // plus the More cell
-    expect(tileNames(grid)).not.toContain('Campus services'); // pushed to More by the used ones
+    expect(tileNames(grid)).toContain('Campus services'); // seven features: all of them fit on Home
     expect(tileNames(grid)).not.toContain('Businesses'); // feature removed
   });
 
@@ -33,13 +33,14 @@ describe('Home shortcuts ranked by use (this device)', () => {
 
   it('one tap does not reshuffle: the default order is a small head start', () => {
     const now = Date.now();
-    const features = { events: { score: ENGAGEMENT.weights.open, updatedAt: new Date(now).toISOString(), lastSession: 's' } };
+    const features = { marketplace: { score: ENGAGEMENT.weights.open, updatedAt: new Date(now).toISOString(), lastSession: 's' } };
     const order = rankFeatures(HOME_FEATURES, features, now, ENGAGEMENT);
-    expect(order[0]).toBe('community');
-    expect(order.indexOf('events')).toBeLessThan(ENGAGEMENT.visibleCount);
+    expect(order[0]).toBe('events');
+    expect(order.indexOf('marketplace')).toBeLessThan(ENGAGEMENT.visibleCount);
     expect(order).not.toContain('businesses');
+    expect(order).not.toContain('community'); // a bottom-navigation tab now
     // Neighbours too: one open of the second shortcut does not lift it above the first.
-    expect(rankFeatures(HOME_FEATURES, features, now, ENGAGEMENT).slice(0, 2)).toEqual(['community', 'events']);
+    expect(order.slice(0, 2)).toEqual(['events', 'marketplace']);
     expect(ENGAGEMENT.defaultHeadStart / HOME_FEATURES.length).toBeGreaterThan(ENGAGEMENT.weights.open);
   });
 });

@@ -56,7 +56,7 @@ function Suggestions({ text, onPick }) {
   );
 }
 
-/** /search - one box across businesses, offers, events and news (FR-SRCH-1/2/3). */
+/** /search - one box across businesses, offers, events, ads and posts (FR-SRCH-1/2/3). */
 /** Ads show as a photo grid (two columns on phones); everything else as a card list. */
 const listClass = (type) => (type === 'listing' ? 'grid grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] gap-3 sm:grid-cols-3' : 'card-list');
 
@@ -85,7 +85,8 @@ export default function SearchPage() {
   }, [q]);
   const pages = query.data?.pages ?? [];
   const first = pages[0]?.data;
-  const counts = first?.counts;
+  // "All" counts only the types shown (the server also counts news, which the app no longer has).
+  const counts = first?.counts && { ...first.counts, all: RESULT_TYPES.reduce((n, k) => n + (first.counts[k] ?? 0), 0) };
 
   const update = (patch) => {
     const next = new URLSearchParams(searchParams);

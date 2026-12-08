@@ -24,11 +24,12 @@ describe('Discover screen', () => {
     expect(within(screen.getByRole('main')).getByRole('link', { name: /Community/ })).toHaveAttribute('href', '/community');
     await waitFor(() => expect(screen.getByRole('link', { name: /^Academics/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu'));
 
-    // ManaVignan: opportunities are the one news type left; the town-only sections are gone.
-    expect(screen.getByRole('link', { name: /Opportunities/ })).toHaveAttribute('href', '/news?type=opportunity');
+    // Careers (Opportunities) and the Campus Guide were removed (Dec 2026); the town-only sections are gone.
+    expect(screen.queryByRole('link', { name: /Opportunities|Campus guide/ })).toBeNull();
+    expect(document.querySelector('main a[href^="/news"], main a[href^="/campus"]')).toBeNull();
     // Campus News, Notices, Lost & Found, Study Corner and Health were removed.
     for (const name of [/^Campus news/, /^Announcements/, /^Lost & found/, /^Study corner/, /^Health/]) expect(screen.queryByRole('link', { name })).toBeNull();
-    expect(within(screen.getByRole('main')).getAllByRole('link').filter((a) => /^\/(news|community|campus|events|marketplace|offers|businesses)/.test(a.getAttribute('href') ?? ''))).toHaveLength(7);
+    expect(within(screen.getByRole('main')).getAllByRole('link').filter((a) => /^\/(news|community|campus|events|marketplace|offers|businesses)/.test(a.getAttribute('href') ?? ''))).toHaveLength(5);
     for (const name of ['Transport', 'Public Services', 'Real Estate']) expect(screen.queryByText(name)).toBeNull();
     expect(screen.queryByText('Coming soon')).toBeNull();
   });

@@ -44,7 +44,6 @@ export function reportTargetLink(r) {
   if (!r.target) return null;
   if (r.targetType === 'offer') return `/offers/${r.targetId}`;
   if (r.targetType === 'event') return `/events/${r.target.slug}`;
-  if (r.targetType === 'news') return `/news/${r.target.slug}`;
   if (r.targetType === 'post') return `/community/${r.targetId}`;
   if (r.targetType === 'listing') return `/marketplace/listing/${r.targetId}`;
   if (r.targetType === 'comment') return r.target.postId ? `/community/${r.target.postId}#comments` : null;

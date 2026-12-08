@@ -19,13 +19,14 @@ const MAX_OFFERS = 4;
  * Only keys with a genuine, licensed photograph show; the rest are skipped (no placeholders),
  * so adding a photograph (credits.json `file`) is all it takes to bring a slide back.
  */
+// The campus photographs are pictures only: they opened the Campus Guide and Careers, both removed in Dec 2026.
 const CAMPUS_SLIDES = [
-  { key: 'campus-a-block', to: '/campus', center: true },
-  { key: 'campus-h-block', to: '/campus', center: true },
-  { key: 'campus-main', to: '/campus' },
-  { key: 'campus-innovation', to: '/news?type=opportunity' },
-  { key: 'campus-library', to: '/campus' },
-  { key: 'campus-sports', to: '/campus' },
+  { key: 'campus-a-block', center: true },
+  { key: 'campus-h-block', center: true },
+  { key: 'campus-main' },
+  { key: 'campus-innovation' },
+  { key: 'campus-library' },
+  { key: 'campus-sports' },
 ];
 
 const reducedMotion = () =>
@@ -72,10 +73,12 @@ function useSlides(offers) {
 function Slide({ s, eager, hidden }) {
   const { t } = useTranslation();
   const img = s.image ?? s.fallback;
+  // Offers open the offer; campus photographs are not links (nothing to focus or tap through to).
+  const Frame = s.to ? Link : 'div';
+  const frameProps = s.to ? { to: s.to, tabIndex: hidden ? -1 : 0 } : {};
   return (
-    <Link
-      to={s.to}
-      tabIndex={hidden ? -1 : 0}
+    <Frame
+      {...frameProps}
       draggable={false}
       className="relative block h-full w-full select-none overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
     >
@@ -128,7 +131,7 @@ function Slide({ s, eager, hidden }) {
           {t('home.photoBy', { name: `${s.credit.author}, ${s.credit.licence}` })}
         </span>
       )}
-    </Link>
+    </Frame>
   );
 }
 

@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import {
   BedDouble,
   Bookmark,
-  Briefcase,
   CalendarDays,
   CalendarPlus,
   ChevronRight,
@@ -225,7 +224,6 @@ export function MenuDrawer() {
             {nav('/hostels-rents', BedDouble, t('menu.items.hostelsRents'), true)}
             {nav('/food', UtensilsCrossed, t('menu.items.food'), true)}
             {nav('/community', Users, t('menu.items.community'), true)}
-            {nav('/news?type=opportunity', Briefcase, t('menu.items.careers'), true)}
             {nav('/businesses?kind=service', Wrench, t('menu.items.services'))}
             {nav('/offers', TicketPercent, t('menu.items.offers'), true)}
             {nav('/events', CalendarDays, t('menu.items.events'))}

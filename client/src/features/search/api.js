@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Building2, CalendarDays, Newspaper, Store, Tag, TicketPercent, Users } from 'lucide-react';
+import { Building2, CalendarDays, Store, Tag, TicketPercent, Users } from 'lucide-react';
 import { api } from '../../lib/apiClient.js';
 
 /** Tabs on /search (FR-SRCH-1). `all` shows a preview of each type. */
@@ -9,11 +9,11 @@ export const SEARCH_TABS = [
   { key: 'business', icon: Store },
   { key: 'offer', icon: TicketPercent },
   { key: 'event', icon: CalendarDays },
-  { key: 'news', icon: Newspaper },
   { key: 'listing', icon: Tag },
   { key: 'post', icon: Users },
 ];
-export const RESULT_TYPES = ['business', 'offer', 'event', 'news', 'listing', 'post'];
+/** Careers (news) was removed in Dec 2026: the server may still count it; the app does not show it. */
+export const RESULT_TYPES = ['business', 'offer', 'event', 'listing', 'post'];
 export const MIN_QUERY = 2;
 
 /**

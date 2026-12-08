@@ -26,9 +26,9 @@ describe('everyday usability', () => {
   });
 
   it('every page names itself in the browser tab, in the chosen language', async () => {
-    mockApi({ 'GET /news': () => ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }) });
-    const { unmount } = renderApp('/news');
-    await waitFor(() => expect(document.title).toBe('Careers · ManaVignan'));
+    mockApi({ 'GET /events': () => ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }), 'GET /categories': () => ok([]) });
+    const { unmount } = renderApp('/events');
+    await waitFor(() => expect(document.title).toBe('Events & Activities · ManaVignan'));
     unmount();
     renderApp('/');
     await waitFor(() => expect(document.title).toBe('ManaVignan - Your campus, connected'));

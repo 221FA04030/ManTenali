@@ -4,28 +4,33 @@ import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
 import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
 
+// Moderation is the same for every content type; an event (list card and detail page) stands for all.
 const item = (o = {}) => ({
   id: 'n1',
   slug: 'water-cut-ward-12',
   title: 'No water supply in ward 12',
-  summary: 'Pipeline repair: no supply from 6 am to 11 am.',
-  type: 'water',
+  description: 'Pipeline repair: no supply from 6 am to 11 am.',
   category: null,
-  coverImage: null,
-  sourceName: 'Municipal water works',
-  sourceUrl: null,
-  publishedAt: '2026-11-25T04:00:00.000Z',
-  updatedAt: '2026-11-25T04:00:00.000Z',
-  validUntil: null,
-  validUntilLocal: null,
-  isPinned: false,
-  isExpired: false,
+  startAt: '2030-11-30T12:30:00.000Z',
+  endAt: '2030-11-30T15:30:00.000Z',
+  startLocal: '2030-11-30T18:00',
+  endLocal: '2030-11-30T21:00',
+  allDay: false,
+  venue: { name: 'Ward office', address: 'Main Road', area: 'On campus' },
+  location: null,
+  bannerImage: null,
+  bookingUrl: null,
+  priceInfo: null,
+  organizerName: 'Municipal water works',
+  business: null,
   isSeed: false,
+  isCancelled: false,
+  cancelReason: null,
   ...o,
 });
 const page = (items, meta = {}) => ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1, ...meta });
 const row = (o = {}) => ({
-  type: 'news',
+  type: 'event',
   id: 'n1',
   title: 'No water supply in ward 12',
   slug: 'water-cut-ward-12',
@@ -41,22 +46,23 @@ const row = (o = {}) => ({
 });
 const MENU = /Admin moderation options for/;
 const news = () => ({
-  'GET /news': () => page([item()]),
-  'GET /news/water-cut-ward-12': () => ok({ ...item(), body: 'Wards 12 and 13.' }),
+  'GET /events': () => page([item()]),
+  'GET /categories': () => ok([]),
+  'GET /events/water-cut-ward-12': () => ok(item()),
 });
 
 describe('admin moderation controls are admin-only', () => {
   it('visitors and signed-in users never see the moderation menu', async () => {
     mockApi(news());
-    const { unmount } = renderApp('/news');
+    const { unmount } = renderApp('/events');
     expect(await screen.findByText('No water supply in ward 12')).toBeInTheDocument();
     expect(screen.queryAllByRole('button', { name: MENU })).toHaveLength(0);
     unmount();
 
     for (const role of ['user', 'owner']) {
       mockApi({ ...news(), 'GET /auth/me': () => ok(sampleUser({ role })) });
-      const r = renderApp('/news/water-cut-ward-12');
-      expect(await screen.findByRole('heading', { name: 'No water supply in ward 12' })).toBeInTheDocument();
+      const r = renderApp('/events/water-cut-ward-12');
+      expect((await screen.findAllByRole('heading', { name: 'No water supply in ward 12' })).length).toBeGreaterThan(0);
       expect(screen.queryAllByRole('button', { name: MENU })).toHaveLength(0);
       expect(screen.queryByText('Archive temporarily')).not.toBeInTheDocument();
       r.unmount();
@@ -67,11 +73,11 @@ describe('admin moderation controls are admin-only', () => {
     const { calls } = mockApi({
       ...news(),
       'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
-      'GET /admin/moderation/news/n1': () => ok(row()),
-      'POST /admin/moderation/news/n1/archive': ({ body }) => ok(row({ status: 'hidden', moderationStatus: 'archived', moderationReason: body.reason })),
+      'GET /admin/moderation/event/n1': () => ok(row()),
+      'POST /admin/moderation/event/n1/archive': ({ body }) => ok(row({ status: 'hidden', moderationStatus: 'archived', moderationReason: body.reason })),
     });
     const user = userEvent.setup();
-    renderApp('/news');
+    renderApp('/events');
     await user.click(await screen.findByRole('button', { name: 'Admin moderation options for No water supply in ward 12' }));
     const menu = await screen.findByRole('dialog', { name: 'Admin moderation' });
     await user.click(await within(menu).findByRole('button', { name: /Archive temporarily/ }));
@@ -80,38 +86,38 @@ describe('admin moderation controls are admin-only', () => {
     expect(calls.some((c) => c.path.endsWith('/archive'))).toBe(false); // nothing happens before confirming
     await user.type(within(confirm).getByLabelText('Reason (optional)'), 'Wrong ward');
     await user.click(within(confirm).getByRole('button', { name: 'Archive' }));
-    await waitFor(() => expect(calls.find((c) => c.method === 'POST' && c.path === '/admin/moderation/news/n1/archive')?.body).toEqual({ reason: 'Wrong ward' }));
+    await waitFor(() => expect(calls.find((c) => c.method === 'POST' && c.path === '/admin/moderation/event/n1/archive')?.body).toEqual({ reason: 'Wrong ward' }));
     expect(await screen.findByText('Archived. It is no longer on the website.')).toBeInTheDocument();
   });
 
   it('an archived item offers Restore instead of Archive', async () => {
     const { calls } = mockApi({
       ...news(),
-      'GET /news/water-cut-ward-12': () => ok({ ...item(), body: 'x', status: 'hidden' }),
+      'GET /events/water-cut-ward-12': () => ok({ ...item(), status: 'hidden' }),
       'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
-      'GET /admin/moderation/news/n1': () => ok(row({ status: 'hidden', moderationStatus: 'archived', moderationReason: 'Wrong ward' })),
-      'POST /admin/moderation/news/n1/restore': () => ok(row()),
+      'GET /admin/moderation/event/n1': () => ok(row({ status: 'hidden', moderationStatus: 'archived', moderationReason: 'Wrong ward' })),
+      'POST /admin/moderation/event/n1/restore': () => ok(row()),
     });
     const user = userEvent.setup();
-    renderApp('/news/water-cut-ward-12');
+    renderApp('/events/water-cut-ward-12');
     await user.click(await screen.findByRole('button', { name: MENU }));
     const menu = await screen.findByRole('dialog', { name: 'Admin moderation' });
     expect(await within(menu).findByText('Reason: Wrong ward')).toBeInTheDocument();
     expect(within(menu).queryByRole('button', { name: /Archive temporarily/ })).not.toBeInTheDocument();
     await user.click(within(menu).getByRole('button', { name: /Restore/ }));
     await user.click(within(await screen.findByRole('dialog', { name: 'Restore this content?' })).getByRole('button', { name: 'Restore' }));
-    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/admin/moderation/news/n1/restore')).toBe(true));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/admin/moderation/event/n1/restore')).toBe(true));
   });
 
   it('delete permanently needs the "cannot be undone" tick, then leaves the deleted page', async () => {
     const { calls } = mockApi({
       ...news(),
       'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
-      'GET /admin/moderation/news/n1': () => ok(row()),
-      'DELETE /admin/moderation/news/n1': () => ok({ type: 'news', id: 'n1', deleted: true }),
+      'GET /admin/moderation/event/n1': () => ok(row()),
+      'DELETE /admin/moderation/event/n1': () => ok({ type: 'event', id: 'n1', deleted: true }),
     });
     const user = userEvent.setup();
-    const { router } = renderApp('/news/water-cut-ward-12');
+    const { router } = renderApp('/events/water-cut-ward-12');
     await user.click(await screen.findByRole('button', { name: MENU }));
     await user.click(await within(await screen.findByRole('dialog', { name: 'Admin moderation' })).findByRole('button', { name: /Delete permanently/ }));
     const confirm = await screen.findByRole('dialog', { name: 'Delete permanently?' });
@@ -122,7 +128,7 @@ describe('admin moderation controls are admin-only', () => {
     expect(button).toBeEnabled();
     await user.click(button);
     await waitFor(() => expect(calls.find((c) => c.method === 'DELETE')?.body).toEqual({ confirm: true }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/news'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/events'));
   });
 });
 

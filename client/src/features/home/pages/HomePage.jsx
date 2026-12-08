@@ -5,7 +5,6 @@ import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useLocationContext } from '../../../app/providers/LocationProvider.jsx';
 import { TopBanner } from '../components/TopBanner.jsx';
 import { Greeting } from '../components/Greeting.jsx';
-import { OpportunitiesSection } from '../components/OpportunitiesSection.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { FoodDrinksSection, HomeServicesSection, LocalOlxSection } from '../components/CategoryRails.jsx';
 import { HousingRowSection } from '../../housing/components/HousingRow.jsx';
@@ -82,7 +81,6 @@ export default function HomePage() {
           <LocalOlxSection />
           <FoodDrinksSection />
           <HomeServicesSection />
-          <OpportunitiesSection />
         </div>
       </div>
     </>

@@ -53,13 +53,16 @@ describe('/search', () => {
     const user = userEvent.setup();
     expect(await screen.findByRole('heading', { name: 'Businesses (7)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Offers (1)' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Careers (1)' })).toBeInTheDocument();
+    // Careers was removed (Dec 2026): the server may still count news, the app shows none of it.
+    expect(screen.queryByRole('heading', { name: /Careers/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Events/ })).not.toBeInTheDocument(); // empty groups are hidden
     expect(screen.getByRole('link', { name: /Biryani combo for two/ })).toHaveAttribute('href', '/offers/o1');
-    expect(screen.getByRole('link', { name: /Biryani stalls at the fair/ })).toHaveAttribute('href', '/news/biryani-fair');
+    expect(screen.queryByRole('link', { name: /Biryani stalls at the fair/ })).not.toBeInTheDocument();
+    expect(document.querySelector('a[href^="/news"]')).toBeNull();
     const tabs = screen.getByRole('group', { name: 'Show results for' });
-    expect(within(tabs).getByRole('button', { name: /All \(9\)/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(tabs).getByRole('button', { name: /All \(8\)/ })).toHaveAttribute('aria-pressed', 'true');
     expect(within(tabs).getByRole('button', { name: /Events \(0\)/ })).toBeInTheDocument();
+    expect(within(tabs).queryByRole('button', { name: /Careers/ })).not.toBeInTheDocument();
     expect(calls.find((c) => c.path === '/search').query).toEqual({ q: 'biryani', type: 'all' });
 
     await user.click(screen.getByRole('button', { name: 'See all 7 businesses' }));
@@ -73,14 +76,14 @@ describe('/search', () => {
 
   it('a new search from the box updates the URL and keeps the tab', async () => {
     const { calls } = mockApi({ 'GET /search': () => allResults() });
-    const { router } = renderApp('/search?q=biryani&type=news');
+    const { router } = renderApp('/search?q=biryani&type=offer');
     const user = userEvent.setup();
     const box = await screen.findByRole('searchbox');
     expect(box).toHaveValue('biryani');
     await user.clear(box);
     await user.type(box, 'tiffin{Enter}');
-    await waitFor(() => expect(router.state.location.search).toBe('?q=tiffin&type=news'));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/search').at(-1).query).toMatchObject({ q: 'tiffin', type: 'news' }));
+    await waitFor(() => expect(router.state.location.search).toBe('?q=tiffin&type=offer'));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/search').at(-1).query).toMatchObject({ q: 'tiffin', type: 'offer' }));
   });
 
   it('says when it shows close matches, and shows an empty state with tips', async () => {
@@ -142,7 +145,7 @@ describe('/search', () => {
     await i18n.changeLanguage('te');
     renderApp('/search?q=biryani');
     expect(await screen.findByRole('heading', { name: 'వ్యాపారాలు (7)' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /అన్నీ \(9\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /అన్నీ \(8\)/ })).toBeInTheDocument();
   });
 });
 

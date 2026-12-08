@@ -9,7 +9,6 @@ import {
   KeyRound,
   LayoutDashboard,
   MessagesSquare,
-  Newspaper,
   ScrollText,
   ShieldAlert,
   ShoppingBag,
@@ -47,7 +46,6 @@ export const NAV = [
     items: [
       { key: 'community', to: '/admin/moderation?type=post', icon: MessagesSquare, perms: ['moderation.manage'], match: (l) => l.pathname === '/admin/moderation' && /type=(post|comment)/.test(l.search) },
       { key: 'classifieds', to: '/admin/marketplace', icon: ShoppingBag, perms: ['marketplace.manage'] },
-      { key: 'news', to: '/admin/news', icon: Newspaper, perms: ['news.manage'] },
       { key: 'events', to: '/admin/events', icon: CalendarDays, perms: ['events.manage'] },
       { key: 'eventSubmissions', to: '/admin/event-submissions', icon: CalendarCheck, perms: ['events.manage'] },
       { key: 'listings', to: '/admin/businesses', icon: Store, perms: ['businesses.manage'] },

@@ -1,7 +1,6 @@
 import { BusinessRow } from '../../businesses/components/BusinessTiles.jsx';
 import { OfferCard } from '../../offers/components/OfferCard.jsx';
 import { EventCard } from '../../events/components/EventCard.jsx';
-import { NewsCard } from '../../news/components/NewsCard.jsx';
 import { ListingCard } from '../../marketplace/components/ListingCard.jsx';
 import { useMarketCategories } from '../../marketplace/api.js';
 import { PostCard } from '../../community/components/PostCard.jsx';
@@ -29,5 +28,5 @@ export function ResultCard({ type, item }) {
   if (type === 'event') return <EventCard event={item} />;
   if (type === 'listing') return <ListingResult item={item} />;
   if (type === 'post') return <PostCard post={item} />;
-  return <NewsCard item={item} />;
+  return null;
 }

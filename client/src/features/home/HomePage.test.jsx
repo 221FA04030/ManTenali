@@ -17,12 +17,14 @@ describe('Home screen and app shell', () => {
     expect(screen.queryByRole('button', { name: 'Today at Vignan updates' })).toBeNull();
     expect(screen.getByRole('link', { name: /Ravi Kumar/ })).toHaveAttribute('href', '/profile'); // signed in: the account button
 
-    // Seven shortcuts in the default order (first visit), and More as the eighth cell.
+    // All seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Community', 'Events', 'Classifieds', 'Hostels & Rentals', 'Food & Drinks', 'Campus guide', 'Careers']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Events', 'Classifieds', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Student offers', 'Academics']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
-    expect(within(grid).getByRole('link', { name: 'Careers' })).toHaveAttribute('href', '/news?type=opportunity');
+    // Community is a bottom-navigation tab; Campus Guide and Careers were removed (Dec 2026).
+    expect(within(grid).queryByRole('link', { name: /^Community$|Campus guide|Careers/ })).toBeNull();
+    expect(grid.querySelector('a[href^="/campus"], a[href^="/news"], a[href="/community"]')).toBeNull();
     // Removed features: Campus News, Notices, Lost & Found, Study Corner and Health.
     expect(within(grid).queryByRole('link', { name: /Campus news|Notices|Lost & found|Study corner|^Health/ })).toBeNull();
     // The Business feature was removed; the old Food & Dining came back as Food & Drinks.
@@ -31,21 +33,15 @@ describe('Home screen and app shell', () => {
     // Hostels & Rentals: one shortcut, to the screen where people choose hostels or rentals.
     expect(within(grid).getByRole('link', { name: 'Hostels & Rentals' })).toHaveAttribute('href', '/hostels-rents');
     expect(within(grid).getByRole('link', { name: 'Food & Drinks' })).toHaveAttribute('href', '/food');
-    expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
+    expect(within(grid).getByRole('link', { name: 'Campus services' })).toHaveAttribute('href', '/businesses?kind=service');
+    expect(within(grid).getByRole('link', { name: 'Student offers' })).toHaveAttribute('href', '/offers');
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 
-    // More features lists everything else.
+    // Every feature fits on Home: More says so and lists nothing else.
     await userEvent.setup().click(within(grid).getByRole('button', { name: /More features/ }));
     const more = await screen.findByRole('dialog', { name: 'All features' });
-    expect(within(more).getByRole('link', { name: /Campus services/ })).toHaveAttribute('href', '/businesses?kind=service');
-    expect(within(more).getByRole('link', { name: /Student offers/ })).toHaveAttribute('href', '/offers');
-    expect(within(more).getByRole('link', { name: /Academics/ })).toBeInTheDocument();
-    // Ten features in all (seven on Home, three here), none of them removed ones.
-    expect(within(more).getAllByRole('link')).toHaveLength(3);
-    expect(within(more).queryByRole('link', { name: /Campus news|Notices|Lost & found|Study corner|^Health/ })).toBeNull();
-    expect(within(more).queryByRole('link', { name: /Local Businesses/ })).toBeNull(); // feature removed
-    expect(within(more).queryByRole('link', { name: /Hotels & Stay/ })).toBeNull(); // town feature removed
-    expect(within(more).queryByRole('link', { name: /Food & Dining|^Businesses/ })).toBeNull();
+    expect(within(more).getByText('Every feature is already on your Home screen.')).toBeInTheDocument();
+    expect(within(more).queryAllByRole('link')).toHaveLength(0);
   });
 
   it('category shortcuts open their real category; a category that does not exist stays "Coming soon"', async () => {
@@ -59,13 +55,11 @@ describe('Home screen and app shell', () => {
     });
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
+    await waitFor(() => expect(within(grid).getByRole('link', { name: /Academics/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu'));
     expect(within(grid).queryAllByText('Soon')).toHaveLength(0);
-    await userEvent.setup().click(within(grid).getByRole('button', { name: /More features/ }));
-    const more = await screen.findByRole('dialog', { name: 'All features' });
-    await waitFor(() => expect(within(more).getByRole('link', { name: /Academics/ })).toHaveAttribute('href', '/businesses?categoryId=c-edu'));
-    expect(within(more).queryByRole('link', { name: /^Health/ })).toBeNull(); // Health was removed
-    expect(within(more).queryByText(/Local Businesses|Shopping/)).toBeNull(); // feature removed
-    expect(within(more).queryByText('Hotels & Stay')).toBeNull(); // town feature removed
+    expect(within(grid).queryByRole('link', { name: /^Health/ })).toBeNull(); // Health was removed
+    expect(within(grid).queryByText(/Local Businesses|Shopping/)).toBeNull(); // feature removed
+    expect(within(grid).queryByText('Hotels & Stay')).toBeNull(); // town feature removed
   });
 
   it('signed-in people see their profile button; Home shows no community feed and no business or food sections', async () => {
@@ -193,7 +187,6 @@ describe('Home screen and app shell', () => {
       Home: '/',
       Classifieds: '/marketplace',
       Community: '/community',
-      Careers: '/news?type=opportunity',
       Services: '/businesses?kind=service',
       Offers: '/offers',
       Events: '/events',
@@ -203,6 +196,7 @@ describe('Home screen and app shell', () => {
       'Help & support': '/suggest',
       'About ManaVignan': '/about',
     });
+    expect(Object.values(links)).not.toContain('/news?type=opportunity'); // Careers was removed
     // only the page we are on is marked
     expect(within(drawer).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(within(drawer).getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page')).toHaveLength(1);
@@ -383,7 +377,7 @@ describe('Home feed (GET /home)', () => {
     renderApp('/');
     expect(await screen.findByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     expect(await screen.findByText(/taking longer than usual/, {}, { timeout: 7000 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Careers' })).toHaveAttribute('href', '/news?type=opportunity');
+    expect(screen.getByRole('link', { name: 'Student offers' })).toHaveAttribute('href', '/offers');
   }, 12000);
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {
@@ -435,7 +429,9 @@ describe('Home top banner', () => {
     expect(await screen.findByText(/Good (morning|afternoon|evening), Ravi/)).toBeInTheDocument();
     const top = await screen.findByRole('region', { name: TOP });
     const slides = realSlides(top);
-    expect(slides.map((li) => li.querySelector('a .font-display').textContent)).toEqual(['A-Block', 'H-Block', 'Vignan campus', 'Innovation at Vignan', 'Sports grounds']);
+    expect(slides.map((li) => li.querySelector('.font-display').textContent)).toEqual(['A-Block', 'H-Block', 'Vignan campus', 'Innovation at Vignan', 'Sports grounds']);
+    // Pictures only: they opened Campus Guide and Careers, both removed.
+    expect(slides.every((li) => !li.querySelector('a'))).toBe(true);
     const img = (i) => slides[i].querySelector('img');
     expect(img(0).getAttribute('src')).toBe('/assets/manavignan/campus/vignan-a-block-750.webp'); // never upscaled
     expect(img(0).getAttribute('srcset')).toBe('/assets/manavignan/campus/vignan-a-block-480.webp 480w, /assets/manavignan/campus/vignan-a-block-750.webp 750w');

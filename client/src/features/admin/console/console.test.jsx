@@ -34,7 +34,8 @@ describe('admin console: access by permission', () => {
     mockApi({ 'GET /auth/me': as('content_manager'), 'GET /admin/overview': () => ({ status: 500, body: { success: false, error: { code: 'X', message: 'x' } } }) });
     renderApp('/admin');
     const nav = await screen.findByRole('navigation', { name: 'Admin navigation' });
-    expect(within(nav).getByRole('link', { name: 'News' })).toHaveAttribute('href', '/admin/news');
+    expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toContain('/admin/events');
+    expect(within(nav).queryByRole('link', { name: 'News' })).toBeNull(); // Careers (news) was removed
     expect(within(nav).queryByRole('link', { name: 'All users' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Reported content' })).toBeNull();
     expect(within(nav).queryByRole('link', { name: 'Roles & permissions' })).toBeNull();

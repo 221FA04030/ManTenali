@@ -1,4 +1,4 @@
-import { BedDouble, Briefcase, CalendarDays, GraduationCap, MapPinned, ShoppingBag, Ticket, Users, UtensilsCrossed, Wrench } from 'lucide-react';
+import { BedDouble, CalendarDays, GraduationCap, ShoppingBag, Ticket, UtensilsCrossed, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -12,20 +12,18 @@ import { isComingSoon } from './comingSoon.js';
  * each person's own use reorders it (see ENGAGEMENT and features/home/engagement).
  *
  * Campus News, Notices, Lost & Found, Study Corner and Health were removed in
- * December 2026 (DECISIONS FR.1-FR.6); saved usage for their keys is ignored.
+ * December 2026 (DECISIONS FR.1-FR.6); saved usage for their keys is ignored. Later that month
+ * Community left the grid (it is a bottom-navigation tab) and Campus Guide and Careers were removed.
  */
 const BUSINESS_DETAIL = /^\/businesses\/(?!new$)[^/]+$/;
 
 export const HOME_FEATURES = [
-  { key: 'community', labelKey: 'tiles.community', icon: Users, to: '/community', listing: { path: '/community' }, detail: /^\/community\/(?!new$)[^/]+$/ },
   { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
   { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
   // Hostels & Rents: one shortcut; its screen offers Hostels or Houses & Rooms for Rent (never in the OLX feed).
   { key: 'hostelsRents', labelKey: 'tiles.hostelsRents', icon: BedDouble, to: '/hostels-rents', listing: { path: '/hostels-rents' } },
   // Food & Drinks: food places of the Tenali directory, by what they serve.
   { key: 'food', labelKey: 'tiles.food', icon: UtensilsCrossed, to: '/food', listing: { path: '/food' } },
-  { key: 'campusGuide', labelKey: 'tiles.campusGuide', icon: MapPinned, to: '/campus', listing: { path: '/campus' } },
-  { key: 'opportunities', labelKey: 'tiles.opportunities', icon: Briefcase, to: '/news?type=opportunity', listing: { path: '/news', params: { type: 'opportunity' } }, detail: /^\/news\/[^/]+$/ },
   { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
   { key: 'offers', labelKey: 'tiles.offers', icon: Ticket, to: '/offers', listing: { path: '/offers' }, detail: /^\/offers\/[^/]+$/ },
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
@@ -46,8 +44,8 @@ export const ENGAGEMENT = {
   /** Scores halve every this many days, so the order follows changing interests. */
   halfLifeDays: 14,
   /** The default order is a small head start, so one tap never reshuffles Home. */
-  // Spread over the shortcuts (10 now): neighbours are defaultHeadStart / 10 apart, so keep it above
-  // 10 x weights.open, and one open never swaps two neighbours.
+  // Spread over the shortcuts (7 now): neighbours are defaultHeadStart / 7 apart, so keep it above
+  // 7 x weights.open, and one open never swaps two neighbours.
   defaultHeadStart: 11,
   /** Opening the same feature again within this time is not counted (double taps, back and forth). */
   repeatOpenMs: 30_000,

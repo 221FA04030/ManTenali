@@ -57,7 +57,6 @@ export function moderationLink(row) {
   if (row.type === 'business') return row.slug ? `/businesses/${row.slug}` : null;
   if (row.type === 'offer') return `/offers/${row.id}`;
   if (row.type === 'event') return `/events/${row.slug}`;
-  if (row.type === 'news') return `/news/${row.slug}`;
   if (row.type === 'post') return `/community/${row.id}`;
   if (row.type === 'listing') return `/marketplace/listing/${row.id}`;
   if (row.type === 'comment') return row.postId ? `/community/${row.postId}#comments` : null;

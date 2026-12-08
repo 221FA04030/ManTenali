@@ -5,8 +5,6 @@ import { FEATURE_PHOTO } from '../../../lib/photos.js';
 
 /** Discover's rows, each with the photo of its feature (coming-soon rows keep their icon). */
 const EXPLORE_PHOTO = {
-  campusGuide: 'campus-main',
-  opportunities: FEATURE_PHOTO.opportunities,
   offers: FEATURE_PHOTO.offers,
   events: FEATURE_PHOTO.events,
   community: FEATURE_PHOTO.community,
