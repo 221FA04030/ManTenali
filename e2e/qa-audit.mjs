@@ -29,6 +29,7 @@ try {
   const user = await as(browser, 'user');
   const user2 = await as(browser, 'user2');
   const owner = await as(browser, 'owner');
+  const owner2 = await as(browser, 'owner2'); // posts no ads in setup: room under the 5-ads-a-day rule
 
   // ───────────────────────── 1. Feature inventory: every public page renders ─────────────────────────
   const PAGES = ['/', '/discover', '/businesses', '/marketplace', '/marketplace/browse', '/community', '/news', '/offers', '/events', '/search?q=tenali', '/about', '/suggest', '/login'];
@@ -60,11 +61,11 @@ try {
   const bizCats = data(await api(anon, 'GET', '/categories?type=business'));
   const mains = bizCats.filter((c) => !c.parentId);
   const subsOf = (m) => bizCats.filter((c) => c.parentId === m.id);
-  await check('categories', 'retired Food & Dining / Local Businesses categories are not offered', () =>
-    !mains.some((m) => ['food-dining', 'shopping'].includes(m.slug)) || mains.map((m) => m.slug).join(','));
+  await check('categories', 'retired Local Businesses and Health categories are not offered', () =>
+    !mains.some((m) => ['shopping', 'health-medical'].includes(m.slug)) || mains.map((m) => m.slug).join(','));
 
   // Directory features (Education, Hotels and each Services group): every type chip filters server-side.
-  for (const main of mains) {
+  for (const main of mains.filter((m) => m.slug !== 'food-dining')) { // Food & Drinks: its own screen, checked in its section
     const subs = subsOf(main);
     await check('categories', `${main.name.en}: page lists all ${subs.length} types, each chip filters on the server`, async () => {
       await go(anon, `/businesses?categoryId=${main.id}`);
@@ -92,11 +93,12 @@ try {
 
   // Marketplace: one approved ad per category (created here), then each category page.
   const meta = data(await api(anon, 'GET', '/marketplace/categories'));
-  const mcats = meta.categories;
-  const AREAS = ['Kothapeta', 'Bose Road', 'Chenchupet'];
+  const mcats = meta.categories.filter((c) => !c.legacy); // offered for new ads
+  const subsOffered = (cat) => cat.subcategories.filter((sub) => !sub.legacy);
+  const AREAS = ['Hostels', 'Near campus', 'On campus'];
   const ads = {};
   const adBody = (cat, i, extra = {}) => {
-    const sub = cat.subcategories.find((s) => !s.listingType || cat.listingTypes.includes(s.listingType)) ?? cat.subcategories[0];
+    const sub = subsOffered(cat).find((s) => !s.listingType || cat.listingTypes.includes(s.listingType)) ?? subsOffered(cat)[0];
     const type = sub.listingType ?? cat.listingTypes[0];
     // Fill every detail that applies to this subcategory / type with a valid value.
     const attributes = {};
@@ -106,6 +108,7 @@ try {
       if (a.type === 'int' || a.type === 'number') attributes[a.key] = a.key === 'year' ? 2020 : Math.min(a.max ?? 10, Math.max(a.min ?? 0, 24));
       else if (a.type === 'enum') attributes[a.key] = a.options[0];
       else if (a.type === 'boolean') attributes[a.key] = true;
+      else if (a.type === 'multi') attributes[a.key] = [a.options[0]];
       else attributes[a.key] = 'Test value';
     }
     return {
@@ -139,13 +142,14 @@ try {
   }
   record('marketplace', `create + approve one ad in each of the ${mcats.length} categories`, Object.keys(ads).length === mcats.length ? 'PASS' : 'FAIL', Object.keys(ads).join(','));
 
-  await check('categories', `Marketplace home lists all ${mcats.length} categories`, async () => {
+  const general = mcats.filter((c) => !c.separate); // Hostels and Rents have their own screens
+  await check('categories', `Marketplace home lists all ${general.length} general categories`, async () => {
     await go(anon, '/marketplace');
     const t = await mainText(anon);
-    const missing = mcats.filter((c) => !t.includes(c.name.en)).map((c) => c.name.en);
+    const missing = general.filter((c) => !t.includes(c.name.en)).map((c) => c.name.en);
     return missing.length === 0 || `missing: ${missing.join(', ')}`;
   });
-  for (const cat of mcats) {
+  for (const cat of general) {
     await check('categories', `Marketplace ${cat.name.en}: shows its ad only, subcategories listed`, async () => {
       await go(anon, `/marketplace/category/${cat.key}`);
       const t = await mainText(anon);
@@ -155,13 +159,13 @@ try {
       if (others.length) return `other categories shown: ${others.map((a) => a.title).join(', ')}`;
       const res = data(await api(anon, 'GET', `/marketplace/listings?category=${cat.key}&limit=50`));
       if (res.some((l) => l.category !== cat.key)) return 'API returned other categories';
-      const missingSubs = cat.subcategories.slice(0, 5).filter((s) => !t.includes(s.name.en)).map((s) => s.name.en);
+      const missingSubs = subsOffered(cat).slice(0, 5).filter((s) => !t.includes(s.name.en)).map((s) => s.name.en);
       return missingSubs.length === 0 || `subcategories not listed: ${missingSubs.join(', ')}`;
     });
   }
   await check('categories', 'Marketplace: empty subcategory shows an empty state', async () => {
-    const cat = mcats.find((c) => c.subcategories.length > 1);
-    const empty = cat.subcategories.find((s) => s.key !== ads[cat.key]?.sub);
+    const cat = general.find((c) => subsOffered(c).length > 1);
+    const empty = subsOffered(cat).find((s) => s.key !== ads[cat.key]?.sub);
     await go(anon, `/marketplace/category/${cat.key}?subcategory=${empty.key}`);
     const t = await mainText(anon);
     return /no ads|nothing|no results|0 ads/i.test(t) || `no empty state: ${t.slice(0, 200)}`;
@@ -176,7 +180,7 @@ try {
   }
   await check('categories', 'Community: every kind chip filters the feed (server + highlight)', async () => {
     await go(anon, '/community');
-    for (const [kind, label] of [['recommendation', 'Recommendation'], ['question', 'Question'], ['update', 'Local update']]) {
+    for (const [kind, label] of [['recommendation', 'Recommendation'], ['question', 'Question'], ['update', 'Campus update']]) {
       const from = anon.qa.api.length;
       await clickText(anon, '[role="group"] button', label);
       await wait(800);
@@ -189,25 +193,17 @@ try {
   });
 
   // News types.
-  await check('categories', 'News: every type chip filters on the server and is highlighted', async () => {
+  await check('categories', 'News (Careers): only opportunities are listed; removed types list nothing', async () => {
+    const list = data(await api(anon, 'GET', '/news?limit=50'));
+    const other = await api(anon, 'GET', '/news?type=announcement'); // removed types: nothing listed
     await go(anon, '/news');
-    const chips = await anon.evaluate(() => [...document.querySelectorAll('[role="group"] button')].map((b) => b.innerText.trim()).filter(Boolean));
-    for (const label of chips.slice(1)) {
-      const from = anon.qa.api.length;
-      await clickText(anon, '[role="group"] button', label, { exact: true });
-      await wait(600);
-      const call = callsSince(anon, from, '/news?').at(-1);
-      if (!call || !params(call.url).type) return `${label}: no server filter`;
-      const res = data(await api(anon, 'GET', `/news?type=${params(call.url).type}&limit=50`));
-      if (res.some((n) => n.type !== params(call.url).type)) return `${label}: wrong type returned`;
-      const t = await mainText(anon);
-      if (res.length === 0 && !/Nothing of this type|No news/i.test(t)) return `${label}: no empty state`;
-    }
-    return chips.length > 3 || `only ${chips.length} chips`;
+    const t = await mainText(anon);
+    const otherCount = data(other)?.length ?? -1;
+    return (list.every((n) => n.type === 'opportunity') && other.status === 200 && otherCount === 0 && t.trim().length > 20) || JSON.stringify({ types: [...new Set(list.map((n) => n.type))], other: other.status, otherCount });
   });
 
   // ───────────────────────── 3. Location ─────────────────────────
-  const areaOf = (b) => b.area ?? b.address?.area ?? b.location?.area ?? b.business?.area ?? b.venue?.area;
+  const areaOf = (b) => b.venue?.area ?? b.area ?? b.address?.area ?? b.location?.area ?? b.business?.area;
   const areaApiCases = [
     ['Marketplace', (a) => `/marketplace/listings?area=${encodeURIComponent(a)}&limit=50`],
     ['Community', (a) => `/posts?area=${encodeURIComponent(a)}&limit=50`],
@@ -259,7 +255,7 @@ try {
     ['Marketplace category', '/marketplace/category/electronics', '/marketplace/listings?'],
     ['Community', '/community', '/posts?'],
   ];
-  for (const area of ['Kothapeta', 'Bose Road']) {
+  for (const area of ['Hostels', 'Near campus']) {
     await setHomeArea(area);
     for (const [name, path, apiPath] of FEATURE_PAGES) {
       await check('location', `${name}: the chosen area (${area}) is applied by the server request`, async () => {
@@ -272,13 +268,13 @@ try {
     }
   }
   await check('location', 'Marketplace: chosen area shows only that area\'s ads, and the area\'s empty state when none', async () => {
-    await setHomeArea('Kothapeta');
+    await setHomeArea('Hostels');
     await go(loc, '/marketplace/browse');
     const t = await mainText(loc);
-    const wrong = Object.values(ads).filter((a) => a.area !== 'Kothapeta' && t.includes(a.title));
+    const wrong = Object.values(ads).filter((a) => a.area !== 'Hostels' && t.includes(a.title));
     if (wrong.length) return `other areas shown: ${wrong.map((a) => a.area).join(', ')}`;
-    if (!Object.values(ads).some((a) => a.area === 'Kothapeta' && t.includes(a.title))) return 'Kothapeta ads missing';
-    await setHomeArea('Sultanabad');
+    if (!Object.values(ads).some((a) => a.area === 'Hostels' && t.includes(a.title))) return 'Hostels ads missing';
+    await setHomeArea('Guntur'); // an area in the list with no ads
     await go(loc, '/marketplace/browse');
     const e = await mainText(loc);
     return !Object.values(ads).some((a) => e.includes(a.title)) || 'unrelated ads shown for an empty area';
@@ -292,7 +288,7 @@ try {
     return (p.area === cat.area && p.category === cat.category) || JSON.stringify(p);
   });
   await check('location', 'The chosen area survives switching category and a reload', async () => {
-    await setHomeArea('Chenchupet');
+    await setHomeArea('On campus');
     const edu = mains.find((m) => m.slug === 'education');
     await go(loc, `/businesses?categoryId=${edu.id}`);
     const sub = subsOf(edu)[0];
@@ -302,7 +298,7 @@ try {
     const p = params(callsSince(loc, from, '/businesses?').at(-1)?.url ?? '/');
     await loc.reload({ waitUntil: 'networkidle0' });
     const stored = await loc.evaluate(() => localStorage.getItem('mt.area'));
-    return (p.area === 'Chenchupet' && p.subcategoryId === sub.id && stored?.includes('Chenchupet')) || JSON.stringify({ p, stored });
+    return (p.area === 'On campus' && p.subcategoryId === sub.id && stored?.includes('On campus')) || JSON.stringify({ p, stored });
   });
   await check('location', 'Clearing the area ("All of Tenali") removes the filter everywhere', async () => {
     await setHomeArea('');
@@ -337,29 +333,35 @@ try {
       return msg.test(t) || `no message: ${t.slice(0, 160)}`;
     });
   }
-  record('location', 'Choose another town (e.g. Guntur) in the location picker', 'NOT IMPLEMENTED', 'The app serves Tenali only: the picker offers Tenali areas and Near me (GPS, 10 km). Guntur is tested via coordinates above.');
+  record('location', 'Choose another town in the location picker', 'NOT IMPLEMENTED', 'The app serves the Vignan campus area: the picker offers On campus, Hostels, Near campus, Vadlamudi, Guntur and Near me (GPS, 10 km).');
   record('location', 'News filtered by place', 'NOT IMPLEMENTED', 'News has no location field; it is town-wide by design (DECISIONS D8.8).');
 
   // ───────────────────────── 4. Marketplace end to end ─────────────────────────
   const firstCat = mcats[0];
   let uiAd;
-  await check('marketplace', 'Seller (UI): post an ad through the 6-step form, it waits for review', async () => {
+  await check('marketplace', 'Seller (UI): post an ad through the 5-step form, it waits for review', async () => {
     await go(owner, '/marketplace/create');
     await clickText(owner, 'button', firstCat.name.en);
     await wait(400);
-    await clickText(owner, 'button', firstCat.subcategories[0].name.en);
+    await clickText(owner, 'button', subsOffered(firstCat)[0].name.en);
     await wait(400);
     if (await owner.evaluate(() => /Sell, rent or offer a service\?/.test(document.body.innerText))) {
       await clickText(owner, 'button', 'Sell');
       await wait(400);
     }
-    await clickText(owner, 'button', 'Next', { exact: true }); // photos: none
+    await clickText(owner, 'button', 'Next', { exact: true }); // step 1 done: what it is
     await wait(400);
-    await fillLabel(owner, 'Title', `UI phone ad ${RUN}`);
+    await clickText(owner, 'button', 'Next', { exact: true }); // step 2: photos (none)
+    await wait(400);
+    await fillLabel(owner, 'Title', `UI phone ad ${RUN}`); // step 3: describe it
     await fillLabel(owner, 'Description', 'A well kept phone, two years old, with the box and charger.');
     await fillLabel(owner, 'Price', '7500');
     await clickText(owner, 'button', 'Good', { exact: true }).catch(() => {});
-    await fillLabel(owner, 'Area or village', 'Kothapeta');
+    await clickText(owner, 'button', 'Next', { exact: true });
+    await wait(400);
+    // Step 4: your details (the area is a list of campus places, or a text box in older builds).
+    const picked = await selectByLabel(owner, 'Area or village', 'Hostels').then(() => true, () => false);
+    if (!picked) await fillLabel(owner, 'Area or village', 'Hostels');
     await fillLabel(owner, 'Phone number', '9876543210');
     await clickText(owner, 'button', 'Next', { exact: true });
     await wait(500);
@@ -379,7 +381,7 @@ try {
     const ap = await api(admin, 'POST', `/admin/marketplace/${uiAd.id}/approve`);
     if (ap.status !== 200) return `approve ${ap.status}`;
     const inCat = data(await api(anon, 'GET', `/marketplace/listings?category=${firstCat.key}&limit=50`)).some((l) => l.id === uiAd.id);
-    const inArea = data(await api(anon, 'GET', '/marketplace/listings?area=Kothapeta&limit=50')).some((l) => l.id === uiAd.id);
+    const inArea = data(await api(anon, 'GET', '/marketplace/listings?area=Hostels&limit=50')).some((l) => l.id === uiAd.id);
     const inSearch = data(await api(anon, 'GET', `/marketplace/listings?q=${encodeURIComponent('UI phone')}&limit=50`)).some((l) => l.id === uiAd.id);
     return (inCat && inArea && inSearch) || JSON.stringify({ inCat, inArea, inSearch });
   });
@@ -403,7 +405,7 @@ try {
       { ...base, images: [{ url: 'https://evil.example.com/x.jpg', publicId: 'x' }] },
     ];
     const codes = [];
-    for (const b of bad) codes.push((await api(user, 'POST', '/marketplace/listings', b)).status);
+    for (const b of bad) codes.push((await api(owner2, 'POST', '/marketplace/listings', b)).status);
     return codes.every((c) => c === 400) || codes.join(',');
   });
   await check('marketplace', 'Buyer: browse, search, open the ad (price, description, seller)', async () => {
@@ -445,7 +447,7 @@ try {
     await go(user, '/community/new');
     await clickText(user, 'label', 'Question');
     await fillLabel(user, 'Your post', `UI question ${RUN}: where can I renew a ration card?`);
-    await selectByLabel(user, 'Area', 'Nazarpet');
+    await selectByLabel(user, 'Area', 'Hostels');
     const from = user.qa.api.length;
     await clickText(user, 'button', 'Post');
     await wait(1500);
@@ -453,7 +455,7 @@ try {
     uiPost = data(await api(user, 'GET', '/posts/mine?limit=20')).find((p) => p.text.startsWith(`UI question ${RUN}`));
     if (!uiPost) return 'not saved';
     await go(anon, '/community');
-    return ((await mainText(anon)).includes(`UI question ${RUN}`) && uiPost.kind === 'question' && uiPost.area === 'Nazarpet') || JSON.stringify(uiPost);
+    return ((await mainText(anon)).includes(`UI question ${RUN}`) && uiPost.kind === 'question' && uiPost.area === 'Hostels') || JSON.stringify(uiPost);
   });
   await check('community', 'Like, unlike, comment (counts update)', async () => {
     const p = uiPost ?? posts.question;
@@ -611,12 +613,14 @@ try {
   await check('journeys', 'A. New user: login -> location -> category -> search -> details -> logout', async () => {
     const p = await session(browser, { email, password: 'QaTest#2026pass' });
     await go(p, '/');
-    await selectByLabel(p, 'Choose your area', 'Kothapeta');
+    await selectByLabel(p, 'Choose your area', 'Hostels');
     await clickText(p, '[aria-label="Browse categories"] a', 'Events');
     await wait(1200);
     if (!/\/events/.test(p.url())) return 'Events page not opened';
     const anyBiz = data(await api(p, 'GET', '/businesses?limit=1'))[0];
-    await go(p, `/search?q=${encodeURIComponent(anyBiz.name.split(' ')[0])}`);
+    await go(p, '/');
+    await selectByLabel(p, 'Choose your area', ''); // search follows the chosen area; look across all of them
+    await go(p, `/search?q=${encodeURIComponent(anyBiz.name.replace(/\(.*?\)/g, '').trim())}`, 1200);
     const link = await p.$('main a[href^="/businesses/"]');
     if (!link) return 'no search results';
     await link.click();
@@ -627,15 +631,15 @@ try {
     return onDetail || 'detail not opened';
   });
   await check('journeys', 'C. Buyer: Marketplace -> area -> category -> search -> listing -> contact', async () => {
-    const ad = Object.values(ads).find((a) => a.area === 'Bose Road' && a.category !== Object.values(ads)[2].category && a.category !== Object.values(ads)[3].category);
+    const ad = Object.values(ads).find((a) => a.area === 'Near campus' && a.category !== Object.values(ads)[2].category && a.category !== Object.values(ads)[3].category);
     const p = await session(browser, { email: ACC.user[0], password: ACC.user[1] });
     await go(p, '/');
-    await selectByLabel(p, 'Choose your area', 'Bose Road');
+    await selectByLabel(p, 'Choose your area', 'Near campus');
     await go(p, `/marketplace/category/${ad.category}?q=${encodeURIComponent('QA')}`);
     if (!(await mainText(p)).includes(ad.title)) return 'ad not listed';
     await go(p, `/marketplace/listing/${ad.id}`);
     const before = p.qa.api.length;
-    await clickText(p, 'button', 'Show phone').catch(() => clickText(p, 'button', 'Call'));
+    await clickText(p, 'button', 'Chat with seller'); // reveals the number (POST /contact), then WhatsApp/SMS and Call
     await wait(800);
     const contacted = callsSince(p, before, `/marketplace/listings/${ad.id}/contact`).length > 0;
     await p.ctx.close();
@@ -658,7 +662,7 @@ try {
     return (liked && commented) || JSON.stringify({ liked, commented });
   });
   await check('journeys', 'F. Services: open -> group -> type -> area -> provider details', async () => {
-    const p = await session(browser);
+    const p = await session(browser, { email: ACC.user[0], password: ACC.user[1] }); // the app needs a sign-in
     await go(p, '/');
     await selectByLabel(p, 'Choose your area', '');
     await go(p, '/businesses?kind=service');
@@ -673,7 +677,7 @@ try {
   await check('journeys', 'G. Admin: dashboard -> pending -> approve -> public', async () => {
     await go(admin, '/admin');
     if (!/Pending|Submissions|Moderation/i.test(await mainText(admin))) return 'dashboard not shown';
-    const ad = data(await api(user, 'POST', '/marketplace/listings', adBody(mcats[4], 7, { title: `QA admin flow ad ${RUN}` })));
+    const ad = data(await api(owner2, 'POST', '/marketplace/listings', adBody(mcats[4], 7, { title: `QA admin flow ad ${RUN}` })));
     await go(admin, '/admin/marketplace');
     const listed = (await mainText(admin)).includes(`QA admin flow ad ${RUN}`);
     await api(admin, 'POST', `/admin/marketplace/${ad.id}/approve`);
@@ -682,14 +686,16 @@ try {
   });
 
   // Last: it uses up the login allowance for this IP.
-  await check('security', 'Login is rate limited', async () => {
+  await check('security', 'Password guessing on one account is rate limited; others on the same network can still sign in', async () => {
     let last = 0;
-    for (let i = 0; i < 40 && last !== 429; i += 1) last = (await api(anon, 'POST', '/auth/login', { email: `nobody${i}@example.com`, password: 'wrong-password-1' })).status;
-    return last === 429 || `no 429 after 40 attempts (last ${last})`;
+    let n = 0;
+    for (; n < 30 && last !== 429; n += 1) last = (await api(anon, 'POST', '/auth/login', { email: `target${RUN}@example.com`, password: 'wrong-password-1' })).status;
+    const other = (await api(anon, 'POST', '/auth/login', { email: `someone-else${RUN}@example.com`, password: 'wrong-password-1' })).status;
+    return (last === 429 && n <= 11 && other === 401) || `target: ${last} after ${n} tries; another account: ${other}`;
   });
 
   // Page errors seen anywhere.
-  const pageErrors = [anon, user, user2, owner, admin, loc].flatMap((p) => p.qa.errors);
+  const pageErrors = [anon, user, user2, owner, owner2, admin, loc].flatMap((p) => p.qa.errors);
   record('inventory', 'No JavaScript errors in any session', pageErrors.length ? 'FAIL' : 'PASS', pageErrors.slice(0, 5).join(' | '));
 } catch (e) {
   console.error('SUITE ABORTED:', e?.stack ?? e);

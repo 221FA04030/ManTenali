@@ -59,7 +59,7 @@ export async function session(browser, { email, password, viewport = { width: 39
 
 /**
  * Another tab in the same browser profile as `signedIn` (same cookies, so same
- * account, without another login: the API allows 20 logins per 15 minutes).
+ * account, without another login: sign-ins are rate limited per network).
  * Its `ctx.close()` closes just this tab.
  */
 export async function tabOf(signedIn, { viewport = { width: 390, height: 844 } } = {}) {
@@ -91,6 +91,9 @@ export async function login(page, email, password) {
   await page.type('input[type="email"]', email);
   await page.type('input[type="password"]', password);
   await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), page.click('form button[type="submit"]')]);
+  // Fail loudly: a refused sign-in (wrong password, 429 rate limit) must not let a run carry on signed out.
+  const me = await page.evaluate(async () => (await fetch('/api/v1/auth/me', { credentials: 'include' })).status);
+  if (me !== 200) throw new Error(`sign-in as ${email} did not work (GET /auth/me ${me})`);
 }
 
 /** Same-origin API call from the page (uses its cookies). */

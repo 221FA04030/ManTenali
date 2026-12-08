@@ -23,7 +23,12 @@
     "migrate:categories": "npm run migrate:categories -w server --",
     "cleanup:evidence": "npm run cleanup:evidence -w server --",
     "demo": "node server/src/scripts/demo.js",
-    "check:launch": "npm run check:launch -w server --"
+    "check:launch": "npm run check:launch -w server --",
+    "qa:audit": "node e2e/qa-audit.mjs",
+    "qa:routes": "node e2e/routes.mjs",
+    "qa:responsive": "node e2e/responsive.mjs",
+    "qa:api-latency": "node e2e/api-latency.mjs",
+    "qa:perf": "node e2e/perf.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
