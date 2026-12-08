@@ -22,6 +22,8 @@ import { SellerActions } from '../components/SellerActions.jsx';
 import { useListing, useMarketCategories, useRevealContact, useSellerListings } from '../api.js';
 import { attributeValue, conditionGroup, findCategory, findSubcategory, nameOf, priceLabel } from '../marketUtils.js';
 import { rememberEnquiry, rememberViewed } from '../marketMemory.js';
+import { AVAILABILITY_TONE, roomType } from '../../housing/housing.js';
+import { cn } from '../../../lib/cn.js';
 
 /** The message a buyer sends with an offer (they can still edit it in WhatsApp or SMS). */
 function offerText(t, listing, amount, lang) {
@@ -144,17 +146,69 @@ function ContactSeller({ listing, housing }) {
   );
 }
 
+/** Hostels and rentals, under the title: who it is for, the room type and room availability. */
+function HousingFacts({ listing: l }) {
+  const { t } = useTranslation();
+  const a = l.attributes ?? {};
+  const type = roomType(l);
+  const chip = 'rounded-md px-2 py-0.5 text-[12px] font-semibold';
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {a.hostelFor && <span className={cn(chip, 'bg-primary-light text-primary-dark')}>{t(`housing.for.${a.hostelFor}`)}</span>}
+      {type && <span className={cn(chip, 'bg-gray-100 text-heading')}>{t(`housing.row.types.${type}`)}</span>}
+      {a.availability && <span className={cn(chip, 'ring-1', AVAILABILITY_TONE[a.availability])}>{attributeValue('availability', a.availability, t)}</span>}
+    </div>
+  );
+}
+
+/** Hostels and rentals: the details as a compact list, then facilities and amenities as chips. */
+function HousingDetails({ listing: l, details }) {
+  const { t } = useTranslation();
+  const facts = details.filter((d) => !['facilities', 'availability', 'hostelFor', 'deposit'].includes(d.key));
+  const facilities = Array.isArray(l.attributes?.facilities) ? l.attributes.facilities : [];
+  if (!facts.length && !facilities.length) return null;
+  return (
+    <section aria-labelledby="mk-details" className="order-3 flex flex-col gap-3 rounded-2xl bg-white p-3.5 shadow-soft ring-1 ring-black/[0.05]">
+      <h2 id="mk-details" className="text-[15px] font-bold text-heading">
+        {t('market.details')}
+      </h2>
+      {facts.length > 0 && (
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3">
+          {facts.map((d) => (
+            <div key={d.key} className="min-w-0">
+              <dt className="text-[11.5px] text-meta">{t(`market.fields.${d.key}`)}</dt>
+              <dd className="text-[13.5px] font-semibold text-heading">{d.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {facilities.length > 0 && (
+        <div className="flex flex-col gap-1.5 border-t border-line pt-2.5">
+          <h3 className="text-[13px] font-bold text-heading">{t('housing.facilitiesTitle')}</h3>
+          <ul className="flex flex-wrap gap-1.5" aria-label={t('housing.facilitiesTitle')}>
+            {facilities.map((f) => (
+              <li key={f} className="rounded-md bg-surface-soft px-2 py-0.5 text-[12px] font-semibold text-heading ring-1 ring-line">
+                {t(`market.options.facilities.${f}`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** The seller: photo, name, member since, and their other live ads. */
 function SellerCard({ listing: l, categories, housing }) {
   const { t, i18n } = useTranslation();
-  const others = useSellerListings(l.seller?.id, l.id);
+  const others = useSellerListings(housing ? undefined : l.seller?.id, l.id);
   return (
-    <section aria-labelledby="mk-seller" className="order-5 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+    <section aria-labelledby="mk-seller" className={cn('order-5 flex flex-col rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.05]', housing ? 'gap-2 p-3.5' : 'gap-3 p-4')}>
       <div className="flex items-center gap-3">
         {l.seller?.avatarUrl ? (
-          <img src={l.seller.avatarUrl} alt="" width={52} height={52} className="h-[52px] w-[52px] rounded-full object-cover" />
+          <img src={l.seller.avatarUrl} alt="" width={52} height={52} className={cn('rounded-full object-cover', housing ? 'h-11 w-11' : 'h-[52px] w-[52px]')} />
         ) : (
-          <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-primary-light text-primary">
+          <span className={cn('flex items-center justify-center rounded-full bg-primary-light text-primary', housing ? 'h-11 w-11' : 'h-[52px] w-[52px]')}>
             <UserRound className="h-6 w-6" aria-hidden="true" />
           </span>
         )}
@@ -163,11 +217,13 @@ function SellerCard({ listing: l, categories, housing }) {
             {housing ? t('housing.postedByLabel') : t(l.listingType === 'service' ? 'market.provider' : 'market.seller')}
           </h2>
           <p className="truncate text-[16px] font-bold text-heading">{l.seller?.name ?? t('market.sellerUnknown')}</p>
+          {housing && l.ownerName && l.ownerName !== l.seller?.name && <p className="truncate text-[13px] font-semibold text-heading">{t('housing.row.owner', { name: l.ownerName })}</p>}
           {l.seller?.memberSince && <p className="text-[12.5px] text-meta">{t('market.memberSince', { date: formatDate(l.seller.memberSince, i18n.language, { day: undefined }) })}</p>}
         </div>
       </div>
       <p className="text-[12px] text-meta">{t('market.notVerified')}</p>
-      {others.data?.length > 0 && (
+      {/* Hostels and rentals: the owner, without a row of their other ads (keeps the page short). */}
+      {!housing && others.data?.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-line pt-3">
           <h3 className="text-[14px] font-bold text-heading">{t('market.moreFromSeller')}</h3>
           <ListingRail items={others.data} categories={categories} label={t('market.moreFromSeller')} />
@@ -219,20 +275,23 @@ export default function MarketplaceListingDetailsPage() {
   return (
     <>
       <MarketplaceHeader title={nameOf(sub, lang) || t('market.title')} area={l.location?.area} />
-      <div className="page-wide grid gap-5 p-4 pb-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+      {/* grid-cols-[minmax(0,1fr)]: on phones the single column may shrink below its content (a wide row inside scrolls instead of widening the page). */}
+      <div className={cn('page-wide grid grid-cols-[minmax(0,1fr)] px-4 pb-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start', housing ? 'gap-3 pt-3' : 'gap-5 pt-4')}>
         {/* Phones: photos, then price and contact, then the description (the column
             dissolves into the grid so its parts can be ordered); wide screens: two columns. */}
         <div className="contents lg:flex lg:flex-col lg:gap-4">
           <div className="order-1 min-w-0">
-            <ListingImageGallery images={l.images} title={l.title} category={shown ?? cat} />
+            <ListingImageGallery images={l.images} title={l.title} category={shown ?? cat} compact={housing} />
           </div>
-          <section aria-labelledby="mk-desc" className="order-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
-            <h2 id="mk-desc" className="mb-2 text-[16px] font-bold text-heading">
+          <section aria-labelledby="mk-desc" className={cn('rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.05]', housing ? 'order-4 p-3.5' : 'order-3 p-4')}>
+            <h2 id="mk-desc" className={cn('font-bold text-heading', housing ? 'mb-1 text-[15px]' : 'mb-2 text-[16px]')}>
               {t('market.description')}
             </h2>
-            <p className="whitespace-pre-line text-[15px] leading-relaxed text-heading">{l.description}</p>
+            <p className={cn('whitespace-pre-line leading-relaxed text-heading', housing ? 'text-[14px]' : 'text-[15px]')}>{l.description}</p>
           </section>
-          {details.length > 0 && (
+          {housing ? (
+            <HousingDetails listing={l} details={details} />
+          ) : details.length > 0 && (
             <section aria-labelledby="mk-details" className="order-4 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
               <h2 id="mk-details" className="mb-2 text-[16px] font-bold text-heading">
                 {t('market.details')}
@@ -256,19 +315,20 @@ export default function MarketplaceListingDetailsPage() {
         </div>
 
         <aside className="contents lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-4">
-          <section className="order-2 flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
+          <section className={cn('order-2 flex flex-col rounded-2xl bg-white shadow-soft ring-1 ring-black/[0.05]', housing ? 'gap-2 p-3.5' : 'gap-3 p-4')}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[24px] font-extrabold leading-tight text-heading">{priceLabel(l, t, lang)}</p>
-                {l.listingType === 'rent' && <p className="text-xs font-semibold text-primary-dark">{t('market.rentNote')}</p>}
+                <p className={cn('font-extrabold leading-tight text-heading', housing ? 'text-[21px]' : 'text-[24px]')}>{priceLabel(l, t, lang)}</p>
+                {l.listingType === 'rent' && !housing && <p className="text-xs font-semibold text-primary-dark">{t('market.rentNote')}</p>}
                 {l.attributes?.deposit !== undefined && (
                   <p className="text-sm text-meta">{t('market.depositLine', { amount: attributeValue('deposit', l.attributes.deposit, t) })}</p>
                 )}
               </div>
               {!l.isMine && !closed && <FavouriteButton listing={l} large />}
             </div>
-            <h1 className="font-display text-[23px] font-bold leading-tight text-heading">{l.title}</h1>
-            <div className="flex flex-wrap items-center gap-1.5">
+            <h1 className={cn('font-display font-bold leading-tight text-heading', housing ? 'text-[19px]' : 'text-[23px]')}>{l.title}</h1>
+            {housing && <HousingFacts listing={l} />}
+            <div className={cn('flex flex-wrap items-center gap-1.5', housing && l.status === 'active' && 'hidden')}>
               {l.status !== 'active' && <ListingStatusBadge status={l.status} />}
               {l.condition && (
                 <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${conditionGroup(l.condition) === 'used' ? 'bg-gray-100 text-gray-800' : 'bg-emerald-50 text-emerald-800'}`}>
@@ -276,7 +336,7 @@ export default function MarketplaceListingDetailsPage() {
                 </span>
               )}
               {l.negotiable && <span className="rounded-md bg-primary-light px-2 py-0.5 text-xs font-semibold text-primary-dark">{t('market.negotiable')}</span>}
-              {l.listingType !== 'sale' && <span className="rounded-md bg-primary-light px-2 py-0.5 text-xs font-semibold text-primary-dark">{t(`market.types.${l.listingType}`)}</span>}
+              {l.listingType !== 'sale' && !housing && <span className="rounded-md bg-primary-light px-2 py-0.5 text-xs font-semibold text-primary-dark">{t(`market.types.${l.listingType}`)}</span>}
             </div>
             <p className="text-xs text-meta">
               <Link to={`/marketplace/category/${shown?.key ?? l.category}`} className="font-semibold text-primary hover:underline">
@@ -287,7 +347,7 @@ export default function MarketplaceListingDetailsPage() {
             <ul className="flex flex-col gap-1.5 text-sm text-meta">
               <li className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                {[l.location?.area, l.location?.city, l.location?.pincode].filter(Boolean).join(', ')}
+                {[l.location?.line, l.location?.area, l.location?.city, l.location?.pincode].filter(Boolean).join(', ')}
               </li>
               <li className="flex items-center gap-2">
                 <CalendarClock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -308,7 +368,7 @@ export default function MarketplaceListingDetailsPage() {
 
           <SellerCard listing={l} categories={categories.data} housing={housing} />
 
-          <section aria-labelledby="mk-safety" className="order-6 rounded-2xl bg-amber-50 p-4 ring-1 ring-amber-200">
+          <section aria-labelledby="mk-safety" className={cn('order-6 rounded-2xl bg-amber-50 ring-1 ring-amber-200', housing ? 'p-3.5' : 'p-4')}>
             <h2 id="mk-safety" className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-900">
               <ShieldAlert className="h-4 w-4" aria-hidden="true" />
               {t('market.safety.title')}

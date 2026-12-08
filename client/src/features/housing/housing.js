@@ -27,6 +27,31 @@ const RENT_FILTERS = [
 
 export const SORTS = ['newest', 'price_asc', 'price_desc'];
 
+/** Room availability badge colours (Full ads are never listed, but still open from a link). */
+export const AVAILABILITY_TONE = {
+  available: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
+  few_left: 'bg-amber-50 text-amber-800 ring-amber-600/20',
+  full: 'bg-red-50 text-red-700 ring-red-600/20',
+};
+
+/** What kind of room it is (housing.row.types.*): hostels by PG / sharing, rentals by their subcategory. */
+const RENT_TYPES = {
+  'single-rooms': 'single',
+  'shared-rooms': 'shared',
+  'flats-rent': 'flat',
+  'houses-rent': 'house',
+  'student-accommodation': 'student',
+  'commercial-rent': 'commercial',
+};
+export function roomType(l) {
+  const a = l.attributes ?? {};
+  if ((l.displayCategory ?? l.category) === 'hostels') {
+    if (['pg-accommodation', 'pg-hostels'].includes(l.subcategory)) return 'pg';
+    return { single: 'single', shared: 'shared', both: 'singleShared' }[a.sharing] ?? null;
+  }
+  return RENT_TYPES[l.subcategory] ?? null;
+}
+
 export const HOUSING = {
   hostels: {
     key: 'hostels',

@@ -30,6 +30,7 @@ const fields = {
   images: z.array(imageRef).max(MAX_PHOTOS),
   location: z.strictObject({
     area: z.string().trim().min(2, 'Choose an area or village').max(80),
+    line: z.string().trim().max(160).optional(), // street / landmark: hostels and rentals
     city: z.string().trim().max(80).optional(),
     pincode: z.union([z.string().regex(/^\d{6}$/, '6-digit PIN code'), z.literal('')]).optional(),
   }),
@@ -38,6 +39,7 @@ const fields = {
   contact: z.strictObject({
     phone,
     whatsapp: z.union([phone, z.literal('')]).optional(),
+    name: z.string().trim().max(60).optional(), // the owner's name: hostels and rentals
   }),
 };
 

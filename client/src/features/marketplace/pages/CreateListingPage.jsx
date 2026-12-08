@@ -38,13 +38,15 @@ const EMPTY = {
   condition: '',
   attributes: {},
   area: '',
+  line: '',
   pincode: '',
   phone: '',
   whatsapp: '',
+  ownerName: '',
   declaration: false,
 };
 
-const SELLER_FIELDS = ['area', 'pincode', 'phone', 'whatsapp'];
+const SELLER_FIELDS = ['area', 'line', 'pincode', 'phone', 'whatsapp', 'ownerName'];
 
 /** Which step a server or form error belongs to. */
 function stepOfField(field) {
@@ -99,9 +101,11 @@ export default function CreateListingPage() {
       condition: l.condition ?? '',
       attributes: l.attributes ?? {},
       area: l.location?.area ?? '',
+      line: l.location?.line ?? '',
       pincode: l.location?.pincode ?? '',
       phone: l.contact?.phone ?? '',
       whatsapp: l.contact?.whatsapp ?? '',
+      ownerName: l.ownerName ?? '',
       declaration: Boolean(l.declaration),
     });
     setStep(2);
@@ -110,6 +114,8 @@ export default function CreateListingPage() {
 
   const data = categories.data;
   const cat = findCategory(data, s.category);
+  // Hostels and rentals also take a street / landmark and the owner's name.
+  const housing = Boolean(cat?.separate);
   const sub = cat?.subcategories.find((x) => x.key === s.subcategory);
   const types = sub?.listingType ? [sub.listingType] : (cat?.listingTypes ?? []);
   const units = useMemo(() => (s.listingType ? (data?.priceUnits?.[s.listingType] ?? []) : []), [s.listingType, data]);
@@ -133,7 +139,7 @@ export default function CreateListingPage() {
       negotiable: s.negotiable,
       condition: usesCondition ? s.condition || null : null,
       images: s.images,
-      location: { area: s.area.trim(), pincode: s.pincode.trim() },
+      location: { area: s.area.trim(), pincode: s.pincode.trim(), ...(housing ? { line: s.line.trim() } : {}) },
       attributes: Object.fromEntries(
         Object.entries(s.attributes).filter(([k]) => {
           const f = cat?.attributes.find((a) => a.key === k);
@@ -141,9 +147,9 @@ export default function CreateListingPage() {
         }),
       ),
       declaration: needsDeclaration ? s.declaration : false,
-      contact: { phone: s.phone.trim(), whatsapp: s.whatsapp.trim() },
+      contact: { phone: s.phone.trim(), whatsapp: s.whatsapp.trim(), ...(housing ? { name: s.ownerName.trim() } : {}) },
     }),
-    [s, cat, fixedMonthly, units, usesCondition, needsDeclaration],
+    [s, cat, fixedMonthly, units, usesCondition, needsDeclaration, housing],
   );
 
   /** The same checks as the server, so people see problems at once. */
@@ -452,7 +458,13 @@ export default function CreateListingPage() {
                 </datalist>
                 {errors.area && <span className="text-sm font-normal text-red-700">{errors.area}</span>}
               </label>
+              {housing && (
+                <Input label={t('market.form.addressLine')} maxLength={160} value={s.line} onChange={(e) => set({ line: e.target.value })} error={errors.line ?? errors['location.line']} hint={t('market.form.addressLineHint')} />
+              )}
               <Input label={t('market.form.pincode')} inputMode="numeric" maxLength={6} value={s.pincode} onChange={(e) => set({ pincode: e.target.value })} error={errors.pincode} />
+              {housing && (
+                <Input label={t('market.form.ownerName')} maxLength={60} autoComplete="name" value={s.ownerName} onChange={(e) => set({ ownerName: e.target.value })} error={errors.ownerName ?? errors['contact.name']} hint={t('market.form.ownerNameHint')} />
+              )}
               <Input label={`${t('market.form.phone')} *`} type="tel" value={s.phone} onChange={(e) => set({ phone: e.target.value })} error={errors.phone ?? errors['contact.phone']} hint={t('market.form.phoneHint')} />
               <Input label={t('market.form.whatsapp')} type="tel" value={s.whatsapp} onChange={(e) => set({ whatsapp: e.target.value })} error={errors.whatsapp ?? errors['contact.whatsapp']} />
             </div>

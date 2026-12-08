@@ -29,18 +29,25 @@ const pill = (on) =>
 /** One round category tile (as on Services): photo or the grid icon for "All", name below. */
 function TypeTile({ label, photo, active, onClick }) {
   return (
-    <li className="w-[84px] shrink-0 snap-start sm:w-[96px]">
-      <button type="button" onClick={onClick} aria-pressed={active} className={cn('group flex w-full flex-col items-center gap-1.5 rounded-xl py-1', focusRing)}>
-        <span className={cn('flex h-[64px] w-[64px] items-center justify-center overflow-hidden rounded-full ring-2 ring-offset-2 transition sm:h-[72px] sm:w-[72px]', active ? 'ring-primary' : 'ring-transparent group-hover:ring-primary/30')}>
-          {photo ? (
-            <Photo name={photo} sizes="80px" className="h-full w-full rounded-full bg-gray-100" imgClassName="transition-transform duration-300 group-hover:scale-[1.06]" />
-          ) : (
-            <span className={cn('flex h-full w-full items-center justify-center rounded-full', active ? 'bg-primary text-white' : 'bg-primary-light text-primary')}>
-              <LayoutGrid className="h-7 w-7" strokeWidth={1.8} aria-hidden="true" />
-            </span>
-          )}
-        </span>
-        <span className={cn('line-clamp-3 w-full hyphens-auto text-center text-[11.5px] font-semibold leading-tight [overflow-wrap:anywhere]', active ? 'text-primary-dark' : 'text-heading')}>{label}</span>
+    <li className="shrink-0 snap-start">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        className={cn(
+          'inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-1 pr-3.5 text-[13px] font-semibold transition-colors',
+          active ? 'bg-primary text-white' : 'bg-white text-heading ring-1 ring-inset ring-line hover:ring-primary/50',
+          focusRing,
+        )}
+      >
+        {photo ? (
+          <Photo name={photo} sizes="32px" className="h-7 w-7 shrink-0 rounded-full bg-gray-100" />
+        ) : (
+          <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full', active ? 'bg-white/20 text-white' : 'bg-primary-light text-primary')}>
+            <LayoutGrid className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          </span>
+        )}
+        {label}
       </button>
     </li>
   );
@@ -122,13 +129,13 @@ function FilterSheet({ config, open, onClose, value, onApply, focus }) {
 
 function CardSkeleton() {
   return (
-    <div className="flex gap-3 rounded-card bg-white p-3 ring-1 ring-line" aria-hidden="true">
-      <Skeleton className="aspect-[4/5] w-[6.75rem] shrink-0 rounded-xl sm:w-36" />
+    <div className="flex gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-line" aria-hidden="true">
+      <Skeleton className="h-[108px] w-[92px] shrink-0 rounded-xl min-[400px]:w-[104px] sm:h-[120px] sm:w-[120px]" />
       <div className="flex flex-1 flex-col gap-2 pt-1">
         <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-5 w-1/3" />
+        <Skeleton className="h-4 w-1/3" />
         <Skeleton className="h-3 w-1/2" />
-        <Skeleton className="mt-auto h-9 w-full rounded-full" />
+        <Skeleton className="mt-auto h-8 w-24 rounded-full" />
       </div>
     </div>
   );
@@ -236,9 +243,9 @@ export function HousingPage({ kind }) {
         )}
       </header>
 
-      <div className="page-wide flex flex-col gap-3 pb-28 pt-3 lg:pb-24">
+      <div className="page-wide flex flex-col gap-2.5 pb-28 pt-2.5 lg:pb-24">
         <nav aria-label={t(`housing.${kind}.categoriesLabel`)}>
-          <ul className="no-scrollbar flex snap-x gap-1.5 overflow-x-auto px-3 pb-1 sm:gap-2 sm:px-4">
+          <ul className="no-scrollbar flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4">
             <TypeTile label={t(`housing.${kind}.types.all`)} active={!type} onClick={() => update({ type: '' })} />
             {config.types.map((x) => (
               <TypeTile
@@ -265,7 +272,7 @@ export function HousingPage({ kind }) {
           ))}
         </div>
 
-        <div className="flex flex-col gap-3 px-4">
+        <div className="flex flex-col gap-2.5 px-4">
           <LocationBar nearMe={false} />
           {!loading && !query.isError && (
             <p className="text-[12.5px] text-meta" aria-live="polite">
@@ -300,7 +307,7 @@ export function HousingPage({ kind }) {
             />
           ) : (
             <>
-              <ul className="grid gap-3 md:grid-cols-2 md:gap-4" aria-label={title}>
+              <ul className="grid gap-2.5 md:grid-cols-2 md:gap-3" aria-label={title}>
                 {items.map((l) => (
                   <li key={l.id} className="min-w-0">
                     <HousingCard listing={l} kind={kind} fallbackPhoto={(config.types.find((x) => x.params?.subcategory === l.subcategory) ?? {}).photo ?? config.fallbackPhoto} />
@@ -321,7 +328,7 @@ export function HousingPage({ kind }) {
       {/* Owners post a hostel or a property here; every ad is reviewed before it goes live. */}
       <Link
         to={postTo}
-        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-[52px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-white shadow-post transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:bottom-8 lg:right-8"
+        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-[46px] items-center gap-1.5 rounded-full bg-primary px-4 text-[14px] font-bold text-white shadow-post transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:bottom-8 lg:right-8"
       >
         <Plus className="h-5 w-5" aria-hidden="true" />
         {t(`housing.${kind}.post`)}

@@ -9,34 +9,12 @@ import { cldUrl } from '../../../lib/cloudinary.js';
 import { cn } from '../../../lib/cn.js';
 import { useHousingRow } from '../../marketplace/api.js';
 import { attributeValue, priceLabel } from '../../marketplace/marketUtils.js';
-import { HOUSING } from '../housing.js';
+import { AVAILABILITY_TONE as availabilityTone, HOUSING, roomType } from '../housing.js';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
-/** Card width: a card and a half on a phone (so the row reads as scrollable), fixed on wider screens. */
-const ITEM = 'w-[64%] min-w-[200px] max-w-[244px] shrink-0 snap-start sm:w-[236px]';
+/** Card width: two and a bit on a phone (so the row reads as scrollable), fixed on wider screens. */
+const ITEM = 'w-[47%] min-w-[156px] max-w-[192px] shrink-0 snap-start sm:w-[188px]';
 
-const availabilityTone = {
-  available: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20',
-  few_left: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-};
-
-/** What kind of room it is: hostels by PG / sharing, rentals by their subcategory. */
-const RENT_TYPES = {
-  'single-rooms': 'single',
-  'shared-rooms': 'shared',
-  'flats-rent': 'flat',
-  'houses-rent': 'house',
-  'student-accommodation': 'student',
-  'commercial-rent': 'commercial',
-};
-export function roomType(l) {
-  const a = l.attributes ?? {};
-  if ((l.displayCategory ?? l.category) === 'hostels') {
-    if (['pg-accommodation', 'pg-hostels'].includes(l.subcategory)) return 'pg';
-    return { single: 'single', shared: 'shared', both: 'singleShared' }[a.sharing] ?? null;
-  }
-  return RENT_TYPES[l.subcategory] ?? null;
-}
 
 /** One hostel or rental: photo with room availability, name, rent, place and distance, room type, owner. */
 function HousingRowCard({ listing: l }) {
@@ -45,42 +23,41 @@ function HousingRowCard({ listing: l }) {
   const kind = (l.displayCategory ?? l.category) === 'hostels' ? 'hostels' : 'rents';
   const type = roomType(l);
   const place = [l.location?.area, a.distanceKm !== undefined ? attributeValue('distanceKm', a.distanceKm, t) : null].filter(Boolean).join(' · ');
-  const fallback = <Photo name={HOUSING[kind].fallbackPhoto} sizes="244px" className="h-full w-full bg-gray-100" />;
+  const fallback = <Photo name={HOUSING[kind].fallbackPhoto} sizes="188px" className="h-full w-full bg-gray-100" />;
   return (
     <li className={ITEM}>
       <Link
         to={`/marketplace/listing/${l.id}`}
         className={cn('group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:ring-primary/40 active:scale-[0.98]', focusRing)}
       >
-        <span className="relative block aspect-[4/3] w-full overflow-hidden bg-gray-100">
+        <span className="relative block aspect-[3/2] w-full overflow-hidden bg-gray-100">
           {l.image?.url ? (
-            <SmartImage src={cldUrl(l.image.url, { w: 480, h: 360 })} alt="" width={480} height={360} className="h-full w-full" imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" fallback={fallback} />
+            <SmartImage src={cldUrl(l.image.url, { w: 376, h: 250 })} alt="" width={376} height={250} className="h-full w-full" imgClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" fallback={fallback} />
           ) : (
             fallback
           )}
           {a.availability && availabilityTone[a.availability] && (
-            <span className={cn('absolute left-2 top-2 rounded-md px-1.5 py-0.5 text-[11px] font-bold ring-1', availabilityTone[a.availability])}>
+            <span className={cn('absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-bold ring-1', availabilityTone[a.availability])}>
               {attributeValue('availability', a.availability, t)}
             </span>
           )}
-          {type && <span className="absolute bottom-2 left-2 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-bold text-white">{t(`housing.row.types.${type}`)}</span>}
+          {type && <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-bold text-white">{t(`housing.row.types.${type}`)}</span>}
         </span>
-        <span className="flex flex-1 flex-col gap-1 p-3">
-          <span className="line-clamp-2 text-[14px] font-bold leading-snug text-heading group-hover:text-primary-dark">{l.title}</span>
-          <span className="font-display text-[16px] font-bold leading-tight text-primary-dark">{priceLabel(l, t, i18n.language)}</span>
+        <span className="flex flex-1 flex-col gap-0.5 px-2.5 pb-2.5 pt-2">
+          <span className="truncate text-[13.5px] font-bold leading-snug text-heading group-hover:text-primary-dark">{l.title}</span>
+          <span className="truncate font-display text-[14.5px] font-bold leading-tight text-primary-dark">{priceLabel(l, t, i18n.language)}</span>
           {place && (
-            <span className="flex min-w-0 items-center gap-1 text-[12px] text-meta">
-              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-meta">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{place}</span>
             </span>
           )}
           {l.owner?.name && (
-            <span className="flex min-w-0 items-center gap-1 text-[12px] text-meta">
-              <UserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="flex min-w-0 items-center gap-1 text-[11.5px] text-meta">
+              <UserRound className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span className="truncate">{t('housing.row.owner', { name: l.owner.name })}</span>
             </span>
           )}
-          <span className="mt-auto pt-1 text-[12.5px] font-semibold text-primary">{t('housing.viewDetails')} ›</span>
         </span>
       </Link>
     </li>
@@ -94,13 +71,13 @@ function ListYourPlace() {
     <li className={ITEM}>
       <Link
         to="/hostels-rents"
-        className={cn('flex h-full min-h-[240px] flex-col items-center justify-center gap-2 rounded-2xl bg-primary-light/60 p-4 text-center ring-1 ring-primary/15 transition-colors hover:bg-primary-light', focusRing)}
+        className={cn('flex h-full flex-col items-center justify-center gap-1.5 rounded-2xl bg-primary-light/60 p-3 text-center ring-1 ring-primary/15 transition-colors hover:bg-primary-light', focusRing)}
       >
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-primary shadow-sm">
-          <Plus className="h-5 w-5" aria-hidden="true" />
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary shadow-sm">
+          <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
         </span>
-        <span className="text-[14px] font-bold text-heading">{t('housing.row.ownerTitle')}</span>
-        <span className="text-[12.5px] text-meta">{t('housing.row.ownerBody')}</span>
+        <span className="text-[13px] font-bold leading-snug text-heading">{t('housing.row.ownerTitle')}</span>
+        <span className="text-[11.5px] leading-snug text-meta">{t('housing.row.ownerBody')}</span>
       </Link>
     </li>
   );
@@ -121,8 +98,8 @@ export function HousingRowSection() {
         <ul aria-label={title} aria-busy="true" className="no-scrollbar flex gap-3 overflow-hidden px-4 pb-1">
           {[0, 1, 2].map((i) => (
             <li key={i} className={cn(ITEM, 'overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line')}>
-              <Skeleton className="aspect-[4/3] w-full rounded-none" />
-              <div className="flex flex-col gap-2 p-3">
+              <Skeleton className="aspect-[3/2] w-full rounded-none" />
+              <div className="flex flex-col gap-1.5 p-2.5">
                 <Skeleton className="h-4 w-4/5" />
                 <Skeleton className="h-4 w-1/3" />
                 <Skeleton className="h-3 w-3/5" />
@@ -150,7 +127,7 @@ export function HousingRowSection() {
           </Link>
         </div>
       ) : (
-        <ul aria-label={title} className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto scroll-smooth px-4 pb-1 sm:gap-4">
+        <ul aria-label={title} className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto scroll-smooth px-4 pb-1 sm:gap-3">
           {items.map((l) => (
             <HousingRowCard key={l.id} listing={l} />
           ))}

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, signedOut } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 
 const page = (items, meta = {}) => ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1, ...meta });
 
@@ -91,7 +91,7 @@ describe('Hostels', () => {
     expect(card).toHaveTextContent('₹6,500 / month');
     expect(card).toHaveTextContent('Near campus · 0.8 km from campus');
     expect(card).toHaveTextContent('For boys · Shared room · Food included · Non-AC');
-    expect(within(card).getByRole('list', { name: 'Facilities' })).toHaveTextContent('Wi-FiLaundryHot water+1');
+    expect(within(card).queryByRole('list', { name: 'Facilities' })).toBeNull(); // compact card: facilities are on the ad's page
     expect(card).toHaveTextContent('Few beds left');
     expect(within(card).getByRole('link', { name: 'Sri Sai boys hostel near main gate' })).toHaveAttribute('href', '/marketplace/listing/h1');
     expect(card).toHaveTextContent('View details');
@@ -186,8 +186,7 @@ describe('Rents', () => {
     ]);
     const card = (await screen.findByText('2BHK flat for rent in Vadlamudi')).closest('article');
     expect(card).toHaveTextContent('₹9,000 / month');
-    expect(card).toHaveTextContent('2 BHK · Semi-furnished · Deposit ₹20,000');
-    expect(card).toHaveTextContent('Broker');
+    expect(card).toHaveTextContent('2 BHK · Semi-furnished'); // deposit and owner / broker are on the ad's page
     expect(within(card).queryByRole('button', { name: /WhatsApp/ })).toBeNull(); // no WhatsApp number given
     expect(screen.getByRole('link', { name: 'Post a property' })).toHaveAttribute('href', '/marketplace/create?category=rooms');
 
@@ -215,7 +214,7 @@ describe('Rents', () => {
 });
 
 describe('posting', () => {
-  it('"List your hostel" opens the ad form with Hostels & PG chosen', async () => {
+  it('"List your hostel" opens the ad form with Hostels & PG chosen; the owner gives a street / landmark and their name', async () => {
     const cats = {
       categories: [
         { key: 'mobiles', name: { en: 'Mobiles', te: null }, icon: 'smartphone', legacy: false, separate: false, listingTypes: ['sale'], condition: true, attributes: [], required: [], subcategories: [{ key: 'smartphones', name: { en: 'Smartphones', te: null } }] },
@@ -238,11 +237,45 @@ describe('posting', () => {
       listingDays: 60,
       maxPhotos: 10,
     };
-    mockApi({ 'GET /marketplace/categories': () => ok(cats) });
+    const { calls } = mockApi({
+      'GET /auth/me': () => ok(sampleUser()),
+      'GET /marketplace/categories': () => ok(cats),
+      'POST /marketplace/listings': ({ body }) => ({ status: 201, body: ok({ ...hostel, ...body, id: 'new1', status: 'pending' }) }),
+      'GET /marketplace/mine': () => ok([]),
+      'GET /favorites': () => ok([]),
+    });
     renderApp('/marketplace/create?category=hostels');
     expect(await screen.findByText('Hostels & PG')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Student Hostels' })).toBeInTheDocument();
     expect(screen.queryByText('Mobiles')).toBeNull(); // the category grid is skipped
+
+    // An owner lists a hostel: name, type, fee, facilities, full address and the owner's name and phone.
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Student Hostels' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Next' })); // photos are optional
+    await user.type(await screen.findByLabelText(/^Title/), 'Sri Sai boys hostel');
+    await user.type(screen.getByLabelText(/^Description/), 'Clean rooms with meals and Wi-Fi near the campus.');
+    await user.type(screen.getByLabelText(/^Rent/), '6500');
+    await user.click(screen.getByText('Wi-Fi'));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.type(await screen.findByLabelText(/^Area or village/), 'Vadlamudi');
+    await user.type(screen.getByLabelText('Street / landmark'), 'Near the main gate, 2nd lane');
+    await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
+    await user.type(screen.getByLabelText("Owner's name"), 'Ramesh Babu');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Submit for review' }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'POST' && c.path === '/marketplace/listings')).toBe(true));
+    expect(calls.find((c) => c.method === 'POST' && c.path === '/marketplace/listings').body).toMatchObject({
+      title: 'Sri Sai boys hostel',
+      category: 'hostels',
+      subcategory: 'student-hostels',
+      price: 6500,
+      priceUnit: 'month',
+      attributes: { facilities: ['wifi'] },
+      location: { area: 'Vadlamudi', line: 'Near the main gate, 2nd lane' },
+      contact: { phone: '9876543210', name: 'Ramesh Babu' },
+      submit: true,
+    });
   });
 });
 
@@ -284,7 +317,7 @@ describe("Home's Hostels & Rentals row", () => {
     expect(cards).toHaveLength(3); // two listings and "Own a hostel or a house?"
     const h = within(cards[0]).getByRole('link');
     expect(h).toHaveAttribute('href', '/marketplace/listing/h1');
-    for (const text of ['Sri Sai boys hostel near main gate', '₹6,500', 'Near campus · 0.8 km from campus', 'Shared', 'Few beds left', 'Owner: Ramesh', 'View details']) expect(h).toHaveTextContent(text);
+    for (const text of ['Sri Sai boys hostel near main gate', '₹6,500', 'Near campus · 0.8 km from campus', 'Shared', 'Few beds left', 'Owner: Ramesh']) expect(h).toHaveTextContent(text);
     expect(h.querySelector('img').getAttribute('src')).toMatch(/hs-student/); // no photo: the hostel photo stands in
     const r = within(cards[1]).getByRole('link');
     expect(r).toHaveAttribute('href', '/marketplace/listing/r1');
@@ -308,12 +341,43 @@ describe("Home's Hostels & Rentals row", () => {
     expect(within(row).getByRole('link', { name: 'List your place' })).toHaveAttribute('href', '/hostels-rents');
   });
 
-  it('rental cards on the Rents screen show availability, amenities and the owner', async () => {
-    mockApi({ 'GET /marketplace/listings': () => page([owned({ ...flat, attributes: { ...flat.attributes, availability: 'few_left', facilities: ['wifi', 'parking'] } }, 'Lakshmi')]), 'GET /favorites': () => ok([]) });
-    renderApp('/rents');
-    const card = (await screen.findByRole('link', { name: '2BHK flat for rent in Vadlamudi' })).closest('article');
-    expect(card).toHaveTextContent('Few beds left');
-    expect(within(card).getByRole('list', { name: /facilities/i })).toHaveTextContent('Wi-Fi');
-    expect(card).toHaveTextContent('Owner: Lakshmi');
+  it('compact hostel ad page: who it is for, room type and availability under the title; details, facilities and the owner; no row of other ads', async () => {
+    const cats = {
+      categories: [
+        {
+          key: 'hostels',
+          name: { en: 'Hostels & PG', te: null },
+          icon: 'bed-double',
+          legacy: false,
+          separate: true,
+          listingTypes: ['rent'],
+          condition: false,
+          attributes: ['hostelFor', 'sharing', 'food', 'facilities', 'availability', 'distanceKm'].map((key) => ({ key, type: key === 'facilities' ? 'multi' : 'enum', options: [], when: null })),
+          required: [],
+          subcategories: [{ key: 'student-hostels', name: { en: 'Student Hostels', te: null }, listingType: 'rent' }],
+        },
+      ],
+      conditions: [],
+      priceUnits: { rent: ['month'] },
+      declarations: {},
+      listingDays: 60,
+      maxPhotos: 10,
+    };
+    const { calls } = mockApi({
+      'GET /marketplace/listings/:id': () => ok({ ...hostel, description: 'Rooms with meals.', images: [], seller: { id: 'u9', name: 'Lakshmi' }, isMine: false }),
+      'GET /marketplace/categories': () => ok(cats),
+      'GET /favorites': () => ok([]),
+    });
+    renderApp('/marketplace/listing/h1');
+    const title = await screen.findByRole('heading', { name: 'Sri Sai boys hostel near main gate', level: 1 });
+    const summary = title.closest('section');
+    for (const text of ['₹6,500 / month', 'For boys', 'Shared', 'Few beds left']) expect(summary).toHaveTextContent(text);
+    expect(summary).not.toHaveTextContent('Monthly rent, not a sale price');
+    const details = await screen.findByRole('region', { name: 'Details' });
+    expect(details).toHaveTextContent('Food included');
+    expect(within(details).getByRole('list', { name: 'Facilities & amenities' })).toHaveTextContent('Wi-FiLaundryHot waterCCTV');
+    expect(screen.getByRole('region', { name: 'Posted by' })).toHaveTextContent('Lakshmi');
+    expect(screen.queryByText('More from this seller')).toBeNull();
+    expect(calls.some((c) => c.path === '/marketplace/listings' && c.query?.seller)).toBe(false);
   });
 });

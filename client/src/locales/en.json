@@ -2114,7 +2114,11 @@
       "current": "current step",
       "change": "Change",
       "postingAs": "Posting as",
-      "sellerHint": "Buyers see your name. Your phone number is shown only to signed-in people who ask for it."
+      "sellerHint": "Buyers see your name. Your phone number is shown only to signed-in people who ask for it.",
+      "addressLine": "Street / landmark",
+      "addressLineHint": "For example \"Near the main gate, 2nd lane\". Shown on the ad so people can find the place.",
+      "ownerName": "Owner's name",
+      "ownerNameHint": "Shown on the ad. Leave empty to show your account name."
     },
     "admin": {
       "title": "Marketplace ads",
@@ -2940,7 +2944,8 @@
       "emptyBody": "Owners can list a hostel, PG, room or house. It shows here once approved.",
       "listPlace": "List your place",
       "error": "Couldn't load hostels and rentals."
-    }
+    },
+    "facilitiesTitle": "Facilities & amenities"
   },
   "food": {
     "title": "Food & Drinks",

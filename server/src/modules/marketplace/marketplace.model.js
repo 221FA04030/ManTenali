@@ -54,6 +54,7 @@ const listingSchema = new mongoose.Schema(
     },
     location: {
       area: { type: String, required: true, trim: true, maxlength: 80 },
+      line: { type: String, trim: true, maxlength: 160 }, // street / landmark (hostels and rentals only)
       city: { type: String, trim: true, maxlength: 80, default: 'Guntur' },
       state: { type: String, trim: true, maxlength: 60, default: 'Andhra Pradesh' },
       pincode: { type: String, trim: true, match: /^\d{6}$/ },
@@ -65,6 +66,7 @@ const listingSchema = new mongoose.Schema(
     contact: {
       phone: { type: String, required: true, trim: true, maxlength: 20 },
       whatsapp: { type: String, trim: true, maxlength: 20 },
+      name: { type: String, trim: true, maxlength: 60 }, // the owner to ask for (hostels and rentals); public, unlike the numbers
     },
     status: { type: String, enum: Object.values(LISTING_STATUS), default: LISTING_STATUS.PENDING },
     featured: { type: Boolean, default: false },

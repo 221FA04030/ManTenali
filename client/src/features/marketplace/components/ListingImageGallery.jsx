@@ -4,15 +4,18 @@ import { SmartImage } from '../../../components/ui/SmartImage.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { iconFor } from '../marketUtils.js';
 
-/** Swipeable photos (scroll snap, no script per frame) with a counter; tap a thumbnail to jump. */
-export function ListingImageGallery({ images, title, category }) {
+/**
+ * Swipeable photos (scroll snap, no script per frame) with a counter; tap a thumbnail to jump.
+ * `compact` (hostels and rentals): a shorter frame, and a short band when there are no photos.
+ */
+export function ListingImageGallery({ images, title, category, compact = false }) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
   const Icon = iconFor(category);
   if (!images?.length) {
     return (
-      <div className="flex aspect-[4/3] w-full items-center justify-center rounded-2xl bg-primary-light text-primary/50 sm:aspect-[16/9]">
-        <Icon className="h-14 w-14" aria-hidden="true" />
+      <div className={`flex w-full items-center justify-center rounded-2xl bg-primary-light text-primary/50 ${compact ? 'h-28 sm:h-36' : 'aspect-[4/3] sm:aspect-[16/9]'}`}>
+        <Icon className={compact ? 'h-10 w-10' : 'h-14 w-14'} aria-hidden="true" />
         <span className="sr-only">{t('market.noPhotos')}</span>
       </div>
     );
@@ -40,7 +43,7 @@ export function ListingImageGallery({ images, title, category }) {
                 width={960}
                 height={720}
                 priority={i === 0}
-                className="aspect-[4/3] w-full object-contain sm:aspect-[16/9]"
+                className={`w-full object-contain ${compact ? 'aspect-[16/10] max-h-[320px] sm:aspect-[16/9]' : 'aspect-[4/3] sm:aspect-[16/9]'}`}
               />
             </li>
           ))}

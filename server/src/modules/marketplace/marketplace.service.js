@@ -151,9 +151,10 @@ function applyInput(doc, input) {
       city: input.location.city || DEFAULT_CITY,
       state: 'Andhra Pradesh',
       pincode: input.location.pincode || undefined,
+      line: input.location.line || undefined,
     };
   }
-  if (set('contact')) doc.contact = { phone: input.contact.phone, whatsapp: input.contact.whatsapp || undefined };
+  if (set('contact')) doc.contact = { phone: input.contact.phone, whatsapp: input.contact.whatsapp || undefined, name: input.contact.name || undefined };
   if (set('images')) doc.images = assertOwnImages(input.images, 'listing_photo', { max: MAX_PHOTOS, field: 'body.images' });
 
   const cat = CATEGORY_BY_KEY.get(doc.category);
@@ -165,6 +166,11 @@ function applyInput(doc, input) {
     throw invalid(cat.legacy ? 'category' : 'subcategory', 'This category is no longer offered. Choose another.');
   }
   if (subcat.listingType) doc.listingType = subcat.listingType;
+  // The street / landmark and the owner's name are for hostels and rentals only (not someone selling a phone from home).
+  if (!cat.separate) {
+    if (doc.location?.line) doc.location.line = undefined;
+    if (doc.contact?.name) doc.contact.name = undefined;
+  }
   if (!cat.listingTypes.includes(doc.listingType) || !LISTING_TYPES.includes(doc.listingType)) {
     throw invalid('listingType', `This category allows: ${cat.listingTypes.join(', ')}`);
   }
@@ -234,7 +240,7 @@ async function withOwners(docs, cards) {
   const owners = await usersService.getSummariesByIds(ids);
   return cards.map((c, i) => {
     if (c.attributes === undefined) return c; // not a hostel or rental
-    const name = owners.get(String(docs[i].sellerId))?.name;
+    const name = docs[i].contact?.name || owners.get(String(docs[i].sellerId))?.name;
     return { ...c, owner: name ? { name } : null };
   });
 }
@@ -249,7 +255,9 @@ function toDetail(l, { viewer, seller, now = new Date() }) {
     description: l.description,
     images: l.images ?? [],
     attributes: l.attributes ?? {},
-    location: { area: l.location?.area, city: l.location?.city ?? DEFAULT_CITY, pincode: l.location?.pincode ?? null },
+    location: { area: l.location?.area, city: l.location?.city ?? DEFAULT_CITY, pincode: l.location?.pincode ?? null, line: l.location?.line ?? null },
+    // Hostels and rentals: the owner's name the poster gave (else the account name, from `seller`).
+    ownerName: l.contact?.name ?? null,
     seller: seller ?? null,
     hasWhatsapp: Boolean(l.contact?.whatsapp),
     isMine: mine,
@@ -295,7 +303,7 @@ const matchingSubcategories = (tokens) => [...new Set(matchingPairs(tokens).map(
 /** Conditions counted as "Used" in the filter (New and Like new are their own choices). */
 const USED_CONDITIONS = ['good', 'fair', 'for_parts'];
 
-const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt attributes contact.whatsapp sellerId';
+const CARD_SELECT = 'title price priceUnit negotiable listingType category subcategory condition images location featured status expiresAt publishedAt createdAt attributes contact.whatsapp contact.name sellerId';
 
 const SORTS = {
   newest: { featured: -1, publishedAt: -1, _id: -1 },

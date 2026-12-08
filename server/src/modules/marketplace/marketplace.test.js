@@ -480,6 +480,30 @@ describe('hostels and rents', () => {
     expect((await row()).map((l) => l.id)).not.toContain(flatId);
   });
 
+  it("hostels and rentals take a street / landmark and the owner's name; other ads don't", async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+    const id = await postAndApprove(
+      seller,
+      hostel({ location: { area: 'Vadlamudi', line: 'Near Vignan main gate, 2nd lane', pincode: '522213' }, contact: { phone: '9876543210', name: 'Ramesh Babu' } }),
+      admin,
+    );
+    const page = (await request(app).get(`/api/v1/marketplace/listings/${id}`)).body.data;
+    expect(page.location).toMatchObject({ area: 'Vadlamudi', line: 'Near Vignan main gate, 2nd lane', pincode: '522213' });
+    expect(page.ownerName).toBe('Ramesh Babu');
+    expect(page.contact).toBeUndefined(); // the numbers stay private
+    const row = (await request(app).get('/api/v1/marketplace/housing')).body.data.items;
+    expect(row.find((l) => l.id === id).owner).toEqual({ name: 'Ramesh Babu' });
+    const card = (await request(app).get('/api/v1/marketplace/listings?category=hostels')).body.data[0];
+    expect(card.owner).toEqual({ name: 'Ramesh Babu' });
+    expect(card.contact).toBeUndefined();
+
+    const phone = await seller.post('/api/v1/marketplace/listings').send(phoneAd({ location: { area: 'Near campus', line: 'My house, 4th cross' }, contact: { phone: '9876543210', name: 'Ravi' } }));
+    expect(phone.status).toBe(201);
+    expect(phone.body.data.location.line).toBeNull();
+    expect(phone.body.data.ownerName).toBeNull();
+  });
+
   it('older PG / hostel ads show under Hostels, not Rents', async () => {
     const { user } = await loginAs(app, 'user');
     await Listing.create({
