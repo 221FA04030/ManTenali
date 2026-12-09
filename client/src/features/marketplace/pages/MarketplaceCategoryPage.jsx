@@ -114,6 +114,16 @@ function CategoryBrowse() {
             ))}
           </ChipBar>
         )}
+        {/* Categories with both (e.g. Bikes & Cars): sale and rent kept apart at a tap. */}
+        {cat && cat.listingTypes.filter((x) => x !== 'service').length > 1 && (
+          <ChipBar label={t('market.filters.type')}>
+            {[undefined, ...cat.listingTypes.filter((x) => x !== 'service')].map((value) => (
+              <button key={value ?? 'all'} type="button" aria-pressed={filters.listingType === value} className={chip(filters.listingType === value)} onClick={() => update({ listingType: value })}>
+                {t(`market.types.${value ?? 'all'}`)}
+              </button>
+            ))}
+          </ChipBar>
+        )}
         <ChipBar label={t('market.quick.label')}>
           <MarketplaceFilters value={filters} onApply={(f) => update(f, true)} category={category} categories={categories.data} chipClass={chip} />
           <QuickFilters value={filters} onChange={update} showCondition={!cat || cat.condition} chipClass={chip} />

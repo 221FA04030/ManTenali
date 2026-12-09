@@ -18,5 +18,12 @@ export const rentalPhoto = (listing) => (listing.subcategory === 'cars' ? RENTAL
 /** Every rent ad of this kind is in this category, with this listing type. */
 export const RENTAL_QUERY = { category: 'vehicles', listingType: 'rent' };
 
-/** Where owners post a rental (the ad form; they choose Bikes & Cars and "For rent"). */
-export const POST_RENTAL = '/marketplace/create';
+/**
+ * Where owners post a rental: the ad form opened on Bikes & Cars, "For rent", with the vehicle type
+ * chosen (a bike: motorcycle unless a scooter is asked for; a car: car), so a rental can never be
+ * posted as a sale by mistake and it shows on its own rental screen once approved.
+ */
+export const postRentalPath = (kind, subcategory) => {
+  const sub = RENTALS[kind].subcategories.includes(subcategory) ? subcategory : RENTALS[kind].subcategories[0];
+  return `/marketplace/create?category=${RENTAL_QUERY.category}&type=rent&subcategory=${sub}`;
+};

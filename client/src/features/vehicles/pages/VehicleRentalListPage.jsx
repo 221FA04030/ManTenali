@@ -13,7 +13,7 @@ import { QuickFilters } from '../../marketplace/components/MarketplaceFilters.js
 import { ListingList, ListingListSkeleton } from '../../marketplace/components/ListingCard.jsx';
 import { useMarketCategories } from '../../marketplace/api.js';
 import { useRentalListings } from '../api.js';
-import { POST_RENTAL, RENTALS, RENTAL_KINDS, rentalPhoto } from '../vehicles.js';
+import { postRentalPath, RENTALS, RENTAL_KINDS, rentalPhoto } from '../vehicles.js';
 
 /** Filters kept in the address (shareable, Back works). */
 const KEYS = ['q', 'type', 'sort', 'condition', 'negotiable'];
@@ -104,7 +104,7 @@ export default function VehicleRentalListPage({ kind }) {
               )}
             </>
           )}
-          <FeatureCta to={POST_RENTAL} title={t('vehicles.post.title')} body={t('vehicles.post.body')} />
+          <FeatureCta to={postRentalPath(kind, type)} title={t(`vehicles.post.title_${kind}`)} body={t('vehicles.post.body')} />
         </div>
       </div>
     </FeaturePage>

@@ -75,7 +75,7 @@ export function isRequired(cat, key, subcategory) {
 /** Readable value of a detail for the listing page. */
 export function attributeValue(key, value, t) {
   if (value === null || value === undefined || value === '') return null;
-  if (['furnishing', 'parking', 'gender', 'fuel', 'hostelFor', 'sharing', 'food', 'ac', 'availability', 'postedBy'].includes(key)) return t(`market.options.${key}.${value}`);
+  if (['furnishing', 'parking', 'gender', 'fuel', 'hostelFor', 'sharing', 'food', 'ac', 'availability', 'postedBy', 'rentalAvailability'].includes(key)) return t(`market.options.${key}.${value}`);
   if (key === 'facilities') return Array.isArray(value) && value.length ? value.map((v) => t(`market.options.facilities.${v}`)).join(', ') : null;
   if (key === 'distanceKm') return t('market.fieldUnits.kmFromCampus', { n: value });
   if (key === 'builtUpArea') return t('market.fieldUnits.sqft', { n: value });

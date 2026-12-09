@@ -521,3 +521,56 @@ describe('hostels and rents', () => {
     expect((await request(app).get('/api/v1/marketplace/listings?category=rooms')).body.meta.total).toBe(0);
   });
 });
+
+describe('Bike & Car Rentals (Bikes & Cars, for rent)', () => {
+  const vehicle = (over = {}) => ({
+    title: 'Honda Activa 6G for rent',
+    description: 'Well kept scooter with helmet, full tank on pickup. Licence needed. Daily or hourly rent.',
+    category: 'vehicles',
+    subcategory: 'scooters',
+    listingType: 'rent',
+    price: 400,
+    condition: 'good',
+    images: [photo('v1')],
+    location: { area: 'Hostels' },
+    attributes: { brand: 'Honda', model: 'Activa 6G', year: 2022, fuel: 'petrol', rentalAvailability: 'available' },
+    contact: { phone: '9876543210' },
+    submit: true,
+    ...over,
+  });
+
+  it('rent ads need availability (not km or owners), are priced per day, and show only in their rental list once approved', async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+
+    const noAvailability = await seller.post('/api/v1/marketplace/listings').send(vehicle({ attributes: { brand: 'Honda', year: 2022, fuel: 'petrol' } }));
+    expect(noAvailability.status).toBe(400);
+    expect(noAvailability.body.error.details.map((d) => d.field)).toContain('body.attributes.rentalAvailability');
+
+    const bikeId = await postAndApprove(seller, vehicle({ attributes: { ...vehicle().attributes, kmDriven: 12000, owners: 1 } }), admin);
+    const bike = await Listing.findById(bikeId).lean();
+    expect(bike.priceUnit).toBe('day'); // default for vehicle rent
+    expect(bike.attributes).toEqual({ brand: 'Honda', model: 'Activa 6G', year: 2022, fuel: 'petrol', rentalAvailability: 'available' }); // km and owners dropped for rent
+    const carId = await postAndApprove(seller, vehicle({ title: 'Swift Dzire with driver for rent', subcategory: 'cars', priceUnit: 'month', price: 2500, attributes: { brand: 'Maruti', model: 'Dzire', year: 2021, fuel: 'diesel', rentalAvailability: 'weekends' } }), admin);
+    expect((await Listing.findById(carId).lean()).priceUnit).toBe('day'); // per month is not offered for vehicles
+    // A bike for sale still needs km driven, and stays out of the rental lists.
+    const saleNoKm = await seller.post('/api/v1/marketplace/listings').send(vehicle({ title: 'Splendor for sale', subcategory: 'motorcycles', listingType: 'sale', attributes: { brand: 'Hero', year: 2019, fuel: 'petrol' } }));
+    expect(saleNoKm.status).toBe(400);
+    expect(saleNoKm.body.error.details.map((d) => d.field)).toContain('body.attributes.kmDriven');
+    await postAndApprove(seller, vehicle({ title: 'Hero Splendor Plus for sale', subcategory: 'motorcycles', listingType: 'sale', price: 35000, attributes: { brand: 'Hero', year: 2019, fuel: 'petrol', kmDriven: 30000 } }), admin);
+
+    const titles = async (q) => (await request(app).get(`/api/v1/marketplace/listings?${q}`)).body.data.map((l) => l.title).sort();
+    expect(await titles('category=vehicles&listingType=rent&subcategory=scooters')).toEqual(['Honda Activa 6G for rent']); // Bike Rentals
+    expect(await titles('category=vehicles&listingType=rent&subcategory=cars')).toEqual(['Swift Dzire with driver for rent']); // Car Rentals
+    expect(await titles('category=vehicles&listingType=sale')).toEqual(['Hero Splendor Plus for sale']);
+    expect(await titles('category=vehicles')).toHaveLength(3); // the Marketplace's Bikes & Cars shows both, labelled
+    const card = (await request(app).get('/api/v1/marketplace/listings?category=vehicles&listingType=rent&subcategory=cars')).body.data[0];
+    expect(card).toMatchObject({ listingType: 'rent', priceUnit: 'day', price: 2500 });
+
+    // The categories tell the form what applies: availability for rent, per day or hour.
+    const cats = (await request(app).get('/api/v1/marketplace/categories')).body.data;
+    const v = cats.categories.find((c) => c.key === 'vehicles');
+    expect(v.priceUnits).toEqual({ rent: ['day', 'hour'] });
+    expect(v.attributes.find((a) => a.key === 'rentalAvailability').when).toEqual({ listingTypes: ['rent'] });
+  });
+});

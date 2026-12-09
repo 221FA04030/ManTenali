@@ -49,6 +49,7 @@ export function categoriesPayload() {
       attributes: c.attributes.map((key) => ({ key, ...ATTRIBUTES[key], when: c.when?.[key] ?? null })),
       required: c.required ?? [],
       requiredFor: c.requiredFor ?? {},
+      priceUnits: c.priceUnits ?? null, // a category's own choice of price units (vehicle rent: per day or hour)
       minAgeMonths: c.minAgeMonths ?? {},
       declaration: c.declaration ?? null,
       declarationFor: c.declarationFor ?? null,
@@ -175,7 +176,7 @@ function applyInput(doc, input) {
     throw invalid('listingType', `This category allows: ${cat.listingTypes.join(', ')}`);
   }
 
-  const units = PRICE_UNITS[doc.listingType];
+  const units = cat.priceUnits?.[doc.listingType] ?? PRICE_UNITS[doc.listingType];
   if (set('priceUnit') || !units.includes(doc.priceUnit)) doc.priceUnit = units.includes(input.priceUnit) ? input.priceUnit : units[0];
   if ((cat.key === 'properties' || cat.key === 'rooms') && doc.listingType === 'rent') doc.priceUnit = 'month'; // rent of a room or home is monthly
   if (doc.listingType !== 'service' && (doc.price === undefined || doc.price === null)) throw invalid('price', 'Enter a price');

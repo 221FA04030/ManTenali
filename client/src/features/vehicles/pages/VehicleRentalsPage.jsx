@@ -4,7 +4,7 @@ import { ArrowRight, ChevronLeft, Plus } from 'lucide-react';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { cn } from '../../../lib/cn.js';
-import { POST_RENTAL, RENTALS } from '../vehicles.js';
+import { postRentalPath, RENTALS } from '../vehicles.js';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
@@ -60,7 +60,7 @@ function OptionCard({ option: o }) {
             {t(`vehicles.landing.${o.kind}.browse`)}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link to={POST_RENTAL} className={cn('inline-flex min-h-[44px] items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-primary hover:underline', focusRing)}>
+          <Link to={postRentalPath(o.kind)} className={cn('inline-flex min-h-[44px] items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-primary hover:underline', focusRing)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t('vehicles.postShort')}
           </Link>

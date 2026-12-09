@@ -1737,7 +1737,8 @@
       "facilities": "Facilities",
       "availability": "Room availability",
       "distanceKm": "Distance from campus",
-      "postedBy": "Posted by"
+      "postedBy": "Posted by",
+      "rentalAvailability": "Availability"
     },
     "fieldHints": {
       "ageMonths": "In months (2 years = 24)",
@@ -1822,6 +1823,12 @@
       "postedBy": {
         "owner": "Owner",
         "broker": "Broker"
+      },
+      "rentalAvailability": {
+        "available": "Available now",
+        "weekends": "Weekends only",
+        "on_request": "On request",
+        "booked": "Booked for now"
       }
     },
     "sort": {
@@ -3012,7 +3019,9 @@
     },
     "post": {
       "title": "Rent out your bike or car",
-      "body": "Post it under Bikes & Cars, For rent. Free."
+      "body": "Fill in the details and photos; it shows here once approved. Free.",
+      "title_bikes": "Rent out your bike",
+      "title_cars": "Rent out your car"
     },
     "postShort": "Post a rental",
     "loadMore": "Load more"

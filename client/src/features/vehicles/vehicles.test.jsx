@@ -79,6 +79,73 @@ describe('Bike & Car Rentals', () => {
     expect(await screen.findByText('No cars for rent yet.')).toBeInTheDocument();
     expect(listCalls(calls).at(-1)).toMatchObject({ category: 'vehicles', listingType: 'rent', subcategory: 'cars' });
     expect(screen.queryByRole('group', { name: 'Bike types' })).toBeNull();
-    expect(screen.getByRole('link', { name: /Rent out your bike or car/ })).toHaveAttribute('href', '/marketplace/create');
+    expect(screen.getByRole('link', { name: /Rent out your car/ })).toHaveAttribute('href', '/marketplace/create?category=vehicles&type=rent&subcategory=cars');
+  });
+
+  it('posting a car for rent: the form opens on Bikes & Cars, For Rent, Cars; asks availability (not km); priced per day; sent for review', async () => {
+    const VEHICLES = {
+      key: 'vehicles', name: { en: 'Bikes & Cars', te: 'బైకులు & కార్లు' }, icon: 'car', listingTypes: ['sale', 'rent'], condition: true, noConditionFor: [],
+      attributes: [
+        { key: 'brand', type: 'text', max: 60, when: null },
+        { key: 'model', type: 'text', max: 60, when: null },
+        { key: 'year', type: 'int', min: 1950, max: 2027, when: null },
+        { key: 'kmDriven', type: 'int', min: 0, max: 3000000, when: { subcategories: ['motorcycles', 'scooters', 'cars'], listingTypes: ['sale'] } },
+        { key: 'fuel', type: 'enum', options: ['petrol', 'diesel', 'electric'], when: { subcategories: ['motorcycles', 'scooters', 'cars'] } },
+        { key: 'rentalAvailability', type: 'enum', options: ['available', 'weekends', 'on_request', 'booked'], when: { listingTypes: ['rent'] } },
+      ],
+      required: ['brand', 'year', 'kmDriven', 'fuel', 'rentalAvailability'], requiredFor: {}, priceUnits: { rent: ['day', 'hour'] }, minAgeMonths: {}, declaration: null, declarationFor: null,
+      subcategories: [
+        { key: 'motorcycles', name: { en: 'Motorcycles', te: 'మోటార్ సైకిళ్లు' } },
+        { key: 'scooters', name: { en: 'Scooters', te: 'స్కూటర్లు' } },
+        { key: 'cars', name: { en: 'Cars', te: 'కార్లు' } },
+      ],
+    };
+    const { calls } = mockApi({
+      'GET /auth/me': () => ok({ id: 'u1', name: 'Ravi Kumar', email: 'r@example.com', role: 'user', avatarUrl: null, language: 'en', status: 'active', permissions: [] }),
+      'GET /marketplace/listings': () => page([]),
+      'GET /marketplace/categories': () => ok({ categories: [VEHICLES], conditions: ['new', 'like_new', 'good', 'fair', 'for_parts'], priceUnits: { sale: ['total'], rent: ['month', 'day', 'hour'], service: ['visit'] }, listingDays: 60, maxPhotos: 10 }),
+      'POST /marketplace/listings': ({ body }) => ({ status: 201, body: ok({ ...ad(), ...body, id: 'new1', status: 'pending' }) }),
+      'GET /marketplace/mine': () => ok([]),
+      'GET /favorites': () => ok([]),
+    });
+    const { router } = renderApp('/car-rentals');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('link', { name: /Rent out your car/ }));
+    expect(await screen.findByText('Step 1 of 5')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cars' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Rent out/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Sell/ })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByRole('heading', { name: 'Add photos' });
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    await screen.findByRole('heading', { name: 'Describe it' });
+    expect(screen.queryByLabelText(/^Km driven/)).toBeNull(); // only asked when selling
+    const unit = screen.getByLabelText(/^per/i);
+    expect(unit).toHaveValue('day');
+    expect([...unit.querySelectorAll('option')].map((o) => o.value)).toEqual(['day', 'hour']);
+    await user.type(screen.getByLabelText(/^Title/), 'Swift Dzire for rent, self drive');
+    await user.type(screen.getByLabelText(/^Description/), 'Clean AC car, full tank on pickup. Licence and ID needed.');
+    await user.type(screen.getByLabelText(/^Rent/), '1500');
+    await user.type(screen.getByLabelText(/^Brand/), 'Maruti');
+    await user.type(screen.getByLabelText(/^Model/), 'Swift Dzire');
+    await user.type(screen.getByLabelText(/^Year/), '2021');
+    await user.selectOptions(screen.getByLabelText(/^Fuel/), 'diesel');
+    await user.selectOptions(screen.getByLabelText(/^Availability/), 'weekends');
+    await user.click(screen.getByRole('button', { name: 'Good' }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+
+    await screen.findByRole('heading', { name: 'Your details' });
+    await user.type(screen.getByLabelText(/^Area or village/), 'Vadlamudi');
+    await user.type(screen.getByLabelText(/^Phone number/), '9876543210');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect((await screen.findAllByText('₹1,500 / day')).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('button', { name: 'Submit for review' }));
+
+    await waitFor(() => expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+      category: 'vehicles', subcategory: 'cars', listingType: 'rent', price: 1500, priceUnit: 'day', submit: true,
+      attributes: { brand: 'Maruti', model: 'Swift Dzire', year: 2021, fuel: 'diesel', rentalAvailability: 'weekends' },
+    }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/marketplace/my-listings'));
   });
 });

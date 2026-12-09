@@ -67,6 +67,8 @@ export const ATTRIBUTES = Object.freeze({
   availability: { type: 'enum', options: ['available', 'few_left', 'full'] },
   distanceKm: { type: 'number', min: 0, max: 50, unit: 'km' },
   postedBy: { type: 'enum', options: ['owner', 'broker'] },
+  // Bike & Car Rentals: when the vehicle can be rented.
+  rentalAvailability: { type: 'enum', options: ['available', 'weekends', 'on_request', 'booked'] },
 });
 
 const PROPERTY_LIVING = ['houses-sale', 'houses-rent', 'flats-sale', 'flats-rent', 'single-rooms', 'pg-hostels'];
@@ -205,9 +207,17 @@ export const MARKET_CATEGORIES = Object.freeze([
     icon: 'car',
     listingTypes: ['sale', 'rent'],
     condition: true,
-    attributes: ['brand', 'model', 'year', 'kmDriven', 'fuel', 'owners'],
-    when: { kmDriven: { subcategories: MOTOR_VEHICLES }, fuel: { subcategories: MOTOR_VEHICLES }, owners: { subcategories: MOTOR_VEHICLES } },
-    required: ['brand', 'year', 'kmDriven', 'fuel'],
+    // Rent ads (Bike & Car Rentals) say when the vehicle is available and are priced per day (or hour);
+    // km driven and the number of owners are only asked when selling.
+    attributes: ['brand', 'model', 'year', 'kmDriven', 'fuel', 'owners', 'rentalAvailability'],
+    when: {
+      kmDriven: { subcategories: MOTOR_VEHICLES, listingTypes: ['sale'] },
+      fuel: { subcategories: MOTOR_VEHICLES },
+      owners: { subcategories: MOTOR_VEHICLES, listingTypes: ['sale'] },
+      rentalAvailability: { listingTypes: ['rent'] },
+    },
+    required: ['brand', 'year', 'kmDriven', 'fuel', 'rentalAvailability'],
+    priceUnits: { rent: ['day', 'hour'] },
     subcategories: [
       sub('motorcycles', 'Motorcycles', 'మోటార్ సైకిళ్లు'),
       sub('scooters', 'Scooters', 'స్కూటర్లు'),

@@ -64,6 +64,18 @@ function stepOfField(field) {
  * the server checks everything again.
  * `admin`: /admin/marketplace/:id/edit - an admin edits anyone's ad; it is saved as is (no review).
  */
+const RENTAL_SUBCATEGORIES = ['motorcycles', 'scooters', 'cars'];
+/** What a link may choose in advance: a hostel or rental home, or a bike or car for rent. */
+function presetFrom(params) {
+  const category = params.get('category');
+  if (category === 'hostels' || category === 'rooms') return { category, listingType: 'rent' };
+  if (category === 'vehicles' && params.get('type') === 'rent') {
+    const subcategory = params.get('subcategory');
+    return { category, listingType: 'rent', subcategory: RENTAL_SUBCATEGORIES.includes(subcategory) ? subcategory : '' };
+  }
+  return null;
+}
+
 export default function CreateListingPage({ admin = false }) {
   const { id } = useParams();
   const editing = Boolean(id);
@@ -81,8 +93,9 @@ export default function CreateListingPage({ admin = false }) {
   const update = admin ? adminUpdate : ownerUpdate;
   // "List your hostel" / "Post a property" open the form with their category chosen (always a rent).
   const [searchParams] = useSearchParams();
-  const preset = !editing && ['hostels', 'rooms'].includes(searchParams.get('category')) ? searchParams.get('category') : '';
-  const [s, setS] = useState(() => ({ ...EMPTY, area: area || '', ...(preset ? { category: preset, listingType: 'rent' } : {}) }));
+  // "Post a bike / car for rent" (Bike & Car Rentals) opens it on Bikes & Cars, For rent, with the vehicle type chosen.
+  const preset = editing ? null : presetFrom(searchParams);
+  const [s, setS] = useState(() => ({ ...EMPTY, area: area || '', ...(preset ?? {}) }));
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
   const [loaded, setLoaded] = useState(!editing);
@@ -121,7 +134,8 @@ export default function CreateListingPage({ admin = false }) {
   const housing = Boolean(cat?.separate);
   const sub = cat?.subcategories.find((x) => x.key === s.subcategory);
   const types = sub?.listingType ? [sub.listingType] : (cat?.listingTypes ?? []);
-  const units = useMemo(() => (s.listingType ? (data?.priceUnits?.[s.listingType] ?? []) : []), [s.listingType, data]);
+  // A category may price differently (vehicle rent: per day or per hour).
+  const units = useMemo(() => (s.listingType ? (cat?.priceUnits?.[s.listingType] ?? data?.priceUnits?.[s.listingType] ?? []) : []), [s.listingType, data, cat]);
   const fixedMonthly = (s.category === 'properties' || s.category === 'rooms') && s.listingType === 'rent';
   // Older categories are kept only for an ad that already uses them.
   const subChoices = cat ? cat.subcategories.filter((x) => !x.legacy || (editing && x.key === s.subcategory)) : [];
