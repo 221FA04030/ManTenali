@@ -64,7 +64,7 @@ describe('Home screen and app shell', () => {
     expect(within(grid).queryByText('Hotels & Stay')).toBeNull(); // town feature removed
   });
 
-  it('signed-in people see their profile button; Home shows no community feed and no business or food sections', async () => {
+  it('signed-in people see their profile button; Home shows the community ticker under the shortcuts and no business or food sections', async () => {
     const biz = (id, name) => ({
       id, slug: id, name, kind: 'food', category: null, subcategory: null, area: 'Hostels', location: null, photo: null,
       isVerified: true, isSeed: false, ratingAvg: 4.5, ratingCount: 3, isOpenNow: null, contact: {}, updatedAt: '2026-11-25T04:00:00.000Z',
@@ -93,10 +93,18 @@ describe('Home screen and app shell', () => {
     expect(screen.queryByRole('region', { name: /Popular restaurants/ })).toBeNull();
     expect(screen.queryByRole('region', { name: /Verified businesses/ })).toBeNull();
     expect(screen.queryByText('Padma Meals')).toBeNull();
-    expect(screen.queryByRole('region', { name: /From the community/ })).toBeNull();
-    expect(screen.queryByText('Where is a good tailor?')).toBeNull();
+    // Community posts: a right-to-left ticker of compact cards; tapping one opens the post.
+    const community = await screen.findByRole('region', { name: /From the community/ });
+    const cards = within(community).getByRole('list', { name: /From the community/ });
+    const card = within(cards).getByRole('link', { name: /Lakshmi.*Where is a good tailor\?/ });
+    expect(card).toHaveAttribute('href', '/community/p1');
+    expect(within(community).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/community');
+    // Once for people and screen readers: the ticker's repeated cards are hidden and not focusable.
+    expect(screen.getAllByRole('link', { name: /Where is a good tailor\?/ })).toHaveLength(1);
+    const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
+    expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
     expect(screen.queryByRole('region', { name: /News & Updates/ })).toBeNull(); // Campus News and Notices were removed
-    // Order: shortcuts, Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services.
+    // Order: shortcuts, Community, Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services.
     const olx = await screen.findByRole('region', { name: /Local OLX/ });
     // Second-hand categories open their ads; hostels and rentals are not in this row.
     expect(within(within(olx).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
@@ -120,7 +128,7 @@ describe('Home screen and app shell', () => {
       ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
     ]);
     expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
-    const order = ['Browse categories', /^Hostels & Rentals/, /Local OLX/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
+    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /Local OLX/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -335,20 +343,35 @@ describe('Home feed (GET /home)', () => {
     expect(screen.getByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
   });
 
-  it('does not show community posts (Community is a bottom-navigation tab); the tab opens the Community page', async () => {
-    const post = {
-      id: 'p1', kind: 'update', text: 'Power back in Hostels', photo: null, area: null, business: null, author: { id: 'u-p1', name: 'Author p1', avatarUrl: null },
+  it('shows community posts as a looping, swipeable ticker without buttons, or a simple empty state', async () => {
+    const post = (id, text, photo = null) => ({
+      id, kind: 'update', text, photo, area: null, business: null, author: { id: `u-${id}`, name: `Author ${id}`, avatarUrl: null },
       likeCount: 2, commentCount: 1, likedByMe: false, isMine: false, isSeed: false, createdAt: '2026-11-25T04:00:00.000Z', editedAt: null,
-    };
-    mockApi({ 'GET /home': () => ok(feed({ community: [post], offers: [LIVE_OFFER] })), 'GET /posts': () => ok([post], { page: 1, limit: 20, total: 1, totalPages: 1 }) });
-    const { router } = renderApp('/');
-    await feedShown();
-    expect(screen.queryByRole('region', { name: /From the community/ })).toBeNull();
-    expect(screen.queryByText('Power back in Hostels')).toBeNull();
-    expect(document.querySelector('main a[href^="/community/"]')).toBeNull();
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
-    await userEvent.setup().click(within(nav).getByRole('link', { name: 'Community' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/community'));
+    });
+    mockApi({ 'GET /home': () => ok(feed({ community: [post('p1', 'Power back in Hostels'), post('p2', 'Lost dog near the bus stand', { url: 'https://res.cloudinary.com/demo/image/upload/dog.jpg' })] })) });
+    const { unmount } = renderApp('/');
+    const community = await screen.findByRole('region', { name: /From the community/ });
+    const row = within(community).getByRole('list', { name: /From the community/ });
+    expect(row).toHaveClass('overflow-x-auto');
+    const links = within(row).getAllByRole('link').filter((a) => !a.getAttribute('href').includes('#'));
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/community/p1', '/community/p2']);
+    expect(links[0].querySelector('img')).toBeNull();
+    expect(links[1].querySelector('img')).toHaveClass('aspect-video'); // a small 16:9 thumbnail
+    // A continuous ticker (hover or touch pauses it): no pause, play, previous or next buttons.
+    expect(within(community).queryByRole('button', { name: /Pause|Play|More posts|Previous posts/ })).toBeNull();
+    expect(within(row).getAllByRole('button', { name: /Like/ })).toHaveLength(2);
+    const all = row.querySelectorAll('li');
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    expect([...all].slice(2).every((li) => li.getAttribute('aria-hidden') === 'true')).toBe(true);
+    expect(row).not.toHaveClass('snap-x');
+    unmount();
+
+    mockApi({ 'GET /home': () => ok(feed({ community: [] })) });
+    renderApp('/');
+    // The last feed (with posts) shows first from this device; the fresh one replaces it.
+    const empty = await screen.findByRole('region', { name: /From the community/ });
+    expect(await within(empty).findByText(/No community posts yet/)).toBeInTheDocument();
+    expect(within(empty).queryByRole('list')).toBeNull();
   });
 
   it('a repeat visit shows the last feed at once, then the fresh one; nothing is shown from another place', async () => {
