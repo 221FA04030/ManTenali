@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useCloseOnSystemBack } from '../../lib/systemBack.js';
 
 /** Accessible modal dialog: Escape and backdrop close, focus moves inside. */
 export function Modal({ open, onClose, title, children, footer }) {
@@ -11,6 +12,7 @@ export function Modal({ open, onClose, title, children, footer }) {
   // Keep the latest onClose without re-running the open/close effect: re-running it
   // on every render would steal focus from inputs inside the dialog while typing.
   const onCloseRef = useRef(onClose);
+  useCloseOnSystemBack(open, onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);

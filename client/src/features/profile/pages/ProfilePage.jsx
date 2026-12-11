@@ -4,7 +4,7 @@ import { z } from '../../../lib/zod.js';
 import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Bookmark, CalendarPlus, ChevronRight, Info, LogOut, Plus, ShieldCheck, Star, Store } from 'lucide-react';
+import { Bell, Bookmark, CalendarPlus, ChevronRight, ClipboardList, Info, LogOut, Plus, ShieldCheck, Star, Store } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
@@ -19,6 +19,8 @@ import { useLocationContext } from '../../../app/providers/LocationProvider.jsx'
 import { AvatarField } from '../components/AvatarField.jsx';
 import { cldUrl } from '../../../lib/cloudinary.js';
 import { isStaff } from '../../auth/access.js';
+import { useMySubmissions } from '../../marketplace/api.js';
+import { useUnreadNotifications } from '../../notifications/api.js';
 
 const schema = z.object({
   name: z.string().trim().min(2, 'auth.v.name').max(80, 'auth.v.name'),
@@ -58,6 +60,50 @@ function MenuRow({ icon: Icon, title, subtitle, to }) {
         <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />
       </Link>
     </li>
+  );
+}
+
+/**
+ * My Submissions on the profile: the counts come from the server (re-read every time the
+ * profile opens), and the card opens the full list.
+ */
+function MySubmissionsCard() {
+  const { t } = useTranslation();
+  const q = useMySubmissions('all');
+  const s = q.data?.pages[0]?.meta?.summary;
+  const stats = [
+    ['total', 'text-heading'],
+    ['underReview', 'text-amber-700'],
+    ['approved', 'text-primary'],
+    ['rejected', 'text-red-700'],
+  ];
+  return (
+    <Link
+      to="/profile/submissions"
+      className="flex flex-col gap-3 rounded-card bg-white p-4 shadow-card ring-1 ring-line transition-colors hover:bg-surface-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <span className="flex items-center gap-3">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
+          <ClipboardList className="h-5 w-5" strokeWidth={1.9} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-ui-card text-heading">{t('submissions.title')}</span>
+          <span className="text-[13px] leading-snug text-meta">{t('submissions.subtitle')}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-meta" aria-hidden="true" />
+      </span>
+      <span className="grid grid-cols-4 gap-2">
+        {stats.map(([k, tone]) => (
+          <span key={k} className="flex flex-col items-center rounded-xl bg-surface-soft px-1 py-2 text-center">
+            <span className={`text-[19px] font-bold leading-none ${tone}`}>{s ? s[k] : '–'}</span>
+            <span className="mt-1 text-[11px] font-semibold leading-tight text-meta">{t(`submissions.summary.${k}`)}</span>
+          </span>
+        ))}
+      </span>
+      {s?.changesRequested > 0 && (
+        <span className="rounded-xl bg-orange-50 px-3 py-2 text-[13px] font-semibold text-orange-900">{t('submissions.needsChanges', { count: s.changesRequested })}</span>
+      )}
+    </Link>
   );
 }
 
@@ -102,6 +148,7 @@ export default function ProfilePage() {
     onError: (err) => toast.error(t('toasts.profileFailed'), { description: t(errorMessageKey(err)) }),
   });
 
+  const unread = useUnreadNotifications();
   const err = (name) => (errors[name]?.message ? t(errors[name].message) : undefined);
 
   return (
@@ -125,7 +172,14 @@ export default function ProfilePage() {
           <GroupTitle>
             <span id="profile-activity">{t('profile.activityTitle')}</span>
           </GroupTitle>
+          <MySubmissionsCard />
           <ul className="divide-y divide-line overflow-hidden rounded-card bg-white shadow-card ring-1 ring-line">
+            <MenuRow
+              icon={Bell}
+              title={t('notifications.title')}
+              subtitle={unread.data ? t('notifications.unreadCount', { count: unread.data }) : t('notifications.hint')}
+              to="/notifications"
+            />
             <MenuRow icon={Bookmark} title={t('profile.saved')} subtitle={t('profile.savedHint')} to="/saved" />
             <MenuRow icon={Star} title={t('profile.myReviews')} subtitle={t('profile.myReviewsHint')} to="/profile/reviews" />
             <MenuRow icon={CalendarPlus} title={t('events.mySubmissions')} subtitle={t('events.mySubmissionsHint')} to="/events/submissions" />

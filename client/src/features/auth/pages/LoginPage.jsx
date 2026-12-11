@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '../../../lib/zod.js';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert, Globe, ShieldCheck } from 'lucide-react';
@@ -18,6 +18,8 @@ import { authApi } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import { GoogleSignInButton } from '../components/GoogleSignInButton.jsx';
 import { BrandMark } from '../../../components/ui/BrandMark.jsx';
+import { AuthNote } from '../components/AuthShell.jsx';
+import { PasswordRules, newPasswordField } from '../components/PasswordRules.jsx';
 
 /** Only allow same-app relative redirects (prevents open redirects via ?next=). */
 export function safeNext(value) {
@@ -29,29 +31,38 @@ const loginSchema = z.object({
   email: z.string().trim().email('auth.v.email'),
   password: z.string().min(1, 'auth.v.passwordRequired'),
 });
-const registerSchema = z.object({
-  name: z.string().trim().min(2, 'auth.v.name').max(80, 'auth.v.name'),
-  email: z.string().trim().email('auth.v.email'),
-  password: z.string().min(8, 'auth.v.passwordLength').max(72, 'auth.v.passwordLength'),
-});
+const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, 'auth.v.name').max(80, 'auth.v.name'),
+    email: z.string().trim().email('auth.v.email'),
+    password: newPasswordField,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, { path: ['confirmPassword'], message: 'auth.v.passwordMatch' });
 
-function AuthForm({ mode, onSuccess }) {
-  const { t } = useTranslation();
+function AuthForm({ mode, onSuccess, defaultEmail }) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const isRegister = mode === 'register';
   const {
     register,
     handleSubmit,
     setError,
+    watch,
+    getValues,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(isRegister ? registerSchema : loginSchema), mode: 'onTouched' });
+  } = useForm({ resolver: zodResolver(isRegister ? registerSchema : loginSchema), mode: 'onTouched', defaultValues: { email: defaultEmail ?? '' } });
 
   const mutation = useMutation({
-    mutationFn: (values) => (isRegister ? authApi.register(values) : authApi.login(values)),
+    mutationFn: ({ confirmPassword: _confirm, ...values }) =>
+      // The verification email goes out in the language the person is using.
+      isRegister ? authApi.register({ ...values, language: i18n.resolvedLanguage === 'te' ? 'te' : 'en' }) : authApi.login(values),
     onSuccess,
     onError: (err) => {
       const fields = err.fieldErrors ?? {};
       Object.entries(fields).forEach(([field, message]) => setError(field, { message }));
-      setError('root', { message: t(err.status === 401 ? 'auth.badCredentials' : errorMessageKey(err)) });
+      // Sign-in answers 403 only for a blocked account: say so, not the generic "no permission".
+      setError('root', { message: t(err.status === 401 ? 'auth.badCredentials' : err.status === 403 ? 'auth.accountBlocked' : errorMessageKey(err)) });
     },
   });
 
@@ -80,6 +91,24 @@ function AuthForm({ mode, onSuccess }) {
         error={fieldError('password')}
         {...register('password')}
       />
+      {isRegister ? (
+        <>
+          <PasswordRules value={watch('password')} />
+          <PasswordInput label={t('auth.confirmPassword')} autoComplete="new-password" error={fieldError('confirmPassword')} {...register('confirmPassword')} />
+        </>
+      ) : (
+        <Link
+          to="/forgot-password"
+          // Read the field when tapped (it is uncontrolled), so the typed email comes along.
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('/forgot-password', { state: { email: getValues('email')?.trim() } });
+          }}
+          className="-mt-2 self-end text-[14px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {t('auth.forgotLink')}
+        </Link>
+      )}
       {errors.root?.message && (
         <p role="alert" className="flex items-start gap-2 rounded-input bg-red-50 px-3 py-2.5 text-[14px] leading-snug text-red-800 ring-1 ring-inset ring-red-100">
           <CircleAlert className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
@@ -97,6 +126,7 @@ export default function LoginPage() {
   const { t, i18n } = useTranslation();
   const toast = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const { user, status, setSessionUser } = useAuth();
   const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login');
@@ -106,11 +136,16 @@ export default function LoginPage() {
   const googleMutation = useMutation({
     mutationFn: authApi.google,
     onSuccess: (u) => done(u),
-    onError: (err) => toast.error(t('auth.googleFailed'), { description: t(errorMessageKey(err)) }),
+    onError: (err) => toast.error(t('auth.googleFailed'), { description: t(err.status === 403 ? 'auth.accountBlocked' : errorMessageKey(err)) }),
   });
 
   function done(u, how = 'login') {
     setSessionUser(u);
+    // Not confirmed yet: straight to "check your inbox" (the app itself stays closed until then).
+    if (u.emailVerified === false) {
+      navigate('/verify-email', { replace: true });
+      return;
+    }
     if (how === 'register') toast.success(t('toasts.accountCreated.title'), { description: t('toasts.accountCreated.desc', { name: u.name }) });
     else toast.success(t('auth.welcome', { name: u.name }));
     navigate(next, { replace: true });
@@ -118,7 +153,7 @@ export default function LoginPage() {
 
   // A saved session is being checked: show the same loader as the app, not a form that may vanish.
   if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
-  if (user) return <Navigate to={next} replace />;
+  if (user) return <Navigate to={user.emailVerified === false ? '/verify-email' : next} replace />;
 
   const otherLang = i18n.resolvedLanguage === 'te' ? 'en' : 'te';
 
@@ -181,7 +216,12 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-5 rounded-card bg-white p-5 shadow-card ring-1 ring-line">
-            <AuthForm key={mode} mode={mode} onSuccess={(u) => done(u, mode)} />
+            {location.state?.notice === 'passwordReset' && (
+              <div className="mb-4">
+                <AuthNote tone="success">{t('auth.passwordResetDone')}</AuthNote>
+              </div>
+            )}
+            <AuthForm key={mode} mode={mode} onSuccess={(u) => done(u, mode)} defaultEmail={location.state?.email} />
             {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
               <>
                 <div className="my-5 flex items-center gap-3 text-[13px] text-meta">

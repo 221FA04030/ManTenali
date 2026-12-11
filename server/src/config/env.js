@@ -47,6 +47,24 @@ const envSchema = z.object({
   CLOUDINARY_API_KEY: z.string().optional().transform((v) => v || undefined),
   CLOUDINARY_API_SECRET: z.string().optional().transform((v) => v || undefined),
 
+  // Email (verification, password reset). Sent over SMTP, so any provider works
+  // (Brevo, Resend, Amazon SES, Mailgun, Gmail with an app password). Required in production.
+  APP_URL: z.string().optional().transform((v) => v || undefined)
+    .pipe(z.url({ protocol: /^https?$/, message: 'must be the app address, like https://app.example.in' }).optional()),
+  SMTP_HOST: z.string().optional().transform((v) => v || undefined),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  // true for port 465 (TLS from the start); false for 587 (STARTTLS, which is then required).
+  SMTP_SECURE: z
+    .enum(['true', 'false', ''])
+    .optional()
+    .transform((v) => v === 'true'),
+  SMTP_USER: z.string().optional().transform((v) => v || undefined),
+  SMTP_PASS: z.string().optional().transform((v) => v || undefined),
+  EMAIL_FROM: z.string().optional().transform((v) => v || undefined)
+    .pipe(z.string().regex(/^[^\r\n<>]*<?[^\s@<>]+@[^\s@<>]+>?$/, 'must look like "ManaVignan <no-reply@example.in>"').optional()),
+  // Local development only: write each email as a file here instead of sending it.
+  EMAIL_OUTBOX_DIR: z.string().optional().transform((v) => v || undefined),
+
   // Step 10 - monitoring (optional): errors are reported only when set
   SENTRY_DSN: z
     .string()
@@ -67,6 +85,10 @@ function productionProblems(env) {
     problems.push('COOKIE_DOMAIN must be a domain like .example.in');
   }
   if (/^mongodb:\/\/(localhost|127\.0\.0\.1)/.test(env.MONGODB_URI)) problems.push('MONGODB_URI must not point at a local database in production');
+  // Sign-up and password reset depend on email: refuse to start without it rather than lock people out.
+  if (!env.APP_URL?.startsWith('https://')) problems.push('APP_URL must be the https:// address of the app in production');
+  if (!env.SMTP_HOST || !env.EMAIL_FROM) problems.push('SMTP_HOST and EMAIL_FROM are required in production (verification and password reset emails)');
+  if (env.EMAIL_OUTBOX_DIR) problems.push('EMAIL_OUTBOX_DIR is for local development only; remove it in production');
   return problems;
 }
 
@@ -91,6 +113,8 @@ export function loadEnv(source = process.env) {
   return Object.freeze({
     ...env,
     CLIENT_ORIGINS: csv(env.CLIENT_ORIGIN),
+    // Links in emails point here: APP_URL, else the first allowed origin (local development).
+    APP_BASE_URL: (env.APP_URL ?? csv(env.CLIENT_ORIGIN)[0]).replace(/\/+$/, ''),
     isProduction: env.NODE_ENV === 'production',
     isTest: env.NODE_ENV === 'test',
   });

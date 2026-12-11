@@ -16,6 +16,9 @@ const prodEnv = (o = {}) =>
     CLIENT_ORIGIN: 'https://app.example.invalid',
     JWT_SECRET: 'x'.repeat(40),
     TRUST_PROXY: '1',
+    APP_URL: 'https://app.example.invalid',
+    SMTP_HOST: 'smtp.example.invalid',
+    EMAIL_FROM: 'no-reply@example.invalid',
     ...o,
   });
 

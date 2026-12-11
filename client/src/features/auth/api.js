@@ -8,5 +8,10 @@ export const authApi = {
   register: (body) => api.post('/auth/register', body).then((r) => r.data),
   google: (idToken) => api.post('/auth/google', { idToken }, { skipAuthRedirect: true }).then((r) => r.data),
   logout: () => api.post('/auth/logout', undefined, { skipAuthRedirect: true }).then((r) => r.data),
+  resendVerification: () => api.post('/auth/resend-verification', undefined, { skipAuthRedirect: true }).then((r) => r.data),
+  verifyEmail: (token) => api.post('/auth/verify-email', { token }, { skipAuthRedirect: true }).then((r) => r.data),
+  forgotPassword: (email) => api.post('/auth/forgot-password', { email }, { skipAuthRedirect: true }).then((r) => r.data),
+  checkResetLink: (token) => api.post('/auth/reset-password/check', { token }, { skipAuthRedirect: true }).then((r) => r.data),
+  resetPassword: (body) => api.post('/auth/reset-password', body, { skipAuthRedirect: true }).then((r) => r.data),
   updateMe: (body) => api.patch('/users/me', body).then((r) => r.data),
 };

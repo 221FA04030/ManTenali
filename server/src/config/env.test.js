@@ -50,7 +50,7 @@ describe('redactUri', () => {
 });
 
 describe('production rules (Step 10)', () => {
-  const prod = { ...valid, NODE_ENV: 'production', CLIENT_ORIGIN: 'https://manatenali.in' };
+  const prod = { ...valid, NODE_ENV: 'production', CLIENT_ORIGIN: 'https://manatenali.in', APP_URL: 'https://manatenali.in', SMTP_HOST: 'smtp.example.invalid', EMAIL_FROM: 'ManaVignan <no-reply@manatenali.in>' };
 
   it('accepts an https production configuration with an optional Sentry DSN', () => {
     const env = loadEnv({ ...prod, COOKIE_DOMAIN: '.manatenali.in', SENTRY_DSN: 'https://abc@o1.ingest.sentry.io/1' });
@@ -73,7 +73,20 @@ describe('production rules (Step 10)', () => {
     expect(local).toMatch(/MONGODB_URI must not point at a local database/);
     expect(local).not.toMatch(/localhost:27017/);
     expect(fail({ SENTRY_DSN: 'http://insecure' })).toMatch(/SENTRY_DSN/);
+    // email: links must be https, and sign-up cannot work without a mail server
+    expect(fail({ APP_URL: 'http://manatenali.in' })).toMatch(/APP_URL must be the https/);
+    expect(fail({ APP_URL: '' })).toMatch(/APP_URL/);
+    expect(fail({ SMTP_HOST: '' })).toMatch(/SMTP_HOST and EMAIL_FROM are required/);
+    expect(fail({ EMAIL_OUTBOX_DIR: 'tmp/outbox' })).toMatch(/EMAIL_OUTBOX_DIR is for local development only/);
+    expect(fail({ EMAIL_FROM: 'Bad\r\nBcc: x@y.z <a@b.c>' })).toMatch(/EMAIL_FROM/);
     // the same values are fine outside production
     expect(loadEnv({ ...valid, MONGODB_URI: 'mongodb://localhost:27017/x' }).isProduction).toBe(false);
+  });
+});
+
+describe('email links (APP_BASE_URL)', () => {
+  it('uses APP_URL without a trailing slash, else the first allowed origin', () => {
+    expect(loadEnv({ ...valid, APP_URL: 'https://app.example.in/' }).APP_BASE_URL).toBe('https://app.example.in');
+    expect(loadEnv({ ...valid, CLIENT_ORIGIN: 'http://localhost:5173,http://localhost:4173' }).APP_BASE_URL).toBe('http://localhost:5173');
   });
 });

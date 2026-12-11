@@ -42,7 +42,9 @@ export function saveResults(extra = {}, file = 'qa-results.json') {
 
 export async function launch() {
   if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
-  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 60000 });
+  // CHROME_ARGS: extra flags, e.g. "--disable-gpu" when headless Chrome keeps crashing on a machine.
+  const args = (process.env.CHROME_ARGS ?? '').split(' ').filter(Boolean);
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 60000, args });
   // If Chrome goes away mid-run, say so (and when) instead of leaving only "detached Frame" errors.
   browser.on('disconnected', () => console.log(`BROWSER DISCONNECTED at ${new Date().toISOString()} (pid ${browser.process()?.pid ?? '?'}, exit ${browser.process()?.exitCode ?? '?'} ${browser.process()?.signalCode ?? ''})`));
   return browser;

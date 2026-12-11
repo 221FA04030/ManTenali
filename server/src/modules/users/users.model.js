@@ -4,6 +4,20 @@ import { ROLES } from '../../config/constants.js';
 export const USER_STATUS = Object.freeze({ ACTIVE: 'active', BLOCKED: 'blocked' });
 export const LANGUAGES = Object.freeze(['en', 'te']);
 
+// A one-time emailed link (verify email, reset password). Only a SHA-256 hash of the token is
+// stored, so a database leak cannot be turned into working links.
+const oneTimeLinkSchema = new mongoose.Schema(
+  { tokenHash: { type: String, required: true }, expiresAt: { type: Date, required: true }, sentAt: { type: Date, required: true } },
+  { _id: false },
+);
+
+/**
+ * Whether the person has proved they own their email. Only an explicit `false` means
+ * unverified: new email/password sign-ups. Accounts created before verification existed
+ * have no value and count as verified, so nobody already signed up is locked out.
+ */
+export const isEmailVerified = (user) => user?.emailVerified !== false;
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -18,6 +32,13 @@ const userSchema = new mongoose.Schema(
     language: { type: String, enum: LANGUAGES, default: 'en' },
     status: { type: String, enum: Object.values(USER_STATUS), default: USER_STATUS.ACTIVE },
     lastActiveAt: { type: Date }, // stamped at most hourly by authenticate
+    emailVerified: { type: Boolean }, // see isEmailVerified
+    emailVerifiedAt: { type: Date },
+    emailVerification: { type: oneTimeLinkSchema, select: false },
+    passwordReset: { type: oneTimeLinkSchema, select: false },
+    passwordChangedAt: { type: Date },
+    // In every session token; raising it (password reset) signs the account out everywhere.
+    sessionVersion: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
 );
@@ -28,5 +49,7 @@ userSchema.index({ googleId: 1 }, { unique: true, sparse: true });
 userSchema.index({ role: 1, status: 1 });
 userSchema.index({ createdAt: -1 });
 userSchema.index({ lastActiveAt: -1 });
+userSchema.index({ 'emailVerification.tokenHash': 1 }, { sparse: true });
+userSchema.index({ 'passwordReset.tokenHash': 1 }, { sparse: true });
 
 export const User = mongoose.models.User ?? mongoose.model('User', userSchema);

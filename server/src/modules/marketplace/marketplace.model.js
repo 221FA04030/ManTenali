@@ -7,6 +7,7 @@ import { CONDITIONS, LISTING_TYPES } from './marketplace.categories.js';
  *   draft      saved, not sent for review (owner only)
  *   pending    waiting for an admin (every new or edited listing)
  *   active     approved and public until `expiresAt`
+ *   changes_requested  the admin asked for changes (note the seller can read); edit and send again
  *   rejected   refused with a reason the seller can read; may be edited and sent again
  *   sold       / rented: the seller closed it (still opens from a link, labelled)
  *   suspended  taken down by an admin (moderation record kept; restorable)
@@ -17,6 +18,7 @@ import { CONDITIONS, LISTING_TYPES } from './marketplace.categories.js';
 export const LISTING_STATUS = Object.freeze({
   DRAFT: 'draft',
   PENDING: 'pending',
+  CHANGES_REQUESTED: 'changes_requested',
   ACTIVE: 'active',
   REJECTED: 'rejected',
   SOLD: 'sold',
@@ -78,6 +80,8 @@ const listingSchema = new mongoose.Schema(
     expiresAt: { type: Date },
     closedAt: { type: Date }, // sold / rented
     rejectionReason: { type: String, trim: true, maxlength: 500 },
+    reviewNote: { type: String, trim: true, maxlength: 500 }, // what the admin asked to change (changes_requested)
+    statusChangedAt: { type: Date }, // set on every status change (pre-save hook below)
     reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     reviewedAt: { type: Date },
     moderation: moderationField, // admin suspension record (never public)
@@ -100,5 +104,10 @@ listingSchema.index({ title: 'text', description: 'text' }, { weights: { title: 
 listingSchema.index({ sellerId: 1, status: 1, updatedAt: -1 });
 listingSchema.index({ sellerId: 1, createdAt: -1 });
 listingSchema.index({ status: 1, submittedAt: 1 });
+
+// Every status change is time-stamped, whoever made it (seller, admin review or moderation).
+listingSchema.pre('save', function stampStatusChange() {
+  if (this.isNew || this.isModified('status')) this.statusChangedAt = new Date();
+});
 
 export const Listing = mongoose.models.Listing ?? mongoose.model('Listing', listingSchema, 'market_listings');

@@ -9,6 +9,10 @@ import * as accessService from '../access/access.service.js';
 import * as overviewService from './overview.service.js';
 import * as accountRemoval from './accountRemoval.service.js';
 import { ok, created } from '../../common/utils/response.js';
+import * as auditService from '../moderation/audit.service.js';
+
+// Reviews, verification and approvals below go to the activity log (who did what, to which item).
+const rec = (req, type, item, action) => auditService.record({ admin: req.user, contentType: type, contentId: item.id, action, title: item.name?.en ?? item.name ?? item.title });
 
 /**
  * Admin HTTP handlers. Each one calls exactly one service function of the
@@ -34,7 +38,9 @@ export async function listBusinesses(req, res) {
 }
 
 export async function verifyBusiness(req, res) {
-  return ok(res, await businessesService.setVerified(req.validated.params.id, req.validated.body.isVerified));
+  const b = await businessesService.setVerified(req.validated.params.id, req.validated.body.isVerified);
+  await rec(req, 'business', b, b.isVerified ? 'verify' : 'unverify');
+  return ok(res, b);
 }
 
 export async function listSubmissions(req, res) {
@@ -47,11 +53,15 @@ export async function getSubmission(req, res) {
 }
 
 export async function approveSubmission(req, res) {
-  return ok(res, await businessesService.approveSubmission(req.user, req.validated.params.id));
+  const b = await businessesService.approveSubmission(req.user, req.validated.params.id);
+  await rec(req, 'business', b, 'approve');
+  return ok(res, b);
 }
 
 export async function rejectSubmission(req, res) {
-  return ok(res, await businessesService.rejectSubmission(req.user, req.validated.params.id, req.validated.body.reason));
+  const b = await businessesService.rejectSubmission(req.user, req.validated.params.id, req.validated.body.reason);
+  await auditService.record({ admin: req.user, contentType: 'business', contentId: b.id, action: 'reject', reason: req.validated.body.reason, title: b.name });
+  return ok(res, b);
 }
 
 // Event moderation (community submissions) and event management lists
@@ -65,15 +75,21 @@ export async function eventForReview(req, res) {
 }
 
 export async function approveEvent(req, res) {
-  return ok(res, await eventsService.approve(req.user, req.validated.params.id, req.validated.body));
+  const e = await eventsService.approve(req.user, req.validated.params.id, req.validated.body);
+  await rec(req, 'event', e, 'approve');
+  return ok(res, e);
 }
 
 export async function rejectEvent(req, res) {
-  return ok(res, await eventsService.reject(req.user, req.validated.params.id, req.validated.body.reason));
+  const e = await eventsService.reject(req.user, req.validated.params.id, req.validated.body.reason);
+  await auditService.record({ admin: req.user, contentType: 'event', contentId: e.id, action: 'reject', reason: req.validated.body.reason, title: e.title });
+  return ok(res, e);
 }
 
 export async function requestEventChanges(req, res) {
-  return ok(res, await eventsService.requestChanges(req.user, req.validated.params.id, req.validated.body.note));
+  const e = await eventsService.requestChanges(req.user, req.validated.params.id, req.validated.body.note);
+  await auditService.record({ admin: req.user, contentType: 'event', contentId: e.id, action: 'request_changes', reason: req.validated.body.note, title: e.title });
+  return ok(res, e);
 }
 
 export async function listEvents(req, res) {

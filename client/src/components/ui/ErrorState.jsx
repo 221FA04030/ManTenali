@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import { CircleAlert, RotateCw, WifiOff } from 'lucide-react';
+import { QueryClientContext } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from './Button.jsx';
 import { errorMessageKey } from '../../lib/apiClient.js';
@@ -14,6 +16,13 @@ export function ErrorState({ error, onRetry, title, className }) {
   const offline = error?.code === 'NETWORK_ERROR' && typeof navigator !== 'undefined' && navigator.onLine === false;
   const message = offline ? t('offline.errorBody') : error ? t(errorMessageKey(error)) : t('states.errorBody');
   const Icon = offline ? WifiOff : CircleAlert;
+  // Retry also reloads every other section of the screen that failed (one tap brings the whole
+  // screen back, not one box at a time). The context read does not require a query provider.
+  const queryClient = useContext(QueryClientContext);
+  const retry = () => {
+    onRetry();
+    queryClient?.refetchQueries({ type: 'active', predicate: (q) => q.state.status === 'error' });
+  };
   return (
     <div
       role="alert"
@@ -25,7 +34,7 @@ export function ErrorState({ error, onRetry, title, className }) {
       <h2 className="text-base font-bold text-ink">{offline ? t('offline.errorTitle') : (title ?? t('states.errorTitle'))}</h2>
       <p className="max-w-xs text-sm text-ink-muted">{message}</p>
       {onRetry && (
-        <Button variant="secondary" onClick={onRetry}>
+        <Button variant="secondary" onClick={retry}>
           <RotateCw className="h-4 w-4" aria-hidden="true" />
           {t('common.retry')}
         </Button>

@@ -382,6 +382,15 @@ describe('business detail', () => {
     renderApp('/businesses/missing');
     expect(await screen.findByText('Business not found')).toBeInTheDocument();
   });
+
+  it('a published listing the server marks not public (retired category) asks for no reviews or offers and shows no error', async () => {
+    const { calls } = mockApi({ 'GET /businesses/annapurna-tiffins': () => ok(detail({ canManage: true, status: 'published', isPublic: false })) });
+    renderApp('/businesses/annapurna-tiffins');
+    expect(await screen.findByRole('heading', { name: 'Annapurna Tiffins', level: 2 })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(calls.some((c) => /\/businesses\/b1\/(reviews|offers)/.test(c.path))).toBe(false);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });
 
 describe('business form helpers', () => {

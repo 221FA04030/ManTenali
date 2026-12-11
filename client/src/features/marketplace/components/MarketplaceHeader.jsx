@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ClipboardList, Heart, MapPin } from 'lucide-react';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { PhotoBand } from '../../../components/ui/Header.jsx';
+import { canGoBackInApp } from '../../../lib/useGoBack.js';
 
 const iconBtn =
   'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
@@ -20,7 +21,7 @@ export function MarketplaceHeader({ title, area, subtitle, back = true, photo, c
           photo={photo}
           title={title}
           subtitle={area ? t('market.areaTenali', { area }) : subtitle}
-          onBack={back ? () => (window.history.length > 1 ? navigate(-1) : navigate('/')) : undefined}
+          onBack={back ? () => (canGoBackInApp() ? navigate(-1) : navigate('/')) : undefined}
         >
           <Link
             to="/marketplace/my-listings"
@@ -38,7 +39,7 @@ export function MarketplaceHeader({ title, area, subtitle, back = true, photo, c
     <header className="border-b border-line bg-white pt-[max(env(safe-area-inset-top),6px)]">
       <div className="page-wide flex items-center gap-1 px-2 py-1">
         {back && (
-          <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} aria-label={t('nav.back')} className={iconBtn}>
+          <button type="button" onClick={() => (canGoBackInApp() ? navigate(-1) : navigate('/'))} aria-label={t('nav.back')} className={iconBtn}>
             <ChevronLeft className="h-6 w-6" aria-hidden="true" />
           </button>
         )}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Flag, PauseCircle, Pencil, PlayCircle, Star, Trash2, XCircle } from 'lucide-react';
+import { CheckCircle2, Flag, MessageSquareWarning, PauseCircle, Pencil, PlayCircle, Star, Trash2, XCircle } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
@@ -19,17 +19,17 @@ import { formatDateTime } from '../../../lib/format.js';
 import { moderationApi, useModerationAction } from '../../moderation/api.js';
 import { ConfirmDialog } from '../../admin/console/ui.jsx';
 import { ListingStatusBadge } from '../components/ListingStatusBadge.jsx';
-import { useAdminCounts, useAdminListings, useApproveListing, useFeatureListing, useMarketCategories, useRejectListing, marketKeys } from '../api.js';
+import { useAdminCounts, useAdminListings, useApproveListing, useFeatureListing, useMarketCategories, useRejectListing, useRequestChanges, marketKeys } from '../api.js';
 import { attributeValue, findCategory, findSubcategory, nameOf, postableCategories, priceLabel } from '../marketUtils.js';
 
-const TABS = ['pending', 'active', 'suspended', 'rejected', 'expired', 'sold', 'rented'];
+const TABS = ['pending', 'changes_requested', 'active', 'suspended', 'rejected', 'expired', 'sold', 'rented'];
 /** Feature views over the same ads: Hostels & Rentals, Bike & Car Rentals (also linked from the console menu). */
 export const MARKET_VIEWS = {
   housing: { category: 'hostels,rooms' },
   vehicleRentals: { category: 'vehicles', listingType: 'rent' },
 };
 
-function AdminListing({ l, categories, onReject, onSuspend, onDelete }) {
+function AdminListing({ l, categories, onReject, onRequestChanges, onSuspend, onDelete }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const toast = useToast();
@@ -47,6 +47,11 @@ function AdminListing({ l, categories, onReject, onSuspend, onDelete }) {
     <li className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-black/[0.05]">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
+          {l.submissionCategory && (
+            <span className="mb-1 inline-flex rounded-full bg-primary-light px-2 py-0.5 text-[11px] font-bold text-primary-dark">
+              {t(`submissions.adminCategory.${l.submissionCategory}`)}
+            </span>
+          )}
           <Link to={`/marketplace/listing/${l.id}`} className="text-[16px] font-bold text-heading hover:underline">
             {l.title}
           </Link>
@@ -107,6 +112,11 @@ function AdminListing({ l, categories, onReject, onSuspend, onDelete }) {
             <strong>{t('market.rejectedBecause')}</strong> {l.rejectionReason}
           </p>
         )}
+        {l.reviewNote && l.status === 'changes_requested' && (
+          <p>
+            <strong>{t('market.changesRequested')}</strong> {l.reviewNote}
+          </p>
+        )}
         {l.moderationReason && (
           <p>
             <strong>{t('market.admin.suspendReason')}:</strong> {l.moderationReason}
@@ -119,6 +129,10 @@ function AdminListing({ l, categories, onReject, onSuspend, onDelete }) {
             <Button size="sm" loading={approve.isPending} onClick={() => approve.mutate(l.id, { onSuccess: () => toast.success(t('market.toasts.approved')), onError: fail })}>
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               {t('market.admin.approve')}
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => onRequestChanges(l)}>
+              <MessageSquareWarning className="h-4 w-4" aria-hidden="true" />
+              {t('market.admin.requestChanges')}
             </Button>
             <Button size="sm" variant="danger" onClick={() => onReject(l)}>
               <XCircle className="h-4 w-4" aria-hidden="true" />
@@ -199,11 +213,13 @@ export default function AdminMarketplacePage() {
   const counts = useAdminCounts();
   const categories = useMarketCategories();
   const reject = useRejectListing();
+  const requestChanges = useRequestChanges();
   const suspend = useMutation({
     mutationFn: ({ id, reason }) => moderationApi.archive('listing', id, reason),
     onSuccess: () => qc.invalidateQueries({ queryKey: marketKeys.all }),
   });
-  const [dialog, setDialog] = useState(null); // { kind: 'reject'|'suspend', listing }
+  const [dialog, setDialog] = useState(null); // { kind: 'reject'|'changes'|'suspend', listing }
+  const needsText = dialog?.kind === 'reject' || dialog?.kind === 'changes';
   const [reason, setReason] = useState('');
   const items = list.data?.data ?? [];
   const meta = list.data?.meta;
@@ -217,6 +233,7 @@ export default function AdminMarketplacePage() {
     };
     const fail = (err) => toast.error(t('market.toasts.actionFailed'), { description: err.status === 400 || err.status === 409 ? err.message : t(errorMessageKey(err)) });
     if (kind === 'reject') reject.mutate({ id: listing.id, reason: reason.trim() }, { onSuccess: done('market.toasts.rejected'), onError: fail });
+    else if (kind === 'changes') requestChanges.mutate({ id: listing.id, note: reason.trim() }, { onSuccess: done('market.toasts.changesRequested'), onError: fail });
     else suspend.mutate({ id: listing.id, reason: reason.trim() || undefined }, { onSuccess: done('market.toasts.suspended'), onError: fail });
   };
 
@@ -262,7 +279,7 @@ export default function AdminMarketplacePage() {
           <>
             <ul className="flex flex-col gap-4">
               {items.map((l) => (
-                <AdminListing key={l.id} l={l} categories={categories.data} onReject={(x) => setDialog({ kind: 'reject', listing: x })} onSuspend={(x) => setDialog({ kind: 'suspend', listing: x })} onDelete={(x) => { setDeleteError(null); setDeleting(x); }} />
+                <AdminListing key={l.id} l={l} categories={categories.data} onReject={(x) => setDialog({ kind: 'reject', listing: x })} onRequestChanges={(x) => setDialog({ kind: 'changes', listing: x })} onSuspend={(x) => setDialog({ kind: 'suspend', listing: x })} onDelete={(x) => { setDeleteError(null); setDeleting(x); }} />
               ))}
             </ul>
             {meta && meta.totalPages > 1 && <Pagination page={meta.page} totalPages={meta.totalPages} onChange={setPage} />}
@@ -272,14 +289,19 @@ export default function AdminMarketplacePage() {
       <Modal
         open={Boolean(dialog)}
         onClose={() => setDialog(null)}
-        title={dialog?.kind === 'reject' ? t('market.admin.rejectTitle') : t('market.admin.suspendTitle')}
+        title={t(dialog?.kind === 'reject' ? 'market.admin.rejectTitle' : dialog?.kind === 'changes' ? 'market.admin.requestChangesTitle' : 'market.admin.suspendTitle')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setDialog(null)}>
               {t('common.cancel')}
             </Button>
-            <Button variant="danger" loading={reject.isPending || suspend.isPending} disabled={dialog?.kind === 'reject' && reason.trim().length < 5} onClick={confirm}>
-              {dialog?.kind === 'reject' ? t('market.admin.reject') : t('market.admin.suspend')}
+            <Button
+              variant={dialog?.kind === 'changes' ? 'primary' : 'danger'}
+              loading={reject.isPending || requestChanges.isPending || suspend.isPending}
+              disabled={needsText && reason.trim().length < 5}
+              onClick={confirm}
+            >
+              {t(dialog?.kind === 'reject' ? 'market.admin.reject' : dialog?.kind === 'changes' ? 'market.admin.requestChangesSend' : 'market.admin.suspend')}
             </Button>
           </>
         }
@@ -287,11 +309,11 @@ export default function AdminMarketplacePage() {
         <Input
           as="textarea"
           rows={3}
-          label={dialog?.kind === 'reject' ? t('market.admin.rejectReason') : t('market.admin.suspendReasonLabel')}
+          label={t(dialog?.kind === 'reject' ? 'market.admin.rejectReason' : dialog?.kind === 'changes' ? 'market.admin.requestChangesLabel' : 'market.admin.suspendReasonLabel')}
           value={reason}
           maxLength={500}
           onChange={(e) => setReason(e.target.value)}
-          hint={dialog?.kind === 'reject' ? t('market.admin.rejectHint') : undefined}
+          hint={needsText ? t('market.admin.rejectHint') : undefined}
         />
       </Modal>
       <ConfirmDialog

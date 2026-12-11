@@ -17,6 +17,9 @@ function runSeed(args, extraEnv) {
       MONGODB_URI: 'mongodb+srv://placeholder.example.invalid/never-used', // reserved domain: never resolves
       CLIENT_ORIGIN: 'https://example.invalid',
       JWT_SECRET: 'x'.repeat(40),
+      APP_URL: 'https://example.invalid',
+      SMTP_HOST: 'smtp.example.invalid',
+      EMAIL_FROM: 'no-reply@example.invalid',
       ...extraEnv,
     },
     encoding: 'utf8',

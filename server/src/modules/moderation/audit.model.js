@@ -2,9 +2,9 @@ import mongoose from 'mongoose';
 import { MODERATION_REASON_MAX } from '../../common/utils/moderation.js';
 
 /** Content an admin can archive, restore or delete permanently (same names as reports). */
-export const MODERATION_TYPES = Object.freeze(['business', 'offer', 'event', 'news', 'post', 'comment', 'review', 'listing']);
+export const MODERATION_TYPES = Object.freeze(['business', 'offer', 'event', 'news', 'post', 'comment', 'review', 'listing', 'category']);
 /** archive/restore/delete: moderation dashboard; approve/reject/feature/unfeature: Marketplace review. */
-export const MODERATION_ACTIONS = Object.freeze(['archive', 'restore', 'delete', 'approve', 'reject', 'feature', 'unfeature', 'create', 'edit', 'publish', 'unpublish']);
+export const MODERATION_ACTIONS = Object.freeze(['archive', 'restore', 'delete', 'approve', 'reject', 'feature', 'unfeature', 'create', 'edit', 'publish', 'unpublish', 'verify', 'unverify', 'request_changes']);
 
 /**
  * Moderation audit log: one entry per admin action. Written only by the server

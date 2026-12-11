@@ -19,7 +19,7 @@ import { iconFor, findCategory, priceLabel } from '../marketUtils.js';
 import { useMarketMemory } from '../marketMemory.js';
 
 /** Dashboard tabs: the ad statuses a seller sees, then saved ads. */
-export const TABS = ['active', 'pending', 'rejected', 'sold', 'rented', 'draft', 'expired', 'suspended', 'favourites', 'enquiries', 'viewed'];
+export const TABS = ['active', 'pending', 'changes_requested', 'rejected', 'sold', 'rented', 'draft', 'expired', 'suspended', 'favourites', 'enquiries', 'viewed'];
 /** Tabs kept on this device only (marketMemory.js), not on the server. */
 const LOCAL = new Set(['enquiries', 'viewed']);
 

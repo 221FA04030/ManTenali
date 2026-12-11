@@ -14,6 +14,7 @@ const EXPLORE_PHOTO = {
 import { ListRow } from '../../../components/ui/ListRow.jsx';
 import { EXPLORE_ROWS } from '../../../config/navigation.js';
 import { useBusinessCategoryLink } from '../../categories/api.js';
+import { canGoBackInApp } from '../../../lib/useGoBack.js';
 
 /** /discover - every section of ManaVignan: Phase 1 sections active, later phases dimmed "Coming soon". */
 export default function ExplorePage() {
@@ -26,7 +27,7 @@ export default function ExplorePage() {
         photo="campus-a-block"
         title={t('explore.title')}
         subtitle={t('explore.subtitle')}
-        onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+        onBack={() => (canGoBackInApp() ? navigate(-1) : navigate('/'))}
       />
       <ul className="page-wide divide-y divide-line px-4 pb-8 pt-1">
         {EXPLORE_ROWS.map((row) => {

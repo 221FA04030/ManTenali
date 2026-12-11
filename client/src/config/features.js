@@ -18,15 +18,16 @@ import { isComingSoon } from './comingSoon.js';
 const BUSINESS_DETAIL = /^\/businesses\/(?!new$)[^/]+$/;
 
 export const HOME_FEATURES = [
-  { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
+  // Rentals: one shortcut (bikes and cars for rent); its screen offers Bikes or Cars. Never two shortcuts.
+  { key: 'vehicleRentals', labelKey: 'tiles.vehicleRentals', icon: Bike, to: '/vehicle-rentals', listing: { path: '/vehicle-rentals' }, detail: /^\/(bike|car)-rentals$/ },
+  // Marketplace (OLX): things for sale; independent of Rentals.
   { key: 'marketplace', labelKey: 'tiles.marketplace', icon: ShoppingBag, to: '/marketplace', listing: { path: '/marketplace' }, detail: /^\/marketplace\/listing\/[^/]+$/ },
+  { key: 'events', labelKey: 'tiles.events', icon: CalendarDays, to: '/events', listing: { path: '/events' }, detail: /^\/events\/(?!submit$|submissions)[^/]+$/ },
   // Hostels & Rents: one shortcut; its screen offers Hostels or Houses & Rooms for Rent (never in the OLX feed).
   { key: 'hostelsRents', labelKey: 'tiles.hostelsRents', icon: BedDouble, to: '/hostels-rents', listing: { path: '/hostels-rents' } },
   // Food & Drinks: food places of the Tenali directory, by what they serve.
   { key: 'food', labelKey: 'tiles.food', icon: UtensilsCrossed, to: '/food', listing: { path: '/food' } },
   { key: 'services', labelKey: 'tiles.services', icon: Wrench, to: '/businesses?kind=service', listing: { path: '/businesses', params: { kind: 'service' } }, businessDetail: true },
-  // Bike & Car Rentals: one shortcut (it replaced Student offers, Dec 2026); its screen offers Bike or Car Rentals.
-  { key: 'vehicleRentals', labelKey: 'tiles.vehicleRentals', icon: Bike, to: '/vehicle-rentals', listing: { path: '/vehicle-rentals' }, detail: /^\/(bike|car)-rentals$/ },
   { key: 'educationCat', labelKey: 'tiles.education', icon: GraduationCap, categorySlug: 'education', businessDetail: true },
 ].map((f, i) => ({ ...f, descKey: `features.desc.${f.key}`, defaultRank: i, comingSoon: isComingSoon(f.key) }));
 

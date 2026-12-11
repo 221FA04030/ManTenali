@@ -6,6 +6,7 @@ import { Review } from '../reviews/reviews.model.js';
 import { Favorite } from '../favorites/favorites.model.js';
 import { Business } from '../businesses/businesses.model.js';
 import * as moderationService from '../moderation/moderation.service.js';
+import { removeForUser as removeNotificationsForUser } from '../notifications/notifications.service.js';
 import { assertCanRemoveAccount, recordAudit } from '../access/access.service.js';
 import { AppError } from '../../common/errors/index.js';
 
@@ -38,6 +39,7 @@ export async function removeAccount(actor, id, reason) {
   await Promise.all([
     PostLike.deleteMany({ userId: target._id }),
     Favorite.deleteMany({ userId: target._id }),
+    removeNotificationsForUser(target._id),
     Business.updateMany({ ownerId: target._id }, { $unset: { ownerId: 1 } }),
   ]);
   await User.deleteOne({ _id: target._id });

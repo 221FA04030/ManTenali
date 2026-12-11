@@ -17,7 +17,7 @@ describe('Home shortcuts ranked by use (this device)', () => {
     );
     renderApp('/');
     const grid = await screen.findByRole('region', { name: 'Browse categories' });
-    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Academics', 'Bike & Car Rentals']));
+    await waitFor(() => expect(tileNames(grid).slice(0, 2)).toEqual(['Academics', 'Rentals']));
     expect(tileNames(grid)).not.toContain('Health'); // feature removed
     expect(tileNames(grid)).toHaveLength(7); // plus the More cell
     expect(tileNames(grid)).toContain('Campus services'); // seven features: all of them fit on Home
@@ -35,12 +35,12 @@ describe('Home shortcuts ranked by use (this device)', () => {
     const now = Date.now();
     const features = { marketplace: { score: ENGAGEMENT.weights.open, updatedAt: new Date(now).toISOString(), lastSession: 's' } };
     const order = rankFeatures(HOME_FEATURES, features, now, ENGAGEMENT);
-    expect(order[0]).toBe('events');
+    expect(order[0]).toBe('vehicleRentals'); // Rentals first, then Marketplace
     expect(order.indexOf('marketplace')).toBeLessThan(ENGAGEMENT.visibleCount);
     expect(order).not.toContain('businesses');
     expect(order).not.toContain('community'); // a bottom-navigation tab now
     // Neighbours too: one open of the second shortcut does not lift it above the first.
-    expect(order.slice(0, 2)).toEqual(['events', 'marketplace']);
+    expect(order.slice(0, 2)).toEqual(['vehicleRentals', 'marketplace']);
     expect(ENGAGEMENT.defaultHeadStart / HOME_FEATURES.length).toBeGreaterThan(ENGAGEMENT.weights.open);
   });
 });

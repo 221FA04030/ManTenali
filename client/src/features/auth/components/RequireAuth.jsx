@@ -59,6 +59,8 @@ export function RequireSession() {
   if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
   if (status === 'error') return <SessionError fullScreen />;
   if (!user) return <Navigate to={loggedOut ? '/login' : loginPath(location)} replace />;
+  // A new email/password account must confirm its email first (the server refuses the rest).
+  if (user.emailVerified === false) return <Navigate to="/verify-email" replace />;
   return <Outlet />;
 }
 

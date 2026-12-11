@@ -1,6 +1,8 @@
 import * as businessesService from './businesses.service.js';
 import { ok, created } from '../../common/utils/response.js';
 import { publicRead } from '../../common/utils/readCache.js';
+import { can } from '../access/access.service.js';
+import * as auditService from '../moderation/audit.service.js';
 
 /** GET /businesses/food-types: listings per Food & Drinks type. */
 export async function foodTypes(req, res) {
@@ -21,15 +23,22 @@ export async function mine(req, res) {
 }
 
 export async function create(req, res) {
-  return created(res, await businessesService.createBusiness(req.user, req.validated.body));
+  const b = await businessesService.createBusiness(req.user, req.validated.body);
+  await auditService.logStaffChange(req.user, 'business', b, { created: true });
+  return created(res, b);
 }
 
 export async function update(req, res) {
-  return ok(res, await businessesService.updateBusiness(req.user, req.validated.params.id, req.validated.body));
+  const b = await businessesService.updateBusiness(req.user, req.validated.params.id, req.validated.body);
+  // Staff changes (hide, publish, edits) go to the activity log; an owner editing their own listing does not.
+  if (can(req.user, 'businesses.manage')) await auditService.logStaffChange(req.user, 'business', b, { body: req.validated.body });
+  return ok(res, b);
 }
 
 export async function archive(req, res) {
-  return ok(res, await businessesService.archiveBusiness(req.validated.params.id));
+  const b = await businessesService.archiveBusiness(req.validated.params.id);
+  await auditService.logStaffChange(req.user, 'business', b, { body: { status: 'archived' } });
+  return ok(res, b);
 }
 
 export async function getMine(req, res) {

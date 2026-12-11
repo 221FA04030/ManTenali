@@ -67,8 +67,10 @@ const demoEnv = {
   CLIENT_ORIGIN: `http://localhost:${webPort},http://localhost:4173`,
   JWT_SECRET: randomBytes(32).toString('hex'), // new every run
   LOG_LEVEL: process.env.LOG_LEVEL || 'warn',
+  // Account emails (verify, reset) are written here as JSON files instead of being sent (git-ignored).
+  EMAIL_OUTBOX_DIR: process.env.EMAIL_OUTBOX_DIR || fileURLToPath(new URL('../../../e2e/results/outbox', import.meta.url)),
 };
-for (const k of ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'GOOGLE_CLIENT_ID', 'COOKIE_DOMAIN']) delete process.env[k];
+for (const k of ['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'GOOGLE_CLIENT_ID', 'COOKIE_DOMAIN', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'APP_URL']) delete process.env[k];
 if (args.has('--cloudinary')) Object.assign(demoEnv, readEnvFile(['CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET']));
 Object.assign(process.env, demoEnv);
 

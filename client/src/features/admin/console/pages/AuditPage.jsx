@@ -11,7 +11,7 @@ import { useAdminAudit, useModerationAudit, useRoles } from '../api.js';
 import { DataTable, Panel, RoleBadge, fmtDateTime, selectCls } from '../ui.jsx';
 
 const ACTIONS = ['user.role_change', 'user.suspend', 'user.reactivate', 'user.delete', 'role.create', 'role.update', 'role.delete'];
-const MOD_TYPES = ['business', 'offer', 'event', 'news', 'post', 'comment', 'review', 'listing'];
+const MOD_TYPES = ['business', 'offer', 'event', 'news', 'post', 'comment', 'review', 'listing', 'category'];
 
 /** What changed, in words: "Role: User → Moderator", "Suspended", "Permissions: +2 −1". */
 export function AuditChange({ entry: e, roles }) {

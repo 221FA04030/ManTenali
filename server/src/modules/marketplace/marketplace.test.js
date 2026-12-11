@@ -563,7 +563,7 @@ describe('Bike & Car Rentals (Bikes & Cars, for rent)', () => {
     expect(await titles('category=vehicles&listingType=rent&subcategory=scooters')).toEqual(['Honda Activa 6G for rent']); // Bike Rentals
     expect(await titles('category=vehicles&listingType=rent&subcategory=cars')).toEqual(['Swift Dzire with driver for rent']); // Car Rentals
     expect(await titles('category=vehicles&listingType=sale')).toEqual(['Hero Splendor Plus for sale']);
-    expect(await titles('category=vehicles')).toHaveLength(3); // the Marketplace's Bikes & Cars shows both, labelled
+    expect(await titles('category=vehicles')).toEqual(['Hero Splendor Plus for sale']); // Marketplace: for sale only; rentals are on Rentals
     const card = (await request(app).get('/api/v1/marketplace/listings?category=vehicles&listingType=rent&subcategory=cars')).body.data[0];
     expect(card).toMatchObject({ listingType: 'rent', priceUnit: 'day', price: 2500 });
 
@@ -572,6 +572,63 @@ describe('Bike & Car Rentals (Bikes & Cars, for rent)', () => {
     const v = cats.categories.find((c) => c.key === 'vehicles');
     expect(v.priceUnits).toEqual({ rent: ['day', 'hour'] });
     expect(v.attributes.find((a) => a.key === 'rentalAvailability').when).toEqual({ listingTypes: ['rent'] });
+  });
+});
+
+describe('Rentals (Bikes, Cars) stay separate from the Marketplace', () => {
+  const rental = (over = {}) => ({
+    title: 'Honda Activa 6G for rent',
+    description: 'Well kept scooter with helmet, full tank on pickup. Licence needed. Daily or hourly rent.',
+    category: 'vehicles',
+    subcategory: 'scooters',
+    listingType: 'rent',
+    price: 400,
+    condition: 'good',
+    images: [photo('v1')],
+    location: { area: 'Hostels' },
+    attributes: { brand: 'Honda', model: 'Activa 6G', year: 2022, fuel: 'petrol', rentalAvailability: 'available' },
+    contact: { phone: '9876543210' },
+    submit: true,
+    ...over,
+  });
+
+  it('bike and car rentals show only on their own Rentals list; Marketplace lists, Home rows and suggestions never mix them in', async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+    const bikeId = await postAndApprove(seller, rental(), admin);
+    const carId = await postAndApprove(seller, rental({ title: 'Swift Dzire for rent', subcategory: 'cars', price: 2500, attributes: { brand: 'Maruti', year: 2021, fuel: 'diesel', rentalAvailability: 'weekends' } }), admin);
+    const phoneId = await postAndApprove(seller, phoneAd(), admin);
+    const usedBikeId = await postAndApprove(seller, rental({ title: 'Hero Splendor Plus for sale', subcategory: 'motorcycles', listingType: 'sale', price: 35000, attributes: { brand: 'Hero', year: 2019, fuel: 'petrol', kmDriven: 30000 } }), admin);
+
+    const ids = async (q) => (await request(app).get(`/api/v1/marketplace/listings${q}`)).body.data.map((l) => l.id).sort();
+    // Rentals: Bikes = motorcycles + scooters, Cars = cars; never each other's.
+    expect(await ids('?category=vehicles&listingType=rent&subcategory=scooters')).toEqual([bikeId]);
+    expect(await ids('?category=vehicles&listingType=rent&subcategory=motorcycles')).toEqual([]);
+    expect(await ids('?category=vehicles&listingType=rent&subcategory=cars')).toEqual([carId]);
+    // Marketplace: products (and used vehicles for sale), no rentals - browse, search, rent filter, its Home and Recently Listed.
+    expect(await ids('')).toEqual([phoneId, usedBikeId].sort());
+    expect(await ids('?listingType=rent')).toEqual([]);
+    expect(await ids('?q=honda')).toEqual([]);
+    const market = (await request(app).get('/api/v1/marketplace/home')).body.data;
+    expect(market.recent.map((l) => l.id).sort()).toEqual([phoneId, usedBikeId].sort());
+    expect((await request(app).get('/api/v1/marketplace/recent')).body.data.items.map((l) => l.id).sort()).toEqual([phoneId, usedBikeId].sort());
+    expect((await request(app).get('/api/v1/marketplace/suggest?q=swift')).body.data.titles).toEqual([]);
+    // The same ads still open by their ids, and the seller's own list keeps them.
+    expect((await request(app).get(`/api/v1/marketplace/listings/${carId}`)).status).toBe(200);
+    expect(await ids(`?seller=${(await Listing.findById(carId)).sellerId}`)).toHaveLength(4);
+  });
+
+  it('a rental must be a bike (motorcycle, scooter) or a car; older rentals of other types keep working', async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const other = await seller.post('/api/v1/marketplace/listings').send(rental({ subcategory: 'other-vehicles' }));
+    expect(other.status).toBe(400);
+    expect(other.body.error.details.map((d) => d.field)).toContain('body.subcategory');
+    // A sale of another vehicle type is fine.
+    const sale = await seller.post('/api/v1/marketplace/listings').send(rental({ title: 'Old goods auto for sale', subcategory: 'other-vehicles', listingType: 'sale', attributes: { brand: 'Bajaj', year: 2015, fuel: 'diesel', kmDriven: 90000 } }));
+    expect(sale.status).toBe(201);
+    // An existing rental of another type (posted before this rule) can still be edited without changing its type.
+    const old = await Listing.create({ ...rental({ subcategory: 'other-vehicles' }), priceUnit: 'day', sellerId: (await Listing.findById(sale.body.data.id)).sellerId, status: 'draft' });
+    expect((await seller.patch(`/api/v1/marketplace/listings/${old._id}`).send({ price: 450 })).status).toBe(200);
   });
 });
 

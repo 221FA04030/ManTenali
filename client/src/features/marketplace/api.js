@@ -12,6 +12,8 @@ export const marketKeys = {
   suggest: (q) => ['market', 'suggest', q],
   detail: (id) => ['market', 'detail', id],
   mine: ['market', 'mine'],
+  submissions: (filter, category) => ['market', 'submissions', filter ?? 'all', category ?? 'any'],
+  submission: (id) => ['market', 'submission', id],
   admin: (params) => ['market', 'admin', params],
   adminCounts: ['market', 'admin', 'counts'],
 };
@@ -26,6 +28,8 @@ export const marketApi = {
   detail: (id) => api.get(`/marketplace/listings/${id}`).then((r) => r.data),
   contact: (id) => api.post(`/marketplace/listings/${id}/contact`, {}).then((r) => r.data),
   mine: () => api.get('/marketplace/mine').then((r) => r.data),
+  submissions: (query, opts) => api.get('/marketplace/submissions', { query, ...opts }),
+  submission: (id) => api.get(`/marketplace/submissions/${id}`).then((r) => r.data),
   create: (body) => api.post('/marketplace/listings', body).then((r) => r.data),
   update: (id, body) => api.patch(`/marketplace/listings/${id}`, body).then((r) => r.data),
   setStatus: (id, status) => api.patch(`/marketplace/listings/${id}/status`, { status }).then((r) => r.data),
@@ -34,6 +38,7 @@ export const marketApi = {
   adminCounts: () => api.get('/admin/marketplace/counts').then((r) => r.data),
   approve: (id) => api.post(`/admin/marketplace/${id}/approve`, {}).then((r) => r.data),
   reject: (id, reason) => api.post(`/admin/marketplace/${id}/reject`, { reason }).then((r) => r.data),
+  requestChanges: (id, note) => api.post(`/admin/marketplace/${id}/request-changes`, { note }).then((r) => r.data),
   feature: (id, featured) => api.patch(`/admin/marketplace/${id}/feature`, { featured }).then((r) => r.data),
   adminUpdate: (id, body) => api.patch(`/admin/marketplace/${id}`, body).then((r) => r.data),
 };
@@ -96,10 +101,49 @@ export function useMyListings() {
   return useQuery({ queryKey: marketKeys.mine, queryFn: marketApi.mine, enabled: Boolean(user) });
 }
 
+/**
+ * My Submissions (Profile): my ads with their review status, newest first, a page at a time,
+ * with summary counts in `meta.summary`. Always re-read when the screen opens and when the
+ * app comes back to the foreground, so an admin's decision shows without signing in again.
+ */
+export function useMySubmissions(filter = 'all', category) {
+  const { user } = useAuth();
+  return useInfiniteQuery({
+    queryKey: marketKeys.submissions(filter, category),
+    queryFn: ({ pageParam, signal }) => marketApi.submissions({ filter, category, page: pageParam, limit: 20 }, { signal }),
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.meta && last.meta.page < last.meta.totalPages ? last.meta.page + 1 : undefined),
+    enabled: Boolean(user),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    placeholderData: (prev) => prev,
+  });
+}
+
+/** One of my submissions (404 for anyone else's). */
+export function useMySubmission(id) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: marketKeys.submission(id),
+    queryFn: () => marketApi.submission(id),
+    enabled: Boolean(user && id),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+  });
+}
+
 /** Any write refreshes the seller's list, the listing and the public lists. */
 function useMarketMutation(mutationFn) {
   const qc = useQueryClient();
-  return useMutation({ mutationFn, onSuccess: () => qc.invalidateQueries({ queryKey: marketKeys.all }) });
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: marketKeys.all });
+      qc.invalidateQueries({ queryKey: ['notifications'] }); // a submission or review decision adds one
+    },
+  });
 }
 
 export const useCreateListing = () => useMarketMutation(marketApi.create);
@@ -119,4 +163,5 @@ export function useAdminCounts() {
 }
 export const useApproveListing = () => useMarketMutation(marketApi.approve);
 export const useRejectListing = () => useMarketMutation(({ id, reason }) => marketApi.reject(id, reason));
+export const useRequestChanges = () => useMarketMutation(({ id, note }) => marketApi.requestChanges(id, note));
 export const useFeatureListing = () => useMarketMutation(({ id, featured }) => marketApi.feature(id, featured));

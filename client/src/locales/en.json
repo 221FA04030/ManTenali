@@ -132,7 +132,7 @@
     "campusGuide": "Campus guide",
     "hostelsRents": "Hostels & Rentals",
     "food": "Food & Drinks",
-    "vehicleRentals": "Bike & Car Rentals"
+    "vehicleRentals": "Rentals"
   },
   "home": {
     "categoriesLabel": "Browse categories",
@@ -335,7 +335,8 @@
     "NETWORK_ERROR": "Can't reach the server. Check your internet connection.",
     "SERVICE_UNAVAILABLE": "The service is temporarily unavailable.",
     "INTERNAL_ERROR": "Something went wrong. Please try again.",
-    "TIMEOUT": "The server is taking too long to answer. Please try again."
+    "TIMEOUT": "The server is taking too long to answer. Please try again.",
+    "EMAIL_NOT_VERIFIED": "Please confirm your email address to continue."
   },
   "auth": {
     "login": "Log in",
@@ -344,9 +345,10 @@
     "name": "Full name",
     "email": "Email",
     "password": "Password",
-    "passwordHint": "At least 8 characters.",
+    "passwordHint": "At least 8 characters, with a letter and a number.",
     "or": "or",
     "badCredentials": "Email or password is incorrect.",
+    "accountBlocked": "This account has been blocked, so it can't sign in.",
     "welcome": "Welcome, {{name}}!",
     "privacyNote": "Your account keeps your posts, saved items and settings. Your location is never stored.",
     "forbiddenTitle": "Not allowed",
@@ -354,7 +356,9 @@
       "email": "Enter a valid email address.",
       "passwordRequired": "Enter your password.",
       "passwordLength": "Password must be 8 to 72 characters.",
-      "name": "Name must be 2 to 80 characters."
+      "name": "Name must be 2 to 80 characters.",
+      "passwordRules": "Use at least 8 characters, with a letter and a number.",
+      "passwordMatch": "The passwords don't match."
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -368,7 +372,58 @@
     "chooseMode": "Log in or sign up",
     "newHere": "New to ManaVignan?",
     "haveAccount": "Already have an account?",
-    "googleFailed": "Google sign-in didn't work"
+    "googleFailed": "Google sign-in didn't work",
+    "forgotLink": "Forgot password?",
+    "confirmPassword": "Confirm password",
+    "newPassword": "New password",
+    "passwordResetDone": "Password changed. Log in with your new password.",
+    "rules": {
+      "title": "Your password needs",
+      "length": "8 or more characters",
+      "letter": "a letter",
+      "number": "a number"
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "sub": "Enter the email you signed up with. We'll send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "sending": "Sending…",
+      "sentTitle": "Check your inbox",
+      "sent": "We've sent password reset instructions if an account exists with this email address. Please check your inbox.",
+      "spam": "Can't find it? Look in your spam or promotions folder. The link expires in 30 minutes.",
+      "again": "Send another link",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "sub": "After this you'll be signed out on every device, and can log in with the new password.",
+      "submit": "Change password",
+      "saving": "Changing password…",
+      "checking": "Checking your link…",
+      "invalidTitle": "This link doesn't work any more",
+      "invalid": "Reset links work once and expire after 30 minutes. Ask for a new one.",
+      "newLink": "Get a new link"
+    },
+    "verify": {
+      "title": "Please verify your email address.",
+      "sentTo": "We sent a confirmation link to",
+      "steps": "Open the email from ManaVignan and tap “Confirm my email”. Can't find it? Check your spam or promotions folder.",
+      "notSent": "We couldn't send the email just now. Tap “Resend” to try again.",
+      "resend": "Resend verification email",
+      "resendIn": "Resend in {{seconds}} s",
+      "resent": "A new email is on its way. Earlier links no longer work.",
+      "done": "I've confirmed it",
+      "stillPending": "Not confirmed yet. Open the link in the email first.",
+      "otherAccount": "Use a different account",
+      "checking": "Confirming your email…",
+      "successTitle": "Email confirmed",
+      "success": "Your email address is confirmed. You can now use ManaVignan.",
+      "continue": "Continue",
+      "signIn": "Log in",
+      "failTitle": "This link doesn't work any more",
+      "fail": "Confirmation links work once and expire after 24 hours. Log in to get a new one.",
+      "failSignedIn": "Confirmation links work once and expire after 24 hours. Send yourself a new one below."
+    }
   },
   "profile": {
     "details": "Your details",
@@ -1045,7 +1100,7 @@
   "suggest": {
     "intro": "Help keep ManaVignan complete and correct.",
     "ownBusiness": "List your own business",
-    "ownBusinessHint": "Add your shop or service; it goes live after review",
+    "ownBusinessHint": "Add your shop or service; it goes live as soon as you publish it",
     "event": "Submit an event",
     "eventHint": "Tell us about an event, with proof; it goes live after review",
     "formTitle": "Suggest something else",
@@ -1378,7 +1433,8 @@
       "news": "News",
       "post": "Posts",
       "comment": "Comments",
-      "review": "Reviews"
+      "review": "Reviews",
+      "listing": "Ads"
     },
     "typeLabel": "Content type",
     "viewLabel": "Show",
@@ -1454,7 +1510,10 @@
       "create": "Created",
       "edit": "Edited",
       "publish": "Published",
-      "unpublish": "Unpublished"
+      "unpublish": "Unpublished",
+      "verify": "Verified",
+      "unverify": "Verification removed",
+      "request_changes": "Asked for changes"
     },
     "fromReport": "From a report"
   },
@@ -1660,7 +1719,8 @@
       "sold": "Sold",
       "rented": "Rented",
       "expired": "Expired",
-      "suspended": "Suspended"
+      "suspended": "Suspended",
+      "changes_requested": "Changes requested"
     },
     "tabs": {
       "active": "Active",
@@ -1673,7 +1733,8 @@
       "suspended": "Suspended",
       "favourites": "Saved",
       "enquiries": "My enquiries",
-      "viewed": "Recently viewed"
+      "viewed": "Recently viewed",
+      "changes_requested": "Changes requested"
     },
     "emptyTabs": {
       "active": "No live ads",
@@ -1686,7 +1747,8 @@
       "suspended": "No suspended ads",
       "favourites": "No saved ads",
       "enquiries": "No enquiries yet",
-      "viewed": "Nothing viewed yet"
+      "viewed": "Nothing viewed yet",
+      "changes_requested": "No ads waiting for your changes"
     },
     "emptyMineBody": "Ads you post appear here with their status.",
     "emptyFavouritesBody": "Tap the heart on an ad to keep it here.",
@@ -1888,7 +1950,8 @@
       "featured": "Ad featured",
       "unfeatured": "No longer featured",
       "suspended": "Ad suspended",
-      "restored": "Ad restored"
+      "restored": "Ad restored",
+      "changesRequested": "Changes requested"
     },
     "form": {
       "title": "Post an ad",
@@ -2009,7 +2072,11 @@
       "views": {
         "housing": "Hostels & Rentals",
         "vehicleRentals": "Bike & Car Rentals"
-      }
+      },
+      "requestChanges": "Request changes",
+      "requestChangesTitle": "Ask the seller for changes",
+      "requestChangesLabel": "What should the seller change? (they will see this)",
+      "requestChangesSend": "Send to seller"
     },
     "top": {
       "locationLabel": "Location: {{place}}. Change",
@@ -2063,7 +2130,8 @@
     "enquiry": {
       "contacted": "You contacted the seller",
       "offered": "You offered {{amount}}"
-    }
+    },
+    "changesRequested": "Changes requested:"
   },
   "feature": {
     "hotels": {
@@ -2470,7 +2538,10 @@
       "create": "Created",
       "edit": "Edited",
       "publish": "Published",
-      "unpublish": "Unpublished"
+      "unpublish": "Unpublished",
+      "verify": "Verified",
+      "unverify": "Verification removed",
+      "request_changes": "Asked for changes"
     },
     "contentTypes": {
       "business": "Business",
@@ -2480,7 +2551,8 @@
       "post": "Post",
       "comment": "Comment",
       "review": "Review",
-      "listing": "Ad"
+      "listing": "Ad",
+      "category": "Category"
     },
     "contentStatus": {
       "published": "Published",
@@ -2980,15 +3052,15 @@
   },
   "vehicles": {
     "landing": {
-      "title": "Bike & Car Rentals",
-      "intro": "Need a ride around Vignan and Tenali? Rent a bike, scooter or car from local owners.",
+      "title": "Rentals",
+      "intro": "Need a ride around Vignan and Tenali? Rent a bike, scooter or car from local owners. Choose Bikes or Cars.",
       "bikes": {
-        "title": "Bike Rentals",
+        "title": "Bikes",
         "body": "Motorcycles and scooters for a day, a week or a month",
         "browse": "Browse bikes"
       },
       "cars": {
-        "title": "Car Rentals",
+        "title": "Cars",
         "body": "Cars for trips home, outings and family visits",
         "browse": "Browse cars"
       }
@@ -3025,13 +3097,206 @@
       "cars": "No cars for rent yet.",
       "body": "Owners can post a bike or car for rent. It shows here once approved."
     },
+    "form": {
+      "where_bikes": "Rentals › Bikes",
+      "where_cars": "Rentals › Cars",
+      "hint_bikes": "A motorcycle or scooter for rent. Once approved it shows only under Rentals › Bikes.",
+      "hint_cars": "A car for rent. Once approved it shows only under Rentals › Cars.",
+      "bikeType": "Bike type"
+    },
     "post": {
       "title": "Rent out your bike or car",
       "body": "Fill in the details and photos; it shows here once approved. Free.",
-      "title_bikes": "Rent out your bike",
-      "title_cars": "Rent out your car"
+      "title_bikes": "Post a Bike",
+      "title_cars": "Post a Car"
     },
     "postShort": "Post a rental",
     "loadMore": "Load more"
+  },
+  "submissions": {
+    "title": "My Submissions",
+    "subtitle": "Track your listings and approval status.",
+    "detailTitle": "Submission details",
+    "loadingOne": "Loading your submission…",
+    "loadMore": "Show more",
+    "viewDetails": "View details",
+    "viewPublic": "Open the live listing",
+    "currentStatus": "Current status",
+    "datesTitle": "Timeline",
+    "listingTitle": "Your listing",
+    "filterLabel": "Filter by status",
+    "categoryFilterLabel": "Filter by type",
+    "needsChanges_one": "1 submission needs changes from you",
+    "needsChanges_other": "{{count}} submissions need changes from you",
+    "summary": {
+      "label": "Summary",
+      "total": "Total",
+      "underReview": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "filters": {
+      "all": "All",
+      "under_review": "Under review",
+      "approved": "Approved / Published",
+      "rejected": "Rejected",
+      "changes_requested": "Changes requested"
+    },
+    "categoryFilters": {
+      "any": "All types",
+      "bike-rental": "Bikes",
+      "car-rental": "Cars",
+      "product": "Marketplace",
+      "house": "Rooms / Houses",
+      "hostel": "Hostels"
+    },
+    "category": {
+      "product": "Marketplace → Products",
+      "bike-rental": "Rentals → Bikes",
+      "car-rental": "Rentals → Cars",
+      "house": "Housing → Rooms / Houses",
+      "hostel": "Housing → Hostels"
+    },
+    "categoryLower": {
+      "product": "marketplace listing",
+      "bike-rental": "bike rental listing",
+      "car-rental": "car rental listing",
+      "house": "room / house listing",
+      "hostel": "hostel listing"
+    },
+    "adminCategory": {
+      "product": "Marketplace – Product",
+      "bike-rental": "Rental – Bike",
+      "car-rental": "Rental – Car",
+      "house": "Housing – Room / House",
+      "hostel": "Housing – Hostel"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "UNDER_REVIEW": "Under review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "REJECTED": "Rejected",
+      "PUBLISHED": "Approved & published",
+      "EXPIRED": "Expired",
+      "CLOSED": "Closed",
+      "TAKEN_DOWN": "Taken down"
+    },
+    "explain": {
+      "DRAFT": "Your submission has not yet been submitted for review.",
+      "UNDER_REVIEW": "Your submission has been received and is waiting for admin approval. It is not visible to others yet.",
+      "CHANGES_REQUESTED": "The admin has requested some changes to your submission.",
+      "REJECTED": "Your submission was not approved.",
+      "PUBLISHED": "Your submission was approved by the admin. Your listing is now live and visible to other users.",
+      "EXPIRED": "Your listing was approved, but its listing period has ended, so it is no longer visible.",
+      "CLOSED": "You marked this listing as sold or rented, so it no longer appears in lists.",
+      "TAKEN_DOWN": "The ManaVignan team took this listing down, so it is not visible to others."
+    },
+    "next": {
+      "DRAFT": "Open it below and send it for review when it is ready.",
+      "UNDER_REVIEW": "Nothing to do now. We will notify you as soon as the admin reviews it.",
+      "CHANGES_REQUESTED": "Edit your listing as asked, then send it again (Edit, then Send for review).",
+      "REJECTED": "You can edit it to fix the reason above and send it for review again.",
+      "EXPIRED": "Renew it below to make it visible again.",
+      "TAKEN_DOWN": "If you think this was a mistake, contact the ManaVignan team from the About page."
+    },
+    "feedback": {
+      "reason": "Reason from the admin",
+      "changes": "What the admin asked you to change"
+    },
+    "dates": {
+      "created": "Created",
+      "submitted": "Submitted for review",
+      "reviewed": "Reviewed",
+      "published": "Published",
+      "liveUntil": "Live until",
+      "expired": "Expired on",
+      "closed": "Closed",
+      "lastChange": "Last status change"
+    },
+    "empty": {
+      "all": "You haven't submitted anything yet",
+      "filtered": "Nothing here",
+      "body": "Post a product, a bike or car for rent, a room or a hostel, and follow its review here."
+    },
+    "steps": {
+      "label": "Review progress",
+      "state": {
+        "done": "completed",
+        "current": "current step",
+        "failed": "stopped here",
+        "upcoming": "not yet"
+      },
+      "submitted": {
+        "title": "Submitted",
+        "body": "Your submission has been successfully received."
+      },
+      "review": {
+        "title": "Under review",
+        "body": "Your submission is waiting for admin review or being reviewed."
+      },
+      "changes": {
+        "title": "Changes requested",
+        "body": "The admin asked for changes. Edit and send it again."
+      },
+      "rejected": {
+        "title": "Not approved",
+        "body": "The admin did not approve this submission."
+      },
+      "published": {
+        "title": "Approved & published",
+        "body": "Your listing has passed review and is publicly visible."
+      },
+      "takenDown": {
+        "title": "Taken down",
+        "body": "The listing was removed from public view by the ManaVignan team."
+      }
+    },
+    "success": {
+      "title": "Submission Successful!",
+      "received": "Your submission has been received successfully by Mana Vignan.",
+      "waiting": "Waiting for Admin Approval",
+      "reviewBody": "Your listing is currently under review by our admin team. It will become visible to other users only after it is approved and published.",
+      "view": "View My Submission",
+      "home": "Back to Home"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "hint": "Updates about your submissions",
+    "unreadCount_one": "1 unread update",
+    "unreadCount_other": "{{count}} unread updates",
+    "bellUnread_one": "Notifications, 1 unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "unread": "unread",
+    "readAll": "Mark all read",
+    "empty": "No notifications yet",
+    "emptyBody": "When you submit a listing, updates about its review appear here.",
+    "loadMore": "Show more",
+    "types": {
+      "submission_received": {
+        "title": "Submission received",
+        "body": "Your {{category}} has been successfully submitted and is waiting for admin review."
+      },
+      "submission_approved": {
+        "title": "Approved and live",
+        "body": "Good news! Your {{category}} has been approved and is now live on Mana Vignan."
+      },
+      "submission_rejected": {
+        "title": "Not approved",
+        "body": "Your {{category}} was not approved. Check the reason in My Submissions."
+      },
+      "submission_changes_requested": {
+        "title": "Changes requested",
+        "body": "The admin asked for some changes to your {{category}}. Open it to see what to change."
+      },
+      "submission_suspended": {
+        "title": "Listing taken down",
+        "body": "Your {{category}} was taken down by the ManaVignan team."
+      },
+      "submission_restored": {
+        "title": "Listing restored",
+        "body": "Your {{category}} was restored by the ManaVignan team."
+      }
+    }
   }
 }

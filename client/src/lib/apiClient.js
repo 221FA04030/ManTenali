@@ -46,7 +46,26 @@ export function buildUrl(path, query) {
 /** A request that gets no answer in this time fails with TIMEOUT instead of loading forever. */
 export const REQUEST_TIMEOUT_MS = 30_000;
 
-export async function apiRequest(path, { method = 'GET', body, query, signal, skipAuthRedirect, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
+/**
+ * Writes in flight, by method + URL + body. A second identical write sent while the first is
+ * still on its way (a double tap on Save / Post before the button re-renders as disabled)
+ * shares the first one's result instead of saving the same thing twice. Once the first has
+ * finished it is forgotten, so a later tap (a toggle back, a retry) is really sent.
+ */
+const inFlightWrites = new Map();
+
+export function apiRequest(path, options = {}) {
+  const { method = 'GET', body, query } = options;
+  if (method === 'GET') return request(path, options);
+  const key = `${method} ${buildUrl(path, query)} ${body === undefined ? '' : JSON.stringify(body)}`;
+  const pending = inFlightWrites.get(key);
+  if (pending) return pending;
+  const p = request(path, options).finally(() => inFlightWrites.delete(key));
+  inFlightWrites.set(key, p);
+  return p;
+}
+
+async function request(path, { method = 'GET', body, query, signal, skipAuthRedirect, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
   // Our own controller: aborted by the caller's signal (React Query cancelling) or by the timeout.
   const controller = new AbortController();
   let timedOut = false;
@@ -119,6 +138,7 @@ export function errorMessageKey(error) {
     'VALIDATION_ERROR',
     'UNAUTHENTICATED',
     'FORBIDDEN',
+    'EMAIL_NOT_VERIFIED',
     'NOT_FOUND',
     'CONFLICT',
     'RATE_LIMITED',

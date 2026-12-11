@@ -1,4 +1,5 @@
 import * as service from './marketplace.service.js';
+import * as submissionsService from './marketplace.submissions.js';
 import { ok, created } from '../../common/utils/response.js';
 import { publicRead } from '../../common/utils/readCache.js';
 
@@ -38,6 +39,12 @@ export async function detail(req, res) {
   return ok(res, data);
 }
 
+/** My Submissions: never cached (personal), ownership from the session. */
+export async function submissions(req, res) {
+  const { items, meta } = await submissionsService.listSubmissions(req.user, v(req).query);
+  return ok(res, items, meta);
+}
+export const submission = async (req, res) => ok(res, await submissionsService.getSubmission(req.user, v(req).params.id));
 export const contact = async (req, res) => ok(res, await service.revealContact(req.user, v(req).params.id));
 export const mine = async (req, res) => ok(res, await service.listMine(req.user));
 export const create = async (req, res) => created(res, await service.create(req.user, v(req).body));
@@ -53,5 +60,6 @@ export async function adminList(req, res) {
 export const adminCounts = async (_req, res) => ok(res, await service.adminCounts());
 export const approve = async (req, res) => ok(res, await service.approve(req.user, v(req).params.id));
 export const reject = async (req, res) => ok(res, await service.reject(req.user, v(req).params.id, v(req).body.reason));
+export const requestChanges = async (req, res) => ok(res, await service.requestChanges(req.user, v(req).params.id, v(req).body.note));
 export const feature = async (req, res) => ok(res, await service.setFeatured(req.user, v(req).params.id, v(req).body.featured));
 export const adminUpdate = async (req, res) => ok(res, await service.adminUpdate(req.user, v(req).params.id, v(req).body));

@@ -13,6 +13,8 @@ import {
   idParams,
   adminListQuery,
   rejectSchema,
+  requestChangesSchema,
+  submissionsQuery,
   featureSchema,
   adminUpdateSchema,
 } from './marketplace.validation.js';
@@ -33,6 +35,9 @@ export function buildMarketplaceRoutes() {
   router.get('/listings', searchLimiter, validate({ query: listQuery }), asyncHandler(c.list));
   router.get('/suggest', searchLimiter, validate({ query: suggestQuery }), asyncHandler(c.suggest));
   router.get('/mine', authenticate, asyncHandler(c.mine));
+  // My Submissions (Profile): the signed-in person's own ads and their review status.
+  router.get('/submissions', authenticate, validate({ query: submissionsQuery }), asyncHandler(c.submissions));
+  router.get('/submissions/:id', authenticate, validate({ params: idParams }), asyncHandler(c.submission));
   router.post('/listings', authenticate, postLimiter, validate({ body: createSchema }), asyncHandler(c.create));
   router.get('/listings/:id', optionalAuthenticate, validate({ params: idParams }), asyncHandler(c.detail));
   router.patch('/listings/:id', authenticate, postLimiter, validate({ params: idParams, body: updateSchema }), asyncHandler(c.update));
@@ -51,6 +56,7 @@ export function buildMarketplaceAdminRoutes() {
   router.get('/counts', asyncHandler(c.adminCounts));
   router.post('/:id/approve', validate({ params: idParams }), asyncHandler(c.approve));
   router.post('/:id/reject', validate({ params: idParams, body: rejectSchema }), asyncHandler(c.reject));
+  router.post('/:id/request-changes', validate({ params: idParams, body: requestChangesSchema }), asyncHandler(c.requestChanges));
   router.patch('/:id/feature', validate({ params: idParams, body: featureSchema }), asyncHandler(c.feature));
   router.patch('/:id', validate({ params: idParams, body: adminUpdateSchema }), asyncHandler(c.adminUpdate));
   return router;

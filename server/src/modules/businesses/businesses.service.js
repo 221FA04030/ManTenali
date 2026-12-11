@@ -583,11 +583,15 @@ export async function suggestNames(tokens, { limit = 5 } = {}) {
 export async function getBySlug(slug, user, now = new Date()) {
   const b = await Business.findOne({ slug }).lean();
   if (!b) throw AppError.notFound('Business not found.');
-  if (!(await isPublic(b))) {
+  const isPublicNow = await isPublic(b);
+  if (!isPublicNow) {
     const ownerCanSee = isOwnerOf(user, b) && b.status !== S.ARCHIVED;
     if (!isAdmin(user) && !ownerCanSee) throw AppError.notFound('Business not found.');
   }
-  return toDetail(b, await categoryMapFor([b]), user, { now });
+  // `isPublic` uses the full public rule (published AND not in a retired category), the same one
+  // reviews and offers use: the page shows those sections only when it is true. "published" alone
+  // is not enough (a published listing in a retired category is not public).
+  return { ...toDetail(b, await categoryMapFor([b]), user, { now }), isPublic: isPublicNow };
 }
 
 /* ----------------------------- my businesses ----------------------------- */
@@ -875,7 +879,7 @@ export async function archiveBusiness(id) {
   const doc = await loadForWrite(id);
   doc.status = S.ARCHIVED;
   await doc.save();
-  return { id: String(doc._id), status: doc.status };
+  return { id: String(doc._id), name: doc.name, status: doc.status };
 }
 
 /** FR-BUS-6: verify / unverify. Sample (seed) content can never be verified. */
@@ -886,7 +890,7 @@ export async function setVerified(id, isVerified) {
   doc.isVerified = isVerified;
   doc.verifiedAt = isVerified ? new Date() : undefined;
   await doc.save();
-  return { id: String(doc._id), isVerified: doc.isVerified, verifiedAt: doc.verifiedAt ?? null };
+  return { id: String(doc._id), name: doc.name, isVerified: doc.isVerified, verifiedAt: doc.verifiedAt ?? null };
 }
 
 /* ----------------------------- for other modules ----------------------------- */

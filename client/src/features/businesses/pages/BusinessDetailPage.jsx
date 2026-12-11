@@ -75,7 +75,9 @@ export default function BusinessDetailPage() {
   const leave = useLeaveAfterDelete('/businesses');
   const { user } = useAuth();
   // Count public views only (not owner or admin previews of an unpublished listing).
-  const isPublic = Boolean(b) && (!b.status || b.status === 'published');
+  // The server says whether the listing is public (published and in a live category); older
+  // responses without the flag fall back to the status.
+  const isPublic = Boolean(b) && (b.isPublic ?? (!b.status || b.status === 'published'));
   useTrackOnce('view', 'business', isPublic ? b.id : undefined);
 
   if (isPending) {
@@ -189,7 +191,7 @@ export default function BusinessDetailPage() {
           </div>
         )}
 
-        <BusinessOffersSection businessId={b.id} canManage={b.canManage && b.status === 'published'} />
+        {isPublic && <BusinessOffersSection businessId={b.id} canManage={b.canManage} />}
 
         {b.description && (
           <Card>

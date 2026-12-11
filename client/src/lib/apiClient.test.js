@@ -16,6 +16,26 @@ describe('apiClient', () => {
     );
   });
 
+  it('sends a double-tapped identical write once; different or later writes are sent', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json({ success: true, data: { id: 'p1' } }));
+    const [a, b] = await Promise.all([api.post('/posts', { text: 'hello' }), api.post('/posts', { text: 'hello' })]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(a).toEqual(b);
+    await api.post('/posts', { text: 'hello' }); // the first had finished: a new tap is a new write
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await Promise.all([api.post('/posts', { text: 'hello' }), api.post('/posts', { text: 'other' })]);
+    expect(fetchMock).toHaveBeenCalledTimes(4); // a different body is its own write
+    await Promise.all([api.get('/posts'), api.get('/posts')]);
+    expect(fetchMock).toHaveBeenCalledTimes(6); // reads are never merged here
+  });
+
+  it('a failed write is not kept: trying again sends it again', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json({ success: false, error: { code: 'INTERNAL', message: 'x' } }, 500));
+    await expect(api.post('/reports', { a: 1 })).rejects.toBeInstanceOf(ApiError);
+    await expect(api.post('/reports', { a: 1 })).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('returns data and meta and always sends cookies', async () => {
     const fetchMock = vi
       .spyOn(globalThis, 'fetch')

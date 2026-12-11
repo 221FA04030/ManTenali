@@ -268,6 +268,42 @@
   }
 }
 
+/* Submission success: the green circle pops in, a soft halo pulses once, then the tick draws. */
+.mt-success-pop {
+  animation: mt-success-pop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.mt-success-halo {
+  animation: mt-success-halo 900ms ease-out 250ms both;
+}
+.mt-success-check {
+  stroke-dasharray: 40;
+  animation: mt-success-check 380ms ease-out 330ms both;
+}
+@keyframes mt-success-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes mt-success-halo {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@keyframes mt-success-check {
+  from {
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

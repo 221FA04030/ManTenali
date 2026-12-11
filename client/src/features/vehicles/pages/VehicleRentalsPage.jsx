@@ -5,6 +5,7 @@ import { Photo } from '../../../components/ui/Photo.jsx';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { cn } from '../../../lib/cn.js';
 import { postRentalPath, RENTALS } from '../vehicles.js';
+import { canGoBackInApp } from '../../../lib/useGoBack.js';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
@@ -62,7 +63,7 @@ function OptionCard({ option: o }) {
           </Link>
           <Link to={postRentalPath(o.kind)} className={cn('inline-flex min-h-[44px] items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-primary hover:underline', focusRing)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            {t('vehicles.postShort')}
+            {t(`vehicles.post.title_${o.kind}`)}
           </Link>
         </div>
       </div>
@@ -81,7 +82,7 @@ export default function VehicleRentalsPage() {
         <div className="page-wide flex min-h-[56px] items-center gap-1 px-2 sm:px-4">
           <button
             type="button"
-            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+            onClick={() => (canGoBackInApp() ? navigate(-1) : navigate('/'))}
             aria-label={t('nav.back')}
             className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light', focusRing)}
           >

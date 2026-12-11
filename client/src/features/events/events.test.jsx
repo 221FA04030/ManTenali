@@ -380,6 +380,27 @@ describe('admin moderation', () => {
     expect(calls.find((c) => c.method === 'PATCH').body).toMatchObject({ categoryId: 'c1' });
   });
 
+  it('editing keeps the linked business even when it is not in the area list: shown, selected and sent back', async () => {
+    const { calls } = mockApi({
+      'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
+      'GET /categories': () => ok([cat]),
+      'GET /businesses': () => page([{ id: 'b2', name: 'Campus Canteen' }]), // the area's list, without the linked one
+      'GET /admin/event-submissions/e1': () =>
+        ok(review({ status: 'published', source: 'admin', endLocal: '2099-11-30T21:00', startLocal: '2099-11-30T18:00', business: { id: 'b1', name: 'Padma Andhra Meals' } })),
+      'PATCH /events/e1': ({ body }) => ok(review({ ...body, status: 'published' })),
+      'GET /admin/events': () => page([]),
+    });
+    const { router } = renderApp('/admin/events/e1/edit');
+    const user = userEvent.setup();
+    const select = await screen.findByLabelText('Linked business (optional)');
+    await waitFor(() => expect(within(select).getByRole('option', { name: 'Padma Andhra Meals' })).toBeInTheDocument());
+    expect(select).toHaveValue('b1');
+    expect(within(select).getByRole('option', { name: 'Campus Canteen' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/admin/events'));
+    expect(calls.find((c) => c.method === 'PATCH').body).toMatchObject({ businessId: 'b1' });
+  });
+
   it('cancels a published event with a public reason', async () => {
     const { calls } = mockApi({
       'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),

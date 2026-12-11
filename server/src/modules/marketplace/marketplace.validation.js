@@ -115,7 +115,7 @@ export const idParams = z.strictObject({ id: objectId });
 
 /* ---------- admin ---------- */
 export const adminListQuery = z.strictObject({
-  status: z.enum(['pending', 'active', 'rejected', 'suspended', 'sold', 'rented', 'expired', 'draft']).default('pending'),
+  status: z.enum(['pending', 'active', 'rejected', 'changes_requested', 'suspended', 'sold', 'rented', 'expired', 'draft']).default('pending'),
   q: z.string().trim().max(100).optional(),
   featured: queryBool.optional(),
   // Admin views by feature: Hostels & Rentals (hostels, rooms), Bike & Car Rentals (vehicles + rent).
@@ -128,5 +128,13 @@ export const adminUpdateSchema = z
   .strictObject({ ...optional })
   .refine((v) => Object.keys(v).length > 0, { message: 'Nothing to update' });
 export const rejectSchema = z.strictObject({ reason: z.string().trim().min(5, 'Give a short reason (at least 5 characters)').max(500) });
+export const requestChangesSchema = z.strictObject({ note: z.string().trim().min(5, 'Say what to change (at least 5 characters)').max(500) });
+/** My Submissions: which tab, and the page. */
+export const submissionsQuery = z.strictObject({
+  filter: z.enum(['all', 'under_review', 'approved', 'rejected', 'changes_requested']).default('all'),
+  category: z.enum(['product', 'bike-rental', 'car-rental', 'house', 'hostel']).optional(), // posting place
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+});
 export const suspendSchema = z.strictObject({ reason: z.string().trim().max(500).optional() });
 export const featureSchema = z.strictObject({ featured: z.boolean() });

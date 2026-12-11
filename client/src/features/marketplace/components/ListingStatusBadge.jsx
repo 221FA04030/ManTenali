@@ -6,6 +6,7 @@ const TONES = {
   pending: 'bg-amber-100 text-amber-900',
   draft: 'bg-gray-100 text-gray-700',
   rejected: 'bg-red-100 text-red-800',
+  changes_requested: 'bg-orange-100 text-orange-900',
   sold: 'bg-slate-800 text-white',
   rented: 'bg-slate-800 text-white',
   expired: 'bg-gray-200 text-gray-800',

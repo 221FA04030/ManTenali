@@ -32,6 +32,7 @@ import { LANGUAGES } from '../../app/i18n.js';
 import { cldUrl } from '../../lib/cloudinary.js';
 import { cn } from '../../lib/cn.js';
 import { isStaff } from '../../features/auth/access.js';
+import { useCloseOnSystemBack } from '../../lib/systemBack.js';
 
 const ANIMATION_MS = 200;
 
@@ -105,6 +106,7 @@ function Avatar({ user }) {
 export function MenuDrawer() {
   const { t, i18n } = useTranslation();
   const { open, closeMenu } = useMenu();
+  useCloseOnSystemBack(open, closeMenu);
   const { user, logout, setSessionUser } = useAuth();
   const location = useLocation();
   const panelRef = useRef(null);

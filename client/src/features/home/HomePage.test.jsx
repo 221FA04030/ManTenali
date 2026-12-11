@@ -20,7 +20,9 @@ describe('Home screen and app shell', () => {
     // All seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Events', 'Marketplace', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Bike & Car Rentals', 'Academics']);
+    // Rentals (Bikes and Cars) first, then Marketplace; Bikes and Cars are never shortcuts of their own.
+    expect(tiles.map((a) => a.textContent)).toEqual(['Rentals', 'Marketplace', 'Events', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Academics']);
+    expect(within(grid).queryByRole('link', { name: /^(Bikes|Cars|Bike Rentals|Car Rentals)$/ })).toBeNull();
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     // Community is a bottom-navigation tab; Campus Guide and Careers were removed (Dec 2026).
     expect(within(grid).queryByRole('link', { name: /^Community$|Campus guide|Careers/ })).toBeNull();
@@ -34,8 +36,9 @@ describe('Home screen and app shell', () => {
     expect(within(grid).getByRole('link', { name: 'Hostels & Rentals' })).toHaveAttribute('href', '/hostels-rents');
     expect(within(grid).getByRole('link', { name: 'Food & Drinks' })).toHaveAttribute('href', '/food');
     expect(within(grid).getByRole('link', { name: 'Campus services' })).toHaveAttribute('href', '/businesses?kind=service');
-    // Bike & Car Rentals replaced Student offers (still in the menu and Discover).
-    expect(within(grid).getByRole('link', { name: 'Bike & Car Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
+    // Rentals (bikes and cars) replaced Student offers (still in the menu and Discover).
+    expect(within(grid).getByRole('link', { name: 'Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
+    expect(within(grid).getByRole('link', { name: 'Marketplace' })).toHaveAttribute('href', '/marketplace');
     expect(within(grid).queryByRole('link', { name: 'Student offers' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 
@@ -402,7 +405,7 @@ describe('Home feed (GET /home)', () => {
     renderApp('/');
     expect(await screen.findByRole('region', { name: 'Browse categories' })).toBeInTheDocument();
     expect(await screen.findByText(/taking longer than usual/, {}, { timeout: 7000 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Bike & Car Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
+    expect(screen.getByRole('link', { name: 'Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
   }, 12000);
 
   it('keeps tiles and search working when the feed fails, with a retry', async () => {

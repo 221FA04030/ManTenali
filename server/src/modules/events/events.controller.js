@@ -1,6 +1,7 @@
 import * as eventsService from './events.service.js';
 import { ok, created } from '../../common/utils/response.js';
 import { publicRead } from '../../common/utils/readCache.js';
+import * as auditService from '../moderation/audit.service.js';
 
 const v = (req) => req.validated;
 
@@ -46,11 +47,18 @@ export async function evidenceAccess(req, res) {
 
 // Admin (event management)
 export async function adminCreate(req, res) {
-  return created(res, await eventsService.adminCreate(req.user, v(req).body));
+  const e = await eventsService.adminCreate(req.user, v(req).body);
+  await auditService.logStaffChange(req.user, 'event', e, { created: true });
+  return created(res, e);
 }
 export async function adminUpdate(req, res) {
-  return ok(res, await eventsService.adminUpdate(req.user, v(req).params.id, v(req).body));
+  const e = await eventsService.adminUpdate(req.user, v(req).params.id, v(req).body);
+  await auditService.logStaffChange(req.user, 'event', e, { body: v(req).body });
+  return ok(res, e);
 }
 export async function adminRemove(req, res) {
-  return ok(res, await eventsService.adminRemove(req.user, v(req).params.id));
+  const before = await eventsService.getForAdmin(v(req).params.id);
+  const e = await eventsService.adminRemove(req.user, v(req).params.id);
+  await auditService.logStaffChange(req.user, 'event', { ...e, title: before.title }, { body: { status: 'archived' } });
+  return ok(res, e);
 }

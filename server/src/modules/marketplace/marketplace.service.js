@@ -22,6 +22,8 @@ import { escapeRegex } from '../../common/utils/validators.js';
 import { tokenize, matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
 import { can } from '../access/access.service.js';
+import * as notifications from '../notifications/notifications.service.js';
+import { submissionCategory, submissionStatus } from './marketplace.submissions.js';
 
 const DAY_MS = 86_400_000;
 /** City stored on new ads when none is given (Vadlamudi is in Guntur district). Older ads keep theirs. */
@@ -31,6 +33,27 @@ export const CAMPUS_AREAS = Object.freeze(['On campus', 'Hostels', 'Near campus'
 const RENEW_WINDOW_DAYS = 7;
 const isAdmin = (user) => can(user, 'marketplace.manage');
 const isOwner = (user, l) => Boolean(user && String(l.sellerId) === String(user.id));
+
+/** Tell the seller about something that just happened to their ad (in-app notification). */
+const notifySeller = (doc, type) =>
+  notifications.notify(doc.sellerId, { type, listingId: doc._id, title: doc.title, category: submissionCategory(doc) });
+
+/**
+ * Save a status change only if nobody else changed the status since it was read
+ * (two admins reviewing at once, or a seller editing while an admin approves):
+ * the second writer gets 409 instead of silently overwriting the first decision.
+ */
+async function saveIfStatusUnchanged(doc, readStatus) {
+  doc.$where = { status: readStatus };
+  try {
+    await doc.save();
+  } catch (err) {
+    if (err?.name === 'DocumentNotFoundError') throw AppError.conflict('This ad was changed by someone else just now. Reload and try again.');
+    throw err;
+  } finally {
+    doc.$where = undefined;
+  }
+}
 
 /* ----------------------------- categories ----------------------------- */
 
@@ -175,6 +198,11 @@ function applyInput(doc, input) {
   if (!cat.listingTypes.includes(doc.listingType) || !LISTING_TYPES.includes(doc.listingType)) {
     throw invalid('listingType', `This category allows: ${cat.listingTypes.join(', ')}`);
   }
+  // Rentals take bikes (motorcycles, scooters) and cars only, so every rental shows on the Bikes or Cars screen.
+  if (doc.category === 'vehicles' && doc.listingType === 'rent' && !RENTAL_VEHICLE_SUBCATEGORIES.includes(doc.subcategory)
+    && (doc.isNew || doc.isModified('subcategory') || doc.isModified('listingType') || doc.isModified('category'))) {
+    throw invalid('subcategory', 'Rentals take bikes, scooters and cars only');
+  }
 
   const units = cat.priceUnits?.[doc.listingType] ?? PRICE_UNITS[doc.listingType];
   if (set('priceUnit') || !units.includes(doc.priceUnit)) doc.priceUnit = units.includes(input.priceUnit) ? input.priceUnit : units[0];
@@ -268,6 +296,9 @@ function toDetail(l, { viewer, seller, now = new Date() }) {
           contact: l.contact,
           declaration: Boolean(l.declaration),
           rejectionReason: l.status === S.REJECTED ? (l.rejectionReason ?? null) : null,
+          reviewNote: l.status === S.CHANGES_REQUESTED ? (l.reviewNote ?? null) : null,
+          submissionStatus: submissionStatus(l, now),
+          submittedAt: l.submittedAt ?? null,
           expiresAt: l.expiresAt ?? null,
           stats: { views: l.viewsCount ?? 0, favourites: l.favouritesCount ?? 0, contacts: l.contactCount ?? 0 },
         }
@@ -277,6 +308,17 @@ function toDetail(l, { viewer, seller, now = new Date() }) {
 
 /** Public = approved and not expired. */
 const publicFilter = (now) => ({ status: S.ACTIVE, expiresAt: { $gt: now } });
+
+/**
+ * Rentals (Bikes and Cars) are their own feature: bike and car ads FOR RENT are shown only on the
+ * Rentals screens, never in Marketplace lists (Marketplace = things for sale, including used bikes
+ * and cars). They stay ordinary listings (same collection, ids, review and owner tools).
+ */
+export const RENTAL_VEHICLE_SUBCATEGORIES = Object.freeze(['motorcycles', 'scooters', 'cars']);
+const RENTAL_VEHICLES = { category: 'vehicles', listingType: 'rent', subcategory: { $in: RENTAL_VEHICLE_SUBCATEGORIES } };
+const outsideRentals = () => ({ $nor: [RENTAL_VEHICLES] });
+/** The Rentals screens' own query (category Bikes & Cars, For rent). */
+const isRentalsQuery = (query) => query.category === 'vehicles' && query.listingType === 'rent';
 /** A shared link still opens for sold or rented items (labelled), but they leave every list. */
 const isPubliclyVisible = (l, now) => (l.status === S.ACTIVE && l.expiresAt > now) || l.status === S.SOLD || l.status === S.RENTED;
 
@@ -322,6 +364,8 @@ export async function listPublic(query, now = new Date()) {
   }
   // Hostels and rents have their own screens; the general marketplace does not list them.
   else if (!query.seller) and.push(outsideSeparate());
+  // Marketplace lists leave bike and car rentals to the Rentals screens (a seller's own list keeps them).
+  if (!query.seller && !isRentalsQuery(query)) and.push(outsideRentals());
   if (query.subcategory) and.push({ subcategory: query.subcategory });
   if (query.listingType) and.push({ listingType: query.listingType });
   if (query.condition) and.push({ condition: query.condition === 'used' ? { $in: USED_CONDITIONS } : query.condition });
@@ -386,7 +430,7 @@ export const RECENT_HOME_LIMIT = 10;
  * they have their own Home row. Only what a small card needs.
  */
 export async function recentHome(now = new Date()) {
-  const items = await Listing.find({ $and: [publicFilter(now), outsideSeparate()] })
+  const items = await Listing.find({ $and: [publicFilter(now), outsideSeparate(), outsideRentals()] })
     .select('title price priceUnit listingType condition images location publishedAt createdAt')
     .slice('images', 1)
     .sort({ publishedAt: -1, _id: -1 })
@@ -416,7 +460,7 @@ export async function recentHome(now = new Date()) {
  *   nearby       in the person's area, else on and around the Vignan campus (CAMPUS_AREAS)
  */
 export async function home({ area, categories = [] } = {}, now = new Date()) {
-  const base = { $and: [publicFilter(now), outsideSeparate()] }; // hostels and rents have their own screens
+  const base = { $and: [publicFilter(now), outsideSeparate(), outsideRentals()] }; // hostels, rents and vehicle rentals have their own screens
   const find = (extra, sort, limit) => Listing.find({ $and: [base, extra] }).select(CARD_SELECT).slice('images', 1).sort(sort).limit(limit).lean();
   const wanted = categories.filter((k) => CATEGORY_BY_KEY.has(k)).slice(0, 5);
   const near = area ? [new RegExp(`^${escapeRegex(area)}$`, 'i')] : CAMPUS_AREAS.map((a) => new RegExp(`^${escapeRegex(a)}$`, 'i'));
@@ -459,7 +503,7 @@ export async function searchPublic({ tokens, fuzzy = false, query = '', area, pa
 export async function suggest(q, now = new Date()) {
   const tokens = tokenize(q);
   if (!tokens.length) return { titles: [], subcategories: [] };
-  const rows = await Listing.find({ ...publicFilter(now), ...matchFilter(tokens, ['title']) })
+  const rows = await Listing.find({ $and: [publicFilter(now), outsideRentals(), matchFilter(tokens, ['title'])] })
     .select('title')
     .sort({ publishedAt: -1 })
     .limit(6)
@@ -512,7 +556,7 @@ async function assertCanPost(user, now) {
   const since = new Date(now.getTime() - DAY_MS);
   const [today, open] = await Promise.all([
     Listing.countDocuments({ sellerId: user.id, createdAt: { $gte: since } }),
-    Listing.countDocuments({ sellerId: user.id, status: { $in: [S.DRAFT, S.PENDING, S.ACTIVE] } }),
+    Listing.countDocuments({ sellerId: user.id, status: { $in: [S.DRAFT, S.PENDING, S.CHANGES_REQUESTED, S.ACTIVE] } }),
   ]);
   if (today >= LISTING_LIMITS.perDay) {
     throw new AppError('RATE_LIMITED', `You can post up to ${LISTING_LIMITS.perDay} ads a day. Please try again tomorrow.`);
@@ -545,6 +589,7 @@ export async function create(user, input, now = new Date()) {
   } else doc.status = S.DRAFT;
   doc.isSeed = false;
   await doc.save();
+  if (doc.status === S.PENDING) await notifySeller(doc, 'submission_received');
   return toDetail(doc.toObject(), { viewer: user, seller: null, now });
 }
 
@@ -557,6 +602,7 @@ export async function update(user, id, input, now = new Date()) {
   const doc = await loadOwn(user, id);
   if (doc.status === S.SUSPENDED) throw AppError.conflict('This ad was taken down by the ManaVignan team and can no longer be edited.');
   if (doc.status === S.SOLD || doc.status === S.RENTED) throw AppError.conflict('This ad is closed.');
+  const readStatus = doc.status;
   applyInput(doc, input);
   const wasLive = doc.status === S.ACTIVE;
   if (wasLive || input.submit || doc.status === S.PENDING) {
@@ -566,15 +612,18 @@ export async function update(user, id, input, now = new Date()) {
       doc.submittedAt = now;
     }
     doc.rejectionReason = undefined;
+    doc.reviewNote = undefined;
     doc.featured = false;
   }
-  await doc.save();
+  await saveIfStatusUnchanged(doc, readStatus);
+  if (readStatus !== S.PENDING && doc.status === S.PENDING) await notifySeller(doc, 'submission_received');
   return toDetail(doc.toObject(), { viewer: user, seller: null, now });
 }
 
 /** Seller actions: mark sold / rented, renew, or send a draft or rejected ad for review. */
 export async function setStatus(user, id, { status }, now = new Date()) {
   const doc = await loadOwn(user, id);
+  const readStatus = doc.status;
   const shown = displayStatus(doc, now);
   if (status === 'sold' || status === 'rented') {
     if (shown !== 'active' && shown !== 'expired') throw AppError.conflict('Only a live ad can be closed.');
@@ -588,13 +637,15 @@ export async function setStatus(user, id, { status }, now = new Date()) {
     if (!endsSoon) throw AppError.conflict(`An ad can be renewed in its last ${RENEW_WINDOW_DAYS} days or after it has expired.`);
     doc.expiresAt = new Date(now.getTime() + LISTING_DAYS * DAY_MS);
   } else if (status === 'submit') {
-    if (doc.status !== S.DRAFT && doc.status !== S.REJECTED) throw AppError.conflict('Only a draft or a rejected ad can be sent for review.');
+    if (![S.DRAFT, S.REJECTED, S.CHANGES_REQUESTED].includes(doc.status)) throw AppError.conflict('Only a draft, a rejected ad or one with requested changes can be sent for review.');
     await assertNotDuplicate(user, doc.title, doc._id);
     doc.status = S.PENDING;
     doc.submittedAt = now;
     doc.rejectionReason = undefined;
+    doc.reviewNote = undefined;
   }
-  await doc.save();
+  await saveIfStatusUnchanged(doc, readStatus);
+  if (readStatus !== S.PENDING && doc.status === S.PENDING) await notifySeller(doc, 'submission_received');
   return toDetail(doc.toObject(), { viewer: user, seller: null, now });
 }
 
@@ -616,6 +667,7 @@ export async function listMine(user, now = new Date()) {
   return items.map((l) => ({
     ...toCard(l, now),
     rejectionReason: l.status === S.REJECTED ? (l.rejectionReason ?? null) : null,
+    reviewNote: l.status === S.CHANGES_REQUESTED ? (l.reviewNote ?? null) : null,
     expiresAt: l.expiresAt ?? null,
     suspended: l.status === S.SUSPENDED,
     stats: { views: l.viewsCount ?? 0, favourites: l.favouritesCount ?? 0, contacts: l.contactCount ?? 0 },
@@ -641,6 +693,7 @@ export async function adjustFavourites(id, delta) {
 const ADMIN_STATUS = {
   pending: { status: S.PENDING },
   rejected: { status: S.REJECTED },
+  changes_requested: { status: S.CHANGES_REQUESTED },
   suspended: { status: S.SUSPENDED },
   sold: { status: S.SOLD },
   rented: { status: S.RENTED },
@@ -679,6 +732,8 @@ export async function adminList({ status = 'pending', q, featured, category, lis
       seller: sellers.get(String(l.sellerId)) ?? null,
       submittedAt: l.submittedAt ?? null,
       rejectionReason: l.rejectionReason ?? null,
+      reviewNote: l.status === S.CHANGES_REQUESTED ? (l.reviewNote ?? null) : null,
+      submissionCategory: submissionCategory(l), // product, bike-rental, car-rental, house, hostel
       moderationReason: l.moderation?.reason ?? null,
       stats: { views: l.viewsCount ?? 0, favourites: l.favouritesCount ?? 0, contacts: l.contactCount ?? 0 },
     })),
@@ -688,13 +743,14 @@ export async function adminList({ status = 'pending', q, featured, category, lis
 
 /** Counts for the admin tabs. */
 export async function adminCounts(now = new Date()) {
-  const [pending, active, suspended, rejected] = await Promise.all([
+  const [pending, active, suspended, rejected, changesRequested] = await Promise.all([
     Listing.countDocuments({ status: S.PENDING }),
     Listing.countDocuments(publicFilter(now)),
     Listing.countDocuments({ status: S.SUSPENDED }),
     Listing.countDocuments({ status: S.REJECTED }),
+    Listing.countDocuments({ status: S.CHANGES_REQUESTED }),
   ]);
-  return { pending, active, suspended, rejected };
+  return { pending, active, suspended, rejected, changesRequested };
 }
 
 async function loadAny(id) {
@@ -713,8 +769,11 @@ export async function approve(admin, id, now = new Date()) {
   doc.reviewedBy = admin.id;
   doc.reviewedAt = now;
   doc.rejectionReason = undefined;
-  await doc.save();
+  doc.reviewNote = undefined;
+  await saveIfStatusUnchanged(doc, S.PENDING);
   await auditService.record({ admin, contentType: 'listing', contentId: doc._id, action: 'approve', title: doc.title });
+  // Approval publishes the ad at once, so this one notification means "approved and live".
+  await notifySeller(doc, 'submission_approved');
   return { id: String(doc._id), status: doc.status, expiresAt: doc.expiresAt };
 }
 
@@ -740,8 +799,25 @@ export async function reject(admin, id, reason, now = new Date()) {
   doc.rejectionReason = reason;
   doc.reviewedBy = admin.id;
   doc.reviewedAt = now;
-  await doc.save();
+  doc.reviewNote = undefined;
+  await saveIfStatusUnchanged(doc, S.PENDING);
   await auditService.record({ admin, contentType: 'listing', contentId: doc._id, action: 'reject', reason, title: doc.title });
+  await notifySeller(doc, 'submission_rejected');
+  return { id: String(doc._id), status: doc.status };
+}
+
+/** Ask the seller to change a pending ad (a note they can read); they edit and send it again. */
+export async function requestChanges(admin, id, note, now = new Date()) {
+  const doc = await loadAny(id);
+  if (doc.status !== S.PENDING) throw AppError.conflict('Changes can be requested only for a pending ad.');
+  doc.status = S.CHANGES_REQUESTED;
+  doc.reviewNote = note;
+  doc.rejectionReason = undefined;
+  doc.reviewedBy = admin.id;
+  doc.reviewedAt = now;
+  await saveIfStatusUnchanged(doc, S.PENDING);
+  await auditService.record({ admin, contentType: 'listing', contentId: doc._id, action: 'request_changes', reason: note, title: doc.title });
+  await notifySeller(doc, 'submission_changes_requested');
   return { id: String(doc._id), status: doc.status };
 }
 
@@ -782,16 +858,19 @@ export async function moderationRows(query) {
 /** Suspend (= the moderation "archive"): off the Marketplace, restorable; the seller can't edit it. */
 export async function adminArchive(admin, id, reason) {
   const doc = await loadAny(id);
+  const readStatus = doc.status;
   markArchived(doc, { admin, reason, hiddenStatus: S.SUSPENDED, fallbackStatus: S.ACTIVE });
   doc.featured = false;
-  await doc.save();
+  await saveIfStatusUnchanged(doc, readStatus);
+  await notifySeller(doc, 'submission_suspended');
   return { ...moderationRow(doc.toObject(), MOD), title: doc.title };
 }
 
 export async function adminRestore(admin, id) {
   const doc = await loadAny(id);
-  markRestored(doc, { hiddenStatus: S.SUSPENDED, fallbackStatus: S.ACTIVE, allowedStatuses: [S.ACTIVE, S.PENDING, S.DRAFT, S.REJECTED, S.SOLD, S.RENTED] });
-  await doc.save();
+  markRestored(doc, { hiddenStatus: S.SUSPENDED, fallbackStatus: S.ACTIVE, allowedStatuses: [S.ACTIVE, S.PENDING, S.DRAFT, S.REJECTED, S.CHANGES_REQUESTED, S.SOLD, S.RENTED] });
+  await saveIfStatusUnchanged(doc, S.SUSPENDED);
+  await notifySeller(doc, 'submission_restored');
   return { ...moderationRow(doc.toObject(), MOD), title: doc.title };
 }
 
@@ -800,6 +879,7 @@ export async function adminPurge(id) {
   const doc = await Listing.findById(id).select('title images').lean();
   if (!doc) throw AppError.notFound('Listing not found.');
   await Listing.deleteOne({ _id: doc._id });
+  await notifications.removeForListing(doc._id);
   return { title: doc.title, images: await unusedImageIds(Listing, 'images.publicId', (doc.images ?? []).map((i) => i.publicId)) };
 }
 

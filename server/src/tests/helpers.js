@@ -38,16 +38,22 @@ export async function disconnectTestDb() {
  * automatically when the test finishes.
  */
 export function enterProductionEnv() {
-  const keys = ['NODE_ENV', 'CLIENT_ORIGIN', 'MONGODB_URI'];
+  const keys = ['NODE_ENV', 'CLIENT_ORIGIN', 'MONGODB_URI', 'APP_URL', 'SMTP_HOST', 'EMAIL_FROM'];
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   Object.assign(process.env, {
     NODE_ENV: 'production',
     CLIENT_ORIGIN: 'https://app.example.invalid',
     MONGODB_URI: 'mongodb+srv://placeholder.example.invalid/never-used',
+    APP_URL: 'https://app.example.invalid',
+    SMTP_HOST: 'smtp.example.invalid',
+    EMAIL_FROM: 'no-reply@example.invalid',
   });
   resetEnvCache();
   onTestFinished(() => {
-    for (const k of keys) process.env[k] = saved[k];
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
     resetEnvCache();
   });
 }

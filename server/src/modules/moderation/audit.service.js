@@ -16,6 +16,24 @@ export async function record({ admin, contentType, contentId, action, reason, ti
   });
 }
 
+/**
+ * Staff changes made through the regular content endpoints (businesses, events, offers,
+ * categories): one entry per change, so the activity log shows who did what to which item.
+ * `status` turns a status change into publish / unpublish / archive; other changed fields
+ * add an 'edit' entry. Owners editing their own listings are not logged here.
+ */
+export async function logStaffChange(admin, contentType, item, { body = {}, created = false } = {}) {
+  const { status, ...rest } = body;
+  const title = item?.name?.en ?? item?.name ?? item?.title;
+  const entry = (action) => record({ admin, contentType, contentId: item.id, action, title });
+  if (created) return entry(item.status === 'published' ? 'publish' : 'create');
+  if (Object.keys(rest).length) await entry('edit');
+  if (status === 'published') await entry('publish');
+  else if (status === 'archived') await entry('archive');
+  else if (status) await entry('unpublish');
+  return undefined;
+}
+
 /** Admin: newest first, optionally for one type or one item. */
 export async function list({ contentType, contentId, page, limit }) {
   const p = getPagination({ page, limit });

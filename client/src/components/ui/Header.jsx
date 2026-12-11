@@ -1,4 +1,4 @@
-import { ChevronLeft, LogIn, Menu, Mic, Search } from 'lucide-react';
+import { Bell, ChevronLeft, LogIn, Menu, Mic, Search } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,8 @@ import { useToast } from './Toast.jsx';
 import { Photo } from './Photo.jsx';
 import { useInAdminShell } from './adminShell.js';
 import { BrandMark } from './BrandMark.jsx';
+import { canGoBackInApp } from '../../lib/useGoBack.js';
+import { useUnreadNotifications } from '../../features/notifications/api.js';
 
 const iconBtn =
   'flex min-h-tap min-w-tap items-center justify-center rounded-full transition-colors focus-visible:ring-white';
@@ -34,6 +36,25 @@ function AccountButton() {
       ) : (
         <span aria-hidden="true" className="text-[15px] font-semibold text-primary">
           {user.name.trim().charAt(0).toUpperCase()}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/** Notifications bell with the unread count (signed in only). */
+function NotificationsButton() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const unread = useUnreadNotifications();
+  if (!user) return null;
+  const n = unread.data ?? 0;
+  return (
+    <Link to="/notifications" className={cn(roundBtn, 'relative')} aria-label={n ? t('notifications.bellUnread', { count: n }) : t('notifications.title')}>
+      <Bell className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
+      {n > 0 && (
+        <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10.5px] font-bold leading-none text-white ring-2 ring-surface-soft">
+          {n > 99 ? '99+' : n}
         </span>
       )}
     </Link>
@@ -111,6 +132,7 @@ export function HomeHeader() {
         <div className="flex min-w-0 flex-1 flex-col">
           <h1 className="truncate font-display text-[20px] font-bold leading-tight tracking-[-0.02em] text-primary-dark">{t('app.name')}</h1>
         </div>
+        <NotificationsButton />
         <AccountButton />
       </div>
       <HomeSearchBar />
@@ -124,7 +146,7 @@ export function PageHeader({ title, subtitle, back = true, variant = 'green', ac
   usePageTitle(typeof title === 'string' ? title : null);
   const navigate = useNavigate();
   const mint = variant === 'mint';
-  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
+  const goBack = () => (canGoBackInApp() ? navigate(-1) : navigate('/'));
   const inConsole = useInAdminShell();
   if (inConsole) {
     // Inside the admin console the console header carries navigation; the page just names itself.
@@ -267,7 +289,7 @@ export function ListHeader({ title, subtitle, children, searchTo = '/search', ac
   const { t } = useTranslation();
   usePageTitle(typeof title === 'string' ? title : null);
   const navigate = useNavigate();
-  const goBack = () => (window.history.length > 1 ? navigate(-1) : navigate('/'));
+  const goBack = () => (canGoBackInApp() ? navigate(-1) : navigate('/'));
   const btn =
     'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-dark transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
   if (photo) {

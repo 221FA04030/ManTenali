@@ -6,6 +6,7 @@ import { Photo } from '../../../components/ui/Photo.jsx';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { cn } from '../../../lib/cn.js';
 import { FOOD_BANNER_PHOTO, FOOD_TYPES, useFoodTypeCounts } from '../food.js';
+import { canGoBackInApp } from '../../../lib/useGoBack.js';
 
 const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
@@ -84,7 +85,7 @@ export default function FoodPage() {
         <div className="page-wide flex min-h-[60px] items-center gap-1 px-2 sm:px-4">
           <button
             type="button"
-            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+            onClick={() => (canGoBackInApp() ? navigate(-1) : navigate('/'))}
             aria-label={t('nav.back')}
             className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light', focusRing)}
           >

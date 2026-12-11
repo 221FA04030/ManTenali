@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 import { caching } from '../../common/utils/cacheSwitch.js';
-import { User, USER_STATUS } from './users.model.js';
+import { User, USER_STATUS, isEmailVerified } from './users.model.js';
 import { AppError } from '../../common/errors/index.js';
 import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { ROLES } from '../../config/constants.js';
@@ -25,6 +25,9 @@ export function toSelf(user) {
     status: user.status,
     hasPassword: Boolean(user.passwordHash),
     hasGoogle: Boolean(user.googleId),
+    emailVerified: isEmailVerified(user),
+    // When the last confirmation email went out (only while unconfirmed), for the resend countdown.
+    verificationSentAt: isEmailVerified(user) ? null : (user.emailVerification?.sentAt ?? null),
     createdAt: user.createdAt,
   };
 }
@@ -49,6 +52,7 @@ export function toAdminView(user) {
     lastActiveAt: user.lastActiveAt ?? null,
     preferredArea: user.preferredArea ?? null,
     signIn: [user.googleId ? 'google' : null, user.passwordHash ? 'password' : null].filter(Boolean),
+    emailVerified: isEmailVerified(user),
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };
@@ -77,7 +81,7 @@ export async function findById(id) {
  * Kept in memory for SESSION_TTL_MS to save a database round trip per request.
  * Every user write in this module clears it, so a block or role change applies
  * at once on this server (another API instance follows within SESSION_TTL_MS).
- * Only these three fields are kept; never the password hash.
+ * Only these few fields are kept; never the password hash or any token.
  */
 const SESSION_TTL_MS = 15_000;
 const sessionUsers = new Map(); // id -> { user, at, gen }
@@ -95,7 +99,7 @@ export async function findAuthUser(id) {
     if (e && e.gen === sessionGen && Date.now() - e.at < SESSION_TTL_MS) return e.user;
   }
   const gen = sessionGen;
-  const user = (await User.findById(id).select('name role status lastActiveAt').lean()) ?? null;
+  const user = (await User.findById(id).select('name role status lastActiveAt emailVerified sessionVersion').lean()) ?? null;
   if (caching.enabled && gen === sessionGen) {
     if (sessionUsers.size >= 5000) sessionUsers.clear();
     sessionUsers.set(key, { user, at: Date.now(), gen });
@@ -117,7 +121,7 @@ export function touchLastActive(user) {
 
 /** The full own record (with whether a password is set), for the profile. */
 export async function findSessionUser(id) {
-  const user = await User.findById(id).select('+passwordHash').lean();
+  const user = await User.findById(id).select('+passwordHash +emailVerification').lean();
   return user ?? null;
 }
 
@@ -131,12 +135,15 @@ export async function findByEmailWithPassword(email) {
   return User.findOne({ email: String(email).toLowerCase() }).select('+passwordHash').lean();
 }
 
-/** Registration always creates role "user" (no public path to owner/admin). */
-export async function createWithPassword({ name, email, password }) {
+/**
+ * Registration always creates role "user" (no public path to owner/admin), with the email
+ * not yet confirmed: the account can do nothing until the emailed link is opened.
+ */
+export async function createWithPassword({ name, email, password, language }) {
   const existing = await User.exists({ email: email.toLowerCase() });
   if (existing) throw AppError.conflict('An account with this email already exists.', [{ field: 'body.email', message: 'Email already registered' }]);
   const passwordHash = await hashPassword(password);
-  const user = await User.create({ name, email, passwordHash, role: ROLES.USER });
+  const user = await User.create({ name, email, passwordHash, role: ROLES.USER, emailVerified: false, ...(language ? { language } : {}) });
   return user.toObject();
 }
 
@@ -154,9 +161,21 @@ export async function findOrCreateFromGoogle({ googleId, email, emailVerified, n
       if (byEmail.googleId && byEmail.googleId !== googleId) {
         throw AppError.conflict('This email is linked to a different Google account.');
       }
+      // Google has proved this person owns the email. If the existing account never confirmed
+      // it, its password was set by whoever typed this address at sign-up - possibly someone
+      // else (account pre-hijacking). Drop that unproven password and its sessions, so only
+      // the real owner, through Google, can get in; they can set a password later by reset.
+      if (!isEmailVerified(byEmail)) {
+        byEmail.passwordHash = undefined;
+        byEmail.emailVerification = undefined;
+        byEmail.sessionVersion = (byEmail.sessionVersion ?? 0) + 1;
+      }
+      byEmail.emailVerified = true;
+      byEmail.emailVerifiedAt ??= new Date();
       byEmail.googleId = googleId;
       if (!byEmail.avatarUrl && picture) byEmail.avatarUrl = picture;
       await byEmail.save();
+      invalidateSessionUsers();
       return byEmail.toObject();
     }
   }
@@ -167,8 +186,85 @@ export async function findOrCreateFromGoogle({ googleId, email, emailVerified, n
     googleId,
     avatarUrl: picture,
     role: ROLES.USER,
+    ...(email && emailVerified ? { emailVerified: true, emailVerifiedAt: new Date() } : {}),
   });
   return created.toObject();
+}
+
+// ---- One-time emailed links (verify email, reset password) -------------------------------
+// (A function declaration, so it can wrap writes defined above clearingSessions further down.)
+function clearingSessionsLater(fn) {
+  return async (...args) => {
+    try {
+      return await fn(...args);
+    } finally {
+      invalidateSessionUsers();
+    }
+  };
+}
+
+// Only a hash of each token is stored. Using a link is one atomic update that matches the hash
+// and an unexpired time and removes the link in the same write, so a link works exactly once,
+// even if it is opened twice at the same moment.
+
+/** Who to email, by address (lowercased); null if there is no such account. */
+export async function findByEmailForLinks(email) {
+  return User.findOne({ email: String(email).toLowerCase() })
+    .select('+passwordHash +emailVerification +passwordReset')
+    .lean();
+}
+
+export async function findByIdForLinks(id) {
+  return User.findById(id).select('+passwordHash +emailVerification +passwordReset').lean();
+}
+
+/** Store a new verification link (replacing any earlier one, which stops working). */
+export async function setEmailVerificationLink(userId, { tokenHash, expiresAt }) {
+  await User.updateOne(
+    { _id: userId, emailVerified: false },
+    { $set: { emailVerification: { tokenHash, expiresAt, sentAt: new Date() } } },
+  );
+}
+
+/** Confirm the email for the account holding this link. Returns the user, or null. */
+async function consumeEmailVerificationWrite(tokenHash) {
+  const now = new Date();
+  return User.findOneAndUpdate(
+    { 'emailVerification.tokenHash': tokenHash, 'emailVerification.expiresAt': { $gt: now } },
+    { $set: { emailVerified: true, emailVerifiedAt: now }, $unset: { emailVerification: 1 } },
+    { new: true },
+  ).lean();
+}
+export const consumeEmailVerification = clearingSessionsLater(consumeEmailVerificationWrite);
+
+/** Store a new password-reset link (replacing any earlier one, which stops working). */
+export async function setPasswordResetLink(userId, { tokenHash, expiresAt }) {
+  await User.updateOne({ _id: userId }, { $set: { passwordReset: { tokenHash, expiresAt, sentAt: new Date() } } });
+}
+
+/**
+ * Set a new password for the account holding this reset link, in one write: the link is
+ * removed, every session is ended (sessionVersion + 1) and, as the person has just proved
+ * they read this inbox, the email counts as confirmed. Returns the user, or null.
+ */
+async function resetPasswordWithLinkWrite(tokenHash, password) {
+  const passwordHash = await hashPassword(password);
+  const now = new Date();
+  return User.findOneAndUpdate(
+    { 'passwordReset.tokenHash': tokenHash, 'passwordReset.expiresAt': { $gt: now } },
+    {
+      $set: { passwordHash, passwordChangedAt: now, emailVerified: true },
+      $unset: { passwordReset: 1, emailVerification: 1 },
+      $inc: { sessionVersion: 1 },
+    },
+    { new: true },
+  ).lean();
+}
+export const resetPasswordWithLink = clearingSessionsLater(resetPasswordWithLinkWrite);
+
+/** Whether a reset link is currently usable (for showing the form); does not use it up. */
+export async function isPasswordResetLinkValid(tokenHash) {
+  return Boolean(await User.exists({ 'passwordReset.tokenHash': tokenHash, 'passwordReset.expiresAt': { $gt: new Date() } }));
 }
 
 async function updateSelfWrite(id, changes) {

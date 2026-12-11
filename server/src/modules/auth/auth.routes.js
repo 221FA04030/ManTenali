@@ -1,10 +1,17 @@
 import { Router } from 'express';
 import { asyncHandler } from '../../common/utils/asyncHandler.js';
-import { authenticate } from '../../common/middleware/authenticate.js';
+import { authenticateAllowUnverified } from '../../common/middleware/authenticate.js';
 import { validate } from '../../common/middleware/validate.js';
 import { createRateLimiter } from '../../common/middleware/rateLimit.js';
 import { getEnv } from '../../config/env.js';
-import { registerSchema, loginSchema, googleSchema } from './auth.validation.js';
+import {
+  registerSchema,
+  loginSchema,
+  googleSchema,
+  forgotPasswordSchema,
+  tokenSchema,
+  resetPasswordSchema,
+} from './auth.validation.js';
 import * as controller from './auth.controller.js';
 
 export function buildAuthRoutes() {
@@ -24,10 +31,30 @@ export function buildAuthRoutes() {
     failuresOnly: true,
   });
 
+  // Emails: at most 5 password-reset requests an hour per address (from anywhere) and 20 per
+  // network, so nobody can flood an inbox; on top of the 60 s per-account cooldown in the service.
+  const HOUR = 60 * 60 * 1000;
+  const resetPerAddress = createRateLimiter({
+    windowMs: HOUR,
+    limit: test ? 1000 : 5,
+    keyGenerator: (req) => `forgot|${String(req.body?.email ?? '').trim().toLowerCase().slice(0, 254)}`,
+  });
+  const resetPerNetwork = createRateLimiter({ windowMs: HOUR, limit: test ? 1000 : 20, by: 'ip' });
+  const resendPerAccount = createRateLimiter({ windowMs: HOUR, limit: test ? 1000 : 6 }); // per session
+  // Link checks: tokens are 256-bit random, so this only stops pointless hammering.
+  const linkChecks = createRateLimiter({ windowMs: WINDOW, limit: test ? 1000 : 60, by: 'ip' });
+
   router.post('/register', perNetwork, validate({ body: registerSchema }), asyncHandler(controller.register));
   router.post('/login', perNetwork, perAccount, validate({ body: loginSchema }), asyncHandler(controller.login));
   router.post('/google', perNetwork, validate({ body: googleSchema }), asyncHandler(controller.google));
-  router.post('/logout', authenticate, asyncHandler(controller.logout));
-  router.get('/me', authenticate, asyncHandler(controller.me));
+  // These three also work before the email is confirmed (the "check your inbox" screen).
+  router.post('/logout', authenticateAllowUnverified, asyncHandler(controller.logout));
+  router.get('/me', authenticateAllowUnverified, asyncHandler(controller.me));
+  router.post('/resend-verification', authenticateAllowUnverified, resendPerAccount, asyncHandler(controller.resendVerification));
+  // Links opened from an email: no session needed (the link may open on another device).
+  router.post('/verify-email', linkChecks, validate({ body: tokenSchema }), asyncHandler(controller.verifyEmail));
+  router.post('/forgot-password', resetPerNetwork, resetPerAddress, validate({ body: forgotPasswordSchema }), asyncHandler(controller.forgotPassword));
+  router.post('/reset-password/check', linkChecks, validate({ body: tokenSchema }), asyncHandler(controller.checkResetLink));
+  router.post('/reset-password', linkChecks, validate({ body: resetPasswordSchema }), asyncHandler(controller.resetPassword));
   return router;
 }

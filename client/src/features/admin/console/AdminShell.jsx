@@ -13,6 +13,7 @@ import { usePageTitle } from '../../../lib/usePageTitle.js';
 import { crumbFor, navFor } from './nav.js';
 import { useOverview } from './api.js';
 import { BrandMark } from '../../../components/ui/BrandMark.jsx';
+import { useCloseOnSystemBack } from '../../../lib/systemBack.js';
 
 const COLLAPSE_KEY = 'mt.admin.collapsed';
 
@@ -247,6 +248,7 @@ export function AdminShell() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSE_KEY) === '1');
   const [drawer, setDrawer] = useState(false);
+  useCloseOnSystemBack(drawer, () => setDrawer(false));
   const crumb = crumbFor(location);
   usePageTitle(crumb ? `${t(`console.nav.${crumb.item}`)} · ${t('console.badge')}` : t('console.badge'));
 

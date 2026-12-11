@@ -11,7 +11,8 @@ export function durationToMs(value) {
 
 export function signSessionToken(user) {
   const env = getEnv();
-  return jwt.sign({ sub: String(user._id ?? user.id), role: user.role }, env.JWT_SECRET, {
+  // sv: the account's session version. A password reset raises it, so every older token stops working.
+  return jwt.sign({ sub: String(user._id ?? user.id), role: user.role, sv: user.sessionVersion ?? 0 }, env.JWT_SECRET, {
     algorithm: 'HS256',
     expiresIn: env.JWT_EXPIRES_IN,
   });

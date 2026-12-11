@@ -188,7 +188,7 @@ export function TrendChart({ data, label, color = 'rgb(var(--mt-green))', height
 /** Table shell: horizontal scroll on small screens, quiet header, row hover. */
 export function DataTable({ head, children, caption }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[640px] border-collapse text-left text-[13.5px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>

@@ -104,4 +104,17 @@ describe('retired feature: Local Businesses (Food & Dining came back as Food & D
     expect((await request(app).get('/api/v1/businesses/padma-kirana')).status).toBe(404);
     expect(await Business.exists({ _id: kirana._id, status: 'published' })).toBeTruthy(); // data untouched
   });
+
+  it('an admin can still open such a listing, marked not public, so the page does not ask for its reviews and offers', async () => {
+    await createBusiness({ name: 'Padma Kirana', slug: 'padma-kirana', kind: 'shop', categoryId: shopping._id, subcategoryId: grocery._id });
+    await createBusiness({ name: 'Padma School', slug: 'padma-school', categoryId: education._id, subcategoryId: schools._id });
+    const { agent } = await loginAs(app, 'admin');
+    const kirana = await agent.get('/api/v1/businesses/padma-kirana');
+    expect(kirana.status).toBe(200);
+    expect(kirana.body.data).toMatchObject({ status: 'published', isPublic: false }); // published, but its category is retired
+    expect((await agent.get(`/api/v1/businesses/${kirana.body.data.id}/reviews`)).status).toBe(404);
+    const school = await agent.get('/api/v1/businesses/padma-school');
+    expect(school.body.data).toMatchObject({ status: 'published', isPublic: true });
+    expect((await request(app).get('/api/v1/businesses/padma-school')).body.data.isPublic).toBe(true);
+  });
 });

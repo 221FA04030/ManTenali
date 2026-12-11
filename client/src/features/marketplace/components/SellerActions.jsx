@@ -46,6 +46,11 @@ export function SellerActions({ listing: l, compact = false }) {
           <strong>{t('market.rejectedBecause')}</strong> {l.rejectionReason}
         </p>
       )}
+      {st === 'changes_requested' && (
+        <p className="rounded-xl bg-orange-50 p-3 text-sm text-orange-950">
+          <strong>{t('market.changesRequested')}</strong> {l.reviewNote}
+        </p>
+      )}
       {st === 'suspended' && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-900">{t('market.suspendedNote')}</p>}
       {st === 'active' && l.expiresAt && <p className="text-xs text-meta">{t('market.liveUntil', { date: formatDate(l.expiresAt, i18n.language) })}</p>}
       {st === 'expired' && <p className="text-xs font-semibold text-meta">{t('market.expiredNote')}</p>}
@@ -66,13 +71,13 @@ export function SellerActions({ listing: l, compact = false }) {
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        {['draft', 'pending', 'rejected', 'active', 'expired'].includes(st) && (
+        {['draft', 'pending', 'rejected', 'changes_requested', 'active', 'expired'].includes(st) && (
           <Link to={`/marketplace/listing/${l.id}/edit`} className={btn}>
             <Pencil className="h-4 w-4" aria-hidden="true" />
             {t('market.actions.edit')}
           </Link>
         )}
-        {(st === 'draft' || st === 'rejected') && (
+        {(st === 'draft' || st === 'rejected' || st === 'changes_requested') && (
           <button type="button" className={btn} disabled={status.isPending} onClick={() => act('submit', 'market.toasts.submitted')}>
             <Send className="h-4 w-4" aria-hidden="true" />
             {t('market.actions.submit')}

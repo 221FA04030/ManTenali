@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { lazyPage } from './lazyPage.js';
 import { Navigate } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
@@ -5,6 +6,7 @@ import { RequireAuth, RequireSession } from '../features/auth/components/Require
 import { can } from '../features/auth/access.js';
 import { AdminShell } from '../features/admin/console/AdminShell.jsx';
 import { AdminIndex } from '../features/admin/console/AdminIndex.jsx';
+import { FullScreenLoader } from '../components/ui/GreenAppleLoader.jsx';
 // The login screen is the first thing a signed-out visitor sees, so it ships with the app too.
 import LoginPage from '../features/auth/pages/LoginPage.jsx';
 // Home is the first screen almost everyone sees, so it ships with the app
@@ -14,6 +16,10 @@ import HomePage from '../features/home/pages/HomePage.jsx';
 // Route-level code splitting (spec NFR: Vite code splitting per route).
 const ExplorePage = lazyPage(() => import('../features/explore/pages/ExplorePage.jsx'), { path: /^\/discover\/?$/ });
 const AboutPage = lazyPage(() => import('../features/static/pages/AboutPage.jsx'));
+// Account screens reached from emailed links or the login screen (no app frame).
+const ForgotPasswordPage = lazyPage(() => import('../features/auth/pages/ForgotPasswordPage.jsx'));
+const ResetPasswordPage = lazyPage(() => import('../features/auth/pages/ResetPasswordPage.jsx'));
+const VerifyEmailPage = lazyPage(() => import('../features/auth/pages/VerifyEmailPage.jsx'));
 const NotFoundPage = lazyPage(() => import('../features/static/pages/NotFoundPage.jsx'));
 const ProfilePage = lazyPage(() => import('../features/profile/pages/ProfilePage.jsx'), { path: /^\/profile\/?$/ });
 const BusinessListPage = lazyPage(() => import('../features/businesses/pages/BusinessListPage.jsx'), { path: /^\/businesses\/?$/ });
@@ -61,6 +67,10 @@ const BikeRentalsPage = lazyPage(() => import('../features/vehicles/pages/BikeRe
 const CarRentalsPage = lazyPage(() => import('../features/vehicles/pages/CarRentalsPage.jsx'), { path: /^\/car-rentals\/?$/ });
 const HostelsPage = lazyPage(() => import('../features/housing/pages/HostelsPage.jsx'), { path: /^\/hostels\/?$/ });
 const RentsPage = lazyPage(() => import('../features/housing/pages/RentsPage.jsx'), { path: /^\/rents\/?$/ });
+const ListingSubmissionsPage = lazyPage(() => import('../features/submissions/pages/MySubmissionsPage.jsx'), { path: /^\/profile\/submissions\/?$/ });
+const SubmissionDetailPage = lazyPage(() => import('../features/submissions/pages/SubmissionDetailPage.jsx'), { path: /^\/profile\/submissions\/[^/]+$/ });
+const SubmissionSuccessPage = lazyPage(() => import('../features/submissions/pages/SubmissionSuccessPage.jsx'));
+const NotificationsPage = lazyPage(() => import('../features/notifications/pages/NotificationsPage.jsx'), { path: /^\/notifications\/?$/ });
 const MyListingsPage = lazyPage(() => import('../features/marketplace/pages/MyListingsPage.jsx'), { path: /^\/marketplace\/(my-listings|favourites)$/ });
 const AdminDashboardPage = lazyPage(() => import('../features/admin/console/pages/DashboardPage.jsx'));
 const AdminConsoleUsersPage = lazyPage(() => import('../features/admin/console/pages/UsersPage.jsx'));
@@ -79,6 +89,12 @@ const needs = (perms, el) => <RequireAuth perms={perms}>{el}</RequireAuth>;
 export const routes = [
   // Log in / sign up: the one screen open without a session, outside the app frame.
   { path: 'login', element: <LoginPage /> },
+  // Open without a session too: reset and confirm links may be opened on any device.
+  // Outside the app frame, so each brings its own loader while its code downloads (these pages
+  // are often the very first one opened, straight from an email).
+  { path: 'forgot-password', element: <Suspense fallback={<FullScreenLoader />}><ForgotPasswordPage /></Suspense> },
+  { path: 'reset-password', element: <Suspense fallback={<FullScreenLoader />}><ResetPasswordPage /></Suspense> },
+  { path: 'verify-email', element: <Suspense fallback={<FullScreenLoader />}><VerifyEmailPage /></Suspense> },
   {
     // Everything else needs a session (see RequireSession).
     element: <RequireSession />,
@@ -149,6 +165,12 @@ export const routes = [
           { path: 'marketplace/listing/:id', element: <MarketplaceListingDetailsPage /> },
           { path: 'marketplace/listing/:id/edit', element: signedIn(<CreateListingPage />) },
           { path: 'marketplace/create', element: signedIn(<CreateListingPage />) },
+          // Shown only after the server saved a submission (the post form navigates here on success).
+          { path: 'marketplace/submitted/:id', element: signedIn(<SubmissionSuccessPage />) },
+          // My Submissions: every ad I posted (products, bike and car rentals, rooms / houses, hostels) and its review status.
+          { path: 'profile/submissions', element: signedIn(<ListingSubmissionsPage />) },
+          { path: 'profile/submissions/:id', element: signedIn(<SubmissionDetailPage />) },
+          { path: 'notifications', element: signedIn(<NotificationsPage />) },
           { path: 'marketplace/my-listings', element: signedIn(<MyListingsPage />) },
           { path: 'marketplace/favourites', element: signedIn(<MyListingsPage initialTab="favourites" />) },
           { path: 'saved', element: signedIn(<SavedPage />) },

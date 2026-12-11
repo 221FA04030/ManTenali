@@ -297,7 +297,10 @@ describe('Marketplace', () => {
     const { calls } = mockApi(
       base({
         'GET /auth/me': () => ok(sampleUser()),
-        'POST /marketplace/listings': ({ body }) => ({ status: 201, body: ok({ ...house, ...body, id: 'new1', status: 'pending' }) }),
+        'POST /marketplace/listings': ({ body }) => ({ status: 201, body: ok({ ...house, ...body, id: 'new1', status: 'pending', submissionStatus: 'UNDER_REVIEW' }) }),
+        // The confirmation screen reads the saved submission back from the server.
+        'GET /marketplace/submissions/new1': () =>
+          ok({ id: 'new1', title: 'PG room for two near the campus', category: 'house', status: 'UNDER_REVIEW', approved: false, published: false, adminFeedback: null, image: null }),
         'GET /marketplace/mine': () => ok([]),
         'GET /favorites': () => ok([]),
       }),
@@ -346,6 +349,13 @@ describe('Marketplace', () => {
       contact: { phone: '9876543210' },
       submit: true,
     });
+    // Saved by the server: the confirmation screen with its real status, not a toast.
+    expect(await screen.findByRole('heading', { name: 'Submission Successful!' })).toBeInTheDocument();
+    expect(screen.getByText('Waiting for Admin Approval')).toBeInTheDocument();
+    expect(screen.getAllByText('Under review').length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: /View My Submission/ })).toHaveAttribute('href', '/profile/submissions/new1');
+    expect(screen.getByRole('link', { name: /Back to Home/ })).toHaveAttribute('href', '/');
+    expect(calls.filter((c) => c.method === 'POST' && c.path === '/marketplace/listings')).toHaveLength(1);
   });
 
   it('my ads: grouped by status with the review note; marking sold calls the server', async () => {

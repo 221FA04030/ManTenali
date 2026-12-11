@@ -20,6 +20,7 @@ import { CategorySpecificFields } from '../components/CategorySpecificFields.jsx
 import { ListingCard } from '../components/ListingCard.jsx';
 import { useAdminUpdateListing, useCreateListing, useListing, useMarketCategories, useUpdateListing } from '../api.js';
 import { attributeValue, fieldApplies, findCategory, iconFor, isRequired, nameOf, postableCategories, priceLabel } from '../marketUtils.js';
+import { RENTALS } from '../../vehicles/vehicles.js';
 
 const STEPS = ['category', 'photos', 'details', 'seller', 'preview'];
 const select =
@@ -133,12 +134,18 @@ export default function CreateListingPage({ admin = false }) {
   // Hostels and rentals also take a street / landmark and the owner's name.
   const housing = Boolean(cat?.separate);
   const sub = cat?.subcategories.find((x) => x.key === s.subcategory);
-  const types = sub?.listingType ? [sub.listingType] : (cat?.listingTypes ?? []);
+  // Rentals (Bikes, Cars) post through their own form: "Post a Bike" / "Post a Car" (and editing one).
+  // The Marketplace form sells vehicles but never rents them out, so a rental never lands in the Marketplace.
+  const rentalKind = s.category === 'vehicles' && s.listingType === 'rent' && (preset || editing) ? (s.subcategory === 'cars' ? 'cars' : 'bikes') : null;
+  const typesFor = (c, x) => (rentalKind ? ['rent'] : x?.listingType ? [x.listingType] : (c?.listingTypes ?? []).filter((ty) => !(c.key === 'vehicles' && ty === 'rent')));
+  const types = typesFor(cat, sub);
   // A category may price differently (vehicle rent: per day or per hour).
   const units = useMemo(() => (s.listingType ? (cat?.priceUnits?.[s.listingType] ?? data?.priceUnits?.[s.listingType] ?? []) : []), [s.listingType, data, cat]);
   const fixedMonthly = (s.category === 'properties' || s.category === 'rooms') && s.listingType === 'rent';
   // Older categories are kept only for an ad that already uses them.
-  const subChoices = cat ? cat.subcategories.filter((x) => !x.legacy || (editing && x.key === s.subcategory)) : [];
+  const subChoices = cat
+    ? cat.subcategories.filter((x) => (editing && x.key === s.subcategory) || (!x.legacy && (!rentalKind || RENTALS[rentalKind].subcategories.includes(x.key))))
+    : [];
   const categoryDone = Boolean(cat && sub && s.listingType);
   const usesCondition = Boolean(cat?.condition && !(cat.noConditionFor ?? []).includes(s.subcategory));
   const needsDeclaration = Boolean(cat?.declaration && (!cat.declarationFor || cat.declarationFor.includes(s.subcategory)));
@@ -214,6 +221,10 @@ export default function CreateListingPage({ admin = false }) {
     window.scrollTo({ top: 0 });
   };
   const back = () => {
+    if (step === 0 && rentalKind && !editing) {
+      navigate(RENTALS[rentalKind].to); // a rental form never turns into a Marketplace ad
+      return;
+    }
     if (step === 0 && cat && !editing) {
       set({ category: '', subcategory: '', listingType: '' });
       return;
@@ -224,6 +235,7 @@ export default function CreateListingPage({ admin = false }) {
 
   const send = (submit) => {
     const mutation = editing ? update : create;
+    if (mutation.isPending) return; // one request at a time: a double tap can't post twice
     const payload = admin ? body : { ...body, submit };
     mutation.mutate(editing ? { id, body: payload } : payload, {
       onSuccess: (l) => {
@@ -232,8 +244,13 @@ export default function CreateListingPage({ admin = false }) {
           navigate(-1);
           return;
         }
-        if (submit) toast.success(t('market.toasts.sentTitle'), { description: t('market.toasts.sentDesc') });
-        else toast.success(t('market.toasts.draftTitle'));
+        // Sent for review and saved by the server: the confirmation screen (it reads the status back).
+        // `replace`, so Back from there doesn't reopen a form that was already sent.
+        if (submit && l.status !== 'draft') {
+          navigate(`/marketplace/submitted/${l.id}`, { replace: true });
+          return;
+        }
+        toast.success(t('market.toasts.draftTitle'));
         navigate(`/marketplace/my-listings?tab=${l.status === 'draft' ? 'draft' : 'pending'}`);
       },
       onError: (err) => {
@@ -271,7 +288,7 @@ export default function CreateListingPage({ admin = false }) {
 
   return (
     <>
-      <MarketplaceHeader title={t(editing ? 'market.form.editTitle' : 'market.form.title')} area={area} />
+      <MarketplaceHeader title={t(editing ? 'market.form.editTitle' : rentalKind ? `vehicles.post.title_${rentalKind}` : 'market.form.title')} area={area} />
       <div className="page-wide flex max-w-2xl flex-col gap-5 p-4 pb-10">
         <div>
           <p className="text-[13px] font-semibold text-primary">{t('market.form.stepOf', { n: step + 1, total: STEPS.length })}</p>
@@ -318,15 +335,23 @@ export default function CreateListingPage({ admin = false }) {
           <div className="flex flex-col gap-5">
             <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-black/[0.05]">
               {MARKET_PHOTO[cat.key] && <Photo name={MARKET_PHOTO[cat.key]} sizes="64px" className="h-12 w-16 shrink-0 rounded-lg" />}
-              <span className="min-w-0 flex-1 font-semibold text-heading">{nameOf(cat, lang)}</span>
-              {!editing && (
+              {rentalKind ? (
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-semibold text-heading">{t(`vehicles.form.where_${rentalKind}`)}</span>
+                  <span className="text-[13px] leading-snug text-meta">{t(`vehicles.form.hint_${rentalKind}`)}</span>
+                </span>
+              ) : (
+                <span className="min-w-0 flex-1 font-semibold text-heading">{nameOf(cat, lang)}</span>
+              )}
+              {!editing && !rentalKind && (
                 <Button variant="ghost" size="sm" onClick={() => set({ category: '', subcategory: '', listingType: '' })}>
                   {t('market.form.change')}
                 </Button>
               )}
             </div>
+            {subChoices.length > 1 || !s.subcategory ? (
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold text-ink">{t('market.form.steps.subcategory')}</legend>
+              <legend className="mb-2 text-sm font-semibold text-ink">{t(rentalKind === 'bikes' ? 'vehicles.form.bikeType' : 'market.form.steps.subcategory')}</legend>
               <div className="flex flex-wrap gap-2">
                 {subChoices.map((x) => (
                   <button
@@ -335,8 +360,8 @@ export default function CreateListingPage({ admin = false }) {
                     aria-pressed={s.subcategory === x.key}
                     className={chip(s.subcategory === x.key)}
                     onClick={() => {
-                      const fixed = x.listingType ?? (cat.listingTypes.length === 1 ? cat.listingTypes[0] : '');
-                      set({ subcategory: x.key, listingType: fixed || (cat.listingTypes.includes(s.listingType) ? s.listingType : '') });
+                      const allowed = typesFor(cat, x);
+                      set({ subcategory: x.key, listingType: allowed.length === 1 ? allowed[0] : allowed.includes(s.listingType) ? s.listingType : '' });
                     }}
                   >
                     {nameOf(x, lang)}
@@ -344,6 +369,7 @@ export default function CreateListingPage({ admin = false }) {
                 ))}
               </div>
             </fieldset>
+            ) : null}
             {sub && types.length > 1 && (
               <fieldset className="flex flex-col gap-2">
                 <legend className="mb-2 text-sm font-semibold text-ink">{t('market.form.steps.type')}</legend>
@@ -374,7 +400,7 @@ export default function CreateListingPage({ admin = false }) {
         {step === 2 && cat && (
           <div className="flex flex-col gap-4">
             <p className="text-sm text-meta">
-              {nameOf(cat, lang)} › {nameOf(sub, lang)} · {t(`market.types.${s.listingType}`)}
+              {rentalKind ? t(`vehicles.form.where_${rentalKind}`) : nameOf(cat, lang)} › {nameOf(sub, lang)} · {t(`market.types.${s.listingType}`)}
             </p>
             <Input label={`${t('market.form.adTitle')} *`} value={s.title} maxLength={90} onChange={(e) => set({ title: e.target.value })} error={errors.title} hint={t('market.form.adTitleHint')} />
             <Input

@@ -105,6 +105,10 @@ export function EventForm({ event, mode = 'submission', onSubmit, submitting, su
     queryKey: ['businesses', 'list', 'event-link', s.area],
     queryFn: () => businessesApi.list({ area: s.area || undefined, limit: 50 }).then((r) => r.data),
   });
+  // The list is filtered by area: keep the event's own linked business in it, or an edit would
+  // show "None" (and drop the link if the select is touched) when that business is elsewhere.
+  const businessOptions =
+    event?.business?.id && !(businesses ?? []).some((b) => b.id === event.business.id) ? [event.business, ...(businesses ?? [])] : (businesses ?? []);
   const set = (patch) => setS((p) => ({ ...p, ...patch }));
   const field = (name) => ({ value: s[name], onChange: (e) => set({ [name]: e.target.value }) });
   const err = (k) => (errors[k] ? t(errors[k]) : serverErrors[k]);
@@ -210,14 +214,14 @@ export function EventForm({ event, mode = 'submission', onSubmit, submitting, su
           error={err('businessId')}
           value={s.businessId}
           onChange={(e) => {
-            const biz = (businesses ?? []).find((b) => b.id === e.target.value);
+            const biz = businessOptions.find((b) => b.id === e.target.value);
             // Default the map point to the linked business's location when none is set.
             const usePoint = biz?.location && s.lat === '' && s.lng === '';
             set({ businessId: e.target.value, ...(usePoint ? { lat: biz.location.lat, lng: biz.location.lng } : {}) });
           }}
         >
           <option value="">{t('events.f.noBusiness')}</option>
-          {(businesses ?? []).map((b) => (
+          {businessOptions.map((b) => (
             <option key={b.id} value={b.id}>
               {b.name}
             </option>

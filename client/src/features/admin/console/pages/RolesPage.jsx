@@ -203,7 +203,7 @@ export default function RolesPage() {
 
       {/* The matrix: staff roles across, permissions down. */}
       <Panel title={t('console.roles.matrix')} bodyClassName="p-0">
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left text-[13px]">
             <caption className="sr-only">{t('console.roles.matrix')}</caption>
             <thead>

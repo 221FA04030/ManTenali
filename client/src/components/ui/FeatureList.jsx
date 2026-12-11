@@ -4,6 +4,7 @@ import { ArrowLeft, LayoutGrid, MapPin, MessageCircle, Phone, Search, Star, X } 
 import { usePageTitle } from '../../lib/usePageTitle.js';
 import { cn } from '../../lib/cn.js';
 import { Photo } from './Photo.jsx';
+import { canGoBackInApp } from '../../lib/useGoBack.js';
 
 /*
  * The feature list pages (Services, Food, Hostels & Rentals, Marketplace) share one look,
@@ -38,7 +39,7 @@ export function FeatureListHeader({ title, place, backTo = '/', search, actions,
   return (
     <header className="sticky top-0 z-30 bg-surface-soft/95 pt-[max(env(safe-area-inset-top),8px)] backdrop-blur supports-[backdrop-filter]:bg-surface-soft/85">
       <div className="page-wide flex min-h-[64px] items-center gap-2 px-4">
-        <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate(backTo))} aria-label={t('nav.back')} className={roundBtn}>
+        <button type="button" onClick={() => (canGoBackInApp() ? navigate(-1) : navigate(backTo))} aria-label={t('nav.back')} className={roundBtn}>
           <ArrowLeft className="h-[22px] w-[22px]" strokeWidth={2.2} aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1 text-center">

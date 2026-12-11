@@ -53,7 +53,8 @@ export function MarketplaceFilters({ value, onApply, category, categories, chipC
   const cat = categories?.categories?.find((c) => c.key === category);
   const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const activeCount = FILTER_KEYS.filter((k) => k !== 'q' && k !== 'sort' && k !== 'subcategory' && value[k]).length;
-  const types = cat ? cat.listingTypes : ['sale', 'rent'];
+  // Bikes and cars for rent are on Rentals, so the Marketplace's Bikes & Cars offers "for sale" only.
+  const types = (cat ? cat.listingTypes : ['sale', 'rent']).filter((ty) => !(cat?.key === 'vehicles' && ty === 'rent'));
 
   const openSheet = () => {
     setDraft(value);

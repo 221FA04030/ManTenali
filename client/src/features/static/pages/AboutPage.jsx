@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PhotoBand } from '../../../components/ui/Header.jsx';
 import { PHOTO_CREDITS } from '../../../lib/photos.js';
 import { usePageTitle } from '../../../lib/usePageTitle.js';
+import { canGoBackInApp } from '../../../lib/useGoBack.js';
 
 /**
  * About ManaVignan, and the credits for every photograph the app uses
@@ -18,7 +19,7 @@ export default function AboutPage() {
         photo="campus-main"
         title={t('pages.about')}
         subtitle={t('app.name')}
-        onBack={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+        onBack={() => (canGoBackInApp() ? navigate(-1) : navigate('/'))}
       />
       <div className="page-wide flex flex-col gap-8 px-4 pb-10 pt-5">
         <section>

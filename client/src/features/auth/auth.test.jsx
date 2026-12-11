@@ -53,7 +53,7 @@ describe('login and profile', () => {
     await user.click(await screen.findByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Name must be 2 to 80 characters.')).toBeInTheDocument();
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
-    expect(screen.getByText('Password must be 8 to 72 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Use at least 8 characters, with a letter and a number.')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/auth/register')).toBe(false);
   });
 
@@ -70,8 +70,22 @@ describe('login and profile', () => {
     await user.type(await screen.findByLabelText('Full name'), 'Ravi');
     await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
     await user.type(screen.getByLabelText('Password'), 'longenough1');
+    await user.type(screen.getByLabelText('Confirm password'), 'longenough1');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();
+  });
+
+  it('tells a blocked account why it cannot sign in', async () => {
+    mockApi({
+      'GET /auth/me': signedOut,
+      'POST /auth/login': () => ({ status: 403, body: { success: false, error: { code: 'FORBIDDEN', message: 'This account has been blocked.' } } }),
+    });
+    renderApp('/login');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'blocked@example.com');
+    await user.type(screen.getByLabelText('Password'), 'longenough1');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByText("This account has been blocked, so it can't sign in.")).toBeInTheDocument();
   });
 
   it('updates the profile and switches language from the saved preference', async () => {
