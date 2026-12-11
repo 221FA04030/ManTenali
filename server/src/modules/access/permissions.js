@@ -36,7 +36,7 @@ export const PERMISSION_GROUPS = Object.freeze([
       { key: 'reports.manage', label: 'Handle reports', description: 'Review reported content and users, and act on reports.' },
       { key: 'moderation.manage', label: 'Moderate content', description: 'Archive, restore or permanently delete any content, and see the moderation history.' },
       { key: 'community.manage', label: 'Moderate community', description: "Edit or remove other people's posts, comments and reviews." },
-      { key: 'marketplace.manage', label: 'Manage classifieds', description: 'Review, approve, reject and feature marketplace ads.' },
+      { key: 'marketplace.manage', label: 'Manage marketplace', description: 'Review, approve, reject and feature marketplace ads.' },
     ],
   },
   {
@@ -75,7 +75,7 @@ export const BUILT_IN_ROLES = Object.freeze([
   {
     key: 'moderator',
     name: 'Moderator',
-    description: 'Keeps the community safe: reports, content moderation, classifieds.',
+    description: 'Keeps the community safe: reports, content moderation, marketplace.',
     permissions: ['dashboard.view', 'users.view', 'reports.manage', 'moderation.manage', 'community.manage', 'marketplace.manage'],
     rank: 60,
   },

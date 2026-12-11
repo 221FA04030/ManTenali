@@ -39,7 +39,7 @@ async function runAll(tokens, params, fuzzy, now) {
 }
 
 /**
- * FR-SRCH-1/2: one query across businesses, offers, events, news, classified
+ * FR-SRCH-1/2: one query across businesses, offers, events, news, marketplace
  * ads and community posts, grouped
  * by type with counts. `type=all` returns up to PREVIEW_LIMIT per type; a
  * single type returns one page of that type (meta). When nothing matches,

@@ -278,7 +278,7 @@
 }
 
 /*
- * Feature pages (Classifieds, Community, News, Services, Offers, Health, the
+ * Feature pages (Marketplace, Community, News, Services, Offers, Health, the
  * listing forms) sit on plain white; colours come from the shared tokens above,
  * the same as Home. Layout.jsx adds .mt-feature to those routes.
  */

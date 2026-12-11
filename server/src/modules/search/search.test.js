@@ -131,7 +131,7 @@ describe('GET /search (FR-SRCH-1): one box, grouped results with counts, public 
   });
 });
 
-describe('GET /search: classified ads and community posts are searched too', () => {
+describe('GET /search: marketplace ads and community posts are searched too', () => {
   it('finds live ads (title, brand, subcategory, plural) and published posts; never expired/pending ads or hidden posts', async () => {
     const seller = await createUser({ email: 'seller@example.com' });
     const ad = (o = {}) =>

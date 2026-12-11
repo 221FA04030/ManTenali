@@ -5,7 +5,7 @@ import { ListingCard } from '../../marketplace/components/ListingCard.jsx';
 import { useMarketCategories } from '../../marketplace/api.js';
 import { PostCard } from '../../community/components/PostCard.jsx';
 
-/** A classified ad as a compact card (category names come from the cached category list). */
+/** A marketplace ad as a compact card (category names come from the cached category list). */
 function ListingResult({ item }) {
   const { data } = useMarketCategories();
   return <ListingCard listing={item} categories={data} />;

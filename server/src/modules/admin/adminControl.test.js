@@ -83,7 +83,7 @@ describe('admin: remove an account', () => {
   });
 });
 
-describe('admin: classifieds', () => {
+describe('admin: marketplace', () => {
   it('edits any ad without sending it back to review (logged), and filters by category and type', async () => {
     const seller = await createUser();
     const phone = await ad(seller._id);

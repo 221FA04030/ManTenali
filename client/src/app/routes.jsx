@@ -132,7 +132,7 @@ export const routes = [
           { path: 'community/:id/edit', element: signedIn(<PostEditorPage />) },
           { path: 'community/:id', element: <PostDetailPage /> },
           { path: 'search', element: <SearchPage /> },
-          // Marketplace (OLX-style local classifieds): one entry point, every category inside it.
+          // Marketplace (OLX-style local buy, sell and rent): one entry point, every category inside it.
           // Hostels & Rents: a choice screen, then separate browsing for hostels and for rentals.
           // Food & Drinks: what people eat and drink in Tenali, then the places serving each.
           { path: 'food', element: <FoodPage /> },

@@ -3,7 +3,7 @@ import { storage } from '../lib/storage.js';
 
 /**
  * Offline reading: the public content a person has already opened (news,
- * events, offers, businesses, classified ads, categories) is saved on the
+ * events, offers, businesses, marketplace ads, categories) is saved on the
  * device, so the same pages still show after the app restarts without a
  * connection. On the next online visit everything is re-requested (saved data
  * counts as stale).

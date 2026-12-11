@@ -220,7 +220,7 @@ export function MenuDrawer() {
         <nav aria-label={t('menu.title')} className="flex-1 overflow-y-auto overscroll-contain">
           <Group label={t('menu.sections.browse')}>
             {nav('/', House, t('menu.items.home'))}
-            {nav('/marketplace', Tag, t('menu.items.classifieds'), true)}
+            {nav('/marketplace', Tag, t('menu.items.marketplace'), true)}
             {nav('/hostels-rents', BedDouble, t('menu.items.hostelsRents'), true)}
             {nav('/food', UtensilsCrossed, t('menu.items.food'), true)}
             {nav('/community', Users, t('menu.items.community'), true)}

@@ -34,7 +34,7 @@
     },
     "items": {
       "home": "Home",
-      "classifieds": "Classifieds",
+      "marketplace": "Marketplace",
       "community": "Community",
       "services": "Services",
       "offers": "Offers",
@@ -71,7 +71,7 @@
       "offer": "Offers",
       "event": "Events",
       "news": "Careers",
-      "listing": "Classifieds",
+      "listing": "Marketplace",
       "post": "Community"
     },
     "sortLabel": "Sort results",
@@ -95,8 +95,8 @@
       "event_other": "Events ({{count}})",
       "news_one": "Careers ({{count}})",
       "news_other": "Careers ({{count}})",
-      "listing_one": "Classifieds ({{count}})",
-      "listing_other": "Classifieds ({{count}})",
+      "listing_one": "Marketplace ({{count}})",
+      "listing_other": "Marketplace ({{count}})",
       "post_one": "Community ({{count}})",
       "post_other": "Community ({{count}})"
     },
@@ -127,7 +127,7 @@
     "offers": "Student offers",
     "education": "Academics",
     "community": "Community",
-    "marketplace": "Classifieds",
+    "marketplace": "Marketplace",
     "opportunities": "Careers",
     "campusGuide": "Campus guide",
     "hostelsRents": "Hostels & Rentals",
@@ -262,7 +262,7 @@
       "subtitle": "Student discussions, questions and recommendations"
     },
     "marketplace": {
-      "title": "Classifieds",
+      "title": "Marketplace",
       "subtitle": "Buy, sell and rent books, electronics and more"
     },
     "opportunities": {
@@ -323,7 +323,7 @@
     "campus": "Campus guide"
   },
   "about": {
-    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find events, opportunities, discussions, student classifieds, hostels and rentals, and food places, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
+    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find events, opportunities, discussions, the student marketplace, hostels and rentals, and food places, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
   },
   "errors": {
     "VALIDATION_ERROR": "Please check the highlighted fields.",
@@ -2168,7 +2168,7 @@
       "suspended": "Suspended users",
       "roles": "Roles & permissions",
       "community": "Community posts",
-      "classifieds": "Classifieds",
+      "marketplace": "Marketplace",
       "news": "News",
       "events": "Events",
       "eventSubmissions": "Event submissions",
@@ -2396,7 +2396,7 @@
         "desc": "Edit or remove other people's posts, comments and reviews."
       },
       "marketplace_manage": {
-        "label": "Manage classifieds",
+        "label": "Manage marketplace",
         "desc": "Review, approve, reject and feature marketplace ads."
       },
       "news_manage": {

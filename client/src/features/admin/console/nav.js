@@ -47,7 +47,7 @@ export const NAV = [
     key: 'content',
     items: [
       { key: 'community', to: '/admin/moderation?type=post', icon: MessagesSquare, perms: ['moderation.manage'], match: (l) => l.pathname === '/admin/moderation' && /type=(post|comment)/.test(l.search) },
-      { key: 'classifieds', to: '/admin/marketplace', icon: ShoppingBag, perms: ['marketplace.manage'], end: true, match: (l) => l.pathname.startsWith('/admin/marketplace') && !l.search.includes('view=') },
+      { key: 'marketplace', to: '/admin/marketplace', icon: ShoppingBag, perms: ['marketplace.manage'], end: true, match: (l) => l.pathname.startsWith('/admin/marketplace') && !l.search.includes('view=') },
       { key: 'housing', to: '/admin/marketplace?view=housing', icon: BedDouble, perms: ['marketplace.manage'], match: (l) => l.pathname === '/admin/marketplace' && l.search.includes('view=housing') },
       { key: 'vehicleRentals', to: '/admin/marketplace?view=vehicleRentals', icon: Bike, perms: ['marketplace.manage'], match: (l) => l.pathname === '/admin/marketplace' && l.search.includes('view=vehicleRentals') },
       { key: 'events', to: '/admin/events', icon: CalendarDays, perms: ['events.manage'] },

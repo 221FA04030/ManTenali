@@ -20,7 +20,7 @@ describe('Home screen and app shell', () => {
     // All seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    expect(tiles.map((a) => a.textContent)).toEqual(['Events', 'Classifieds', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Bike & Car Rentals', 'Academics']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Events', 'Marketplace', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Bike & Car Rentals', 'Academics']);
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     // Community is a bottom-navigation tab; Campus Guide and Careers were removed (Dec 2026).
     expect(within(grid).queryByRole('link', { name: /^Community$|Campus guide|Careers/ })).toBeNull();
@@ -194,7 +194,7 @@ describe('Home screen and app shell', () => {
     const links = Object.fromEntries(within(drawer).getAllByRole('link').map((a) => [a.textContent.trim(), a.getAttribute('href')]));
     expect(links).toMatchObject({
       Home: '/',
-      Classifieds: '/marketplace',
+      Marketplace: '/marketplace',
       Community: '/community',
       Services: '/businesses?kind=service',
       Offers: '/offers',
