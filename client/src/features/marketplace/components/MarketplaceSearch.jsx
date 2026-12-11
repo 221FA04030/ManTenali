@@ -9,7 +9,7 @@ import { cn } from '../../../lib/cn.js';
 
 /**
  * Marketplace search box: suggestions while typing (debounced; live ad titles
- * and matching categories), Enter opens the results.
+ * and matching categories), Enter shows the results on the OLX screen (a subcategory opens it filtered).
  */
 export function MarketplaceSearch({ defaultValue = '', onSearch, className }) {
   const { t, i18n } = useTranslation();
@@ -27,7 +27,7 @@ export function MarketplaceSearch({ defaultValue = '', onSearch, className }) {
     const v = value.trim();
     setOpen(false);
     if (onSearch) onSearch(v);
-    else navigate(v ? `/marketplace/browse?q=${encodeURIComponent(v)}` : '/marketplace/browse');
+    else navigate(v ? `/marketplace?q=${encodeURIComponent(v)}` : '/marketplace');
   };
 
   return (
@@ -72,7 +72,8 @@ export function MarketplaceSearch({ defaultValue = '', onSearch, className }) {
           {subs.map((s) => (
             <li key={`${s.category}-${s.subcategory}`}>
               <Link
-                to={`/marketplace/category/${s.category}?subcategory=${s.subcategory}`}
+                to={`/marketplace?category=${s.category}&subcategory=${s.subcategory}`}
+                replace
                 className="flex min-h-tap items-center gap-2 px-4 text-sm font-semibold text-primary-dark hover:bg-primary-light/60"
               >
                 <Tag className="h-4 w-4" aria-hidden="true" />

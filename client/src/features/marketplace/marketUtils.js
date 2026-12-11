@@ -27,7 +27,9 @@ export const iconFor = (cat) => CATEGORY_ICONS[cat?.icon] ?? Package;
 export const nameOf = (item, lang) => (item ? (lang === 'te' && item.name?.te) || item.name?.en || '' : '');
 
 /** Categories offered for new ads and shown in the grid (older town categories are only for existing ads). */
-export const offeredCategories = (data) => (data?.categories ?? []).filter((c) => !c.legacy && !c.separate);
+/** Hostels and rents have their own screens: their old marketplace category links open those. */
+export const OWN_SCREEN = { hostels: '/hostels', rooms: '/rents' };
+export const offeredCategories =(data) => (data?.categories ?? []).filter((c) => !c.legacy && !c.separate);
 /** Categories a new ad can go in: the marketplace ones plus Hostels and Rents (which have their own screens). */
 export const postableCategories = (data) => (data?.categories ?? []).filter((c) => !c.legacy);
 /** Subcategories offered for new ads and as filters. */

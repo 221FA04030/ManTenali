@@ -10,9 +10,10 @@ const iconBtn =
   'flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-heading transition-colors hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 /**
- * Marketplace home header: menu, the ManaVignan mark, wishlist and my ads; the search box. Compact and white, so the ads start high on a phone.
+ * OLX header: menu, the ManaVignan OLX mark, wishlist and my ads; the search box. Compact and white, so the ads start high on a phone.
+ * `search` ({ value, onSearch, resetKey }): search on this screen instead of opening another one.
  */
-export function MarketplaceTopBar() {
+export function MarketplaceTopBar({ search }) {
   const { t } = useTranslation();
   const { openMenu } = useMenu();
   usePageTitle(t('market.title'));
@@ -39,7 +40,7 @@ export function MarketplaceTopBar() {
             <ClipboardList className="h-[22px] w-[22px]" aria-hidden="true" />
           </Link>
         </div>
-        <MarketplaceSearch className="px-2" />
+        <MarketplaceSearch key={search?.resetKey} className="px-2" defaultValue={search?.value ?? ''} onSearch={search?.onSearch} />
       </div>
     </header>
   );

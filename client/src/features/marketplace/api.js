@@ -49,11 +49,13 @@ export function useMarketCategories() {
 }
 
 /** `categories`: keys of categories viewed on this device, comma-separated (for "Recommended for you"). */
-export function useMarketHome(area, categories) {
+export function useMarketHome(area, categories, { enabled = true } = {}) {
   return useQuery({
     queryKey: marketKeys.home(area, categories),
     queryFn: () => marketApi.home(area || undefined, categories || undefined),
     placeholderData: (prev) => prev,
+    staleTime: 60_000,
+    enabled,
   });
 }
 

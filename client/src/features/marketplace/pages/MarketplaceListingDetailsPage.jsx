@@ -339,7 +339,7 @@ export default function MarketplaceListingDetailsPage() {
               {l.listingType !== 'sale' && !housing && <span className="rounded-md bg-primary-light px-2 py-0.5 text-xs font-semibold text-primary-dark">{t(`market.types.${l.listingType}`)}</span>}
             </div>
             <p className="text-xs text-meta">
-              <Link to={`/marketplace/category/${shown?.key ?? l.category}`} className="font-semibold text-primary hover:underline">
+              <Link to={`/marketplace?category=${shown?.key ?? l.category}`} className="font-semibold text-primary hover:underline">
                 {nameOf(shown ?? cat, lang)}
               </Link>
               {sub && <> · {nameOf(sub, lang)}</>}

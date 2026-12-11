@@ -119,32 +119,45 @@ const base = (extra = {}) => ({
 });
 
 describe('Marketplace', () => {
-  it('home: menu, brand, wishlist, Vignan University, search; the twelve student categories only; real ads with price and condition', async () => {
-    mockApi(base({ 'GET /marketplace/home': () => ok(homeData({ recommended: [phone()] })) }));
+  const listOk = (items) => () => ok(items, { page: 1, limit: 20, total: items.length, totalPages: 1 });
+  const lastList = (calls) => calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query;
+
+  it('OLX opens as one screen: menu, brand, wishlist, search, All + the student categories, Filters and sort, then the ads in two columns', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/home': () => ok(homeData()), 'GET /marketplace/listings': listOk([phone(), house]) }));
     renderApp('/marketplace');
     expect(await screen.findByRole('button', { name: 'Open menu' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Wishlist' })).toHaveAttribute('href', '/marketplace/favourites');
     expect(screen.queryByRole('button', { name: /^Location:/ })).toBeNull(); // no location chooser (removed Dec 2026)
-    expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search mobiles, books, furniture...');
-    const cats = await screen.findByRole('list', { name: 'Categories' });
-    expect(within(cats).getByRole('link', { name: /Mobiles/ })).toHaveAttribute('href', '/marketplace/category/mobiles');
-    expect(within(cats).queryByRole('link', { name: /Properties/ })).toBeNull(); // older town category: existing ads only
-    const rec = await screen.findByRole('list', { name: 'Recommended for you' });
-    expect(within(rec).getByText('Redmi Note 12')).toBeInTheDocument();
-    expect(screen.getByText('The most saved and viewed ads right now')).toBeInTheDocument();
-    const fresh = screen.getByRole('list', { name: 'Fresh recommendations' });
-    expect(within(fresh).getByText('₹4,000 / month')).toBeInTheDocument(); // rent is never shown as a sale price
-    expect(within(fresh).getByText('Used')).toBeInTheDocument(); // 'good' condition
-    expect(screen.queryByRole('heading', { name: 'Featured ads' })).toBeNull(); // no promotions, no banner
+    expect(screen.getByRole('searchbox')).toHaveAttribute('placeholder', 'Search for mobiles, laptops, bikes...');
+    const cats = screen.getByRole('navigation', { name: 'Categories' });
+    expect(within(cats).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await within(cats).findByRole('button', { name: 'Mobiles' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(cats).queryByRole('button', { name: 'Properties' })).toBeNull(); // older town category: existing ads only
+    const bar = screen.getByRole('group', { name: 'Sort and quick filters' });
+    expect(within(bar).getByRole('button', { name: /^Filters/ })).toBeInTheDocument();
+    expect(within(bar).getByRole('button', { name: 'Newest' })).toHaveAttribute('aria-pressed', 'true');
+    // No recommendations: the heading says what is listed.
+    const ads = await screen.findByRole('list', { name: 'All ads' });
+    expect(within(ads).getByText('Redmi Note 12')).toBeInTheDocument();
+    expect(within(ads).getByText('₹4,000 / month')).toBeInTheDocument(); // rent is never shown as a sale price
+    expect(within(ads).getByText('Used')).toBeInTheDocument(); // 'good' condition
+    expect(within(ads).getByText('Negotiable')).toBeInTheDocument();
+    expect(within(ads).getByText('Fixed')).toBeInTheDocument(); // the room's price is not negotiable
+    expect(within(ads).getAllByRole('button', { name: /^Save ad - / })).toHaveLength(2);
+    expect(screen.getByText('2 ads')).toBeInTheDocument();
+    expect(lastList(calls)).toMatchObject({ page: '1', limit: '20' });
+    expect(lastList(calls).category).toBeUndefined();
+    expect(screen.queryByRole('heading', { name: 'Featured ads' })).toBeNull(); // no other sections
     expect(screen.getAllByRole('link', { name: /Post Ad/ })[0]).toHaveAttribute('href', '/marketplace/create');
   });
 
-  it('home shows a featured strip only for real featured ads, and near-campus ads when no place is chosen', async () => {
-    mockApi(base({ 'GET /marketplace/home': () => ok(homeData({ featured: [phone({ featured: true })], nearby: [house] })) }));
+  it('Recommended for you comes first when there are recommendations, and an ad is never shown twice', async () => {
+    mockApi(base({ 'GET /marketplace/home': () => ok(homeData({ recommended: [phone()] })), 'GET /marketplace/listings': listOk([house, phone()]) }));
     renderApp('/marketplace');
-    expect(await screen.findByRole('heading', { name: 'Featured ads' })).toBeInTheDocument();
-    const near = await screen.findByRole('list', { name: 'Available near you' });
-    expect(within(near).getByText('PG room near campus')).toBeInTheDocument();
+    const rec = await screen.findByRole('list', { name: 'Recommended for you' });
+    expect(screen.getByText('The most saved and viewed ads right now')).toBeInTheDocument();
+    const titles = within(rec).getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+    expect(titles).toEqual(['Redmi Note 12', 'PG room near campus']);
   });
 
   it('ads opened on this device are never listed back (no Recently viewed), but their categories drive Recommended', async () => {
@@ -165,23 +178,37 @@ describe('Marketplace', () => {
     expect(screen.queryByRole('list', { name: /Recently viewed/ })).toBeNull();
   });
 
-  it('a category page asks the server for that category and subcategory, with filters in the address', async () => {
-    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
-    renderApp('/marketplace/category/electronics?subcategory=mobile-phones&minPrice=5000');
+  it('a category is chosen in place: its ads, its subcategories, the address replaced (Back leaves OLX), old category links still open it', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/home': () => ok(homeData()), 'GET /marketplace/listings': listOk([phone()]) }));
+    const { router } = renderApp('/marketplace?category=electronics&subcategory=mobile-phones&listingType=sale');
     expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
-    const call = calls.find((c) => c.path === '/marketplace/listings');
-    expect(call.query).toMatchObject({ category: 'electronics', subcategory: 'mobile-phones', minPrice: '5000', page: '1', limit: '20' });
-    expect(screen.getByText('1 ad')).toBeInTheDocument();
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'electronics', subcategory: 'mobile-phones', listingType: 'sale' }));
+    const cats = screen.getByRole('navigation', { name: 'Categories' });
+    const user = userEvent.setup();
+    await user.click(within(cats).getByRole('button', { name: 'Mobiles' }));
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'mobiles' }));
+    expect(lastList(calls).subcategory).toBeUndefined(); // the other category's filters are dropped
+    expect(lastList(calls).listingType).toBeUndefined();
+    expect(within(cats).getByRole('button', { name: 'Mobiles' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('group', { name: 'Subcategories' })).toHaveTextContent('Smartphones');
+    expect(screen.getByRole('heading', { name: 'Mobiles' })).toBeInTheDocument();
+    expect(router.state.historyAction).toBe('REPLACE');
+    expect(router.state.location.pathname).toBe('/marketplace');
+    await user.click(within(cats).getByRole('button', { name: 'All' }));
+    await waitFor(() => expect(lastList(calls).category).toBeUndefined());
+
+    const old = renderApp('/marketplace/category/electronics?subcategory=mobile-phones&minPrice=5000');
+    await waitFor(() => expect(old.router.state.location.pathname).toBe('/marketplace'));
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'electronics', subcategory: 'mobile-phones', minPrice: '5000', page: '1', limit: '20' }));
   });
 
   it('no area filter: a saved area or an ?area= link does not narrow the ads, and Filters has no Area', async () => {
     storage.set(STORAGE_KEYS.AREA, 'Hostels');
-    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
-    const first = renderApp('/marketplace/category/electronics');
+    const { calls } = mockApi(base({ 'GET /marketplace/home': () => ok(homeData()), 'GET /marketplace/listings': listOk([phone()]) }));
+    const first = renderApp('/marketplace?category=electronics');
     expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
-    const last = () => calls.filter((c) => c.path === '/marketplace/listings').at(-1)?.query;
-    expect(last()).toMatchObject({ category: 'electronics' });
-    expect(last().area).toBeUndefined();
+    expect(lastList(calls)).toMatchObject({ category: 'electronics' });
+    expect(lastList(calls).area).toBeUndefined();
     expect(screen.queryByText(/Hostels, Vignan/)).toBeNull();
     await userEvent.setup().click(screen.getByRole('button', { name: /^Filters/ }));
     expect(screen.queryByLabelText('Area')).toBeNull();
@@ -189,46 +216,44 @@ describe('Marketplace', () => {
 
     calls.length = 0;
     renderApp('/marketplace/browse?area=On%20campus');
-    await waitFor(() => expect(last()).toBeDefined());
-    expect(last().area).toBeUndefined();
+    await waitFor(() => expect(lastList(calls)).toBeDefined());
+    expect(lastList(calls).area).toBeUndefined();
   });
 
-  it('quick chips sort by price and filter New, Used and Negotiable on the server', async () => {
-    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
-    renderApp('/marketplace/category/mobiles');
-    const quick = await screen.findByRole('group', { name: 'Sort and quick filters' });
-    const last = () => calls.filter((c) => c.path === '/marketplace/listings').at(-1).query;
+  it('sort pills and the Filters sheet (price, condition, negotiable) change the server query', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/home': () => ok(homeData()), 'GET /marketplace/listings': listOk([phone()]) }));
+    renderApp('/marketplace?category=mobiles');
+    const bar = await screen.findByRole('group', { name: 'Sort and quick filters' });
     const user = userEvent.setup();
-    await user.click(within(quick).getByRole('button', { name: 'Price: low to high' }));
-    await waitFor(() => expect(last()).toMatchObject({ category: 'mobiles', sort: 'price_asc' }));
-    await user.click(within(quick).getByRole('button', { name: 'Used' }));
-    await waitFor(() => expect(last()).toMatchObject({ condition: 'used' }));
-    await user.click(within(quick).getByRole('button', { name: 'Negotiable' }));
-    await waitFor(() => expect(last()).toMatchObject({ negotiable: 'true', condition: 'used', sort: 'price_asc' }));
-    await user.click(within(quick).getByRole('button', { name: 'Used' }));
-    await waitFor(() => expect(last().condition).toBeUndefined());
-    // Subcategory chips: only current ones.
-    expect(screen.getByRole('group', { name: 'Subcategories' })).toHaveTextContent('Smartphones');
+    await user.click(within(bar).getByRole('button', { name: 'Price: Low to High' }));
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ category: 'mobiles', sort: 'price_asc' }));
+    expect(within(bar).getByRole('button', { name: 'Price: Low to High' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(within(bar).getByRole('button', { name: /^Filters/ }));
+    await user.type(await screen.findByLabelText('Minimum'), '1000');
+    await user.type(screen.getByLabelText('Maximum'), '9000');
+    await user.selectOptions(screen.getByLabelText('Condition'), 'used');
+    await user.click(screen.getByLabelText('Negotiable price only'));
+    await user.click(screen.getByRole('button', { name: 'Show ads' }));
+    await waitFor(() =>
+      expect(lastList(calls)).toMatchObject({ category: 'mobiles', sort: 'price_asc', minPrice: '1000', maxPrice: '9000', condition: 'used', negotiable: 'true' }),
+    );
+    await user.click(within(bar).getByRole('button', { name: 'Newest' }));
+    await waitFor(() => expect(lastList(calls).sort).toBeUndefined());
   });
 
-  it('on All ads the type pills filter by type and show which one is selected', async () => {
-    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
-    renderApp('/marketplace/browse?listingType=sale');
-    const types = await screen.findByRole('group', { name: 'Ad type' });
-    expect(within(types).getByRole('button', { name: 'For Sale' })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(types).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
-    const last = () => calls.filter((c) => c.path === '/marketplace/listings').at(-1).query;
-    await waitFor(() => expect(last()).toMatchObject({ listingType: 'sale' }));
+  it('search shows its results on the same screen', async () => {
+    const { calls } = mockApi(base({ 'GET /marketplace/home': () => ok(homeData()), 'GET /marketplace/listings': listOk([phone()]), 'GET /marketplace/suggest': () => ok({ titles: [], subcategories: [] }) }));
+    const { router } = renderApp('/marketplace');
     const user = userEvent.setup();
-    await user.click(within(types).getByRole('button', { name: 'For Rent' }));
-    await waitFor(() => expect(last()).toMatchObject({ listingType: 'rent' }));
-    expect(within(types).getByRole('button', { name: 'For Rent' })).toHaveAttribute('aria-pressed', 'true');
-    await user.click(within(types).getByRole('button', { name: 'All' }));
-    await waitFor(() => expect(last().listingType).toBeUndefined());
+    await user.type(await screen.findByRole('searchbox'), 'redmi{Enter}');
+    await waitFor(() => expect(lastList(calls)).toMatchObject({ q: 'redmi' }));
+    expect(await screen.findByRole('heading', { name: 'Results for "redmi"' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/marketplace');
+    expect(router.state.historyAction).toBe('REPLACE');
   });
 
   it('with no place chosen, ads from the whole campus are listed', async () => {
-    const { calls } = mockApi(base({ 'GET /marketplace/listings': () => ok([phone()], { page: 1, limit: 20, total: 1, totalPages: 1 }) }));
+    const { calls } = mockApi(base({ 'GET /marketplace/home': () => ok(homeData()), 'GET /marketplace/listings': listOk([phone()]) }));
     renderApp('/marketplace/browse');
     expect(await screen.findByText('Redmi Note 12')).toBeInTheDocument();
     expect(calls.find((c) => c.path === '/marketplace/listings').query.area).toBeUndefined();

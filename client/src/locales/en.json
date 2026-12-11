@@ -1642,7 +1642,7 @@
     "browseAds": "Browse ads",
     "seeAll": "See all",
     "searchLabel": "Search OLX",
-    "searchPlaceholder": "Search mobiles, books, furniture...",
+    "searchPlaceholder": "Search for mobiles, laptops, bikes...",
     "clearSearch": "Clear search",
     "categoriesTitle": "Categories",
     "featuredTitle": "Featured ads",
@@ -1650,6 +1650,7 @@
     "nearbyTitle": "Near {{area}}",
     "featured": "Featured",
     "negotiable": "Negotiable",
+    "fixed": "Fixed",
     "allAds": "All ads",
     "resultsFor": "Results for \"{{q}}\"",
     "subcategories": "Subcategories",
@@ -2102,8 +2103,8 @@
     "quick": {
       "label": "Sort and quick filters",
       "newest": "Newest",
-      "price_asc": "Price: low to high",
-      "price_desc": "Price: high to low"
+      "price_asc": "Price: Low to High",
+      "price_desc": "Price: High to Low"
     },
     "chatHello": "Hi, is \"{{title}}\" still available? (seen on ManaVignan)",
     "chatWithSeller": "Chat with seller",
