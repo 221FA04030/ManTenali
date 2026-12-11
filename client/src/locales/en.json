@@ -213,6 +213,17 @@
         "campus-sports": "Track events at the sports meet"
       }
     },
+    "rentals": {
+      "cars": {
+        "title": "Car Rents",
+        "subtitle": "Cars for rent, newest first"
+      },
+      "bikes": {
+        "title": "Bike Rents",
+        "subtitle": "Bikes and scooters for rent, newest first"
+      },
+      "error": "Couldn't load rentals right now."
+    },
     "recent": {
       "title": "OLX – Recently Added",
       "subtitle": "Discover products posted by users.",

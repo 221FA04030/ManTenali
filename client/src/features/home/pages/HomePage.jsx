@@ -10,6 +10,7 @@ import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
 import { FoodDrinksSection, HomeServicesSection } from '../components/CategoryRails.jsx';
 import { HousingRowSection } from '../../housing/components/HousingRow.jsx';
+import { BikeRentsSection, CarRentsSection } from '../../vehicles/components/HomeRentalRails.jsx';
 import { RecentListingsSection } from '../components/RecentListings.jsx';
 import { useHomeFeed } from '../api.js';
 
@@ -100,6 +101,9 @@ export default function HomePage() {
             <CommunityCarousel posts={d.community ?? []} />
           )}
           <HousingRowSection />
+          {/* Car Rents and Bike Rents: newest approved rent ads, each its own row (same API as Bike & Car Rentals). */}
+          <CarRentsSection />
+          <BikeRentsSection />
           <FoodDrinksSection />
           <HomeServicesSection />
         </div>
