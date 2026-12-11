@@ -78,32 +78,32 @@ export default function HomePage() {
         {/* Live offers first, then Vignan campus photographs: never empty, even before the feed loads. */}
         <TopBanner offers={feed.isError ? [] : d?.offers} />
         <FeatureGrid />
-        {/* The one product feed on Home: OLX – Recently Added (real, approved ads), right under the shortcuts. */}
-        <RecentListingsSection />
+        {/* Community (right-to-left ticker), right under the shortcuts. */}
+        {feed.isPending ? (
+          <>
+            {slow && (
+              <p role="status" className="mx-4 mb-3 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-meta ring-1 ring-line">
+                {t('home.slowServer')}
+              </p>
+            )}
+            <SectionSkeleton label={t('home.communityTitle')} />
+          </>
+        ) : feed.isError ? (
+          <div className="page-pad border-t border-line pt-4">
+            <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
+          </div>
+        ) : (
+          <CommunityCarousel posts={d.community ?? []} />
+        )}
 
         <div className="page-wide mt-2 flex flex-col">
-          {/* Community (right-to-left ticker), then the discovery rows: Hostels & Rentals, Food & Drinks,
+          {/* Hostels & Rentals, OLX – Recently Added, Bike Rents, Car Rents, Food & Drinks,
               Home Repairs & Services. The rows need nothing from GET /home, so they show while it loads (or if it fails). */}
-          {feed.isPending ? (
-            <>
-              {slow && (
-                <p role="status" className="mx-4 mb-3 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-meta ring-1 ring-line">
-                  {t('home.slowServer')}
-                </p>
-              )}
-              <SectionSkeleton label={t('home.communityTitle')} />
-            </>
-          ) : feed.isError ? (
-            <div className="page-pad border-t border-line pt-4">
-              <ErrorState error={feed.error} onRetry={() => feed.refetch()} />
-            </div>
-          ) : (
-            <CommunityCarousel posts={d.community ?? []} />
-          )}
           <HousingRowSection />
-          {/* Car Rents and Bike Rents: newest approved rent ads, each its own row (same API as Bike & Car Rentals). */}
-          <CarRentsSection />
+          <RecentListingsSection />
+          {/* Bike Rents and Car Rents: newest approved rent ads, each its own row (same API as Bike & Car Rentals). */}
           <BikeRentsSection />
+          <CarRentsSection />
           <FoodDrinksSection />
           <HomeServicesSection />
         </div>
