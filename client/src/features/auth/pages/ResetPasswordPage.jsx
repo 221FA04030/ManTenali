@@ -42,10 +42,15 @@ function InvalidLink() {
  * device is signed out too and goes to the login screen with a note.
  */
 export default function ResetPasswordPage() {
+  const token = useLinkToken();
+  // key: a newer link opened on this same page starts afresh (new check, empty form).
+  return <ResetPassword key={token ?? 'none'} token={token} />;
+}
+
+function ResetPassword({ token }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { setSessionUser } = useAuth();
-  const token = useLinkToken();
   const check = useQuery({
     queryKey: ['auth', 'reset-link', token],
     queryFn: () => authApi.checkResetLink(token),

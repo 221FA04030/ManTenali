@@ -154,9 +154,11 @@ export default function VerifyEmailPage() {
   const token = useLinkToken();
   const { user, status } = useAuth();
   // Once a link has been tried, "send a new one" switches this page to the inbox state.
-  const [linkToken, setLinkToken] = useState(token);
+  const [dismissed, setDismissed] = useState(null);
+  const linkToken = token && token !== dismissed ? token : null;
 
-  if (linkToken) return <ConfirmLink token={linkToken} onDone={() => setLinkToken(null)} />;
+  // key: a newer link opened on this same page starts a fresh confirmation.
+  if (linkToken) return <ConfirmLink key={linkToken} token={linkToken} onDone={() => setDismissed(linkToken)} />;
   if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
   if (!user) return <Navigate to="/login" replace />;
   if (user.emailVerified !== false) return <Navigate to="/" replace />;

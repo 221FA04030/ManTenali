@@ -93,6 +93,15 @@ describe('reset password', () => {
     expect(screen.getByRole('button', { name: 'Get a new link' })).toBeInTheDocument();
   });
 
+  it('a link opened in a tab already on this page (only the #token changes) is picked up', async () => {
+    const { calls } = mockApi({ 'GET /auth/me': signedOut, 'POST /auth/reset-password/check': () => ok({ valid: true }) });
+    const { router } = renderApp('/reset-password');
+    expect(await screen.findByText("This link doesn't work any more")).toBeInTheDocument();
+    await act(() => router.navigate(`/reset-password#token=${TOKEN}`));
+    expect(await screen.findByLabelText('New password')).toBeInTheDocument();
+    expect(calls.find((c) => c.path === '/auth/reset-password/check').body).toEqual({ token: TOKEN });
+  });
+
   it('a link with no token is refused without asking the server', async () => {
     const { calls } = mockApi({ 'GET /auth/me': signedOut });
     renderApp('/reset-password');
