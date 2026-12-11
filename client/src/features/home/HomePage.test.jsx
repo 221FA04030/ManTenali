@@ -123,8 +123,8 @@ describe('Home screen and app shell', () => {
       ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
     ]);
     expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
-    // Order: shortcuts, the OLX feed, Community, Hostels & Rentals, Food & Drinks, Home Repairs & Services.
-    const order = ['Browse categories', /^OLX – Recently Added/, /From the community/, /^Hostels & Rentals/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
+    // Order: shortcuts, Community, Hostels & Rentals, the OLX feed, Food & Drinks, Home Repairs & Services.
+    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /^OLX – Recently Added/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -550,8 +550,8 @@ describe('Home: OLX – Recently Added (real OLX ads, the one product feed)', ()
     expect(market.filter((c) => c.path === '/marketplace/home')).toHaveLength(0);
     expect(market.filter((c) => c.path === '/marketplace/listings').every((c) => c.query.listingType === 'rent' && c.query.category === 'vehicles')).toBe(true);
 
-    // Right under the shortcuts, above every other section.
-    const order = ['Browse categories', /^OLX – Recently Added/, /^Hostels & Rentals/].map((name) => screen.getByRole('region', { name }));
+    // After Hostels & Rentals, before Food & Drinks.
+    const order = ['Browse categories', /^Hostels & Rentals/, /^OLX – Recently Added/, /^Food & Drinks/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await userEvent.setup().click(cards[1]);
