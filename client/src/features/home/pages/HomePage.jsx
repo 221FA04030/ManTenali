@@ -8,7 +8,7 @@ import { TopBanner } from '../components/TopBanner.jsx';
 import { Greeting } from '../components/Greeting.jsx';
 import { CommunityCarousel } from '../components/CommunityCarousel.jsx';
 import { FeatureGrid } from '../components/FeatureGrid.jsx';
-import { FoodDrinksSection, HomeServicesSection, LocalOlxSection } from '../components/CategoryRails.jsx';
+import { FoodDrinksSection, HomeServicesSection } from '../components/CategoryRails.jsx';
 import { HousingRowSection } from '../../housing/components/HousingRow.jsx';
 import { RecentListingsSection } from '../components/RecentListings.jsx';
 import { useHomeFeed } from '../api.js';
@@ -46,9 +46,9 @@ function SectionSkeleton({ label }) {
 
 /**
  * Home, in the order people use it: the header (menu, name, account) with search, the greeting,
- * live offers, the feature shortcuts, the community posts ticker (from GET /home), then Hostels & Rentals,
- * Recently Listed (the newest approved Marketplace ads, GET /marketplace/recent), Local OLX (marketplace categories), Food & Drinks (seven food categories), Home Repairs &
- * Services, and opportunities. Removed in December 2026: Campus News, Notices, "Today in Tenali",
+ * live offers, the feature shortcuts, the one product feed "OLX – Recently Added" (the newest approved OLX ads,
+ * GET /marketplace/recent), the community posts ticker (from GET /home), then Hostels & Rentals, Food & Drinks
+ * (seven food categories), Home Repairs & Services, and opportunities. Removed in December 2026: Campus News, Notices, "Today in Tenali",
  * Happening at Vignan (event cards and banners), the highlights carousel, What's Happening and the
  * Campus services card; events stay one tap away (shortcut, menu, Discover). The community ticker
  * was restored under the shortcuts (Dec 2026); Community is also a bottom-navigation tab.
@@ -77,9 +77,11 @@ export default function HomePage() {
         {/* Live offers first, then Vignan campus photographs: never empty, even before the feed loads. */}
         <TopBanner offers={feed.isError ? [] : d?.offers} />
         <FeatureGrid />
+        {/* The one product feed on Home: OLX – Recently Added (real, approved ads), right under the shortcuts. */}
+        <RecentListingsSection />
 
         <div className="page-wide mt-2 flex flex-col">
-          {/* Community (right-to-left ticker), then the discovery rows: Hostels & Rentals, Recently Listed, Local OLX, Food & Drinks,
+          {/* Community (right-to-left ticker), then the discovery rows: Hostels & Rentals, Food & Drinks,
               Home Repairs & Services. The rows need nothing from GET /home, so they show while it loads (or if it fails). */}
           {feed.isPending ? (
             <>
@@ -98,8 +100,6 @@ export default function HomePage() {
             <CommunityCarousel posts={d.community ?? []} />
           )}
           <HousingRowSection />
-          <RecentListingsSection />
-          <LocalOlxSection />
           <FoodDrinksSection />
           <HomeServicesSection />
         </div>

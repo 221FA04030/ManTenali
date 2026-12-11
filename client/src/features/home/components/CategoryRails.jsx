@@ -30,32 +30,7 @@ function PhotoRail({ label, items }) {
 }
 
 /**
- * Local OLX on Home: second-hand things students and townspeople sell, each opening its marketplace
- * category (bikes and cars: the vehicle type chosen). Hostels and rentals are not here: they have
- * their own Home shortcuts and screens.
- */
-const OLX_ITEMS = [
-  { key: 'bikes', to: '/marketplace/category/vehicles?subcategory=motorcycles', photo: 'mk-bikes' },
-  { key: 'cars', to: '/marketplace/category/vehicles?subcategory=cars', photo: 'mk-cars' },
-  { key: 'mobiles', to: '/marketplace/category/mobiles', photo: 'mk-mobiles' },
-  { key: 'electronics', to: '/marketplace/category/electronics', photo: 'mk-electronics' },
-  { key: 'furniture', to: '/marketplace/category/furniture', photo: 'mk-furniture' },
-  { key: 'appliances', to: '/marketplace/category/household', photo: 'mk-appliances' },
-];
-
-/** "Local OLX": photo cards for the main second-hand categories; See all opens the Marketplace. */
-export function LocalOlxSection() {
-  const { t } = useTranslation();
-  const items = OLX_ITEMS.map((it) => ({ ...it, name: t(`home.olxItems.${it.key}`) }));
-  return (
-    <Section band="line" id="home-olx" title={t('home.olxTitle')} to="/marketplace" className="pb-3">
-      <PhotoRail label={t('home.olxTitle')} items={items} />
-    </Section>
-  );
-}
-
-/**
- * "Food & Drinks": the seven food categories as photo cards in the same style as Local OLX; each
+ * "Food & Drinks": the seven food categories as photo cards in the same photo-card style; each
  * opens its list of real places (/food/<key>); See all opens the Food & Drinks screen.
  */
 export function FoodDrinksSection() {

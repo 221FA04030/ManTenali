@@ -71,9 +71,9 @@ function RecentCard({ listing: l }) {
 }
 
 /**
- * Home: "Recently Listed". The newest real ads people posted in the Marketplace, once an admin
- * approved them (GET /marketplace/recent: live, unexpired, not hidden or closed), as a sideways row
- * of small cards. A card opens the ad; View All opens the Marketplace.
+ * Home: "OLX – Recently Added", the only product feed on Home. The newest real ads people posted on
+ * OLX, once an admin approved them (GET /marketplace/recent: live, unexpired, not hidden, closed or
+ * deleted; never bike or car rentals), as a sideways row of small cards. A card opens the ad; View All opens OLX.
  */
 export function RecentListingsSection() {
   const { t } = useTranslation();

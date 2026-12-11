@@ -75,7 +75,7 @@ export const BUILT_IN_ROLES = Object.freeze([
   {
     key: 'moderator',
     name: 'Moderator',
-    description: 'Keeps the community safe: reports, content moderation, marketplace.',
+    description: 'Keeps the community safe: reports, content moderation, OLX.',
     permissions: ['dashboard.view', 'users.view', 'reports.manage', 'moderation.manage', 'community.manage', 'marketplace.manage'],
     rank: 60,
   },

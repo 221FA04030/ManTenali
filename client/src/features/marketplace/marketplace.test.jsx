@@ -147,7 +147,7 @@ describe('Marketplace', () => {
     expect(within(near).getByText('PG room near campus')).toBeInTheDocument();
   });
 
-  it('ads opened on this device are remembered: Recently viewed, and their categories drive Recommended', async () => {
+  it('ads opened on this device are never listed back (no Recently viewed), but their categories drive Recommended', async () => {
     const detail = { ...phone({ category: 'electronics', subcategory: 'mobile-phones', displayCategory: 'mobiles' }), description: 'One year old, with box.', images: [], attributes: {}, seller: { id: 'u9', name: 'Lakshmi' }, isMine: false };
     const { calls } = mockApi(
       base({
@@ -159,9 +159,10 @@ describe('Marketplace', () => {
     renderApp(`/marketplace/listing/${detail.id}`);
     expect(await screen.findByRole('heading', { name: 'Redmi Note 12' })).toBeInTheDocument();
     renderApp('/marketplace');
-    expect(await screen.findByRole('list', { name: 'Recently viewed' })).toHaveTextContent('Redmi Note 12');
     await waitFor(() => expect(calls.filter((c) => c.path === '/marketplace/home').at(-1).query).toMatchObject({ categories: 'mobiles' }));
     expect(await screen.findByText('Based on ads you viewed on this device')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: /Recently viewed/ })).toBeNull();
+    expect(screen.queryByRole('list', { name: /Recently viewed/ })).toBeNull();
   });
 
   it('a category page asks the server for that category and subcategory, with filters in the address', async () => {
@@ -378,6 +379,14 @@ describe('Marketplace', () => {
     expect(await screen.findByText('Add a real photo.')).toBeInTheDocument();
     const tabs = screen.getByRole('group', { name: 'My ads' });
     expect(within(tabs).getByRole('button', { name: /Saved/ })).toBeInTheDocument();
+  });
+
+  it('My ads has no Recently viewed tab; an old ?tab=viewed link opens the live ads', async () => {
+    mockApi(base({ 'GET /auth/me': () => ok(sampleUser()), 'GET /favorites': () => ok([]), 'GET /marketplace/mine': () => ok([]) }));
+    renderApp('/marketplace/my-listings?tab=viewed');
+    const tabs = await screen.findByRole('group', { name: 'My ads' });
+    expect(within(tabs).queryByRole('button', { name: /viewed/i })).toBeNull();
+    expect(within(tabs).getAllByRole('button')[0]).toHaveAttribute('aria-pressed', 'true'); // the first tab (live ads)
   });
 
   it('ads have their own report reasons', () => {

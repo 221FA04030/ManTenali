@@ -18,7 +18,7 @@ describe('Discover screen', () => {
     // The Business and Food features were removed: no Discover rows for them.
     expect(screen.queryByRole('link', { name: /Local Shops & Businesses/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /Food & Restaurants/ })).toBeNull();
-    expect(screen.getByRole('link', { name: /^Marketplace/ })).toHaveAttribute('href', '/marketplace');
+    expect(screen.getByRole('link', { name: /^OLX/ })).toHaveAttribute('href', '/marketplace');
     expect(screen.getByRole('link', { name: /^Student offers/ })).toHaveAttribute('href', '/offers');
     expect(screen.getByRole('link', { name: /^Events/ })).toHaveAttribute('href', '/events');
     expect(within(screen.getByRole('main')).getByRole('link', { name: /Community/ })).toHaveAttribute('href', '/community');

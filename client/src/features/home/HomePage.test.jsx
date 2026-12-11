@@ -20,8 +20,8 @@ describe('Home screen and app shell', () => {
     // All seven shortcuts in the default order (first visit), and More as the eighth cell.
     const grid = screen.getByRole('region', { name: 'Browse categories' });
     const tiles = within(grid).getAllByRole('link');
-    // Rentals (Bikes and Cars) first, then Marketplace; Bikes and Cars are never shortcuts of their own.
-    expect(tiles.map((a) => a.textContent)).toEqual(['Rentals', 'Marketplace', 'Events', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Academics']);
+    // Rentals (Bikes and Cars) first, then OLX; Bikes and Cars are never shortcuts of their own.
+    expect(tiles.map((a) => a.textContent)).toEqual(['Rentals', 'OLX', 'Events', 'Hostels & Rentals', 'Food & Drinks', 'Campus services', 'Academics']);
     expect(within(grid).queryByRole('link', { name: /^(Bikes|Cars|Bike Rentals|Car Rentals)$/ })).toBeNull();
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
     // Community is a bottom-navigation tab; Campus Guide and Careers were removed (Dec 2026).
@@ -38,7 +38,8 @@ describe('Home screen and app shell', () => {
     expect(within(grid).getByRole('link', { name: 'Campus services' })).toHaveAttribute('href', '/businesses?kind=service');
     // Rentals (bikes and cars) replaced Student offers (still in the menu and Discover).
     expect(within(grid).getByRole('link', { name: 'Rentals' })).toHaveAttribute('href', '/vehicle-rentals');
-    expect(within(grid).getByRole('link', { name: 'Marketplace' })).toHaveAttribute('href', '/marketplace');
+    expect(within(grid).getByRole('link', { name: 'OLX' })).toHaveAttribute('href', '/marketplace');
+    expect(within(grid).queryByRole('link', { name: 'Marketplace' })).toBeNull(); // renamed OLX
     expect(within(grid).queryByRole('link', { name: 'Student offers' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Explore ManaVignan' })).toBeNull();
 
@@ -107,18 +108,9 @@ describe('Home screen and app shell', () => {
     const repeats = screen.getAllByText('Where is a good tailor?').map((el) => el.closest('li'));
     expect(repeats.slice(1).every((li) => li.getAttribute('aria-hidden') === 'true' && li.querySelector('a').tabIndex === -1)).toBe(true);
     expect(screen.queryByRole('region', { name: /News & Updates/ })).toBeNull(); // Campus News and Notices were removed
-    // Order: shortcuts, Community, Hostels & Rentals, Local OLX, Food & Drinks, Home Repairs & Services.
-    const olx = await screen.findByRole('region', { name: /Local OLX/ });
-    // Second-hand categories open their ads; hostels and rentals are not in this row.
-    expect(within(within(olx).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
-      ['Used Bikes', '/marketplace/category/vehicles?subcategory=motorcycles'],
-      ['Second Hand Cars', '/marketplace/category/vehicles?subcategory=cars'],
-      ['Second Hand Mobiles', '/marketplace/category/mobiles'],
-      ['Electronics', '/marketplace/category/electronics'],
-      ['Furniture', '/marketplace/category/furniture'],
-      ['Home Appliances', '/marketplace/category/household'],
-    ]);
-    expect(within(olx).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/marketplace');
+    // One product feed only: no Local OLX category row, no Recently Listed or Recently viewed section.
+    expect(screen.queryByRole('region', { name: /Local OLX|^Recently Listed|Recently viewed/ })).toBeNull();
+    expect(screen.getAllByRole('region', { name: /^OLX – Recently Added/ })).toHaveLength(1);
     const services = screen.getByRole('region', { name: /Home Repairs & Services/ });
     expect(within(within(services).getByRole('list')).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
       ['AC Repair & Service', '/businesses?kind=service&type=ac'],
@@ -131,7 +123,8 @@ describe('Home screen and app shell', () => {
       ['Washing Machine Repair', '/businesses?kind=service&type=washing'],
     ]);
     expect(within(services).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/businesses?kind=service');
-    const order = ['Browse categories', /From the community/, /^Hostels & Rentals/, /Local OLX/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
+    // Order: shortcuts, the OLX feed, Community, Hostels & Rentals, Food & Drinks, Home Repairs & Services.
+    const order = ['Browse categories', /^OLX – Recently Added/, /From the community/, /^Hostels & Rentals/, /^Food & Drinks/, /Home Repairs & Services/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -197,7 +190,7 @@ describe('Home screen and app shell', () => {
     const links = Object.fromEntries(within(drawer).getAllByRole('link').map((a) => [a.textContent.trim(), a.getAttribute('href')]));
     expect(links).toMatchObject({
       Home: '/',
-      Marketplace: '/marketplace',
+      OLX: '/marketplace',
       Community: '/community',
       Services: '/businesses?kind=service',
       Offers: '/offers',
@@ -329,9 +322,9 @@ describe('Home feed (GET /home)', () => {
     expect(cards.every((a) => a.querySelector('.aspect-square.rounded-xl'))).toBe(true);
     expect(list).toHaveClass('overflow-x-auto');
     expect(within(food).getByRole('link', { name: /See all/ })).toHaveAttribute('href', '/food');
-    // Same look as Local OLX.
-    const olx = within(screen.getByRole('region', { name: /Local OLX/ })).getByRole('list');
-    expect(list.className).toBe(olx.className);
+    // Same look as Home Repairs & Services.
+    const services = within(screen.getByRole('region', { name: /Home Repairs & Services/ })).getByRole('list');
+    expect(list.className).toBe(services.className);
     await userEvent.setup().click(within(list).getByRole('link', { name: 'Ice Creams & Desserts' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/food/ice-creams-desserts'));
   });
@@ -519,22 +512,22 @@ describe('Home top banner', () => {
 });
 
 
-describe('Home: Recently Listed (real Marketplace ads)', () => {
+describe('Home: OLX – Recently Added (real OLX ads, the one product feed)', () => {
   const ad = (o = {}) => ({
     id: 'l1', title: 'Redmi Note 12, 6GB RAM, with box and charger, one year old', price: 8500, priceUnit: 'total', listingType: 'sale',
     condition: 'good', image: { url: 'https://res.cloudinary.com/test-cloud/image/upload/v1/mana-tenali/marketplace/p1.jpg' },
     area: 'Hostels', postedAt: '2026-12-10T04:00:00.000Z', ...o,
   });
 
-  it('shows the newest ads as small cards in a sideways row; a card opens the ad and View All opens the Marketplace', async () => {
+  it('shows the newest ads as small cards in a sideways row; a card opens the ad and View All opens OLX', async () => {
     const { calls } = mockApi({
       'GET /marketplace/recent': () =>
         ok({ items: [ad({ id: 'l2', title: 'Hercules bicycle', price: 2500, condition: 'like_new', image: null, area: null }), ad()] }),
     });
     const { router } = renderApp('/');
-    const section = await screen.findByRole('region', { name: /^Recently Listed/ });
-    expect(within(section).getByText('Discover what students are selling.')).toBeInTheDocument();
-    const list = await within(section).findByRole('list', { name: 'Recently Listed' });
+    const section = await screen.findByRole('region', { name: /^OLX – Recently Added/ });
+    expect(within(section).getByText('Discover products posted by users.')).toBeInTheDocument();
+    const list = await within(section).findByRole('list', { name: 'OLX – Recently Added' });
     expect(list).toHaveClass('overflow-x-auto', 'snap-x');
     const cards = within(list).getAllByRole('link');
     expect(cards.map((a) => a.getAttribute('href'))).toEqual(['/marketplace/listing/l2', '/marketplace/listing/l1']);
@@ -549,10 +542,16 @@ describe('Home: Recently Listed (real Marketplace ads)', () => {
     expect(cards[0].querySelector('img')).toBeNull(); // no photo: a placeholder, not a broken image
     expect(within(list).queryAllByRole('button')).toHaveLength(0);
     expect(within(section).getByRole('link', { name: /See all|View All/ })).toHaveAttribute('href', '/marketplace');
-    expect(calls.filter((c) => c.path === '/marketplace/recent')).toHaveLength(1); // one request
+    // One product request for Home (no second product feed, no Local OLX or Recently viewed lists). Any other ad
+    // requests on Home are rental rows (bikes and cars for rent), never OLX products.
+    await waitFor(() => expect(calls.some((c) => c.path === '/marketplace/housing')).toBe(true));
+    const market = calls.filter((c) => c.path.startsWith('/marketplace'));
+    expect(market.filter((c) => c.path === '/marketplace/recent')).toHaveLength(1);
+    expect(market.filter((c) => c.path === '/marketplace/home')).toHaveLength(0);
+    expect(market.filter((c) => c.path === '/marketplace/listings').every((c) => c.query.listingType === 'rent' && c.query.category === 'vehicles')).toBe(true);
 
-    // Between Hostels & Rentals and Local OLX.
-    const order = [/^Hostels & Rentals/, /^Recently Listed/, /Local OLX/].map((name) => screen.getByRole('region', { name }));
+    // Right under the shortcuts, above every other section.
+    const order = ['Browse categories', /^OLX – Recently Added/, /^Hostels & Rentals/].map((name) => screen.getByRole('region', { name }));
     for (let i = 1; i < order.length; i += 1) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await userEvent.setup().click(cards[1]);
@@ -562,7 +561,7 @@ describe('Home: Recently Listed (real Marketplace ads)', () => {
   it('says so when nothing is listed, and offers to post an ad', async () => {
     mockApi({ 'GET /marketplace/recent': () => ok({ items: [] }) });
     renderApp('/');
-    const section = await screen.findByRole('region', { name: /^Recently Listed/ });
+    const section = await screen.findByRole('region', { name: /^OLX – Recently Added/ });
     expect(await within(section).findByText('Nothing listed yet')).toBeInTheDocument();
     expect(within(section).getByRole('link', { name: 'Post an ad' })).toHaveAttribute('href', '/marketplace/create');
     expect(within(section).queryByRole('list')).toBeNull();
@@ -571,9 +570,9 @@ describe('Home: Recently Listed (real Marketplace ads)', () => {
   it('shows a loading placeholder, then the error with a retry', async () => {
     mockApi({ 'GET /marketplace/recent': () => ({ status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'x' } } }) });
     renderApp('/');
-    const section = await screen.findByRole('region', { name: /^Recently Listed/ });
+    const section = await screen.findByRole('region', { name: /^OLX – Recently Added/ });
     expect(within(section).getByRole('list', { busy: true })).toBeInTheDocument();
     expect(await within(section).findByRole('alert', {}, { timeout: 8000 })).toHaveTextContent("Couldn't load the latest ads.");
-    expect(within(section).getByRole('button', { name: 'Try again - Recently Listed' })).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: 'Try again - OLX – Recently Added' })).toBeInTheDocument();
   }, 10000);
 });

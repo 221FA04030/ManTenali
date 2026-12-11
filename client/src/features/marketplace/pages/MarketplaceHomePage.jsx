@@ -90,7 +90,8 @@ function FeaturedStrip({ items }) {
 
 /**
  * /marketplace - the student marketplace: search, categories, then real ads only:
- * featured (when there are any), recommended, fresh, near you, and recently viewed.
+ * featured (when there are any), recommended, fresh and near you. (No "Recently viewed" list: removed Dec 2026;
+ * the categories of ads opened on this device still pick "Recommended for you".)
  */
 export default function MarketplaceHomePage() {
   const { t } = useTranslation();
@@ -159,12 +160,6 @@ export default function MarketplaceHomePage() {
               </Section>
             )}
           </>
-        )}
-
-        {viewed.length > 0 && (
-          <Section id="mk-viewed" title={t('market.home.viewed')} note={t('market.home.viewedNote')} to="/marketplace/my-listings?tab=viewed">
-            <ListingRail items={viewed.slice(0, 10)} categories={categories.data} label={t('market.home.viewed')} />
-          </Section>
         )}
       </div>
       <PostAdButton />

@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * What this person looked at and asked about, kept on this device only (localStorage):
- *   viewed     the last ads they opened (newest first), used for "Recently viewed" and to
- *              pick categories for "Recommended for you"
+ *   viewed     the last ads they opened (newest first), used only to pick categories for
+ *              "Recommended for you" (it is never listed: "Recently viewed" was removed, Dec 2026)
  *   enquiries  ads whose seller they contacted or made an offer to ("My enquiries")
  * Each entry is a copy of the ad card at that time; opening it shows the live ad.
  * Nothing here is sent to the server except category keys for recommendations.

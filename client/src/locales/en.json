@@ -34,7 +34,7 @@
     },
     "items": {
       "home": "Home",
-      "marketplace": "Marketplace",
+      "marketplace": "OLX",
       "community": "Community",
       "services": "Services",
       "offers": "Offers",
@@ -71,7 +71,7 @@
       "offer": "Offers",
       "event": "Events",
       "news": "Careers",
-      "listing": "Marketplace",
+      "listing": "OLX",
       "post": "Community"
     },
     "sortLabel": "Sort results",
@@ -95,8 +95,8 @@
       "event_other": "Events ({{count}})",
       "news_one": "Careers ({{count}})",
       "news_other": "Careers ({{count}})",
-      "listing_one": "Marketplace ({{count}})",
-      "listing_other": "Marketplace ({{count}})",
+      "listing_one": "OLX ({{count}})",
+      "listing_other": "OLX ({{count}})",
       "post_one": "Community ({{count}})",
       "post_other": "Community ({{count}})"
     },
@@ -127,7 +127,7 @@
     "offers": "Student offers",
     "education": "Academics",
     "community": "Community",
-    "marketplace": "Marketplace",
+    "marketplace": "OLX",
     "opportunities": "Careers",
     "campusGuide": "Campus guide",
     "hostelsRents": "Hostels & Rentals",
@@ -214,14 +214,13 @@
       }
     },
     "recent": {
-      "title": "Recently Listed",
-      "subtitle": "Discover what students are selling.",
+      "title": "OLX – Recently Added",
+      "subtitle": "Discover products posted by users.",
       "emptyTitle": "Nothing listed yet",
       "emptyBody": "New ads show here as soon as they are approved.",
       "post": "Post an ad",
       "error": "Couldn't load the latest ads."
     },
-    "olxTitle": "Local OLX",
     "servicesTitle": "Home Repairs & Services",
     "serviceTypes": {
       "ac": "AC Repair & Service",
@@ -232,14 +231,6 @@
       "carpenter": "Carpenters",
       "painter": "Painters",
       "washing": "Washing Machine Repair"
-    },
-    "olxItems": {
-      "bikes": "Used Bikes",
-      "cars": "Second Hand Cars",
-      "mobiles": "Second Hand Mobiles",
-      "electronics": "Electronics",
-      "furniture": "Furniture",
-      "appliances": "Home Appliances"
     }
   },
   "explore": {
@@ -262,7 +253,7 @@
       "subtitle": "Student discussions, questions and recommendations"
     },
     "marketplace": {
-      "title": "Marketplace",
+      "title": "OLX",
       "subtitle": "Buy, sell and rent books, electronics and more"
     },
     "opportunities": {
@@ -323,7 +314,7 @@
     "campus": "Campus guide"
   },
   "about": {
-    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find events, opportunities, discussions, the student marketplace, hostels and rentals, and food places, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
+    "body": "ManaVignan is a community and information app for the people of Vignan: students, faculty, alumni and the wider campus community. Find events, opportunities, discussions, student OLX ads, hostels and rentals, and food places, with sources and update times shown so you know what to trust. ManaVignan is an independent community app."
   },
   "errors": {
     "VALIDATION_ERROR": "Please check the highlighted fields.",
@@ -1052,8 +1043,8 @@
       "event_other": "Events ({{count}})",
       "post_one": "Community posts ({{count}})",
       "post_other": "Community posts ({{count}})",
-      "listing_one": "Marketplace ads ({{count}})",
-      "listing_other": "Marketplace ads ({{count}})"
+      "listing_one": "OLX ads ({{count}})",
+      "listing_other": "OLX ads ({{count}})"
     },
     "unavailable": "This item is no longer available. It may have ended or been removed.",
     "unavailableShort": "unavailable item",
@@ -1122,7 +1113,7 @@
     "send": "Send suggestion",
     "post": "Write a community post",
     "postHint": "Recommend a place, ask a question or share a local update",
-    "ad": "Post a Marketplace ad",
+    "ad": "Post an OLX ad",
     "adHint": "Sell, rent out or offer a service"
   },
   "reviews": {
@@ -1174,7 +1165,7 @@
       "suggestion": "Suggestion",
       "post": "Community post",
       "comment": "Comment",
-      "listing": "Marketplace ad"
+      "listing": "OLX ad"
     },
     "reasons": {
       "wrong_info": "Wrong information",
@@ -1424,7 +1415,7 @@
       "post": "Community post",
       "comment": "Comment",
       "review": "Review",
-      "listing": "Marketplace ad"
+      "listing": "OLX ad"
     },
     "typesPlural": {
       "business": "Businesses",
@@ -1630,7 +1621,7 @@
     "loadingMore": "Loading..."
   },
   "market": {
-    "title": "Marketplace",
+    "title": "OLX",
     "tenali": "Vignan University",
     "areaTenali": "{{area}}, Vignan",
     "myAds": "My ads",
@@ -1639,7 +1630,7 @@
     "postFirst": "Post the first ad",
     "browseAds": "Browse ads",
     "seeAll": "See all",
-    "searchLabel": "Search the Marketplace",
+    "searchLabel": "Search OLX",
     "searchPlaceholder": "Search mobiles, books, furniture...",
     "clearSearch": "Clear search",
     "categoriesTitle": "Categories",
@@ -1662,7 +1653,7 @@
     "loadingAd": "Loading ad...",
     "notFoundTitle": "Ad not available",
     "notFoundBody": "It may have been sold, removed or not approved yet.",
-    "backToMarket": "Back to Marketplace",
+    "backToMarket": "Back to OLX",
     "noPhotos": "No photos",
     "photosOf": "Photos of {{title}}",
     "photoNOf": "Photo {{n}} of {{total}}: {{title}}",
@@ -1687,7 +1678,7 @@
     "liveUntil": "Live until {{date}}",
     "expiredNote": "This ad has expired. Renew it to show it again.",
     "deleteTitle": "Delete this ad?",
-    "deleteBody": "\"{{title}}\" will be removed from the Marketplace for good.",
+    "deleteBody": "\"{{title}}\" will be removed from OLX for good.",
     "closedNote": {
       "sold": "This item has been sold.",
       "rented": "This property has been rented out."
@@ -1733,7 +1724,6 @@
       "suspended": "Suspended",
       "favourites": "Saved",
       "enquiries": "My enquiries",
-      "viewed": "Recently viewed",
       "changes_requested": "Changes requested"
     },
     "emptyTabs": {
@@ -1747,7 +1737,6 @@
       "suspended": "No suspended ads",
       "favourites": "No saved ads",
       "enquiries": "No enquiries yet",
-      "viewed": "Nothing viewed yet",
       "changes_requested": "No ads waiting for your changes"
     },
     "emptyMineBody": "Ads you post appear here with their status.",
@@ -1936,7 +1925,7 @@
       "unsaved": "Removed from saved",
       "contactFailed": "Couldn't get the number",
       "sentTitle": "Ad sent for review",
-      "sentDesc": "It appears in the Marketplace once the ManaVignan team approves it.",
+      "sentDesc": "It appears on OLX once the ManaVignan team approves it.",
       "draftTitle": "Draft saved",
       "postFailed": "Couldn't save your ad",
       "actionFailed": "That didn't work",
@@ -2003,7 +1992,7 @@
       "phoneHint": "Shown only to signed-in people who ask for it.",
       "whatsapp": "WhatsApp number (optional)",
       "rules": "Ads are checked before they appear. Protected wild animals and birds, weapons, drugs, medicines and fake brand items are not allowed.",
-      "previewIntro": "This is how your ad will look in the Marketplace.",
+      "previewIntro": "This is how your ad will look on OLX.",
       "photosCount": "Photos",
       "reviewNote": "After you submit, the ManaVignan team reviews the ad (usually within a day). It then stays live for 60 days.",
       "submit": "Submit for review",
@@ -2034,7 +2023,7 @@
       "ownerNameHint": "Shown on the ad. Leave empty to show your account name."
     },
     "admin": {
-      "title": "Marketplace ads",
+      "title": "OLX ads",
       "subtitle": "Review, approve, feature and suspend ads",
       "hint": "Approve new ads, feature, suspend",
       "search": "Search by title",
@@ -2092,9 +2081,7 @@
       "fresh": "Fresh recommendations",
       "freshNote": "Newest ads first",
       "nearVignan": "Available near you",
-      "nearVignanNote": "On campus, in the hostels and around Vadlamudi",
-      "viewed": "Recently viewed",
-      "viewedNote": "On this device"
+      "nearVignanNote": "On campus, in the hostels and around Vadlamudi"
     },
     "conditionGroups": {
       "new": "New",
@@ -2125,7 +2112,6 @@
     "notVerified": "ManaVignan does not verify students yet. Check the item and the person when you meet.",
     "moreFromSeller": "More from this seller",
     "emptyEnquiriesBody": "Ads you contact a seller about or make an offer on appear here.",
-    "emptyViewedBody": "Ads you open appear here.",
     "deviceOnly": "Kept on this device only.",
     "enquiry": {
       "contacted": "You contacted the seller",
@@ -2236,7 +2222,7 @@
       "suspended": "Suspended users",
       "roles": "Roles & permissions",
       "community": "Community posts",
-      "marketplace": "Marketplace",
+      "marketplace": "OLX",
       "news": "News",
       "events": "Events",
       "eventSubmissions": "Event submissions",
@@ -2464,8 +2450,8 @@
         "desc": "Edit or remove other people's posts, comments and reviews."
       },
       "marketplace_manage": {
-        "label": "Manage marketplace",
-        "desc": "Review, approve, reject and feature marketplace ads."
+        "label": "Manage OLX",
+        "desc": "Review, approve, reject and feature OLX ads."
       },
       "news_manage": {
         "label": "Manage news",
@@ -3146,26 +3132,26 @@
       "any": "All types",
       "bike-rental": "Bikes",
       "car-rental": "Cars",
-      "product": "Marketplace",
+      "product": "OLX",
       "house": "Rooms / Houses",
       "hostel": "Hostels"
     },
     "category": {
-      "product": "Marketplace → Products",
+      "product": "OLX → Products",
       "bike-rental": "Rentals → Bikes",
       "car-rental": "Rentals → Cars",
       "house": "Housing → Rooms / Houses",
       "hostel": "Housing → Hostels"
     },
     "categoryLower": {
-      "product": "marketplace listing",
+      "product": "OLX ad",
       "bike-rental": "bike rental listing",
       "car-rental": "car rental listing",
       "house": "room / house listing",
       "hostel": "hostel listing"
     },
     "adminCategory": {
-      "product": "Marketplace – Product",
+      "product": "OLX – Product",
       "bike-rental": "Rental – Bike",
       "car-rental": "Rental – Car",
       "house": "Housing – Room / House",

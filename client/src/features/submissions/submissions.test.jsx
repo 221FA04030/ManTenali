@@ -58,7 +58,7 @@ describe('My Submissions', () => {
     expect(within(summary).getByRole('button', { name: /4\s*Total/ })).toBeInTheDocument();
     expect(screen.getByText(/Rentals → Bikes/)).toBeInTheDocument();
     expect(screen.getByText(/Rentals → Cars/)).toBeInTheDocument();
-    expect(screen.getByText(/Marketplace → Products/)).toBeInTheDocument();
+    expect(screen.getByText(/OLX → Products/)).toBeInTheDocument();
     expect(screen.getByText(/Housing → Rooms \/ Houses/)).toBeInTheDocument();
     expect(screen.getAllByText('Approved & published').length).toBeGreaterThan(0);
     expect(screen.getByText('Your submission was not approved.')).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe('Notifications', () => {
     });
     const { router } = renderApp('/notifications');
     expect(await screen.findByText('Approved and live')).toBeInTheDocument();
-    expect(screen.getByText(/Your marketplace listing has been approved/)).toBeInTheDocument();
+    expect(screen.getByText(/Your OLX ad has been approved/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Approved and live/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/profile/submissions/${ALL[1].id}`));
     expect(calls.some((c) => c.method === 'POST' && c.path === '/notifications/n1/read')).toBe(true);
