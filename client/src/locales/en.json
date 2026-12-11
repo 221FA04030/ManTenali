@@ -213,6 +213,14 @@
         "campus-sports": "Track events at the sports meet"
       }
     },
+    "recent": {
+      "title": "Recently Listed",
+      "subtitle": "Discover what students are selling.",
+      "emptyTitle": "Nothing listed yet",
+      "emptyBody": "New ads show here as soon as they are approved.",
+      "post": "Post an ad",
+      "error": "Couldn't load the latest ads."
+    },
     "olxTitle": "Local OLX",
     "servicesTitle": "Home Repairs & Services",
     "serviceTypes": {

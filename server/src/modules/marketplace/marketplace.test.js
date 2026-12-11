@@ -574,3 +574,77 @@ describe('Bike & Car Rentals (Bikes & Cars, for rent)', () => {
     expect(v.attributes.find((a) => a.key === 'rentalAvailability').when).toEqual({ listingTypes: ['rent'] });
   });
 });
+
+describe("Home's Recently Listed row (GET /marketplace/recent)", () => {
+  const recent = () => request(app).get('/api/v1/marketplace/recent').then((r) => r.body.data.items);
+
+  it('shows only approved, live ads, newest first, in a small card shape; hidden, closed, deleted and expired ads leave it', async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const { agent: buyer } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+    expect(await recent()).toEqual([]); // nothing invented when there are no ads
+
+    // User A posts a phone: not shown while it waits for review, shown once approved.
+    const pending = await seller.post('/api/v1/marketplace/listings').send(phoneAd());
+    expect(pending.status).toBe(201);
+    expect(await recent()).toEqual([]);
+    await admin.post(`/api/v1/admin/marketplace/${pending.body.data.id}/approve`).send({}).expect(200);
+    const phoneId = pending.body.data.id;
+    // User B posts a bicycle; a rejected ad, a draft and a room for rent (own Home row) stay out.
+    const bikeId = await postAndApprove(buyer, phoneAd({ title: 'Hercules bicycle, 21 gears', category: 'bicycles', subcategory: 'bicycles', images: [], attributes: {}, condition: 'like_new' }), admin);
+    await postAndApprove(seller, roomRent(), admin);
+    const rejected = await seller.post('/api/v1/marketplace/listings').send(phoneAd({ title: 'Samsung M31 for sale' }));
+    await admin.post(`/api/v1/admin/marketplace/${rejected.body.data.id}/reject`).send({ reason: 'Please add real photos of the phone.' }).expect(200);
+    await seller.post('/api/v1/marketplace/listings').send(phoneAd({ title: 'Draft laptop ad', submit: false }));
+    await Listing.updateOne({ _id: phoneId }, { publishedAt: new Date(Date.now() - 60_000) });
+
+    const items = await recent();
+    expect(items.map((l) => l.id)).toEqual([bikeId, phoneId]); // newest first, no duplicates
+    const phone = items[1];
+    expect(phone).toEqual({
+      id: phoneId,
+      title: 'Redmi Note 12, 6GB RAM',
+      price: 8500,
+      priceUnit: 'total',
+      listingType: 'sale',
+      condition: 'good',
+      image: { url: phoneAd().images[0].url },
+      area: 'Hostels',
+      postedAt: expect.any(String),
+    });
+    expect(items[0].image).toBeNull(); // no photo: the app shows a placeholder
+
+    // An admin hides the phone: it leaves the row; restored, it comes back.
+    await admin.post(`/api/v1/admin/moderation/listing/${phoneId}/archive`).send({ reason: 'Scam reports' }).expect(200);
+    expect((await recent()).map((l) => l.id)).toEqual([bikeId]);
+    await admin.post(`/api/v1/admin/moderation/listing/${phoneId}/restore`).send({}).expect(200);
+    expect((await recent()).map((l) => l.id)).toEqual([bikeId, phoneId]);
+
+    // Sold, expired or deleted: gone.
+    await seller.patch(`/api/v1/marketplace/listings/${phoneId}/status`).send({ status: 'sold' }).expect(200);
+    expect((await recent()).map((l) => l.id)).toEqual([bikeId]);
+    await Listing.updateOne({ _id: bikeId }, { expiresAt: new Date(Date.now() - 1000) });
+    expect(await recent()).toEqual([]);
+    await Listing.updateOne({ _id: bikeId }, { expiresAt: new Date(Date.now() + 86_400_000) });
+    await buyer.delete(`/api/v1/marketplace/listings/${bikeId}`).expect(200);
+    expect(await recent()).toEqual([]);
+  });
+
+  it('returns at most the 10 newest ads', async () => {
+    const { agent: seller } = await loginAs(app, 'user');
+    const { agent: admin } = await loginAs(app, 'admin');
+    const id = await postAndApprove(seller, phoneAd(), admin);
+    const base = await Listing.findById(id).lean();
+    const now = Date.now();
+    await Listing.insertMany(
+      Array.from({ length: 11 }, (_, i) => {
+        const { _id, ...rest } = base;
+        return { ...rest, title: `Used phone number ${i + 1}`, publishedAt: new Date(now + (i + 1) * 1000) };
+      }),
+    );
+    const items = await recent();
+    expect(items).toHaveLength(10);
+    expect(items[0].title).toBe('Used phone number 11');
+    expect(items.map((l) => l.id)).not.toContain(id); // the oldest of the 12 is left out
+  });
+});

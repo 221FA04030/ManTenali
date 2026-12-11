@@ -377,6 +377,36 @@ export async function housingHome(now = new Date()) {
   return { items: await withOwners(items, items.map((l) => toCard(l, now))) };
 }
 
+/** How many ads Home's "Recently Listed" row shows. */
+export const RECENT_HOME_LIMIT = 10;
+
+/**
+ * Home's "Recently Listed" row: the newest live ads (approved, not expired; never pending, rejected,
+ * hidden, closed or deleted), newest first with no featured boost. Hostels and rents are left out:
+ * they have their own Home row. Only what a small card needs.
+ */
+export async function recentHome(now = new Date()) {
+  const items = await Listing.find({ $and: [publicFilter(now), outsideSeparate()] })
+    .select('title price priceUnit listingType condition images location publishedAt createdAt')
+    .slice('images', 1)
+    .sort({ publishedAt: -1, _id: -1 })
+    .limit(RECENT_HOME_LIMIT)
+    .lean();
+  return {
+    items: items.map((l) => ({
+      id: String(l._id),
+      title: l.title,
+      price: l.price ?? null,
+      priceUnit: l.priceUnit,
+      listingType: l.listingType,
+      condition: l.condition ?? null,
+      image: l.images?.[0]?.url ? { url: l.images[0].url } : null,
+      area: l.location?.area ?? null,
+      postedAt: l.publishedAt ?? l.createdAt,
+    })),
+  };
+}
+
 /**
  * Marketplace home:
  *   featured     ads an admin featured

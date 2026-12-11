@@ -515,3 +515,62 @@ describe('Home top banner', () => {
   });
 });
 
+
+describe('Home: Recently Listed (real Marketplace ads)', () => {
+  const ad = (o = {}) => ({
+    id: 'l1', title: 'Redmi Note 12, 6GB RAM, with box and charger, one year old', price: 8500, priceUnit: 'total', listingType: 'sale',
+    condition: 'good', image: { url: 'https://res.cloudinary.com/test-cloud/image/upload/v1/mana-tenali/marketplace/p1.jpg' },
+    area: 'Hostels', postedAt: '2026-12-10T04:00:00.000Z', ...o,
+  });
+
+  it('shows the newest ads as small cards in a sideways row; a card opens the ad and View All opens the Marketplace', async () => {
+    const { calls } = mockApi({
+      'GET /marketplace/recent': () =>
+        ok({ items: [ad({ id: 'l2', title: 'Hercules bicycle', price: 2500, condition: 'like_new', image: null, area: null }), ad()] }),
+    });
+    const { router } = renderApp('/');
+    const section = await screen.findByRole('region', { name: /^Recently Listed/ });
+    expect(within(section).getByText('Discover what students are selling.')).toBeInTheDocument();
+    const list = await within(section).findByRole('list', { name: 'Recently Listed' });
+    expect(list).toHaveClass('overflow-x-auto', 'snap-x');
+    const cards = within(list).getAllByRole('link');
+    expect(cards.map((a) => a.getAttribute('href'))).toEqual(['/marketplace/listing/l2', '/marketplace/listing/l1']);
+    // Photo, title (two lines at most), price, area and condition; no description and no buttons.
+    expect(cards[1]).toHaveTextContent('Redmi Note 12');
+    expect(cards[1]).toHaveTextContent('₹8,500');
+    expect(cards[1]).toHaveTextContent('Hostels');
+    expect(cards[1]).toHaveTextContent('Used');
+    expect(cards[1].querySelector('.line-clamp-2')).toHaveTextContent(/^Redmi Note 12/);
+    expect(cards[1].querySelector('img')).not.toBeNull();
+    expect(cards[0]).toHaveTextContent('Like new');
+    expect(cards[0].querySelector('img')).toBeNull(); // no photo: a placeholder, not a broken image
+    expect(within(list).queryAllByRole('button')).toHaveLength(0);
+    expect(within(section).getByRole('link', { name: /See all|View All/ })).toHaveAttribute('href', '/marketplace');
+    expect(calls.filter((c) => c.path === '/marketplace/recent')).toHaveLength(1); // one request
+
+    // Between Hostels & Rentals and Local OLX.
+    const order = [/^Hostels & Rentals/, /^Recently Listed/, /Local OLX/].map((name) => screen.getByRole('region', { name }));
+    for (let i = 1; i < order.length; i += 1) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await userEvent.setup().click(cards[1]);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/marketplace/listing/l1'));
+  });
+
+  it('says so when nothing is listed, and offers to post an ad', async () => {
+    mockApi({ 'GET /marketplace/recent': () => ok({ items: [] }) });
+    renderApp('/');
+    const section = await screen.findByRole('region', { name: /^Recently Listed/ });
+    expect(await within(section).findByText('Nothing listed yet')).toBeInTheDocument();
+    expect(within(section).getByRole('link', { name: 'Post an ad' })).toHaveAttribute('href', '/marketplace/create');
+    expect(within(section).queryByRole('list')).toBeNull();
+  });
+
+  it('shows a loading placeholder, then the error with a retry', async () => {
+    mockApi({ 'GET /marketplace/recent': () => ({ status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'x' } } }) });
+    renderApp('/');
+    const section = await screen.findByRole('region', { name: /^Recently Listed/ });
+    expect(within(section).getByRole('list', { busy: true })).toBeInTheDocument();
+    expect(await within(section).findByRole('alert', {}, { timeout: 8000 })).toHaveTextContent("Couldn't load the latest ads.");
+    expect(within(section).getByRole('button', { name: 'Try again - Recently Listed' })).toBeInTheDocument();
+  }, 10000);
+});

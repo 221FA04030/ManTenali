@@ -17,6 +17,11 @@ export async function housing(req, res) {
   return ok(res, await publicRead(req, 'market:housing', '', () => service.housingHome()));
 }
 
+/** Home's "Recently Listed" row: the newest live ads, small cards only. */
+export async function recent(req, res) {
+  return ok(res, await publicRead(req, 'market:recent', '', () => service.recentHome()));
+}
+
 export async function list(req, res) {
   const { items, meta } = await publicRead(req, 'market:list', v(req).query, () => service.listPublic(v(req).query));
   return ok(res, items, meta);

@@ -357,6 +357,14 @@ The owner approved community-submitted, admin-approved events. The spec changes 
 | HR.6 | Marketplace ad page: the single phone column is `minmax(0,1fr)` so a wide row inside (the seller's other ads) scrolls instead of widening the page (it overflowed by 162 px at 360 px). | Bug found while measuring; affects every ad. |
 | HR.7 | Hostel and rental ads take an optional **street / landmark** (`location.line`, shown on the ad) and **owner's name** (`contact.name`, shown on cards and the ad instead of the account name). Both are dropped for other ads, where a seller's home address or name shouldn't be asked for. Phone numbers stay private as before. | Owner submission: "full address" and "owner name and phone number". |
 
+## Recently Listed on Home (December 2026)
+
+| # | Decision | Reason |
+|---|----------|--------|
+| RL.1 | Home row **Recently Listed** ("Discover what students are selling."), between Hostels & Rentals and Local OLX: the 10 newest public marketplace ads (approved, unexpired; never pending, rejected, draft, hidden, sold/rented or deleted), newest first with no featured boost. Hostels and rents are left out (their own row). Local OLX's category tiles stay. | Owner request: show real posted products on Home. |
+| RL.2 | New `GET /marketplace/recent` (same public filter and read cache as `/marketplace/housing`) returning only what a small card needs: id, title, price, price unit, listing type, condition, first photo URL, area, posted date. No contact or seller id. | Lighter than `/marketplace/listings`, whose newest sort puts featured ads first. |
+| RL.3 | Small cards (≈2.5 on a phone): square photo (placeholder when missing or broken), title in two lines at most, price, area, New / Like new / Used for things sold. No buttons; the card opens the ad page, View All opens `/marketplace`. | Compact, consistent with the Hostels & Rentals row. |
+
 ## Feature removal: Campus News, Notices, Lost & Found, Study Corner, Health (December 2026)
 
 | # | Decision | Reason |

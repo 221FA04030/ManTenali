@@ -7,6 +7,7 @@ export const marketKeys = {
   categories: ['market', 'categories'],
   home: (area, categories) => ['market', 'home', area ?? '', categories ?? ''],
   housing: ['market', 'housing'],
+  recent: ['market', 'recent'],
   list: (params) => ['market', 'list', params],
   suggest: (q) => ['market', 'suggest', q],
   detail: (id) => ['market', 'detail', id],
@@ -19,6 +20,7 @@ export const marketApi = {
   categories: () => api.get('/marketplace/categories').then((r) => r.data),
   home: (area, categories) => api.get('/marketplace/home', { query: { area, categories } }).then((r) => r.data),
   housing: () => api.get('/marketplace/housing').then((r) => r.data.items),
+  recent: () => api.get('/marketplace/recent').then((r) => r.data.items),
   list: (query, opts) => api.get('/marketplace/listings', { query, ...opts }),
   suggest: (q) => api.get('/marketplace/suggest', { query: { q } }).then((r) => r.data),
   detail: (id) => api.get(`/marketplace/listings/${id}`).then((r) => r.data),
@@ -53,6 +55,11 @@ export function useMarketHome(area, categories) {
 /** Home's Hostels & Rentals row: the newest approved hostels and rentals that still have room. */
 export function useHousingRow() {
   return useQuery({ queryKey: marketKeys.housing, queryFn: marketApi.housing, staleTime: 60_000 });
+}
+
+/** Home's Recently Listed row: the newest live ads (any write to the marketplace refreshes it). */
+export function useRecentListings() {
+  return useQuery({ queryKey: marketKeys.recent, queryFn: marketApi.recent, staleTime: 60_000 });
 }
 
 /** A seller's other live ads (the listing page). */
