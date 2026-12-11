@@ -17,7 +17,7 @@ const COPY = {
     hello: (name) => `Hello ${name},`,
     ignore: "If you didn't ask for this, you can ignore this email. Nothing will change.",
     linkFallback: 'If the button does not work, copy this link into your browser:',
-    footer: `${BRAND} · Tenali's local guide. This is an automatic message; replies are not read.`,
+    footer: `${BRAND} · Everything Vignan, in one app. This is an automatic message; replies are not read.`,
     verify: {
       subject: `Confirm your email for ${BRAND}`,
       lead: `Thanks for joining ${BRAND}. Please confirm that this is your email address.`,
@@ -41,7 +41,7 @@ const COPY = {
     hello: (name) => `నమస్తే ${name},`,
     ignore: 'మీరు దీన్ని అడగకపోతే, ఈ ఈమెయిల్‌ను పట్టించుకోవద్దు. ఏదీ మారదు.',
     linkFallback: 'బటన్ పని చేయకపోతే, ఈ లింక్‌ను కాపీ చేసి బ్రౌజర్‌లో తెరవండి:',
-    footer: `${BRAND} · తెనాలి లోకల్ గైడ్. ఇది ఆటోమేటిక్ సందేశం; జవాబులు చదవబడవు.`,
+    footer: `${BRAND} · క్యాంపస్ అంతా, ఒకే యాప్‌లో. ఇది ఆటోమేటిక్ సందేశం; జవాబులు చదవబడవు.`,
     verify: {
       subject: `${BRAND} కోసం మీ ఈమెయిల్‌ను నిర్ధారించండి`,
       lead: `${BRAND}లో చేరినందుకు ధన్యవాదాలు. ఇది మీ ఈమెయిల్ చిరునామా అని నిర్ధారించండి.`,
