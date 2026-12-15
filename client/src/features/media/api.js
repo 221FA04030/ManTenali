@@ -6,6 +6,7 @@ export const UPLOAD_LIMITS = {
   business_photo: 5 * 1024 * 1024,
   offer_image: 5 * 1024 * 1024,
   event_banner: 5 * 1024 * 1024,
+  submission_banner: 5 * 1024 * 1024,
   news_cover: 5 * 1024 * 1024,
   post_photo: 5 * 1024 * 1024,
   listing_photo: 5 * 1024 * 1024,

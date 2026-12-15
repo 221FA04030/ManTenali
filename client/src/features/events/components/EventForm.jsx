@@ -32,6 +32,7 @@ export function eventToState(e) {
     bookingUrl: e?.bookingUrl ?? '',
     priceInfo: e?.priceInfo ?? '',
     organizerName: e?.organizerName ?? '',
+    contactInfo: e?.contactInfo ?? '',
     businessId: e?.businessId ?? e?.business?.id ?? '',
     bannerImage: e?.bannerImage ?? null,
     status: 'draft',
@@ -58,6 +59,7 @@ export function validateEvent(s, { now = new Date(), requireFuture = true } = {}
   if (s.venueAddress.trim().length < 3) e['venue.address'] = 'events.v.venueAddress';
   if (!s.area) e['venue.area'] = 'events.v.area';
   if (s.organizerName.trim().length < 2) e.organizerName = 'events.v.organizer';
+  if ((s.contactInfo ?? '').trim().length > 120) e.contactInfo = 'ads.v.eventContact';
   if (s.bookingUrl.trim() && !/^https:\/\/\S+\.\S+/.test(s.bookingUrl.trim())) e.bookingUrl = 'events.v.bookingUrl';
   const hasLat = String(s.lat).trim() !== '';
   const hasLng = String(s.lng).trim() !== '';
@@ -81,11 +83,11 @@ export function eventPayload(s, { editing = false, admin = false } = {}) {
     priceInfo: s.priceInfo.trim(),
     businessId: s.businessId || clear,
     organizerName: s.organizerName.trim(),
+    contactInfo: (s.contactInfo ?? '').trim(),
+    // Submitters may add a banner too (Events & Ads); admins can replace it on approval.
+    bannerImage: s.bannerImage ?? clear,
   };
-  if (admin) {
-    p.bannerImage = s.bannerImage ?? clear;
-    if (!editing) p.status = s.status;
-  }
+  if (admin && !editing) p.status = s.status;
   return Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined));
 }
 
@@ -205,6 +207,7 @@ export function EventForm({ event, mode = 'submission', onSubmit, submitting, su
       <Card className="flex flex-col gap-4">
         <h2 className="text-base font-bold">{t('events.f.details')}</h2>
         <Input label={`${t('events.f.organizer')} *`} maxLength={120} error={err('organizerName')} {...field('organizerName')} />
+        <Input label={t('ads.eventContact')} maxLength={120} placeholder={t('ads.eventContactPlaceholder')} error={err('contactInfo')} {...field('contactInfo')} />
         <Input label={t('events.f.price')} maxLength={100} placeholder={t('events.f.pricePlaceholder')} error={err('priceInfo')} {...field('priceInfo')} />
         <Input label={t('events.f.booking')} type="url" placeholder="https://" error={err('bookingUrl')} {...field('bookingUrl')} />
         <Input
@@ -227,9 +230,13 @@ export function EventForm({ event, mode = 'submission', onSubmit, submitting, su
             </option>
           ))}
         </Input>
-        {admin && (
-          <ImageUpload purpose="event_banner" label={t('events.f.banner')} value={s.bannerImage} onChange={(bannerImage) => set({ bannerImage })} />
-        )}
+        <ImageUpload
+          purpose={admin ? 'event_banner' : 'submission_banner'}
+          label={t('events.f.banner')}
+          value={s.bannerImage}
+          onChange={(bannerImage) => set({ bannerImage })}
+          alt={s.title}
+        />
         {admin && !event && (
           <Input as="select" label={t('form.status')} {...field('status')}>
             <option value="draft">{t('events.status.draft')}</option>

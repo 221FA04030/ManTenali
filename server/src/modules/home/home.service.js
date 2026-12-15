@@ -34,7 +34,7 @@ export async function getFeed(_query = {}, now = new Date(), viewer = null) {
     newsService.listPinned(HOME_LIMITS.banner, now), // pinned opportunities (the only news type still offered)
     eventsService.nextUpcoming(HOME_LIMITS.banner, now),
     offersService.listPublic({ page: 1, limit: HOME_LIMITS.banner, sort: 'endingSoon' }, now),
-    eventsService.listPublic({ page: 1, limit: HOME_LIMITS.events }, now),
+    eventsService.listPublic({ page: 1, limit: HOME_LIMITS.events, kind: 'event' }, now), // event cards only (ads have no dates or venue)
     communityService.latest(HOME_LIMITS.community, viewer),
   ]);
   return {

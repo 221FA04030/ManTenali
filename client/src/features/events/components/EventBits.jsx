@@ -1,7 +1,39 @@
 import { useTranslation } from 'react-i18next';
+import { CalendarDays, Megaphone } from 'lucide-react';
 import { Badge } from '../../../components/ui/Badge.jsx';
 import { formatIsoDate, formatLocalTime } from '../../../lib/dates.js';
-import { STATUS_TONE } from '../api.js';
+import { STATUS_TONE, kindOf } from '../api.js';
+
+/** "Event" (green) or "Ad" (amber, megaphone): the one label that tells the two kinds apart everywhere. */
+export function KindBadge({ item, kind = kindOf(item) }) {
+  const { t } = useTranslation();
+  return kind === 'ad' ? (
+    <Badge tone="amber" icon={Megaphone} className="font-bold">
+      {t('ads.badge')}
+    </Badge>
+  ) : (
+    <Badge tone="green" icon={CalendarDays} className="font-bold">
+      {t('ads.eventBadge')}
+    </Badge>
+  );
+}
+
+/** An ad's validity, always worded as validity (never as event dates): "Valid 1 Dec – 31 Dec 2026" / "Expired on …". */
+export function AdValidity({ validFrom, validTo, isExpired }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  if (isExpired) return <span>{t('ads.expiredOn', { date: formatIsoDate(validTo, lang) })}</span>;
+  return <span>{t('ads.validRange', { from: formatIsoDate(validFrom, lang), to: formatIsoDate(validTo, lang) })}</span>;
+}
+
+/** The right "when" line for either kind. */
+export function PostWhen({ item }) {
+  return kindOf(item) === 'ad' ? (
+    <AdValidity validFrom={item.validFrom} validTo={item.validTo} isExpired={item.isExpired} />
+  ) : (
+    <EventWhen startLocal={item.startLocal} endLocal={item.endLocal} allDay={item.allDay} />
+  );
+}
 
 /**
  * "Sat 30 Nov 2026 • 6:00 pm – 9:00 pm" from IST local strings returned by the API.

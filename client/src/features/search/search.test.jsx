@@ -61,7 +61,7 @@ describe('/search', () => {
     expect(document.querySelector('a[href^="/news"]')).toBeNull();
     const tabs = screen.getByRole('group', { name: 'Show results for' });
     expect(within(tabs).getByRole('button', { name: /All \(8\)/ })).toHaveAttribute('aria-pressed', 'true');
-    expect(within(tabs).getByRole('button', { name: /Events \(0\)/ })).toBeInTheDocument();
+    expect(within(tabs).getByRole('button', { name: /Events & Ads \(0\)/ })).toBeInTheDocument();
     expect(within(tabs).queryByRole('button', { name: /Careers/ })).not.toBeInTheDocument();
     expect(calls.find((c) => c.path === '/search').query).toEqual({ q: 'biryani', type: 'all' });
 

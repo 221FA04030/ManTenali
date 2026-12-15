@@ -1,4 +1,99 @@
 {
+  "ads": {
+    "badge": "Ad",
+    "eventBadge": "Event",
+    "tabs": {
+      "label": "Show",
+      "all": "All",
+      "events": "Events",
+      "ads": "Ads"
+    },
+    "chooseTitle": "What would you like to submit?",
+    "chooseEvent": "Event",
+    "chooseEventBody": "Fest, workshop, match or meet-up with a date and venue.",
+    "chooseAd": "Advertisement",
+    "chooseAdBody": "Promote a business, service or course for a period.",
+    "chooseHint": "Pick one to see its form.",
+    "submitAnyTitle": "Submit an event or ad",
+    "submitTitle": "Submit an advertisement",
+    "submitIntro": "Your ad stays private until the ManaVignan team checks it. It shows from the start date and is removed automatically after the expiry date.",
+    "proofOptional": "Proof for verification (optional)",
+    "proofHint": "A visiting card, shop photo or registration helps us approve it faster. Only the team can see these files.",
+    "thanksEvent": "Thanks! Your event was submitted.",
+    "thanksAd": "Thanks! Your ad was submitted.",
+    "thanksBody": "The team will review it soon. You can follow its status here and in My submissions.",
+    "toast": {
+      "submitted": {
+        "title": "Ad submitted",
+        "desc": "It will appear once the team approves it."
+      },
+      "failed": "Could not submit the ad"
+    },
+    "cta": "Post an ad",
+    "ctaAny": "Share an event or ad",
+    "emptyTitle": "No ads running right now.",
+    "emptyAll": "Nothing here yet.",
+    "expired": "Expired",
+    "expiredOn": "Expired on {{date}}",
+    "validRange": "Valid {{from}} – {{to}}",
+    "expiredTitle": "This ad has expired.",
+    "cancelledTitle": "This ad was withdrawn.",
+    "contactPerson": "Contact: {{name}}",
+    "call": "Call {{phone}}",
+    "website": "Website",
+    "about": "About this ad",
+    "eventContact": "Contact information",
+    "eventContactPlaceholder": "Phone number or email for questions",
+    "eventContactLine": "Contact: {{value}}",
+    "f": {
+      "title": "Ad title",
+      "businessName": "Business or organisation name",
+      "category": "Ad category",
+      "description": "Ad description",
+      "image": "Ad image or banner",
+      "contact": "Contact",
+      "contactPerson": "Contact person",
+      "contactPhone": "Contact number",
+      "website": "Website or social media link (optional)",
+      "validity": "Ad validity",
+      "validityHint": "The ad shows from the start date until the end of the expiry date (India time), for up to a year.",
+      "validFrom": "Start date",
+      "validTo": "Expiry date"
+    },
+    "v": {
+      "title": "Give the ad a title (at least 3 characters).",
+      "businessName": "Enter the business or organisation name.",
+      "category": "Choose a category.",
+      "contactPerson": "Enter a contact person.",
+      "phone": "Enter a valid phone number.",
+      "website": "Use a full link starting with https://",
+      "date": "Pick a date.",
+      "expiryBeforeStart": "The expiry date must be on or after the start date.",
+      "tooLong": "An ad can run for at most a year.",
+      "expired": "The expiry date has already passed.",
+      "eventContact": "Keep contact information under 120 characters."
+    },
+    "categories": {
+      "education": "Education & courses",
+      "food": "Food & drinks",
+      "shopping": "Shopping",
+      "services": "Services",
+      "health": "Health",
+      "jobs": "Jobs & hiring",
+      "rentals": "Rentals",
+      "other": "Other"
+    },
+    "admin": {
+      "typeFilter": "Type",
+      "new": "New ad",
+      "edit": "Edit ad",
+      "timing": "Live or expired",
+      "anyTiming": "Live and expired",
+      "live": "Live now",
+      "expired": "Expired / ended",
+      "ended": "Ended"
+    }
+  },
   "app": {
     "name": "ManaVignan",
     "tagline": "Your campus, connected",
@@ -38,11 +133,11 @@
       "community": "Community",
       "services": "Services",
       "offers": "Offers",
-      "events": "Events",
+      "events": "Events & Ads",
       "saved": "Saved",
       "myAds": "My ads",
       "myServices": "My businesses & services",
-      "myEvents": "My submitted events",
+      "myEvents": "My events & ads",
       "myReviews": "My reviews",
       "addBusiness": "Add your business",
       "settings": "Settings",
@@ -69,7 +164,7 @@
       "all": "All",
       "business": "Businesses",
       "offer": "Offers",
-      "event": "Events",
+      "event": "Events & Ads",
       "news": "Careers",
       "listing": "OLX",
       "post": "Community"
@@ -91,8 +186,8 @@
       "business_other": "Businesses ({{count}})",
       "offer_one": "Offers ({{count}})",
       "offer_other": "Offers ({{count}})",
-      "event_one": "Events ({{count}})",
-      "event_other": "Events ({{count}})",
+      "event_one": "Events & Ads ({{count}})",
+      "event_other": "Events & Ads ({{count}})",
       "news_one": "Careers ({{count}})",
       "news_other": "Careers ({{count}})",
       "listing_one": "OLX ({{count}})",
@@ -121,7 +216,7 @@
   "tiles": {
     "campusTransport": "Campus Transport",
     "bus": "Bus Tracking",
-    "events": "Events",
+    "events": "Events & Ads",
     "jobs": "Jobs",
     "services": "Campus services",
     "more": "More",
@@ -159,7 +254,7 @@
       "businesses": "Businesses",
       "restaurants": "Restaurants",
       "places": "Places to Visit",
-      "events": "Events"
+      "events": "Events & Ads"
     },
     "nearbySubtitle": "Shops, food and services around you",
     "featuredSubtitle": "Checked by the ManaVignan team",
@@ -257,8 +352,8 @@
       "subtitle": "Discounts for students"
     },
     "events": {
-      "title": "Events",
-      "subtitle": "Technical fests, cultural programmes, workshops and sports"
+      "title": "Events & Ads",
+      "subtitle": "Fests, workshops, sports and local ads"
     },
     "education": {
       "title": "Academics",
@@ -317,7 +412,7 @@
   "pages": {
     "businesses": "Campus directory",
     "offers": "Offers & Deals",
-    "events": "Events & Activities",
+    "events": "Events & Ads",
     "search": "Search",
     "profile": "Profile",
     "saved": "Saved",
@@ -802,7 +897,7 @@
     "submitForReview": "Submit for review",
     "submitIntro": "Your event stays private until the ManaVignan team checks it. Add proof such as a poster, a venue confirmation or an invitation so we can verify it quickly.",
     "submitted": "Submitted for review. You can follow its status under My event submissions.",
-    "mySubmissions": "My event submissions",
+    "mySubmissions": "My events & ads",
     "mySubmissionsHint": "Events you submitted and their review status",
     "noSubmissions": "No submissions yet",
     "noSubmissionsBody": "Submit an event and follow its review here.",
@@ -913,7 +1008,7 @@
     }
   },
   "eventReview": {
-    "title": "Event submissions",
+    "title": "Events & Ads submissions",
     "hint": "Review events submitted by the community",
     "detailTitle": "Review event",
     "emptyTitle": "Nothing here",
@@ -950,7 +1045,7 @@
     "rejectLabel": "Reason (shown to the submitter)"
   },
   "eventAdmin": {
-    "title": "Events",
+    "title": "Events & Ads",
     "hint": "Create, edit, cancel, hide and remove events",
     "new": "New event",
     "edit": "Edit event",
@@ -1055,8 +1150,8 @@
       "business_other": "Businesses ({{count}})",
       "offer_one": "Offers ({{count}})",
       "offer_other": "Offers ({{count}})",
-      "event_one": "Events ({{count}})",
-      "event_other": "Events ({{count}})",
+      "event_one": "Events & Ads ({{count}})",
+      "event_other": "Events & Ads ({{count}})",
       "post_one": "Community posts ({{count}})",
       "post_other": "Community posts ({{count}})",
       "listing_one": "OLX ads ({{count}})",
@@ -1608,7 +1703,7 @@
     "desc": {
       "campusTransport": "College buses live on the map, with ETA",
       "offers": "Deals for students",
-      "events": "Technical, cultural and sports events",
+      "events": "Events and local ads in one place",
       "community": "Student discussions and questions",
       "services": "Useful services around campus",
       "educationCat": "Academic resources and learning centres",
@@ -2241,7 +2336,7 @@
       "emptyArea": "No ads in {{area}} yet. Try All areas."
     },
     "events": {
-      "subtitle": "Discover what's happening at Vignan.",
+      "subtitle": "What's happening at Vignan, and local ads.",
       "emptyTitle": "No upcoming events.",
       "emptyPast": "No events in these dates.",
       "cta": "Share an event",
@@ -2307,8 +2402,8 @@
       "community": "Community posts",
       "marketplace": "OLX",
       "news": "News",
-      "events": "Events",
-      "eventSubmissions": "Event submissions",
+      "events": "Events & Ads",
+      "eventSubmissions": "Events & Ads submissions",
       "listings": "Services & listings",
       "submissions": "Listing submissions",
       "offers": "Offers",
@@ -2327,7 +2422,7 @@
       "none": "All clear. Nothing is waiting.",
       "reports": "Open reports",
       "listings": "Ads to review",
-      "events": "Events to review",
+      "events": "Events & ads to review",
       "businesses": "Listings to review"
     },
     "profile": {

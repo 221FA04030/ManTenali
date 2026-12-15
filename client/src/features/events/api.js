@@ -84,3 +84,9 @@ export const STATUS_TONE = {
   hidden: 'gray',
   archived: 'gray',
 };
+
+/** Events & Ads: two kinds of post in one feature. Records without a kind are events. */
+export const KINDS = ['event', 'ad'];
+export const kindOf = (item) => (item?.kind === 'ad' ? 'ad' : 'event');
+/** Mirrors the server's AD_CATEGORIES. */
+export const AD_CATEGORIES = ['education', 'food', 'shopping', 'services', 'health', 'jobs', 'rentals', 'other'];

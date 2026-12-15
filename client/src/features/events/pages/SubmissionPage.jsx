@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Send, Undo2 } from 'lucide-react';
+import { CircleCheck, ExternalLink, Send, Undo2 } from 'lucide-react';
 import { PageHeader } from '../../../components/ui/Header.jsx';
 import { Card } from '../../../components/ui/Card.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
@@ -14,7 +14,8 @@ import { errorMessageKey } from '../../../lib/apiClient.js';
 import { EventForm, eventPayload } from '../components/EventForm.jsx';
 import { EvidencePanel } from '../components/EvidencePanel.jsx';
 import { EvidenceUploader } from '../components/EvidenceUploader.jsx';
-import { EventStatusBadge, EventWhen } from '../components/EventBits.jsx';
+import { EventStatusBadge, KindBadge, PostWhen } from '../components/EventBits.jsx';
+import { AdForm, adPayload } from '../components/AdForm.jsx';
 import { eventsApi, useEventMutation, useSubmission, MAX_EVIDENCE, EVIDENCE_KINDS } from '../api.js';
 
 /**
@@ -25,6 +26,7 @@ import { eventsApi, useEventMutation, useSubmission, MAX_EVIDENCE, EVIDENCE_KIND
 export default function SubmissionPage() {
   const { id } = useParams();
   const { t } = useTranslation();
+  const justSubmitted = Boolean(useLocation().state?.justSubmitted);
   const toast = useToast();
   const { data: e, isPending, isError, error, refetch } = useSubmission(id);
   const [uploads, setUploads] = useState([]);
@@ -33,7 +35,7 @@ export default function SubmissionPage() {
   const [serverErrors, setServerErrors] = useState({});
 
   const onError = (err) => toast.error(err.status === 409 ? err.message : t(errorMessageKey(err)));
-  const save = useEventMutation((state) => eventsApi.updateSubmission(id, eventPayload(state, { editing: true })), {
+  const save = useEventMutation((body) => eventsApi.updateSubmission(id, body), {
     onSuccess: () => {
       setServerErrors({});
       toast.success(t('form.saved'));
@@ -70,18 +72,33 @@ export default function SubmissionPage() {
   }
 
   const activeEvidence = e.evidence.filter((x) => x.status === 'active');
+  const isAd = e.kind === 'ad';
+  // Events must keep one proof file; ads may have none.
+  const minEvidence = isAd ? 0 : 1;
 
   return (
     <>
       <PageHeader title={e.title} />
       <div className="flex flex-col gap-4 p-4">
+        {justSubmitted && e.status === 'pending_review' && (
+          <div role="status" className="flex gap-3 rounded-card bg-primary-light p-4 ring-1 ring-primary/30">
+            <CircleCheck className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+            <div>
+              <p className="font-bold text-heading">{t(isAd ? 'ads.thanksAd' : 'ads.thanksEvent')}</p>
+              <p className="text-sm text-ink-muted">{t('ads.thanksBody')}</p>
+            </div>
+          </div>
+        )}
         <Card className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <EventStatusBadge status={e.status} />
+            <span className="flex flex-wrap items-center gap-1.5">
+              <KindBadge item={e} />
+              <EventStatusBadge status={e.status} />
+            </span>
             <span className="text-xs text-ink-soft">{t('events.revision', { n: e.revision })}</span>
           </div>
           <p className="text-sm text-ink-muted">
-            <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />
+            <PostWhen item={e} />
           </p>
           <p className="text-sm text-ink-muted">{t(`events.statusHelp.${e.status}`)}</p>
           {e.review?.note && ['changes_requested', 'rejected'].includes(e.status) && (
@@ -110,8 +127,9 @@ export default function SubmissionPage() {
         </Card>
 
         <Card className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">{t('evidence.title')}</h2>
-          <EvidencePanel eventId={id} evidence={activeEvidence} canRemove={e.canEdit && activeEvidence.length > 1} onRemove={(ev) => removeEvidence.mutate(ev)} removing={removeEvidence.isPending} />
+          <h2 className="text-base font-bold">{isAd ? t('ads.proofOptional') : t('evidence.title')}</h2>
+          {isAd && activeEvidence.length === 0 && <p className="text-sm text-ink-muted">{t('evidence.none')}</p>}
+          <EvidencePanel eventId={id} evidence={activeEvidence} canRemove={e.canEdit && activeEvidence.length > minEvidence} onRemove={(ev) => removeEvidence.mutate(ev)} removing={removeEvidence.isPending} />
           {e.canEdit && activeEvidence.length < MAX_EVIDENCE && (
             <label className="flex flex-col gap-1 text-sm font-semibold">
               {t('evidence.kindForNew')}
@@ -132,15 +150,26 @@ export default function SubmissionPage() {
               onUploaded={(item) => addEvidence.mutate({ publicId: item.publicId, kind: newKind, filename: item.name })}
             />
           )}
-          {e.canEdit && activeEvidence.length <= 1 && <p className="text-xs text-ink-soft">{t('evidence.keepOne')}</p>}
+          {e.canEdit && !isAd && activeEvidence.length <= 1 && <p className="text-xs text-ink-soft">{t('evidence.keepOne')}</p>}
         </Card>
 
-        {e.canEdit && (
+        {e.canEdit && isAd && (
+          <AdForm
+            key={`${e.id}-${e.revision}-${e.status}`}
+            ad={e}
+            mode="submission"
+            onSubmit={(state) => save.mutate(adPayload(state, { editing: true }))}
+            submitting={save.isPending}
+            submitLabel={t('common.save')}
+            serverErrors={serverErrors}
+          />
+        )}
+        {e.canEdit && !isAd && (
           <EventForm
             key={`${e.id}-${e.revision}-${e.status}`}
             event={e}
             mode="submission"
-            onSubmit={(state) => save.mutate(state)}
+            onSubmit={(state) => save.mutate(eventPayload(state, { editing: true }))}
             submitting={save.isPending}
             submitLabel={t('common.save')}
             serverErrors={serverErrors}

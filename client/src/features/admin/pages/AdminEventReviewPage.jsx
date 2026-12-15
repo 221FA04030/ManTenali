@@ -15,10 +15,10 @@ import { errorMessageKey } from '../../../lib/apiClient.js';
 import { formatDateTime } from '../../../lib/format.js';
 import { categoryName } from '../../categories/api.js';
 import { EvidencePanel } from '../../events/components/EvidencePanel.jsx';
-import { EventStatusBadge, EventWhen } from '../../events/components/EventBits.jsx';
+import { AdValidity, EventStatusBadge, EventWhen, KindBadge } from '../../events/components/EventBits.jsx';
 import { eventsApi, useEventMutation, useEventReview } from '../../events/api.js';
 
-/** /admin/event-submissions/:id - review details and private evidence; approve, request changes or reject. */
+/** /admin/event-submissions/:id - review an event or ad: details and private evidence; approve, request changes or reject. */
 export default function AdminEventReviewPage() {
   const { id } = useParams();
   const { t, i18n } = useTranslation();
@@ -69,23 +69,46 @@ export default function AdminEventReviewPage() {
       <div className="flex flex-col gap-4 p-4">
         <Card className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
-            <EventStatusBadge status={e.status} />
+            <span className="flex flex-wrap items-center gap-1.5">
+              <KindBadge item={e} />
+              <EventStatusBadge status={e.status} />
+            </span>
             <span className="text-xs text-ink-soft">{t('events.revision', { n: e.revision })}</span>
           </div>
+          {e.bannerImage && <img src={e.bannerImage.url} alt="" className="aspect-video w-full rounded-xl object-cover" />}
           <h2 className="font-display text-[24px] font-bold leading-tight">{e.title}</h2>
-          <p className="text-sm text-ink-muted">{categoryName(e.category, lang)}</p>
-          <p className="text-[15px]">
-            <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />
-          </p>
-          <p className="text-sm">{[e.venue.name, e.venue.address, e.venue.area].join(', ')}</p>
-          <p className="text-sm text-ink-muted">{t('events.organizedBy', { name: e.organizerName })}</p>
-          {e.priceInfo && <p className="text-sm">{e.priceInfo}</p>}
-          {e.bookingUrl && (
-            <a href={e.bookingUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-sm text-brand-700 underline">
-              {e.bookingUrl}
-            </a>
+          {e.kind === 'ad' ? (
+            <>
+              <p className="text-sm text-ink-muted">{t(`ads.categories.${e.adCategory}`)}</p>
+              <p className="text-[15px] font-semibold">{e.businessName}</p>
+              <p className="text-[15px]">
+                <AdValidity validFrom={e.validFrom} validTo={e.validTo} isExpired={e.isExpired} />
+              </p>
+              <p className="text-sm">{t('ads.contactPerson', { name: e.contactPerson })} • {e.contactPhone}</p>
+              {e.websiteUrl && (
+                <a href={e.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-sm text-brand-700 underline">
+                  {e.websiteUrl}
+                </a>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-ink-muted">{categoryName(e.category, lang)}</p>
+              <p className="text-[15px]">
+                <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />
+              </p>
+              <p className="text-sm">{[e.venue.name, e.venue.address, e.venue.area].join(', ')}</p>
+              <p className="text-sm text-ink-muted">{t('events.organizedBy', { name: e.organizerName })}</p>
+              {e.contactInfo && <p className="text-sm">{t('ads.eventContactLine', { value: e.contactInfo })}</p>}
+              {e.priceInfo && <p className="text-sm">{e.priceInfo}</p>}
+              {e.bookingUrl && (
+                <a href={e.bookingUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all text-sm text-brand-700 underline">
+                  {e.bookingUrl}
+                </a>
+              )}
+              {e.business && <p className="text-sm">{t('events.linkedBusiness')}: {e.business.name}</p>}
+            </>
           )}
-          {e.business && <p className="text-sm">{t('events.linkedBusiness')}: {e.business.name}</p>}
           {e.description && <p className="whitespace-pre-line text-sm text-ink-muted">{e.description}</p>}
           {e.submitter && (
             <p className="mt-1 rounded-xl bg-brand-50 p-2 text-sm">

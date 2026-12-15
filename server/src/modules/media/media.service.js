@@ -27,6 +27,8 @@ export const UPLOAD_PURPOSES = Object.freeze({
   business_photo: { folder: 'businesses', allow: ownerOr('businesses.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
   offer_image: { folder: 'offers', allow: ownerOr('offers.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
   event_banner: { folder: 'events', allow: (u) => can(u, 'events.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
+  // Events & Ads: the banner or ad image a community submitter attaches (public once approved).
+  submission_banner: { folder: 'event-submissions', allow: anyone, maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
   news_cover: { folder: 'news', allow: (u) => can(u, 'news.manage'), maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
   post_photo: { folder: 'posts', allow: anyone, maxBytes: 5 * 1024 * 1024, maxDim: 1600 },
   listing_photo: { folder: 'marketplace', allow: anyone, maxBytes: 5 * 1024 * 1024, maxDim: 1600 },

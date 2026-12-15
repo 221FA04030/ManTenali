@@ -6,9 +6,9 @@ import { ListSkeleton } from '../../../components/ui/Skeleton.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
 import { ErrorState } from '../../../components/ui/ErrorState.jsx';
 import { useMySubmissions } from '../api.js';
-import { EventStatusBadge, EventWhen } from '../components/EventBits.jsx';
+import { EventStatusBadge, KindBadge, PostWhen } from '../components/EventBits.jsx';
 
-/** /events/submissions - the signed-in user's own event submissions and their status. */
+/** /events/submissions - the signed-in user's own event and ad submissions (labelled by type) and their status. */
 export default function MySubmissionsPage() {
   const { t } = useTranslation();
   const { data = [], isPending, isError, error, refetch } = useMySubmissions();
@@ -20,7 +20,7 @@ export default function MySubmissionsPage() {
           to="/events/submit"
           className="flex min-h-[56px] items-center justify-center gap-2 rounded-card bg-brand-700 px-4 font-semibold text-white shadow-lift hover:bg-brand-800"
         >
-          <CalendarPlus className="h-5 w-5" aria-hidden="true" /> {t('events.submitTitle')}
+          <CalendarPlus className="h-5 w-5" aria-hidden="true" /> {t('ads.submitAnyTitle')}
         </Link>
         {isPending ? (
           <ListSkeleton rows={2} />
@@ -35,9 +35,12 @@ export default function MySubmissionsPage() {
                 <Link to={`/events/submissions/${e.id}`} className="block rounded-card bg-white p-4 shadow-card ring-1 ring-line hover:shadow-lift">
                   <span className="flex items-start justify-between gap-2">
                     <span className="min-w-0">
+                      <span className="mb-1 block">
+                        <KindBadge item={e} />
+                      </span>
                       <span className="block font-bold leading-snug">{e.title}</span>
                       <span className="block text-sm text-ink-muted">
-                        <EventWhen startLocal={e.startLocal} endLocal={e.endLocal} allDay={e.allDay} />
+                        <PostWhen item={e} />
                       </span>
                     </span>
                     <span className="flex flex-col items-end gap-1">

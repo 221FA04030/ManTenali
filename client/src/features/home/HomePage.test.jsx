@@ -22,7 +22,7 @@ describe('Home screen and app shell', () => {
     const tiles = within(grid).getAllByRole('link');
     // Campus Transport (live college buses) first, then Rentals (Bikes and Cars) and OLX; Bikes and
     // Cars are never shortcuts of their own. The eighth feature, Academics, starts under More.
-    expect(tiles.map((a) => a.textContent)).toEqual(['Campus Transport', 'Rentals', 'OLX', 'Events', 'Hostels & Rentals', 'Food & Drinks', 'Campus services']);
+    expect(tiles.map((a) => a.textContent)).toEqual(['Campus Transport', 'Rentals', 'OLX', 'Events & Ads', 'Hostels & Rentals', 'Food & Drinks', 'Campus services']);
     expect(within(grid).getByRole('link', { name: 'Campus Transport' })).toHaveAttribute('href', '/transport');
     expect(within(grid).queryByRole('link', { name: /^(Bikes|Cars|Bike Rentals|Car Rentals)$/ })).toBeNull();
     expect(within(grid).getAllByRole('listitem')).toHaveLength(8);
@@ -179,7 +179,7 @@ describe('Home screen and app shell', () => {
     await user.click(await screen.findByRole('button', { name: 'Open menu' }));
     await user.click(screen.getByRole('button', { name: 'తెలుగు' }));
     expect(await screen.findAllByText('మనవిజ్ఞాన్')).not.toHaveLength(0);
-    expect(screen.getAllByRole('link', { name: 'కార్యక్రమాలు' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'కార్యక్రమాలు & ప్రకటనలు' }).length).toBeGreaterThan(0);
     expect(document.documentElement.lang).toBe('te');
     expect(JSON.parse(window.localStorage.getItem('mt.lang'))).toBe('te');
   });
@@ -198,7 +198,7 @@ describe('Home screen and app shell', () => {
       Community: '/community',
       Services: '/businesses?kind=service',
       Offers: '/offers',
-      Events: '/events',
+      'Events & Ads': '/events',
       Saved: '/saved',
       'My ads': '/marketplace/my-listings',
       'My businesses & services': '/manage',
@@ -439,7 +439,7 @@ describe('Happening at Vignan was removed', () => {
     expect(screen.queryByText('Sankranti Kite Festival')).toBeNull();
     expect(screen.queryByRole('region', { name: GONE })).toBeNull();
     expect(document.querySelectorAll('[aria-roledescription="carousel"]')).toHaveLength(1); // only the top offers banner
-    expect(within(screen.getByRole('region', { name: 'Browse categories' })).getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/events');
+    expect(within(screen.getByRole('region', { name: 'Browse categories' })).getByRole('link', { name: 'Events & Ads' })).toHaveAttribute('href', '/events');
   });
 });
 

@@ -4,9 +4,35 @@ import { CalendarDays, ChevronDown } from 'lucide-react';
 import { formatIsoDate } from '../../../lib/dates.js';
 import { chip } from '../../businesses/components/BusinessFilters.jsx';
 import { useCategories, categoryName } from '../../categories/api.js';
+import { AD_CATEGORIES } from '../api.js';
 
-/** Category chips, date range (IST dates) and "show past events" for /events (FR-EVT-1). */
-export function EventFilters({ value, onChange }) {
+/** Ad category chips (Ads tab). Ads have no date filter: they show while valid. */
+function AdCategoryChips({ value, onChange }) {
+  const { t } = useTranslation();
+  return (
+    <div role="group" aria-label={t('ads.f.category')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
+      <button type="button" className={chip(!value.adCategory)} aria-pressed={!value.adCategory} onClick={() => onChange({ adCategory: undefined })}>
+        {t('business.allCategories')}
+      </button>
+      {AD_CATEGORIES.map((c) => (
+        <button key={c} type="button" className={chip(value.adCategory === c)} aria-pressed={value.adCategory === c} onClick={() => onChange({ adCategory: c })}>
+          {t(`ads.categories.${c}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Filters under the Events & Ads tabs. Events: category chips, date range
+ * (IST dates) and "show past events" (FR-EVT-1). All: dates only. Ads: ad categories.
+ */
+export function EventFilters({ value, onChange, kind }) {
+  if (kind === 'ad') return <AdCategoryChips value={value} onChange={onChange} />;
+  return <EventDateAndCategoryFilters value={value} onChange={onChange} showCategories={kind === 'event'} />;
+}
+
+function EventDateAndCategoryFilters({ value, onChange, showCategories }) {
   const { t, i18n } = useTranslation();
   const { data: categories = [] } = useCategories('event');
   const lang = i18n.language;
@@ -19,7 +45,7 @@ export function EventFilters({ value, onChange }) {
   const summary = value.includePast === 'true' ? `${range}, ${t('events.withPast')}` : range;
   return (
     <div className="flex flex-col gap-3">
-      {categories.length > 0 && (
+      {showCategories && categories.length > 0 && (
         <div role="group" aria-label={t('business.category')} className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1">
           <button type="button" className={chip(!value.categoryId)} aria-pressed={!value.categoryId} onClick={() => onChange({ categoryId: undefined })}>
             {t('business.allCategories')}

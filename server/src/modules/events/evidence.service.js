@@ -130,11 +130,11 @@ export async function addOne(eventId, user, item) {
   return toEvidenceDTO(created.toObject());
 }
 
-/** Remove one file: the stored file is deleted, the record kept for the audit trail. At least one must remain. */
-export async function removeOne(eventId, evidenceId, user) {
+/** Remove one file: the stored file is deleted, the record kept for the audit trail. At least one must remain (events; ads may have none). */
+export async function removeOne(eventId, evidenceId, user, { keepOne = true } = {}) {
   const ev = await EventEvidence.findOne({ _id: evidenceId, eventId, status: 'active' });
   if (!ev) throw AppError.notFound('Evidence not found.');
-  if ((await countActive(eventId)) <= 1) {
+  if (keepOne && (await countActive(eventId)) <= 1) {
     throw AppError.conflict('Keep at least one evidence file. Add the new file first, then remove this one.');
   }
   ev.status = 'removed';

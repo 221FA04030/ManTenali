@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
 import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
@@ -90,8 +90,9 @@ describe('event form rules (IST)', () => {
   it('all-day events send 00:00-23:59 IST and edits clear optional fields with null', () => {
     const p = eventPayload({ ...base(), allDay: true, startAt: '2026-12-01T00:00', endAt: '2026-12-02T00:00' }, { editing: true });
     expect(p).toMatchObject({ allDay: true, startAt: '2026-12-01T00:00', endAt: '2026-12-02T23:59', bookingUrl: null, location: null, businessId: null });
-    expect(p).not.toHaveProperty('bannerImage'); // submitters can never set a banner
+    expect(p).toMatchObject({ bannerImage: null }); // a cleared banner (submitters may add one since Events & Ads)
     expect(eventPayload(base())).not.toHaveProperty('bookingUrl');
+    expect(eventPayload(base())).not.toHaveProperty('bannerImage');
   });
 
   it('formats IST local times and gives "now" in IST', () => {
@@ -122,18 +123,28 @@ describe('/events list and detail', () => {
     expect(within(card).getByText('Canal Ghat, On campus')).toBeInTheDocument();
     expect(within(screen.getByText('Rained out').closest('a')).getByText('Cancelled')).toBeInTheDocument();
     expect(screen.getByText('2 results')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Share an event/ })).toHaveAttribute('href', '/events/submit');
+    for (const link of screen.getAllByRole('link', { name: /Share an event or ad/ })) expect(link).toHaveAttribute('href', '/events/submit');
+    expect(within(card).getByText('Event')).toBeInTheDocument(); // type label on every card
 
+    // Event categories belong to the Events tab.
+    expect(screen.queryByRole('button', { name: 'Festival' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Events' }));
+    await waitFor(() => expect(router.state.location.search).toContain('kind=event'));
     await user.click(await screen.findByRole('button', { name: 'Festival' }));
     await user.click(screen.getByLabelText('Show past events (last 90 days)'));
     await waitFor(() => expect(router.state.location.search).toContain('includePast=true'));
-    await waitFor(() => expect(calls.filter((c) => c.path === '/events').at(-1).query).toMatchObject({ categoryId: 'c1', includePast: 'true' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/events').at(-1).query).toMatchObject({ kind: 'event', categoryId: 'c1', includePast: 'true' }));
   });
 
   it('shows the empty state', async () => {
     mockApi({ 'GET /events': () => page([]), 'GET /categories': () => ok([]) });
-    renderApp('/events');
+    const { router } = renderApp('/events');
+    expect(await screen.findByText('Nothing here yet.')).toBeInTheDocument();
+    await act(() => router.navigate('/events?kind=event'));
     expect(await screen.findByText('No upcoming events.')).toBeInTheDocument();
+    await act(() => router.navigate('/events?kind=ad'));
+    expect(await screen.findByText('No ads running right now.')).toBeInTheDocument();
+    for (const link of screen.getAllByRole('link', { name: 'Post an ad' })) expect(link).toHaveAttribute('href', '/events/submit?type=ad');
   });
 
   it('shows detail with booking link, organiser and cancellation reason', async () => {
@@ -160,7 +171,7 @@ describe('/events list and detail', () => {
     mockApi({ 'GET /events': () => page([event({ allDay: true })]), 'GET /categories': () => ok([cat]) });
     await i18n.changeLanguage('te');
     renderApp('/events');
-    expect(await screen.findByRole('heading', { name: 'కార్యక్రమాలు & కార్యకలాపాలు' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'కార్యక్రమాలు & ప్రకటనలు' })).toBeInTheDocument();
     expect(await screen.findByText(/రోజంతా/)).toBeInTheDocument();
   });
 });
@@ -172,7 +183,7 @@ describe('submitting an event', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
-  it('uploads private evidence with progress and submits with it; never sends a banner', async () => {
+  it('picks Event, uploads private evidence with progress and submits with it; no banner unless one is added', async () => {
     let finish;
     uploadEvidence.mockImplementation((file, { onProgress }) => {
       onProgress(40);
@@ -189,7 +200,13 @@ describe('submitting an event', () => {
     });
     const { router } = renderApp('/events/submit');
     const user = userEvent.setup();
+    // The type comes first; no form until one is picked.
+    expect(await screen.findByText('What would you like to submit?')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Event name *')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /Event/ }));
+    expect(screen.getByRole('radio', { name: /Event/ })).toHaveAttribute('aria-checked', 'true');
     expect(await screen.findByText(/Only you and the ManaVignan team can see these files/)).toBeInTheDocument();
+    expect(screen.queryByLabelText('Business or organisation name *')).not.toBeInTheDocument(); // only event fields
 
     await user.type(screen.getByLabelText('Event name *'), 'Music night');
     await user.selectOptions(await screen.findByLabelText('Category *'), 'c1');
@@ -227,7 +244,7 @@ describe('submitting an event', () => {
 
   it('rejects disallowed evidence files before upload', async () => {
     mockApi({ 'GET /auth/me': () => ok(sampleUser()), 'GET /categories': () => ok([cat]), 'GET /businesses': () => page([]) });
-    renderApp('/events/submit');
+    renderApp('/events/submit?type=event');
     const user = userEvent.setup({ applyAccept: false });
     const big = new File(['x'], 'huge.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 6 * 1024 * 1024 });
@@ -424,10 +441,137 @@ describe('linked business', () => {
       'GET /categories': () => ok([cat]),
       'GET /businesses': () => page([{ id: 'b1', name: 'Town Hall Caterers', location: { lat: 16.2391, lng: 80.6417 } }]),
     });
-    renderApp('/events/submit');
+    renderApp('/events/submit?type=event');
     const user = userEvent.setup();
     await user.selectOptions(await screen.findByLabelText('Linked business (optional)'), await screen.findByRole('option', { name: 'Town Hall Caterers' }));
     expect(screen.getByLabelText('Latitude')).toHaveValue(16.2391);
     expect(screen.getByLabelText('Longitude')).toHaveValue(80.6417);
+  });
+});
+
+describe('Events & Ads: advertisements', () => {
+  const ad = (o = {}) => ({
+    id: 'a1',
+    kind: 'ad',
+    slug: 'spoken-english',
+    title: 'Spoken English classes',
+    description: 'Weekend batches.',
+    adCategory: 'education',
+    businessName: 'Tenali Language Centre',
+    contactPerson: 'Ravi Kumar',
+    contactPhone: '+91 98480 12345',
+    websiteUrl: 'https://example.com/tlc',
+    validFrom: '2030-12-01',
+    validTo: '2030-12-31',
+    isExpired: false,
+    bannerImage: null,
+    isCancelled: false,
+    cancelReason: null,
+    isSeed: false,
+    ...o,
+  });
+
+  it('picks Advertisement, shows only ad fields, validates them and submits an ad without proof', async () => {
+    const { calls } = mockApi({
+      'GET /auth/me': () => ok(sampleUser()),
+      'POST /events/submissions': () => ok({ ...ad({ id: 'new2' }), status: 'pending_review', source: 'community', revision: 1, review: null, canEdit: true, evidence: [] }),
+      'GET /events/submissions/new2': () => ok({ ...ad({ id: 'new2' }), status: 'pending_review', source: 'community', revision: 1, review: null, canEdit: true, evidence: [] }),
+    });
+    const { router } = renderApp('/events/submit');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('radio', { name: /Advertisement/ }));
+    await waitFor(() => expect(router.state.location.search).toBe('?type=ad'));
+    // Ad fields only: no venue, organiser or event times.
+    expect(screen.getByLabelText('Business or organisation name *')).toBeInTheDocument();
+    for (const label of ['Event name *', 'Venue name *', 'Organiser *', 'Starts *']) expect(screen.queryByLabelText(label)).not.toBeInTheDocument();
+    expect(screen.getByText('Proof for verification (optional)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Submit for review' }));
+    expect(await screen.findByText('Please fix the highlighted fields.')).toBeInTheDocument();
+    expect(screen.getByText('Enter the business or organisation name.')).toBeInTheDocument();
+    expect(screen.getByText('Enter a valid phone number.')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Ad title *'), 'Spoken English classes');
+    await user.type(screen.getByLabelText('Business or organisation name *'), 'Tenali Language Centre');
+    await user.selectOptions(screen.getByLabelText('Ad category *'), 'education');
+    await user.type(screen.getByLabelText('Contact person *'), 'Ravi Kumar');
+    await user.type(screen.getByLabelText('Contact number *'), '12');
+    await user.clear(screen.getByLabelText('Start date *'));
+    await user.type(screen.getByLabelText('Start date *'), '2030-12-10');
+    await user.type(screen.getByLabelText('Expiry date *'), '2030-12-01');
+    await user.click(screen.getByRole('button', { name: 'Submit for review' }));
+    expect(await screen.findByText('The expiry date must be on or after the start date.')).toBeInTheDocument();
+    expect(screen.getByText('Enter a valid phone number.')).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText('Contact number *'));
+    await user.type(screen.getByLabelText('Contact number *'), '+91 98480 12345');
+    await user.clear(screen.getByLabelText('Expiry date *'));
+    await user.type(screen.getByLabelText('Expiry date *'), '2030-12-31');
+    await user.click(screen.getByRole('button', { name: 'Submit for review' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/events/submissions/new2'));
+    const sent = calls.find((c) => c.method === 'POST' && c.path === '/events/submissions').body;
+    expect(sent).toEqual({
+      kind: 'ad',
+      title: 'Spoken English classes',
+      businessName: 'Tenali Language Centre',
+      description: '',
+      adCategory: 'education',
+      contactPerson: 'Ravi Kumar',
+      contactPhone: '+91 98480 12345',
+      validFrom: '2030-12-10',
+      validTo: '2030-12-31',
+    });
+    // Confirmation on the submission page.
+    expect(await screen.findByText('Thanks! Your ad was submitted.')).toBeInTheDocument();
+    expect(screen.getByText('Ad')).toBeInTheDocument();
+  });
+
+  it('the Ads tab lists ads with an Ad label and validity (never event dates or venue)', async () => {
+    const { calls } = mockApi({ 'GET /events': () => page([ad()]), 'GET /categories': () => ok([cat]) });
+    renderApp('/events?kind=ad');
+    const card = (await screen.findByText('Spoken English classes')).closest('a');
+    expect(card).toHaveAttribute('data-kind', 'ad');
+    expect(within(card).getByText('Ad')).toBeInTheDocument();
+    expect(within(card).getByText('Education & courses')).toBeInTheDocument();
+    expect(within(card).getByText('Tenali Language Centre')).toBeInTheDocument();
+    expect(within(card).getByText(/^Valid 1 Dec 2030 – 31 Dec 2030$/)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Ads' })).toHaveAttribute('aria-selected', 'true');
+    await waitFor(() => expect(calls.filter((c) => c.path === '/events').at(-1).query).toMatchObject({ kind: 'ad' }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Jobs & hiring' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/events').at(-1).query).toMatchObject({ kind: 'ad', adCategory: 'jobs' }));
+  });
+
+  it('an ad page offers call and website, shows validity, and marks an expired ad', async () => {
+    mockApi({ 'GET /events/spoken-english': () => ok(ad()), 'GET /events/old-ad': () => ok(ad({ slug: 'old-ad', isExpired: true, validTo: '2026-01-31' })) });
+    const { router } = renderApp('/events/spoken-english');
+    expect((await screen.findAllByRole('heading', { name: 'Spoken English classes' })).length).toBeGreaterThan(0);
+    expect(screen.getByRole('link', { name: /Call \+91 98480 12345/ })).toHaveAttribute('href', 'tel:+919848012345');
+    expect(screen.getByRole('link', { name: /Website/ })).toHaveAttribute('href', 'https://example.com/tlc');
+    expect(screen.getByText('Contact: Ravi Kumar')).toBeInTheDocument();
+    expect(screen.queryByText('Venue')).not.toBeInTheDocument();
+    await act(() => router.navigate('/events/old-ad'));
+    expect(await screen.findByText('This ad has expired.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Call/ })).not.toBeInTheDocument();
+  });
+
+  it('admins filter the submissions queue by type and see the type of each row', async () => {
+    const { calls } = mockApi({
+      'GET /auth/me': () => ok(sampleUser({ role: 'admin' })),
+      'GET /admin/event-submissions': ({ query }) =>
+        page(
+          query.kind === 'event'
+            ? []
+            : [{ id: 'a1', kind: 'ad', title: 'Spoken English classes', businessName: 'TLC', validFrom: '2030-12-01', validTo: '2030-12-31', isExpired: false, status: 'pending_review', startLocal: '2030-12-01T00:00', revision: 1 }],
+        ),
+    });
+    renderApp('/admin/event-submissions');
+    const user = userEvent.setup();
+    const row = (await screen.findByText('Spoken English classes')).closest('a');
+    expect(within(row).getByText('Ad')).toBeInTheDocument();
+    expect(within(row).getByText(/Valid 1 Dec 2030/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Events' }));
+    await waitFor(() => expect(calls.filter((c) => c.path === '/admin/event-submissions').at(-1).query).toMatchObject({ kind: 'event' }));
+    await waitFor(() => expect(screen.queryByText('Spoken English classes')).not.toBeInTheDocument());
   });
 });

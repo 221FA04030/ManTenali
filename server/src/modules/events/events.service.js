@@ -1,4 +1,4 @@
-import { Event, EVENT_STATUS, PUBLIC_STATUSES, SUBMITTER_EDITABLE, MAX_EVENT_DAYS } from './events.model.js';
+import { Event, EVENT_STATUS, PUBLIC_STATUSES, SUBMITTER_EDITABLE, MAX_EVENT_DAYS, MAX_AD_DAYS, CONTENT_KINDS, KIND_EVENT_FILTER } from './events.model.js';
 import * as evidenceService from './evidence.service.js';
 import * as categoriesService from '../categories/categories.service.js';
 import * as businessesService from '../businesses/businesses.service.js';
@@ -9,7 +9,7 @@ import { getPagination, buildMeta } from '../../common/utils/pagination.js';
 import { generateUniqueSlug } from '../../common/utils/slug.js';
 import { toPoint, fromPoint, kmToMeters, clampRadiusKm, distanceMeters } from '../../common/utils/geo.js';
 import { matchFilter, relevance, rankPage, CANDIDATE_LIMIT } from '../../common/utils/textSearch.js';
-import { istDateTime, istStartOfDay, istEndOfDay, toIstDateTime } from '../../common/utils/dates.js';
+import { istDateTime, istStartOfDay, istEndOfDay, toIstDateTime, toIstDate } from '../../common/utils/dates.js';
 import { escapeRegex } from '../../common/utils/validators.js';
 import { getEnv } from '../../config/env.js';
 import { listForModeration, moderationRow, markArchived, markRestored, unusedImageIds } from '../../common/utils/moderation.js';
@@ -23,13 +23,23 @@ const PAST_WINDOW_DAYS = 90;
 const LOG_CAP = 100;
 
 const isAdmin = (user) => can(user, 'events.manage');
+const K = CONTENT_KINDS;
+const isAdDoc = (e) => e.kind === K.AD;
+/** Fields that belong to one kind only; sending them for the other kind is refused. */
+const EVENT_ONLY = ['categoryId', 'startAt', 'endAt', 'allDay', 'venue', 'location', 'bookingUrl', 'priceInfo', 'businessId', 'organizerName', 'contactInfo'];
+const AD_ONLY = ['adCategory', 'businessName', 'contactPerson', 'contactPhone', 'websiteUrl', 'validFrom', 'validTo'];
+/** Ads have no venue or map point: area and near-me filters keep every ad (ads serve the whole town). */
+const placeFilter = (placeQuery) => ({ $or: [{ kind: K.AD }, placeQuery] });
 
 /* ----------------------------- DTOs ----------------------------- */
 
 /** PUBLIC shape: fixed allow-list. No submitter, review, log or evidence fields. */
-function toPublicDTO(e, { categories, businesses }) {
+function toPublicDTO(e, lookupMaps) {
+  if (isAdDoc(e)) return toPublicAdDTO(e);
+  const { categories, businesses } = lookupMaps;
   return {
     id: String(e._id),
+    kind: K.EVENT,
     slug: e.slug,
     title: e.title,
     description: e.description ?? '',
@@ -45,7 +55,35 @@ function toPublicDTO(e, { categories, businesses }) {
     bookingUrl: e.bookingUrl ?? null,
     priceInfo: e.priceInfo ?? null,
     organizerName: e.organizerName,
+    contactInfo: e.contactInfo ?? null,
     business: e.businessId ? (businesses.get(String(e.businessId)) ?? null) : null,
+    isCancelled: e.status === S.CANCELLED,
+    cancelReason: e.status === S.CANCELLED ? (e.cancelReason ?? null) : null,
+    isSeed: Boolean(e.isSeed),
+    updatedAt: e.updatedAt,
+  };
+}
+
+/**
+ * PUBLIC advertisement shape. Validity is whole IST dates (validFrom / validTo);
+ * an ad never carries event times, venue or organiser fields.
+ */
+function toPublicAdDTO(e, now = new Date()) {
+  return {
+    id: String(e._id),
+    kind: K.AD,
+    slug: e.slug,
+    title: e.title,
+    description: e.description ?? '',
+    adCategory: e.adCategory,
+    businessName: e.businessName,
+    contactPerson: e.contactPerson,
+    contactPhone: e.contactPhone,
+    websiteUrl: e.websiteUrl ?? null,
+    validFrom: toIstDate(e.startAt),
+    validTo: toIstDate(e.endAt),
+    isExpired: e.endAt < now,
+    bannerImage: e.bannerImage ?? null,
     isCancelled: e.status === S.CANCELLED,
     cancelReason: e.status === S.CANCELLED ? (e.cancelReason ?? null) : null,
     isSeed: Boolean(e.isSeed),
@@ -70,7 +108,7 @@ function toSubmissionDTO(e, lookups, evidence) {
 
 async function lookups(events, { publishedOnly = true } = {}) {
   const [categories, businesses] = await Promise.all([
-    categoriesService.getSummariesByIds(events.map((e) => e.categoryId)),
+    categoriesService.getSummariesByIds(events.map((e) => e.categoryId).filter(Boolean)),
     businessesService.getSummariesByIds(events.map((e) => e.businessId).filter(Boolean), { publishedOnly }),
   ]);
   return { categories, businesses };
@@ -94,9 +132,31 @@ function resolveTimes(startLocal, endLocal, allDay) {
   return { startAt, endAt };
 }
 
-function assertNotOver(endAt) {
+/** Ad validity: whole IST dates, expiry on or after the start, at most a year. */
+function resolveAdDates(validFrom, validTo) {
+  const startAt = istStartOfDay(validFrom);
+  const endAt = istEndOfDay(validTo);
+  if (validTo < validFrom) throw AppError.validation('Check the ad dates.', [{ field: 'body.validTo', message: 'The expiry date must not be before the start date' }]);
+  if (endAt.getTime() - startAt.getTime() > MAX_AD_DAYS * DAY_MS) {
+    throw AppError.validation('Check the ad dates.', [{ field: 'body.validTo', message: `An ad can run for at most ${MAX_AD_DAYS} days` }]);
+  }
+  return { startAt, endAt };
+}
+
+function assertNotOver(endAt, kind = K.EVENT) {
   if (endAt <= new Date()) {
+    if (kind === K.AD) throw AppError.validation('This ad has already expired.', [{ field: 'body.validTo', message: 'The expiry date has already passed' }]);
     throw AppError.validation('This event has already ended.', [{ field: 'body.endAt', message: 'The event has already ended' }]);
+  }
+}
+
+/** Banners: admins upload into the events folder, submitters into their own submissions folder. */
+function assertBanner(image) {
+  if (!image) return undefined;
+  try {
+    return assertOwnImage(image, 'event_banner', 'body.bannerImage');
+  } catch {
+    return assertOwnImage(image, 'submission_banner', 'body.bannerImage');
   }
 }
 
@@ -107,6 +167,14 @@ function log(doc, user, action, fromStatus, toStatus, note) {
 
 /** Validate and apply editable fields (shared by submitters and admins). */
 async function applyFields(doc, input) {
+  const wrong = (isAdDoc(doc) ? EVENT_ONLY : AD_ONLY).filter((k) => input[k] !== undefined);
+  if (wrong.length) {
+    throw AppError.validation(
+      isAdDoc(doc) ? 'These fields are for events, not ads.' : 'These fields are for ads, not events.',
+      wrong.map((k) => ({ field: `body.${k}`, message: 'Not used for this kind of post' })),
+    );
+  }
+  if (isAdDoc(doc)) return applyAdFields(doc, input);
   // An unchanged category is kept even if it was deactivated later; a new one must be active (D7.14).
   if (input.categoryId !== undefined && input.categoryId !== String(doc.categoryId ?? '')) {
     await categoriesService.assertActiveCategory(input.categoryId, 'event');
@@ -132,9 +200,20 @@ async function applyFields(doc, input) {
   if (input.bookingUrl !== undefined) doc.bookingUrl = input.bookingUrl || undefined;
   if (input.priceInfo !== undefined) doc.priceInfo = input.priceInfo || undefined;
   if (input.organizerName !== undefined) doc.organizerName = input.organizerName;
-  if (input.bannerImage !== undefined) {
-    doc.bannerImage = input.bannerImage ? assertOwnImage(input.bannerImage, 'event_banner', 'body.bannerImage') : undefined;
+  if (input.contactInfo !== undefined) doc.contactInfo = input.contactInfo || undefined;
+  if (input.bannerImage !== undefined) doc.bannerImage = assertBanner(input.bannerImage);
+}
+
+function applyAdFields(doc, input) {
+  if (input.validFrom !== undefined || input.validTo !== undefined) {
+    const from = input.validFrom ?? toIstDate(doc.startAt);
+    const to = input.validTo ?? toIstDate(doc.endAt);
+    Object.assign(doc, resolveAdDates(from, to), { allDay: true });
   }
+  for (const k of ['title', 'adCategory', 'businessName', 'contactPerson', 'contactPhone']) if (input[k] !== undefined) doc[k] = input[k];
+  if (input.description !== undefined) doc.description = input.description || undefined;
+  if (input.websiteUrl !== undefined) doc.websiteUrl = input.websiteUrl || undefined;
+  if (input.bannerImage !== undefined) doc.bannerImage = assertBanner(input.bannerImage);
 }
 
 async function slugFor(title) {
@@ -157,11 +236,17 @@ export async function listPublic(query, now = new Date()) {
     endAt: { $gte: new Date(Math.max(...lowerBounds.map((d) => d.getTime()))) },
   };
   if (query.to) filter.startAt = { $lte: istEndOfDay(query.to) };
+  // Tabs: All (no kind), Events, Ads. An event category implies events; an ad category implies ads.
+  if (query.kind === K.AD || query.adCategory) filter.kind = K.AD;
+  else if (query.kind === K.EVENT || query.categoryId) Object.assign(filter, KIND_EVENT_FILTER);
   if (query.categoryId) filter.categoryId = query.categoryId;
-  if (query.area) filter['venue.area'] = query.area;
+  if (query.adCategory) filter.adCategory = query.adCategory;
+  const and = [];
+  if (query.area) and.push(placeFilter({ 'venue.area': query.area }));
   if (query.lat !== undefined && query.lng !== undefined) {
-    filter.location = { $geoWithin: { $centerSphere: [[query.lng, query.lat], kmToMeters(clampRadiusKm(query.radiusKm)) / 6_378_100] } };
+    and.push(placeFilter({ location: { $geoWithin: { $centerSphere: [[query.lng, query.lat], kmToMeters(clampRadiusKm(query.radiusKm)) / 6_378_100] } } }));
   }
+  if (and.length) filter.$and = and;
   const sort = query.includePast ? { startAt: -1, _id: 1 } : { startAt: 1, _id: 1 };
   const [items, total] = await Promise.all([
     Event.find(filter).select('-moderationLog -review -submittedBy -createdBy').sort(sort).skip(skip).limit(limit).lean(),
@@ -173,7 +258,7 @@ export async function listPublic(query, now = new Date()) {
 
 /* ----------------------------- search and home (Step 8) ----------------------------- */
 
-const SEARCH_FIELDS = ['title', 'description', 'venue.name', 'venue.area', 'organizerName'];
+const SEARCH_FIELDS = ['title', 'description', 'venue.name', 'venue.area', 'organizerName', 'businessName'];
 
 /**
  * FR-SRCH-1/2: public events (published, or cancelled with its label) that
@@ -185,9 +270,11 @@ const SEARCH_FIELDS = ['title', 'description', 'venue.name', 'venue.area', 'orga
 export async function searchPublic({ tokens, fuzzy = false, query = '', categoryIds = [], area, lat, lng, radiusKm, sort, page = 1, limit = 20 }, now = new Date()) {
   const alsoMatch = categoryIds.length ? [{ categoryId: { $in: categoryIds } }] : [];
   const filter = { status: { $in: PUBLIC_STATUSES }, endAt: { $gte: now }, ...matchFilter(tokens, SEARCH_FIELDS, { fuzzy, alsoMatch }) };
-  if (area) filter['venue.area'] = area;
+  const and = [];
+  if (area) and.push(placeFilter({ 'venue.area': area }));
   const here = lat !== undefined && lng !== undefined ? { lat, lng } : null;
-  if (here) filter.location = { $geoWithin: { $centerSphere: [[lng, lat], kmToMeters(clampRadiusKm(radiusKm)) / 6_378_100] } };
+  if (here) and.push(placeFilter({ location: { $geoWithin: { $centerSphere: [[lng, lat], kmToMeters(clampRadiusKm(radiusKm)) / 6_378_100] } } }));
+  if (and.length) filter.$and = [...(filter.$and ?? []), ...and];
   const candidates = await Event.find(filter)
     .select('-moderationLog -review -submittedBy -createdBy')
     .sort({ startAt: 1, _id: 1 })
@@ -200,7 +287,7 @@ export async function searchPublic({ tokens, fuzzy = false, query = '', category
     distanceM: here && e.location ? distanceMeters(here, fromPoint(e.location)) : undefined,
     score: relevance(
       tokens,
-      { primary: e.title, secondary: [e.description, e.venue?.name, e.venue?.area, e.organizerName], categoryMatch: catSet.has(String(e.categoryId)) },
+      { primary: e.title, secondary: [e.description, e.venue?.name, e.venue?.area, e.organizerName, e.businessName].filter(Boolean), categoryMatch: catSet.has(String(e.categoryId)) },
       { fuzzy, query },
     ),
   }));
@@ -215,7 +302,7 @@ export async function searchPublic({ tokens, fuzzy = false, query = '', category
 
 /** Home feed: the next published events that haven't ended (never cancelled ones), soonest first. */
 export async function nextUpcoming(limit = 3, now = new Date()) {
-  const items = await Event.find({ status: S.PUBLISHED, endAt: { $gte: now } })
+  const items = await Event.find({ status: S.PUBLISHED, endAt: { $gte: now }, ...KIND_EVENT_FILTER })
     .select('-moderationLog -review -submittedBy -createdBy')
     .sort({ startAt: 1, _id: 1 })
     .limit(limit)
@@ -231,7 +318,8 @@ export async function nextUpcoming(limit = 3, now = new Date()) {
 export async function getBySlug(slug, user) {
   const e = await Event.findOne({ slug }).lean();
   if (!e) throw AppError.notFound('Event not found.');
-  const isPublic = PUBLIC_STATUSES.includes(e.status);
+  // Ads past their expiry leave the public site (events stay viewable as past events).
+  const isPublic = PUBLIC_STATUSES.includes(e.status) && !(isAdDoc(e) && e.endAt < new Date());
   if (!isPublic && !isAdmin(user)) throw AppError.notFound('Event not found.');
   const dto = toPublicDTO(e, await lookups([e], { publishedOnly: true }));
   return isAdmin(user) ? { ...dto, status: e.status } : dto;
@@ -259,17 +347,18 @@ export async function submitEvent(user, input) {
     Event.countDocuments({ submittedBy: user.id, status: { $in: SUBMITTER_EDITABLE } }),
   ]);
   if (today >= SUBMISSION_LIMITS.perDay) {
-    throw new AppError('RATE_LIMITED', `You can submit at most ${SUBMISSION_LIMITS.perDay} events per day.`);
+    throw new AppError('RATE_LIMITED', `You can submit at most ${SUBMISSION_LIMITS.perDay} events or ads per day.`);
   }
   if (open >= SUBMISSION_LIMITS.open) {
     throw AppError.conflict(`You already have ${SUBMISSION_LIMITS.open} submissions waiting. Please wait for a decision.`);
   }
 
   const now = new Date();
-  const doc = new Event({ slug: 'pending', source: 'community', status: S.PENDING, createdBy: user.id, submittedBy: user.id, moderationLog: [] });
-  await applyFields(doc, { allDay: false, ...input, evidence: undefined });
-  assertNotOver(doc.endAt);
-  const verified = await evidenceService.verifyUploads(user, input.evidence);
+  const { kind = K.EVENT, evidence = [], ...fields } = input;
+  const doc = new Event({ kind, slug: 'pending', source: 'community', status: S.PENDING, createdBy: user.id, submittedBy: user.id, moderationLog: [] });
+  await applyFields(doc, kind === K.AD ? fields : { allDay: false, ...fields });
+  assertNotOver(doc.endAt, kind);
+  const verified = await evidenceService.verifyUploads(user, evidence);
 
   doc.slug = await slugFor(input.title);
   doc.submittedAt = now;
@@ -278,7 +367,7 @@ export async function submitEvent(user, input) {
   log(doc, user, 'submitted', undefined, S.PENDING);
   await doc.save();
   try {
-    await evidenceService.attachVerified(doc._id, user, verified);
+    if (verified.length) await evidenceService.attachVerified(doc._id, user, verified);
   } catch (err) {
     await Event.deleteOne({ _id: doc._id }); // never accepted without its evidence
     throw err;
@@ -303,7 +392,7 @@ export async function updateSubmission(user, id, input) {
   const doc = await loadOwn(user, id);
   assertEditable(doc);
   await applyFields(doc, input);
-  if (input.startAt !== undefined || input.endAt !== undefined || input.allDay !== undefined) assertNotOver(doc.endAt);
+  if (['startAt', 'endAt', 'allDay', 'validFrom', 'validTo'].some((k) => input[k] !== undefined)) assertNotOver(doc.endAt, doc.kind);
   log(doc, user, 'edited', doc.status, doc.status);
   await doc.save();
   return getSubmission(user, id);
@@ -313,8 +402,8 @@ export async function updateSubmission(user, id, input) {
 export async function resubmit(user, id) {
   const doc = await loadOwn(user, id);
   if (doc.status !== S.CHANGES) throw AppError.conflict('Only submissions with requested changes can be resubmitted.');
-  if ((await evidenceService.countActive(doc._id)) < 1) throw AppError.conflict('Add at least one evidence file first.');
-  assertNotOver(doc.endAt);
+  if (!isAdDoc(doc) && (await evidenceService.countActive(doc._id)) < 1) throw AppError.conflict('Add at least one evidence file first.');
+  assertNotOver(doc.endAt, doc.kind);
   log(doc, user, 'resubmitted', doc.status, S.PENDING);
   doc.status = S.PENDING;
   doc.revision += 1;
@@ -344,7 +433,7 @@ export async function addEvidence(user, id, item) {
 export async function removeEvidence(user, id, evidenceId) {
   const doc = await loadOwn(user, id);
   assertEditable(doc);
-  const removed = await evidenceService.removeOne(doc._id, evidenceId, user);
+  const removed = await evidenceService.removeOne(doc._id, evidenceId, user, { keepOne: !isAdDoc(doc) });
   log(doc, user, 'evidence_removed', doc.status, doc.status, removed.kind);
   await doc.save();
   return removed;
@@ -365,11 +454,16 @@ async function loadForAdmin(id) {
   return doc;
 }
 
-function toAdminRow(e, contacts) {
+function toAdminRow(e, contacts, now = new Date()) {
   return {
     id: String(e._id),
+    kind: isAdDoc(e) ? K.AD : K.EVENT,
     slug: e.slug,
     title: e.title,
+    businessName: e.businessName ?? null,
+    validFrom: isAdDoc(e) ? toIstDate(e.startAt) : null,
+    validTo: isAdDoc(e) ? toIstDate(e.endAt) : null,
+    isExpired: e.endAt < now,
     status: e.status,
     source: e.source,
     startAt: e.startAt,
@@ -404,10 +498,16 @@ export async function getForAdmin(id) {
   };
 }
 
-export async function adminList({ status, q, page, limit }) {
+const kindFilter = (kind) => (kind === K.AD ? { kind: K.AD } : kind === K.EVENT ? { ...KIND_EVENT_FILTER } : {});
+
+export async function adminList({ status, kind, timing, q, page, limit }, now = new Date()) {
   const p = getPagination({ page, limit });
-  const filter = {};
+  const filter = kindFilter(kind);
   if (status) filter.status = status;
+  if (timing) {
+    if (!status) filter.status = { $in: PUBLIC_STATUSES };
+    filter.endAt = timing === 'expired' ? { $lt: now } : { $gte: now };
+  }
   if (q) filter.title = new RegExp(escapeRegex(q), 'i');
   const [items, total] = await Promise.all([
     Event.find(filter).select('-moderationLog').sort({ updatedAt: -1 }).skip(p.skip).limit(p.limit).lean(),
@@ -418,9 +518,9 @@ export async function adminList({ status, q, page, limit }) {
 }
 
 /** Moderation queue: community submissions by status; pending oldest first. */
-export async function queue({ status, page, limit }) {
+export async function queue({ status, kind, page, limit }) {
   const p = getPagination({ page, limit });
-  const filter = { source: 'community', status };
+  const filter = { source: 'community', status, ...kindFilter(kind) };
   const sort = status === S.PENDING ? { submittedAt: 1, _id: 1 } : { updatedAt: -1 };
   const [items, total] = await Promise.all([
     Event.find(filter).select('-moderationLog').sort(sort).skip(p.skip).limit(p.limit).lean(),
@@ -437,8 +537,8 @@ function setReview(doc, admin, outcome, note) {
 export async function approve(admin, id, { bannerImage } = {}) {
   const doc = await loadForAdmin(id);
   if (doc.status !== S.PENDING) throw AppError.conflict('Only submissions pending review can be approved.');
-  assertNotOver(doc.endAt);
-  if (bannerImage) doc.bannerImage = assertOwnImage(bannerImage, 'event_banner', 'body.bannerImage');
+  assertNotOver(doc.endAt, doc.kind);
+  if (bannerImage) doc.bannerImage = assertBanner(bannerImage);
   setReview(doc, admin, 'approved');
   log(doc, admin, 'approved', doc.status, S.PUBLISHED);
   doc.status = S.PUBLISHED;
@@ -470,9 +570,10 @@ export async function requestChanges(admin, id, note) {
 
 /** FR-EVT-3: admins create events directly (draft or published, no review). */
 export async function adminCreate(admin, input) {
-  const doc = new Event({ slug: 'pending', source: 'admin', createdBy: admin.id, moderationLog: [] });
-  await applyFields(doc, { allDay: false, ...input, status: undefined });
-  assertNotOver(doc.endAt);
+  const { kind = K.EVENT, status: _status, ...fields } = input;
+  const doc = new Event({ kind, slug: 'pending', source: 'admin', createdBy: admin.id, moderationLog: [] });
+  await applyFields(doc, kind === K.AD ? fields : { allDay: false, ...fields });
+  assertNotOver(doc.endAt, kind);
   doc.slug = await slugFor(input.title);
   doc.status = input.status ?? S.DRAFT;
   if (doc.status === S.PUBLISHED) {
@@ -509,7 +610,7 @@ export async function adminUpdate(admin, id, input) {
   const from = doc.status;
   if (target !== undefined && target !== from) {
     if (target === S.PUBLISHED) {
-      assertNotOver(doc.endAt);
+      assertNotOver(doc.endAt, doc.kind);
       doc.publishedAt ??= new Date();
       doc.publishedBy ??= admin.id;
       doc.cancelledAt = undefined;
