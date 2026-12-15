@@ -65,6 +65,14 @@ const envSchema = z.object({
   // Local development only: write each email as a file here instead of sending it.
   EMAIL_OUTBOX_DIR: z.string().optional().transform((v) => v || undefined),
 
+  // Campus Transport (optional): the existing Where Is My Bus API this app reads live buses,
+  // routes and stops from, including its /api prefix. Unset: Campus Transport says it is unavailable.
+  TRANSPORT_API_URL: z
+    .string()
+    .optional()
+    .transform((v) => v?.replace(/\/+$/, '') || undefined)
+    .pipe(z.url({ protocol: /^https?$/, message: 'must be the bus tracking API address, like https://bus-api.example.in/api' }).optional()),
+
   // Step 10 - monitoring (optional): errors are reported only when set
   SENTRY_DSN: z
     .string()
@@ -88,6 +96,7 @@ function productionProblems(env) {
   // Sign-up and password reset depend on email: refuse to start without it rather than lock people out.
   if (!env.APP_URL?.startsWith('https://')) problems.push('APP_URL must be the https:// address of the app in production');
   if (!env.SMTP_HOST || !env.EMAIL_FROM) problems.push('SMTP_HOST and EMAIL_FROM are required in production (verification and password reset emails)');
+  if (env.TRANSPORT_API_URL && !env.TRANSPORT_API_URL.startsWith('https://')) problems.push('TRANSPORT_API_URL must use https:// in production');
   if (env.EMAIL_OUTBOX_DIR) problems.push('EMAIL_OUTBOX_DIR is for local development only; remove it in production');
   return problems;
 }

@@ -82,6 +82,14 @@ describe('production rules (Step 10)', () => {
     // the same values are fine outside production
     expect(loadEnv({ ...valid, MONGODB_URI: 'mongodb://localhost:27017/x' }).isProduction).toBe(false);
   });
+
+  it('Campus Transport: the bus API address is optional, https in production, kept without a trailing slash', () => {
+    expect(loadEnv(prod).TRANSPORT_API_URL).toBeUndefined();
+    expect(loadEnv({ ...prod, TRANSPORT_API_URL: 'https://bus.example.in/api/' }).TRANSPORT_API_URL).toBe('https://bus.example.in/api');
+    expect(() => loadEnv({ ...prod, TRANSPORT_API_URL: 'http://bus.example.in/api' })).toThrow(/TRANSPORT_API_URL must use https/);
+    expect(() => loadEnv({ ...valid, TRANSPORT_API_URL: 'not a url' })).toThrow(/TRANSPORT_API_URL/);
+    expect(loadEnv({ ...valid, TRANSPORT_API_URL: 'http://127.0.0.1:5077/api' }).TRANSPORT_API_URL).toBe('http://127.0.0.1:5077/api');
+  });
 });
 
 describe('email links (APP_BASE_URL)', () => {

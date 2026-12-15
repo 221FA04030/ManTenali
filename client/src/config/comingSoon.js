@@ -3,7 +3,6 @@
  * Enabling a feature in a later phase is a one-line change: remove it here.
  */
 export const COMING_SOON = new Set([
-  'busTracking',
   'jobs',
   'transport',
   'publicServices',

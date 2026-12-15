@@ -91,6 +91,25 @@ Real listings, offers, events and news are then entered by admins in the app.
 Google Cloud Console > APIs & Services > Credentials > OAuth client (Web): add `https://manatenali.in` to
 **Authorized JavaScript origins**. Use the client id for both `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID`.
 
+## 5a. Campus Transport (live college buses)
+
+Campus Transport shows the buses of the separate **Where Is My Bus** service (its own Render API, database,
+driver and admin accounts, and Android GPS app). This API does not copy that service; its `transport` module
+reads the bus API's public endpoints for signed-in students and shares each answer between them for a few
+seconds (live buses 4 s, trips 5 s, routes and stops 60 s), so the bus API sees about one request per interval.
+
+- **Render (this API):** `TRANSPORT_API_URL` = `https://where-is-my-bus-api-h2jp.onrender.com/api` (already in
+  `render.yaml`). Empty: the screen says bus tracking is not available; nothing else is affected.
+- **Vercel (optional):** `VITE_TRANSPORT_DRIVER_URL` = the Where Is My Bus driver sign-in page (for example
+  `https://where-is-my-bus-flax.vercel.app/login`) shows a "Driving a college bus?" link.
+- **Nothing changes on Where Is My Bus.** Drivers keep signing in and sharing GPS there; the transport office
+  adds routes, stops, buses and driver assignments in its admin screen. Its CORS settings do not matter (the
+  calls are server to server) and no new secret is shared.
+- Students on one campus Wi-Fi poll every 10 s while the screen is open: those requests count per session
+  (30 a minute) and are left out of the network-wide limit, so they cannot lock the campus out of the app.
+- If the bus API is down, students see the last positions (up to 10 minutes) with a notice, and buses whose
+  last fix is older than the bus service's freshness window are shown as Offline.
+
 ## 6. Monitoring
 
 - **Sentry (optional):** create two projects (Node, React). Put the DSNs in `SENTRY_DSN` (Render) and

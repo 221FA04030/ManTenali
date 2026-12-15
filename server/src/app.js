@@ -16,6 +16,7 @@ import {
   errorHandler,
 } from './common/middleware/index.js';
 import { buildRoutes } from './routes.js';
+import { SESSION_COOKIE, verifySessionToken } from './common/utils/jwt.js';
 
 /**
  * Build the Express app. No listening and no DB connection here, so tests can
@@ -42,7 +43,13 @@ export function createApp({ env, logger }) {
   app.use(cookieParser());
   app.use(mongoSanitize());
   // Per session (or anonymous IP) 600 per 15 min; a whole network (campus Wi-Fi) up to 6000.
-  app.use(createGlobalLimiters({ windowMs: 15 * 60 * 1000, perClient: 600, perIp: 6000 }));
+  // Campus Transport polling (live buses while the screen is open) from a genuinely signed-in
+  // session is left out of the network ceiling, so a campus full of students watching buses on one
+  // Wi-Fi address cannot lock that network out of the app. It still counts per session, and the
+  // transport routes have their own per-session limit.
+  const skipPerIp = (req) =>
+    req.method === 'GET' && req.path.startsWith(`${API_PREFIX}/transport/`) && Boolean(verifySessionToken(req.cookies?.[SESSION_COOKIE])?.sub);
+  app.use(createGlobalLimiters({ windowMs: 15 * 60 * 1000, perClient: 600, perIp: 6000, skipPerIp }));
   app.use(originCheck(allowedOrigins));
 
   app.use(API_PREFIX, buildRoutes());

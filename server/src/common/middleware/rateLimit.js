@@ -10,10 +10,11 @@ import { SESSION_COOKIE } from '../utils/jwt.js';
  * and `keyGenerator` sets any other key. `failuresOnly` counts only requests that fail
  * (status 400 and up), e.g. wrong passwords.
  */
-export function createRateLimiter({ windowMs = 15 * 60 * 1000, limit = 300, by = 'client', keyGenerator, failuresOnly = false } = {}) {
+export function createRateLimiter({ windowMs = 15 * 60 * 1000, limit = 300, by = 'client', keyGenerator, failuresOnly = false, skip } = {}) {
   return rateLimit({
     windowMs,
     limit,
+    ...(skip ? { skip } : {}),
     skipSuccessfulRequests: failuresOnly,
     // express-rate-limit's own key is the IP address.
     ...(keyGenerator ? { keyGenerator } : by === 'ip' ? {} : { keyGenerator: clientKey }),
@@ -39,8 +40,9 @@ export function clientKey(req) {
 /**
  * The API-wide limits (after cookie parsing): `perClient` requests per window for each session
  * (or each anonymous IP), and a much higher `perIp` ceiling for a whole network, which also
- * caps anyone sending made-up cookies to get fresh budgets.
+ * caps anyone sending made-up cookies to get fresh budgets. `skipPerIp(req)` leaves a request out
+ * of the network ceiling only (it still counts per session).
  */
-export function createGlobalLimiters({ windowMs = 15 * 60 * 1000, perClient = 600, perIp = 6000 } = {}) {
-  return [createRateLimiter({ windowMs, limit: perIp, by: 'ip' }), createRateLimiter({ windowMs, limit: perClient })];
+export function createGlobalLimiters({ windowMs = 15 * 60 * 1000, perClient = 600, perIp = 6000, skipPerIp } = {}) {
+  return [createRateLimiter({ windowMs, limit: perIp, by: 'ip', skip: skipPerIp }), createRateLimiter({ windowMs, limit: perClient })];
 }

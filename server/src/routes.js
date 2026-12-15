@@ -19,6 +19,7 @@ import { buildPostsRoutes, buildCommentsRoutes } from './modules/community/commu
 import { invalidateOnWrite } from './common/utils/readCache.js';
 import { buildMarketplaceRoutes } from './modules/marketplace/marketplace.routes.js';
 import { buildNotificationsRoutes } from './modules/notifications/notifications.routes.js';
+import { buildTransportRoutes } from './modules/transport/transport.routes.js';
 
 /** Mounts every module under /api/v1. Adding a module = one line here. */
 export function buildRoutes() {
@@ -46,6 +47,7 @@ export function buildRoutes() {
   router.use('/comments', buildCommentsRoutes());
   router.use('/marketplace', buildMarketplaceRoutes());
   router.use('/notifications', buildNotificationsRoutes());
+  router.use('/transport', buildTransportRoutes());
   router.use('/admin', buildAdminRoutes());
   return router;
 }

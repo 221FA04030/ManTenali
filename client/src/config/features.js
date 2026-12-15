@@ -1,4 +1,4 @@
-import { BedDouble, Bike, CalendarDays, GraduationCap, ShoppingBag, UtensilsCrossed, Wrench } from 'lucide-react';
+import { BedDouble, Bike, BusFront, CalendarDays, GraduationCap, ShoppingBag, UtensilsCrossed, Wrench } from 'lucide-react';
 import { isComingSoon } from './comingSoon.js';
 
 /**
@@ -18,6 +18,8 @@ import { isComingSoon } from './comingSoon.js';
 const BUSINESS_DETAIL = /^\/businesses\/(?!new$)[^/]+$/;
 
 export const HOME_FEATURES = [
+  // Campus Transport: the college buses live (Where Is My Bus), first so students find it at once.
+  { key: 'campusTransport', labelKey: 'tiles.campusTransport', icon: BusFront, to: '/transport', listing: { path: '/transport' } },
   // Rentals: one shortcut (bikes and cars for rent); its screen offers Bikes or Cars. Never two shortcuts.
   { key: 'vehicleRentals', labelKey: 'tiles.vehicleRentals', icon: Bike, to: '/vehicle-rentals', listing: { path: '/vehicle-rentals' }, detail: /^\/(bike|car)-rentals$/ },
   // Marketplace (OLX): things for sale; independent of Rentals.

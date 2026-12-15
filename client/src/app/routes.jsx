@@ -62,6 +62,7 @@ const CreateListingPage = lazyPage(() => import('../features/marketplace/pages/C
 const FoodPage = lazyPage(() => import('../features/food/pages/FoodPage.jsx'), { path: /^\/food\/?$/ });
 const FoodListPage = lazyPage(() => import('../features/food/pages/FoodListPage.jsx'), { path: /^\/food\/[^/]+$/ });
 const HostelsRentsPage = lazyPage(() => import('../features/housing/pages/HostelsRentsPage.jsx'), { path: /^\/hostels-rents\/?$/ });
+const CampusTransportPage = lazyPage(() => import('../features/transport/pages/CampusTransportPage.jsx'), { path: /^\/transport\/?$/ });
 const VehicleRentalsPage = lazyPage(() => import('../features/vehicles/pages/VehicleRentalsPage.jsx'), { path: /^\/vehicle-rentals\/?$/ });
 const BikeRentalsPage = lazyPage(() => import('../features/vehicles/pages/BikeRentalsPage.jsx'), { path: /^\/bike-rentals\/?$/ });
 const CarRentalsPage = lazyPage(() => import('../features/vehicles/pages/CarRentalsPage.jsx'), { path: /^\/car-rentals\/?$/ });
@@ -156,6 +157,7 @@ export const routes = [
           { path: 'hostels-rents', element: <HostelsRentsPage /> },
           { path: 'hostels', element: <HostelsPage /> },
           { path: 'rents', element: <RentsPage /> },
+          { path: 'transport', element: <CampusTransportPage /> },
           { path: 'vehicle-rentals', element: <VehicleRentalsPage /> },
           { path: 'bike-rentals', element: <BikeRentalsPage /> },
           { path: 'car-rentals', element: <CarRentalsPage /> },

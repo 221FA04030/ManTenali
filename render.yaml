@@ -39,5 +39,7 @@ services:
         sync: false
       - key: CLOUDINARY_API_SECRET
         sync: false
+      - key: TRANSPORT_API_URL # Campus Transport: the existing Where Is My Bus API (read-only, not a secret)
+        value: https://where-is-my-bus-api-h2jp.onrender.com/api
       - key: SENTRY_DSN # optional
         sync: false

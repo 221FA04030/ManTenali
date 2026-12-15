@@ -119,6 +119,7 @@
     "capped": "Showing the best matches. Add a word to narrow the search."
   },
   "tiles": {
+    "campusTransport": "Campus Transport",
     "bus": "Bus Tracking",
     "events": "Events",
     "jobs": "Jobs",
@@ -245,6 +246,10 @@
     }
   },
   "explore": {
+    "campusTransport": {
+      "title": "Campus Transport",
+      "subtitle": "Live college buses, routes and stops"
+    },
     "title": "Discover Vignan",
     "subtitle": "Everything on ManaVignan",
     "offers": {
@@ -1388,6 +1393,71 @@
     "emptyAreaBody": "No posts from {{area}} yet. Be the first, or see posts from the whole campus.",
     "showAllTenali": "Show the whole campus"
   },
+  "transport": {
+    "title": "Campus Transport",
+    "routesLabel": "Routes",
+    "allRoutes": "All routes",
+    "mapLabel": "Live bus map",
+    "fitMap": "Show everything on the map",
+    "stop": "Bus stop",
+    "status": {
+      "running": "Running",
+      "stopped": "Stopped",
+      "offline": "Offline"
+    },
+    "liveLine": "Live · updated {{when}}",
+    "staleLine": "Bus tracking is not reachable. Showing positions from {{when}}.",
+    "offlineLine": "You're offline. Showing positions from {{when}}.",
+    "unavailableTitle": "Bus tracking isn't available right now",
+    "emptyNetwork": {
+      "title": "No college buses yet",
+      "body": "Routes and buses appear here as soon as the transport office adds them."
+    },
+    "busesNow": "Buses now",
+    "busesOnRoute": "Buses on {{route}}",
+    "countsLabel": "Buses by status",
+    "count": {
+      "running_one": "{{count}} running",
+      "running_other": "{{count}} running",
+      "stopped_one": "{{count}} stopped",
+      "stopped_other": "{{count}} stopped",
+      "offline_one": "{{count}} offline",
+      "offline_other": "{{count}} offline"
+    },
+    "noBuses": {
+      "title": "No buses on the road right now",
+      "body": "A bus shows up here when its driver starts the trip. Check the routes and stops below."
+    },
+    "waitingGps": "Waiting for GPS",
+    "updated": "Updated {{when}}",
+    "speed": "{{kmh}} km/h",
+    "detailLabel": "Bus {{plate}}",
+    "closeDetail": "Close bus details",
+    "tripEnded": "This trip has ended.",
+    "etaUnavailable": "Arrival times aren't available right now.",
+    "offlineEta": "No recent GPS from this bus, so these times may be out of date.",
+    "nextStop": "Next stop",
+    "inMinutes_one": "in about {{count}} min",
+    "inMinutes_other": "in about {{count}} min",
+    "arrivesEnd": "Reaches the last stop",
+    "kmLeft": "{{km}} km to go",
+    "progress": "Trip progress",
+    "near": "Near {{place}}",
+    "stopsLabel": "Stops and arrival times",
+    "passed": "Passed",
+    "etaNote": "Estimated from the bus's position and average speed. Updated {{when}}.",
+    "routesSection": "Routes and pickup points",
+    "routesUnavailable": "Route details couldn't be loaded. Live buses are still shown.",
+    "stopsCount_one": "{{count}} stop",
+    "stopsCount_other": "{{count}} stops",
+    "km": "{{km}} km",
+    "aboutMinutes_one": "about {{count}} min",
+    "aboutMinutes_other": "about {{count}} min",
+    "driver": {
+      "title": "Driving a college bus?",
+      "body": "Share your bus location from the Where Is My Bus driver app."
+    }
+  },
   "map": {
     "label": "Map: {{name}}",
     "directions": "Get directions"
@@ -1536,6 +1606,7 @@
     "moreSubtitle": "In the order you use them most.",
     "allShown": "Every feature is already on your Home screen.",
     "desc": {
+      "campusTransport": "College buses live on the map, with ETA",
       "offers": "Deals for students",
       "events": "Technical, cultural and sports events",
       "community": "Student discussions and questions",
