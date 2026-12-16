@@ -1,34 +1,33 @@
 /**
- * Campus Transport helpers: bus status display, map colours and the optional
- * link for drivers (they share GPS from the Where Is My Bus driver app, which
- * stays the one place driver accounts and location uploads live).
+ * Campus Transport opens the existing Where Is My Bus passenger app inside Mana Vignan
+ * (WhereIsMyBusPage frames it). Where Is My Bus stays the one place for buses, routes,
+ * driver GPS, ETAs and its map; nothing of it is copied here.
  */
-export const BUS_STATUSES = ['running', 'stopped', 'offline'];
+const DEFAULT_WIMB_URL = 'https://where-is-my-bus-flax.vercel.app';
 
-/** Map marker colour for each status (the same green / amber / grey as the status chips). */
-export const STATUS_STYLE = {
-  running: { color: '#15803D' },
-  stopped: { color: '#B4761D' },
-  offline: { color: '#64748B' },
-};
-
-export const statusStyle = (status) => STATUS_STYLE[status] ?? STATUS_STYLE.offline;
-
-/** Where drivers go to share their bus location. Optional: hidden when not configured. */
-export const DRIVER_APP_URL = (() => {
-  const url = import.meta.env.VITE_TRANSPORT_DRIVER_URL;
-  return typeof url === 'string' && /^https:\/\/\S+$/.test(url) ? url : null;
+/** The Where Is My Bus web app's origin (VITE_WIMB_URL, https only; else the deployed app). */
+export const WIMB_URL = (() => {
+  const url = import.meta.env.VITE_WIMB_URL;
+  try {
+    if (typeof url === 'string' && url.trim()) {
+      const u = new URL(url.trim());
+      if (u.protocol === 'https:') return u.origin;
+      // A local Where Is My Bus while developing.
+      if (import.meta.env.DEV && u.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(u.hostname)) return u.origin;
+    }
+  } catch {
+    /* fall back */
+  }
+  return DEFAULT_WIMB_URL;
 })();
 
-/** Counts per status, for the summary row. */
-export function countByStatus(buses = []) {
-  const counts = { running: 0, stopped: 0, offline: 0 };
-  for (const b of buses) counts[BUS_STATUSES.includes(b.status) ? b.status : 'offline'] += 1;
-  return counts;
-}
-
-/** Running first, then stopped, then offline; by plate within each. */
-export function sortBuses(buses = []) {
-  const rank = { running: 0, stopped: 1, offline: 2 };
-  return [...buses].sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.plateNumber.localeCompare(b.plateNumber));
+/**
+ * Its passenger home in embedded mode (it hides its own bottom bar; Mana Vignan's stays)
+ * and in the app's language.
+ */
+export function wimbEmbedUrl(lang) {
+  const u = new URL('/', WIMB_URL);
+  u.searchParams.set('embed', 'mana-vignan');
+  u.searchParams.set('lang', String(lang).startsWith('te') ? 'te' : 'en');
+  return u.toString();
 }

@@ -93,22 +93,15 @@ Google Cloud Console > APIs & Services > Credentials > OAuth client (Web): add `
 
 ## 5a. Campus Transport (live college buses)
 
-Campus Transport shows the buses of the separate **Where Is My Bus** service (its own Render API, database,
-driver and admin accounts, and Android GPS app). This API does not copy that service; its `transport` module
-reads the bus API's public endpoints for signed-in students and shares each answer between them for a few
-seconds (live buses 4 s, trips 5 s, routes and stops 60 s), so the bus API sees about one request per interval.
+Campus Transport (`/transport`) offers **Where Is My Bus**, which opens that app's passenger screens inside Mana Vignan
+(`/transport/where-is-my-bus`, a sandboxed frame under the app's header and above its bottom bar): its buses, From / To
+route search, live map, next stop and ETA, straight from its own API and live socket. Nothing of it is copied here.
 
-- **Render (this API):** `TRANSPORT_API_URL` = `https://where-is-my-bus-api-h2jp.onrender.com/api` (already in
-  `render.yaml`). Empty: the screen says bus tracking is not available; nothing else is affected.
-- **Vercel (optional):** `VITE_TRANSPORT_DRIVER_URL` = the Where Is My Bus driver sign-in page (for example
-  `https://where-is-my-bus-flax.vercel.app/login`) shows a "Driving a college bus?" link.
-- **Nothing changes on Where Is My Bus.** Drivers keep signing in and sharing GPS there; the transport office
-  adds routes, stops, buses and driver assignments in its admin screen. Its CORS settings do not matter (the
-  calls are server to server) and no new secret is shared.
-- Students on one campus Wi-Fi poll every 10 s while the screen is open: those requests count per session
-  (30 a minute) and are left out of the network-wide limit, so they cannot lock the campus out of the app.
-- If the bus API is down, students see the last positions (up to 10 minutes) with a notice, and buses whose
-  last fix is older than the bus service's freshness window are shown as Offline.
+- **Vercel (optional):** `VITE_WIMB_URL` = the Where Is My Bus web app (default `https://where-is-my-bus-flax.vercel.app`).
+  A different host must also be added to `frame-src` in `client/vercel.json`.
+- **Where Is My Bus:** opened with `?embed=mana-vignan&lang=en|te`; in that mode (`src/embed.js`) it hides its own bottom
+  bar so only Mana Vignan's shows. Drivers and the transport office keep using Where Is My Bus directly.
+- The read-only gateway (`server/src/modules/transport`, `TRANSPORT_API_URL`) is no longer used by the app's screens.
 
 ## 6. Monitoring
 
