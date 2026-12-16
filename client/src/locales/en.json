@@ -1493,15 +1493,88 @@
     "wimb": {
       "title": "Where Is My Bus",
       "subtitle": "Live college bus tracking",
-      "open": "Track buses",
-      "loading": "Loading Where Is My Bus",
-      "frameTitle": "Where Is My Bus live bus tracking"
+      "open": "Track buses"
     },
     "points": {
       "buses": "Buses running now",
       "route": "Pick your route",
       "map": "Live map",
       "eta": "Next stop and ETA"
+    },
+    "routesLabel": "Routes",
+    "allRoutes": "All routes",
+    "mapLabel": "Live bus map",
+    "fitMap": "Show everything on the map",
+    "stop": "Bus stop",
+    "status": {
+      "running": "Running",
+      "stopped": "Stopped",
+      "offline": "Offline"
+    },
+    "liveLine": "Live · updated {{when}}",
+    "staleLine": "Bus tracking is not reachable. Showing positions from {{when}}.",
+    "offlineLine": "You're offline. Showing positions from {{when}}.",
+    "unavailableTitle": "Bus tracking isn't available right now",
+    "busesNow": "Buses now",
+    "busesOnRoute": "Buses on {{route}}",
+    "countsLabel": "Buses by status",
+    "count": {
+      "running_one": "{{count}} running",
+      "running_other": "{{count}} running",
+      "stopped_one": "{{count}} stopped",
+      "stopped_other": "{{count}} stopped",
+      "offline_one": "{{count}} offline",
+      "offline_other": "{{count}} offline"
+    },
+    "noBuses": {
+      "title": "No buses on the road right now",
+      "body": "A bus shows up here when its driver starts the trip. Check the routes and stops below."
+    },
+    "waitingGps": "Waiting for GPS",
+    "updated": "Updated {{when}}",
+    "speed": "{{kmh}} km/h",
+    "detailLabel": "Bus {{plate}}",
+    "closeDetail": "Close bus details",
+    "tripEnded": "This trip has ended.",
+    "etaUnavailable": "Arrival times aren't available right now.",
+    "offlineEta": "No recent GPS from this bus, so these times may be out of date.",
+    "nextStop": "Next stop",
+    "inMinutes_one": "in about {{count}} min",
+    "inMinutes_other": "in about {{count}} min",
+    "arrivesEnd": "Reaches the last stop",
+    "kmLeft": "{{km}} km to go",
+    "progress": "Trip progress",
+    "near": "Near {{place}}",
+    "stopsLabel": "Stops and arrival times",
+    "passed": "Passed",
+    "etaNote": "Estimated from the bus's position and average speed. Updated {{when}}.",
+    "routesSection": "Routes and pickup points",
+    "routesUnavailable": "Route details couldn't be loaded. Live buses are still shown.",
+    "stopsCount_one": "{{count}} stop",
+    "stopsCount_other": "{{count}} stops",
+    "km": "{{km}} km",
+    "aboutMinutes_one": "about {{count}} min",
+    "aboutMinutes_other": "about {{count}} min",
+    "search": {
+      "label": "Find your bus",
+      "from": "From",
+      "to": "To",
+      "fromPlaceholder": "From (e.g. Tenali)",
+      "toPlaceholder": "To (e.g. college)",
+      "swap": "Swap From and To",
+      "clear": "Clear {{field}}",
+      "noMatch": "No bus matches that trip right now, so every bus on the road is shown."
+    },
+    "noStopTimes": "This trip has no saved stops, so arrival times aren’t available. The map shows its last known position.",
+    "noRoutes": "Routes and their stops appear here once the transport office adds them. Buses on the road are shown above.",
+    "noRouteMatch": "No route stops at that place.",
+    "routeStops": "Stops on {{route}}",
+    "showRoute": "Show on map",
+    "staff": {
+      "label": "For drivers and transport staff",
+      "body": "Driver or transport admin? Sign in on Where Is My Bus.",
+      "driver": "Driver sign-in",
+      "admin": "Admin sign-in"
     }
   },
   "map": {
