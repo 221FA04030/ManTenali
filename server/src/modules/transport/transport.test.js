@@ -224,68 +224,10 @@ describe('busStatus', () => {
   });
 });
 
-describe('Where Is My Bus single sign-on ticket', () => {
-  const SECRET = 'wimb-sso-test-secret-0123456789-abcdefghij';
-  beforeEach(() => {
-    process.env.WIMB_SSO_SECRET = SECRET;
-    resetEnvCache();
-  });
-  afterEach(() => {
-    delete process.env.WIMB_SSO_SECRET;
-    resetEnvCache();
-  });
-
-  it('needs a signed-in, confirmed account', async () => {
-    const anon = await request(app).post('/api/v1/transport/wimb-ticket').set('Origin', 'http://localhost:5173').send({});
-    expect(anon.status).toBe(401);
+describe('Where Is My Bus sign-in', () => {
+  it('this app issues no Where Is My Bus sign-in ticket (students use the gateway with their own session)', async () => {
     const { agent } = await loginAs(app);
     const res = await agent.post('/api/v1/transport/wimb-ticket').send({});
-    expect(res.status).toBe(200);
-  });
-
-  it('signs a one-minute, single-use passenger ticket for the signed-in student only', async () => {
-    const jwt = (await import('jsonwebtoken')).default;
-    const { agent, user } = await loginAs(app, 'admin', { name: 'Ravi Kumar' });
-    const res = await agent.post('/api/v1/transport/wimb-ticket').send({ sub: 'someone-else', role: 'admin' });
-    expect(res.status).toBe(200);
-    expect(res.headers['cache-control']).toBe('no-store');
-    const { ticket, expiresIn } = res.body.data;
-    expect(expiresIn).toBe(60);
-    const claims = jwt.verify(ticket, SECRET, { algorithms: ['HS256'], issuer: 'mana-vignan', audience: 'where-is-my-bus' });
-    expect(claims.sub).toBe(String(user._id)); // never what the client asked for
-    expect(claims.typ).toBe('wimb-sso');
-    expect(claims.name).toBe('Ravi Kumar');
-    expect(claims.exp - claims.iat).toBe(60);
-    expect(claims.jti).toMatch(/^[0-9a-f-]{36}$/);
-    // Nothing that could grant a role, and no email, goes to Where Is My Bus.
-    expect(claims).not.toHaveProperty('role');
-    expect(claims).not.toHaveProperty('email');
-    // Each ticket is new.
-    const again = await agent.post('/api/v1/transport/wimb-ticket').send({});
-    expect(jwt.decode(again.body.data.ticket).jti).not.toBe(claims.jti);
-  });
-
-  it('is refused from another site', async () => {
-    const { agent } = await loginAs(app);
-    const res = await agent.post('/api/v1/transport/wimb-ticket').set('Origin', 'https://evil.example').send({});
-    expect(res.status).toBe(403);
-  });
-
-  it('refuses a blocked account', async () => {
-    const { agent, user } = await loginAs(app);
-    const { User } = await import('../users/users.model.js');
-    await User.updateOne({ _id: user._id }, { status: 'blocked' });
-    const { invalidateSessionUsers } = await import('../users/users.service.js');
-    invalidateSessionUsers(); // what every user write through the service does
-    const res = await agent.post('/api/v1/transport/wimb-ticket').send({});
-    expect(res.status).toBe(403);
-  });
-
-  it('says it is unavailable (503) when single sign-on is not set up', async () => {
-    delete process.env.WIMB_SSO_SECRET;
-    resetEnvCache();
-    const { agent } = await loginAs(app);
-    const res = await agent.post('/api/v1/transport/wimb-ticket').send({});
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(404);
   });
 });

@@ -72,14 +72,6 @@ const envSchema = z.object({
     .optional()
     .transform((v) => v?.replace(/\/+$/, '') || undefined)
     .pipe(z.url({ protocol: /^https?$/, message: 'must be the bus tracking API address, like https://bus-api.example.in/api' }).optional()),
-  // Campus Transport single sign-on (optional): shared with Where Is My Bus (its MANA_VIGNAN_SSO_SECRET).
-  // Signs the short-lived, single-use tickets that let a signed-in student open Where Is My Bus
-  // without signing in there again. Unset: students use Where Is My Bus signed out (no pinning).
-  WIMB_SSO_SECRET: z
-    .string()
-    .optional()
-    .transform((v) => v?.trim() || undefined)
-    .pipe(z.string().min(32, 'must be at least 32 characters (a long random value, different from JWT_SECRET)').optional()),
 
   // Step 10 - monitoring (optional): errors are reported only when set
   SENTRY_DSN: z
@@ -105,7 +97,6 @@ function productionProblems(env) {
   if (!env.APP_URL?.startsWith('https://')) problems.push('APP_URL must be the https:// address of the app in production');
   if (!env.SMTP_HOST || !env.EMAIL_FROM) problems.push('SMTP_HOST and EMAIL_FROM are required in production (verification and password reset emails)');
   if (env.TRANSPORT_API_URL && !env.TRANSPORT_API_URL.startsWith('https://')) problems.push('TRANSPORT_API_URL must use https:// in production');
-  if (env.WIMB_SSO_SECRET && env.WIMB_SSO_SECRET === env.JWT_SECRET) problems.push('WIMB_SSO_SECRET must differ from JWT_SECRET');
   if (env.EMAIL_OUTBOX_DIR) problems.push('EMAIL_OUTBOX_DIR is for local development only; remove it in production');
   return problems;
 }

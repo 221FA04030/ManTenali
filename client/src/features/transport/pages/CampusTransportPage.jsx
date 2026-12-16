@@ -8,7 +8,7 @@ const card = 'rounded-[20px] bg-white shadow-[0_2px_14px_rgba(23,32,51,0.08)] ri
 
 /**
  * /transport - Campus Transport. One option today: Where Is My Bus, the college's live bus
- * tracking, which opens inside the app (/transport/where-is-my-bus).
+ * tracking, a native screen of this app (/transport/where-is-my-bus).
  */
 export default function CampusTransportPage() {
   const { t } = useTranslation();

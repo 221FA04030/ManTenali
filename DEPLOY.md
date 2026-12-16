@@ -93,22 +93,20 @@ Google Cloud Console > APIs & Services > Credentials > OAuth client (Web): add `
 
 ## 5a. Campus Transport (live college buses)
 
-Campus Transport (`/transport`) offers **Where Is My Bus**, which opens that app's passenger screens inside Mana Vignan
-(`/transport/where-is-my-bus`, a sandboxed frame under the app's header and above its bottom bar): its buses, From / To
-route search, live map, next stop and ETA, straight from its own API and live socket. Nothing of it is copied here.
+Campus Transport (`/transport`) offers **Where Is My Bus**, a native screen of this app (`/transport/where-is-my-bus`):
+From / To search, routes and stops, a live map of every bus on the road, and for a chosen bus its next stop, ETA and
+stop timeline. Students use their Mana Vignan session; there is no second sign-in and no frame.
 
-- **Vercel (optional):** `VITE_WIMB_URL` = the Where Is My Bus web app (default `https://where-is-my-bus-flax.vercel.app`).
-  A different host must also be added to `frame-src` in `client/vercel.json`.
-- **Where Is My Bus:** opened with `?embed=mana-vignan&lang=en|te`; in that mode (`src/embed.js`) it hides its own bottom
-  bar so only Mana Vignan's shows. Drivers and the transport office keep using Where Is My Bus directly.
-- The read-only gateway (`server/src/modules/transport`, `TRANSPORT_API_URL`) is no longer used by the app's screens.
-- **Single sign-on (students never sign in twice):** set the same long random secret (32+ characters, not `JWT_SECRET`)
-  as `WIMB_SSO_SECRET` on this API (Render) and `MANA_VIGNAN_SSO_SECRET` on the Where Is My Bus API. The frame asks this
-  page for a ticket (postMessage, checked origin and window); the page gets a 60-second, single-use ticket for the
-  signed-in student from `POST /api/v1/transport/wimb-ticket`; Where Is My Bus exchanges it at
-  `POST /api/auth/sso/mana-vignan` for a **passenger** session (the ticket carries no role or email). If Mana Vignan's
-  own app is ever served from another origin, add it to `VITE_MANA_VIGNAN_ORIGINS` on the Where Is My Bus (Vercel) build.
-  Without the secret, students can still view buses and live tracking; only pinning needs the SSO session.
+- **Render:** `TRANSPORT_API_URL` = the Where Is My Bus API with its `/api` prefix (in `render.yaml`). This API reads
+  only its public `GET /routes`, `/stops`, `/tracking/buses` and `/tracking/trips/:id`
+  (`server/src/modules/transport`), returns an allow-listed copy to signed-in users at `/api/v1/transport/*`, and
+  shares one upstream read between all students for a few seconds. If the bus API is down, the last good answer
+  (up to 10 minutes old) is served and marked stale.
+- **Where Is My Bus stays the system of record**: buses, routes, stops, driver assignments, driver GPS (web and
+  Android) and its admin. Drivers and the transport admin sign in there; the Where Is My Bus screen links to its
+  driver and admin sign-in in a new tab.
+- **Vercel (optional):** `VITE_WIMB_URL` = the Where Is My Bus web app for those links (default
+  `https://where-is-my-bus-flax.vercel.app`).
 
 ## 6. Monitoring
 
