@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { api } from '../../lib/apiClient.js';
 import { WIMB_URL } from './transport.js';
 
+/** The only Where Is My Bus screens the frame may ask to open in a new tab (driver and admin sign-in). */
+const STAFF_PATHS = ['/admin/login', '/driver/login', '/driver/signup'];
+
 /**
  * Single sign-on for the framed Where Is My Bus app: the student is already signed in here,
  * so they must never see its sign-in screen. When the frame asks
@@ -21,6 +24,12 @@ export function useWimbSso(frameRef) {
       const frame = frameRef.current?.contentWindow;
       if (!frame || event.source !== frame || event.origin !== WIMB_URL) return;
       const data = event.data;
+      // Driver and admin screens cannot keep their session inside this frame (the browser drops
+      // a cross-site cookie), so the framed app asks for them to open in a new tab instead.
+      if (data?.type === 'wimb:open-outside') {
+        if (STAFF_PATHS.includes(data.path)) window.open(new URL(data.path, WIMB_URL).toString(), '_blank', 'noopener,noreferrer');
+        return;
+      }
       if (!data || data.type !== 'wimb:ticket-request' || typeof data.nonce !== 'string' || data.nonce.length > 100) return;
       let ticket = null;
       try {

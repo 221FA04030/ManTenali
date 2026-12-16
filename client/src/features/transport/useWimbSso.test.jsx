@@ -39,6 +39,24 @@ describe('Where Is My Bus single sign-on', () => {
     expect(api.calls.filter((c) => c.path === '/transport/wimb-ticket')).toHaveLength(0);
   });
 
+  it('opens driver and admin sign-in in a new tab on request from the frame, and nothing else', async () => {
+    const { frame } = await openFrame({});
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    send({ type: 'wimb:open-outside', path: '/admin/login' }, { source: frame.contentWindow });
+    expect(open).toHaveBeenCalledWith(`${WIMB_URL}/admin/login`, '_blank', 'noopener,noreferrer');
+    send({ type: 'wimb:open-outside', path: '/driver/login' }, { source: frame.contentWindow });
+    expect(open).toHaveBeenLastCalledWith(`${WIMB_URL}/driver/login`, '_blank', 'noopener,noreferrer');
+    open.mockClear();
+    // Any other path, another site, or another window is ignored.
+    send({ type: 'wimb:open-outside', path: 'https://evil.example/' }, { source: frame.contentWindow });
+    send({ type: 'wimb:open-outside', path: '//evil.example/admin/login' }, { source: frame.contentWindow });
+    send({ type: 'wimb:open-outside', path: '/admin' }, { source: frame.contentWindow });
+    send({ type: 'wimb:open-outside', path: '/admin/login' }, { source: frame.contentWindow, origin: 'https://evil.example' });
+    send({ type: 'wimb:open-outside', path: '/admin/login' }, { source: window });
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
   it('answers without a ticket when single sign-on is unavailable, so the frame stays usable', async () => {
     const down = { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x' } } };
     const { frame, post } = await openFrame({ 'POST /transport/wimb-ticket': () => down });
