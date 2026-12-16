@@ -1,21 +1,25 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FeatureListHeader, FeaturePage } from '../../../components/ui/FeatureList.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { useMediaQuery } from '../../../lib/useMediaQuery.js';
 import { wimbEmbedUrl } from '../transport.js';
+import { useWimbSso } from '../useWimbSso.js';
 
 /**
  * /transport/where-is-my-bus - the Where Is My Bus passenger app, shown inside Mana Vignan
  * under its header and above its bottom bar: available buses, From / To route search, a bus's
  * live position on its map, next stop, ETA and stop timeline, all from that app and its API
  * (live over its own socket). The frame may not navigate Mana Vignan itself or open pop-ups,
- * so people stay in the app.
+ * so people stay in the app. Students are signed in to it through this app (useWimbSso), never
+ * by a second sign-in form.
  */
 export default function WhereIsMyBusPage() {
   const { t, i18n } = useTranslation();
   const [loaded, setLoaded] = useState(false);
   const [src] = useState(() => wimbEmbedUrl(i18n.language)); // fixed: a language switch must not reload the map
+  const frameRef = useRef(null);
+  useWimbSso(frameRef);
   const desktop = useMediaQuery('(min-width: 1024px)');
   // The header (64px plus its top inset) above; below, the space Layout keeps for the bottom
   // bar on phones (.pb-nav) or its desktop bottom padding (pb-10).
@@ -36,6 +40,7 @@ export default function WhereIsMyBusPage() {
             </div>
           )}
           <iframe
+            ref={frameRef}
             src={src}
             title={t('transport.wimb.frameTitle')}
             onLoad={() => setLoaded(true)}

@@ -7,6 +7,7 @@ import { authenticate } from '../../common/middleware/authenticate.js';
 import { ok } from '../../common/utils/response.js';
 import { getEnv } from '../../config/env.js';
 import { getLive, getNetwork, getTrip } from './transport.service.js';
+import { issueWimbTicket } from './transport.sso.js';
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'must be an id').transform((v) => v.toLowerCase());
 
@@ -33,5 +34,12 @@ export function buildTransportRoutes() {
     validate({ params: z.strictObject({ tripId: objectId }) }),
     asyncHandler(async (req, res) => ok(res, await getTrip(req.validated.params.tripId))),
   );
+  // A one-minute, single-use ticket for Where Is My Bus single sign-on (transport.sso.js): the
+  // Where Is My Bus page hands it to the framed app, whose backend exchanges it for a passenger
+  // session. POST, so the origin check applies; never cached.
+  router.post('/wimb-ticket', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  }, (req, res) => ok(res, issueWimbTicket(req.user)));
   return router;
 }

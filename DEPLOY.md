@@ -102,6 +102,13 @@ route search, live map, next stop and ETA, straight from its own API and live so
 - **Where Is My Bus:** opened with `?embed=mana-vignan&lang=en|te`; in that mode (`src/embed.js`) it hides its own bottom
   bar so only Mana Vignan's shows. Drivers and the transport office keep using Where Is My Bus directly.
 - The read-only gateway (`server/src/modules/transport`, `TRANSPORT_API_URL`) is no longer used by the app's screens.
+- **Single sign-on (students never sign in twice):** set the same long random secret (32+ characters, not `JWT_SECRET`)
+  as `WIMB_SSO_SECRET` on this API (Render) and `MANA_VIGNAN_SSO_SECRET` on the Where Is My Bus API. The frame asks this
+  page for a ticket (postMessage, checked origin and window); the page gets a 60-second, single-use ticket for the
+  signed-in student from `POST /api/v1/transport/wimb-ticket`; Where Is My Bus exchanges it at
+  `POST /api/auth/sso/mana-vignan` for a **passenger** session (the ticket carries no role or email). If Mana Vignan's
+  own app is ever served from another origin, add it to `VITE_MANA_VIGNAN_ORIGINS` on the Where Is My Bus (Vercel) build.
+  Without the secret, students can still view buses and live tracking; only pinning needs the SSO session.
 
 ## 6. Monitoring
 

@@ -41,5 +41,7 @@ services:
         sync: false
       - key: TRANSPORT_API_URL # Campus Transport: the existing Where Is My Bus API (read-only, not a secret)
         value: https://where-is-my-bus-api-h2jp.onrender.com/api
+      - key: WIMB_SSO_SECRET # Where Is My Bus student SSO; same value as MANA_VIGNAN_SSO_SECRET there (secret)
+        sync: false
       - key: SENTRY_DSN # optional
         sync: false
