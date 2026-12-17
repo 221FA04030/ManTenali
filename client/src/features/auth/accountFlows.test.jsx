@@ -140,6 +140,7 @@ describe('email verification', () => {
     await user.type(screen.getByLabelText('Email'), 'new@example.com');
     await user.type(screen.getByLabelText('Password'), 'longenough1');
     await user.type(screen.getByLabelText('Confirm password'), 'longenough2');
+    await user.click(screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText("The passwords don't match.")).toBeInTheDocument();
     await user.clear(screen.getByLabelText('Confirm password'));
@@ -151,7 +152,7 @@ describe('email verification', () => {
     expect(screen.getByTestId('verify-email-address')).toHaveTextContent('new@example.com');
     expect(screen.getByRole('button', { name: /Resend in \d+ s/ })).toBeDisabled();
     expect(calls.find((c) => c.path === '/auth/register').body).toEqual({
-      name: 'New Person', email: 'new@example.com', password: 'longenough1', language: 'en',
+      name: 'New Person', email: 'new@example.com', password: 'longenough1', language: 'en', acceptTerms: true,
     });
   });
 

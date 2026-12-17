@@ -559,7 +559,7 @@ try {
   await check('auth', 'Duplicate registration is refused (409); wrong password is refused (401)', async () => {
     const other = await session(browser);
     await go(other, '/');
-    const d = await api(other, 'POST', '/auth/register', { name: 'Dup', email, password: 'QaTest#2026pass' });
+    const d = await api(other, 'POST', '/auth/register', { name: 'Dup', email, password: 'QaTest#2026pass', acceptTerms: true });
     const w = await api(other, 'POST', '/auth/login', { email, password: 'wrong-password-1' });
     await other.ctx.close();
     return (d.status === 409 && w.status === 401) || `${d.status}/${w.status}`;

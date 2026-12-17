@@ -16,6 +16,7 @@ const AuthContext = createContext({
   loggedOut: false,
   setSessionUser: () => {},
   logout: async () => {},
+  logoutEverywhere: async () => {},
   refresh: async () => {},
 });
 
@@ -65,9 +66,10 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [queryClient, toast, t]);
 
-  const logout = useCallback(async () => {
+  // everywhere: "Sign out of all devices" (every session of the account ends, server-side).
+  const signOut = useCallback(async ({ everywhere = false } = {}) => {
     try {
-      await authApi.logout();
+      await (everywhere ? authApi.logoutAll() : authApi.logout());
     } catch (err) {
       // 401: the session had already ended, so the user is logged out anyway.
       // Anything else (offline, server error): the session may still be valid, so stay logged in and say so.
@@ -81,9 +83,12 @@ export function AuthProvider({ children }) {
     // Drop any user-specific cached data (favorites, own reviews, admin lists).
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== 'auth' });
     clearCaches(); // saved Home copies can include this person's likes
-    toast.success(t('toasts.loggedOut.title'), { description: t('toasts.loggedOut.desc') });
+    const done = everywhere ? 'toasts.loggedOutAll' : 'toasts.loggedOut';
+    toast.success(t(`${done}.title`), { description: t(`${done}.desc`) });
     return true;
   }, [queryClient, toast, t]);
+  const logout = useCallback(() => signOut(), [signOut]);
+  const logoutEverywhere = useCallback(() => signOut({ everywhere: true }), [signOut]);
 
   const value = useMemo(
     () => ({
@@ -95,9 +100,10 @@ export function AuthProvider({ children }) {
       loggedOut: loggedOut.current,
       setSessionUser,
       logout,
+      logoutEverywhere,
       refresh: () => meQuery.refetch(),
     }),
-    [user, meQuery, setSessionUser, logout],
+    [user, meQuery, setSessionUser, logout, logoutEverywhere],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

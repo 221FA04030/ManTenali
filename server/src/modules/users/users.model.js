@@ -37,6 +37,8 @@ const userSchema = new mongoose.Schema(
     emailVerification: { type: oneTimeLinkSchema, select: false },
     passwordReset: { type: oneTimeLinkSchema, select: false },
     passwordChangedAt: { type: Date },
+    // When the person accepted the Terms of Use and Privacy Policy (sign-up, or first Google sign-in).
+    termsAcceptedAt: { type: Date },
     // In every session token; raising it (password reset) signs the account out everywhere.
     sessionVersion: { type: Number, default: 0, min: 0 },
   },

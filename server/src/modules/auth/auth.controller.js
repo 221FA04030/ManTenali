@@ -12,20 +12,28 @@ export async function register(req, res) {
 }
 
 export async function login(req, res) {
-  const user = await authService.login(req.validated.body);
-  setSessionCookie(res, user);
+  const { remember = true, ...credentials } = req.validated.body;
+  const user = await authService.login(credentials);
+  setSessionCookie(res, user, { remember });
   return ok(res, await toSelfWithAccess(user));
 }
 
 export async function google(req, res) {
-  const user = await authService.loginWithGoogle(req.validated.body);
-  setSessionCookie(res, user);
+  const { remember = true, idToken } = req.validated.body;
+  const user = await authService.loginWithGoogle({ idToken }, req.log);
+  setSessionCookie(res, user, { remember });
   return ok(res, await toSelfWithAccess(user));
 }
 
 export async function logout(_req, res) {
   clearSessionCookie(res);
   return ok(res, { loggedOut: true });
+}
+
+export async function logoutAll(req, res) {
+  const result = await authService.logoutEverywhere(req.user.id);
+  clearSessionCookie(res);
+  return ok(res, result);
 }
 
 export async function me(req, res) {

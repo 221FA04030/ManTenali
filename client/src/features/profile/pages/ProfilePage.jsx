@@ -115,7 +115,7 @@ function GroupTitle({ children }) {
 export default function ProfilePage() {
   const { t } = useTranslation();
   const toast = useToast();
-  const { user, setSessionUser, logout } = useAuth();
+  const { user, setSessionUser, logout, logoutEverywhere } = useAuth();
   const { setArea } = useLocationContext();
 
   const {
@@ -236,6 +236,12 @@ export default function ProfilePage() {
           <LogOut className="h-4 w-4" aria-hidden="true" />
           {t('menu.logout')}
         </Button>
+        <div className="flex flex-col items-center gap-1 text-center">
+          <Button variant="ghost" onClick={logoutEverywhere}>
+            {t('auth.logoutAll')}
+          </Button>
+          <p className="text-xs text-meta">{t('auth.logoutAllHint')}</p>
+        </div>
         <p className="text-center text-xs text-meta">{t('profile.deleteNote')}</p>
       </div>
     </>

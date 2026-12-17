@@ -43,7 +43,7 @@ describe('login and profile', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/profile'));
     expect(await screen.findByDisplayValue('Ravi Kumar')).toBeInTheDocument();
     const loginCall = calls.find((c) => c.path === '/auth/login' && c.body.password === 'secret-pass');
-    expect(loginCall.body).toEqual({ email: 'ravi@example.com', password: 'secret-pass' });
+    expect(loginCall.body).toEqual({ email: 'ravi@example.com', password: 'secret-pass', remember: true });
   });
 
   it('validates the sign-up form before calling the API', async () => {
@@ -54,6 +54,7 @@ describe('login and profile', () => {
     expect(await screen.findByText('Name must be 2 to 80 characters.')).toBeInTheDocument();
     expect(screen.getByText('Enter a valid email address.')).toBeInTheDocument();
     expect(screen.getByText('Use at least 8 characters, with a letter and a number.')).toBeInTheDocument();
+    expect(screen.getByText('Please accept the Terms of Use and Privacy Policy to continue.')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/auth/register')).toBe(false);
   });
 
@@ -71,6 +72,7 @@ describe('login and profile', () => {
     await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
     await user.type(screen.getByLabelText('Password'), 'longenough1');
     await user.type(screen.getByLabelText('Confirm password'), 'longenough1');
+    await user.click(screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();
   });

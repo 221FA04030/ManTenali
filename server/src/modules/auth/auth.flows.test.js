@@ -29,7 +29,7 @@ const tokenIn = (message) => /#token=([A-Za-z0-9_-]{43})/.exec(message?.text ?? 
 
 async function signUp(email = 'new@example.com', extra = {}) {
   const agent = request.agent(app);
-  const res = await post(agent, '/register', { name: 'New Person', email, password: 'longpassword1', ...extra });
+  const res = await post(agent, '/register', { name: 'New Person', email, password: 'longpassword1', acceptTerms: true, ...extra });
   return { agent, res };
 }
 

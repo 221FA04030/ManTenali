@@ -5,7 +5,7 @@ import { verifyGoogleIdToken } from '../../common/integrations/googleAuth.js';
 import { sendEmail } from '../../common/integrations/email.js';
 import { AppError } from '../../common/errors/index.js';
 import { getEnv } from '../../config/env.js';
-import { verificationEmail, passwordResetEmail, passwordChangedEmail } from './auth.emails.js';
+import { verificationEmail, passwordResetEmail, passwordChangedEmail, welcomeEmail } from './auth.emails.js';
 
 export const VERIFY_LINK_HOURS = 24;
 export const RESET_LINK_MINUTES = 30;
@@ -64,11 +64,25 @@ export async function login({ email, password }) {
   return user;
 }
 
-export async function loginWithGoogle({ idToken }) {
+/**
+ * Google sign-in. The ID token is verified with Google's keys for our client id (never trusted
+ * as sent); a first sign-in creates the account and gets a welcome email.
+ */
+export async function loginWithGoogle({ idToken }, log) {
   const identity = await verifyGoogleIdToken(idToken);
-  const user = await usersService.findOrCreateFromGoogle(identity);
+  const { user, created } = await usersService.findOrCreateFromGoogle(identity);
   assertNotBlocked(user);
+  if (created && user.email) {
+    const message = welcomeEmail({ name: user.name, language: user.language, url: getEnv().APP_BASE_URL });
+    sendEmail({ to: user.email, kind: 'welcome', ...message }, log).catch(() => {});
+  }
   return user;
+}
+
+/** "Sign out of all devices": ends every session of this account, this one included. */
+export async function logoutEverywhere(userId) {
+  await usersService.endAllSessions(userId);
+  return { loggedOut: true, everywhere: true };
 }
 
 export async function me(userId) {

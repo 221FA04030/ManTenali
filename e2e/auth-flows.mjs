@@ -87,6 +87,8 @@ try {
     const before = anon.qa.api.length;
     await fillLabel(anon, 'Password', PASSWORD);
     await fillLabel(anon, 'Confirm password', PASSWORD);
+    // The Terms of Use and Privacy Policy box must be ticked (the server refuses the sign-up otherwise).
+    await anon.click('form input[type=checkbox]');
     await pressSubmit(anon);
     await until(async () => pathOf(anon) === '/verify-email');
     await wait(600);

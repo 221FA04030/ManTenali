@@ -460,7 +460,8 @@
       "passwordLength": "Password must be 8 to 72 characters.",
       "name": "Name must be 2 to 80 characters.",
       "passwordRules": "Use at least 8 characters, with a letter and a number.",
-      "passwordMatch": "The passwords don't match."
+      "passwordMatch": "The passwords don't match.",
+      "terms": "Please accept the Terms of Use and Privacy Policy to continue."
     },
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -525,6 +526,22 @@
       "failTitle": "This link doesn't work any more",
       "fail": "Confirmation links work once and expire after 24 hours. Log in to get a new one.",
       "failSignedIn": "Confirmation links work once and expire after 24 hours. Send yourself a new one below."
+    },
+    "rememberMe": "Remember me",
+    "rememberHint": "Untick on a shared or public device.",
+    "acceptTerms": "I agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+    "googleTerms": "By continuing with Google, you agree to the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>.",
+    "googleUnavailable": "Google sign-in couldn't load. Check your connection, or use your email and password.",
+    "googleRetry": "Try again",
+    "logoutAll": "Sign out of all devices",
+    "logoutAllHint": "Ends your session on every phone and computer, including this one.",
+    "strength": {
+      "label": "Password strength",
+      "weak": "Weak",
+      "fair": "Fair",
+      "good": "Good",
+      "strong": "Strong",
+      "tip": "Longer is stronger: try a short phrase with a number, like \"mango-rain-42\"."
     }
   },
   "profile": {
@@ -1826,6 +1843,10 @@
     "sessionEnded": {
       "title": "Your session has ended",
       "desc": "Please log in again to continue."
+    },
+    "loggedOutAll": {
+      "title": "Signed out everywhere",
+      "desc": "Every device has been signed out. Log in again to continue."
     }
   },
   "loading": {
@@ -3504,6 +3525,71 @@
         "title": "Listing restored",
         "body": "Your {{category}} was restored by the ManaVignan team."
       }
+    }
+  },
+  "legal": {
+    "back": "Back",
+    "updated": "Last updated: 17 December 2026",
+    "contact": "Questions? Write to us from the Suggest or Report page in the app.",
+    "terms": {
+      "title": "Terms of Use",
+      "intro": "These terms apply when you use ManaVignan, the campus app for Vignan students and the people around it. By creating an account or continuing with Google, you agree to them.",
+      "sections": [
+        {
+          "h": "Your account",
+          "p": "Give your real name and an email you own. Keep your password private; you are responsible for what happens in your account. You can sign out of all devices from your profile at any time."
+        },
+        {
+          "h": "What you post",
+          "p": "You own what you post, and you let us show it in the app. Be honest and kind: no false listings, scams, harassment, hate, or other people's personal details. Ads and posts may be checked before they appear."
+        },
+        {
+          "h": "Buying, selling and renting",
+          "p": "Listings are between you and the other person. ManaVignan does not take part in payments or deliveries and cannot guarantee any item, room or vehicle. Meet in safe public places and never pay in advance to someone you do not know."
+        },
+        {
+          "h": "Removing content and accounts",
+          "p": "We may remove content or block accounts that break these rules or the law, or that put others at risk."
+        },
+        {
+          "h": "No warranty",
+          "p": "The app is provided as it is. We work to keep it accurate and available, but cannot promise it always will be. Information like bus times and business hours may change."
+        },
+        {
+          "h": "Changes",
+          "p": "We may update these terms. If the change is important we will tell you in the app; continuing to use it means you accept the new terms."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "This explains what ManaVignan stores about you, why, and what you can do about it.",
+      "sections": [
+        {
+          "h": "What we store",
+          "p": "Your name, email, password (only as a one-way hash, never readable), profile photo, language and preferred area, and what you post, save or report. If you continue with Google we receive your name, email, Google account id and profile photo from Google."
+        },
+        {
+          "h": "What we do not store",
+          "p": "Your location is used on your device to show nearby places and is never stored on our servers. We never see your Google password."
+        },
+        {
+          "h": "Why we use it",
+          "p": "To run your account, show your posts and listings, send account emails (confirming your email, resetting your password, security notices) and keep the app safe from abuse."
+        },
+        {
+          "h": "Cookies",
+          "p": "We use one secure, http-only sign-in cookie to keep you signed in. We do not use advertising cookies."
+        },
+        {
+          "h": "Sharing",
+          "p": "We do not sell your data. Other users see only your name, photo and what you choose to post. Service providers that host the app, store images and send email process data only for us."
+        },
+        {
+          "h": "Your choices",
+          "p": "You can change your details in your profile, sign out of all devices, and ask us to delete your account and data."
+        }
+      ]
     }
   }
 }

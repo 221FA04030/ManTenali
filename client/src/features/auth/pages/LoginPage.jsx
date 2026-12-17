@@ -4,13 +4,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '../../../lib/zod.js';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { CircleAlert, Globe, ShieldCheck } from 'lucide-react';
 import { Photo } from '../../../components/ui/Photo.jsx';
 import { FullScreenLoader } from '../../../components/ui/GreenAppleLoader.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 import { PasswordInput } from '../../../components/ui/PasswordInput.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
+import { Checkbox } from '../../../components/ui/Checkbox.jsx';
+import { Modal } from '../../../components/ui/Modal.jsx';
+import { LegalDocument } from '../../static/components/LegalDocument.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
 import { errorMessageKey } from '../../../lib/apiClient.js';
 import { cn } from '../../../lib/cn.js';
@@ -27,6 +30,13 @@ export function safeNext(value) {
   return value;
 }
 
+/** /signup and /register: the login screen on its "Sign up" tab, keeping any ?next=. */
+export function SignupRedirect() {
+  const [params] = useSearchParams();
+  params.set('mode', 'register');
+  return <Navigate to={`/login?${params}`} replace />;
+}
+
 const loginSchema = z.object({
   email: z.string().trim().email('auth.v.email'),
   password: z.string().min(1, 'auth.v.passwordRequired'),
@@ -37,10 +47,30 @@ const registerSchema = z
     email: z.string().trim().email('auth.v.email'),
     password: newPasswordField,
     confirmPassword: z.string(),
+    acceptTerms: z.boolean().refine((v) => v === true, 'auth.v.terms'),
   })
   .refine((v) => v.password === v.confirmPassword, { path: ['confirmPassword'], message: 'auth.v.passwordMatch' });
 
-function AuthForm({ mode, onSuccess, defaultEmail }) {
+/**
+ * "Terms of Use" and "Privacy Policy" links inside a sentence. They open the text over the form
+ * (so nothing typed is lost, and it works inside the Android app too); /terms and /privacy are
+ * the same text as pages.
+ */
+function TermsSentence({ i18nKey, onOpen }) {
+  const link = (doc) => (
+    <a
+      href={`/${doc}`}
+      onClick={(e) => {
+        e.preventDefault();
+        onOpen(doc);
+      }}
+      className="font-semibold text-primary underline underline-offset-2 hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    />
+  );
+  return <Trans i18nKey={i18nKey} components={{ terms: link('terms'), privacy: link('privacy') }} />;
+}
+
+function AuthForm({ mode, onSuccess, defaultEmail, remember, onRememberChange, onOpenLegal }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const isRegister = mode === 'register';
@@ -51,12 +81,16 @@ function AuthForm({ mode, onSuccess, defaultEmail }) {
     watch,
     getValues,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(isRegister ? registerSchema : loginSchema), mode: 'onTouched', defaultValues: { email: defaultEmail ?? '' } });
+  } = useForm({
+    resolver: zodResolver(isRegister ? registerSchema : loginSchema),
+    mode: 'onTouched',
+    defaultValues: { email: defaultEmail ?? '', ...(isRegister ? { acceptTerms: false } : {}) },
+  });
 
   const mutation = useMutation({
     mutationFn: ({ confirmPassword: _confirm, ...values }) =>
       // The verification email goes out in the language the person is using.
-      isRegister ? authApi.register({ ...values, language: i18n.resolvedLanguage === 'te' ? 'te' : 'en' }) : authApi.login(values),
+      isRegister ? authApi.register({ ...values, language: i18n.resolvedLanguage === 'te' ? 'te' : 'en' }) : authApi.login({ ...values, remember }),
     onSuccess,
     onError: (err) => {
       const fields = err.fieldErrors ?? {};
@@ -95,19 +129,23 @@ function AuthForm({ mode, onSuccess, defaultEmail }) {
         <>
           <PasswordRules value={watch('password')} />
           <PasswordInput label={t('auth.confirmPassword')} autoComplete="new-password" error={fieldError('confirmPassword')} {...register('confirmPassword')} />
+          <Checkbox label={<TermsSentence i18nKey="auth.acceptTerms" onOpen={onOpenLegal} />} error={fieldError('acceptTerms')} {...register('acceptTerms')} />
         </>
       ) : (
-        <Link
-          to="/forgot-password"
-          // Read the field when tapped (it is uncontrolled), so the typed email comes along.
-          onClick={(e) => {
-            e.preventDefault();
-            navigate('/forgot-password', { state: { email: getValues('email')?.trim() } });
-          }}
-          className="-mt-2 self-end text-[14px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {t('auth.forgotLink')}
-        </Link>
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Checkbox label={t('auth.rememberMe')} checked={remember} onChange={(e) => onRememberChange(e.target.checked)} />
+          <Link
+            to="/forgot-password"
+            // Read the field when tapped (it is uncontrolled), so the typed email comes along.
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/forgot-password', { state: { email: getValues('email')?.trim() } });
+            }}
+            className="text-[14px] font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t('auth.forgotLink')}
+          </Link>
+        </div>
       )}
       {errors.root?.message && (
         <p role="alert" className="flex items-start gap-2 rounded-input bg-red-50 px-3 py-2.5 text-[14px] leading-snug text-red-800 ring-1 ring-inset ring-red-100">
@@ -130,11 +168,14 @@ export default function LoginPage() {
   const [params] = useSearchParams();
   const { user, status, setSessionUser } = useAuth();
   const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login');
+  // "Remember me": on by default (a phone app people stay signed in to); untick on shared devices.
+  const [remember, setRemember] = useState(true);
+  const [legal, setLegal] = useState(null); // 'terms' | 'privacy' while one is open
   const next = safeNext(params.get('next'));
   const isRegister = mode === 'register';
 
   const googleMutation = useMutation({
-    mutationFn: authApi.google,
+    mutationFn: (idToken) => authApi.google(idToken, { remember }),
     onSuccess: (u) => done(u),
     onError: (err) => toast.error(t('auth.googleFailed'), { description: t(err.status === 403 ? 'auth.accountBlocked' : errorMessageKey(err)) }),
   });
@@ -221,7 +262,15 @@ export default function LoginPage() {
                 <AuthNote tone="success">{t('auth.passwordResetDone')}</AuthNote>
               </div>
             )}
-            <AuthForm key={mode} mode={mode} onSuccess={(u) => done(u, mode)} defaultEmail={location.state?.email} />
+            <AuthForm
+              key={mode}
+              mode={mode}
+              onSuccess={(u) => done(u, mode)}
+              defaultEmail={location.state?.email}
+              remember={remember}
+              onRememberChange={setRemember}
+              onOpenLegal={setLegal}
+            />
             {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
               <>
                 <div className="my-5 flex items-center gap-3 text-[13px] text-meta">
@@ -230,6 +279,14 @@ export default function LoginPage() {
                   <span className="h-px flex-1 bg-line" />
                 </div>
                 <GoogleSignInButton onCredential={(token) => googleMutation.mutate(token)} disabled={googleMutation.isPending} />
+                {googleMutation.isPending && (
+                  <p role="status" className="mt-2 text-center text-[13px] text-meta">
+                    {t('loading.signingIn')}
+                  </p>
+                )}
+                <p className="mt-3 text-center text-[12.5px] leading-snug text-meta">
+                  <TermsSentence i18nKey="auth.googleTerms" onOpen={setLegal} />
+                </p>
               </>
             )}
           </div>
@@ -250,6 +307,9 @@ export default function LoginPage() {
             <span>{t('auth.privacyNote')}</span>
           </p>
         </section>
+        <Modal open={Boolean(legal)} onClose={() => setLegal(null)} title={legal ? t(`legal.${legal}.title`) : ''}>
+          {legal && <LegalDocument doc={legal} headingLevel={3} />}
+        </Modal>
       </main>
     </div>
   );

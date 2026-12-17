@@ -29,15 +29,20 @@ export const registerSchema = z.strictObject({
   password: newPassword,
   // The language the sign-up screen was in, so the verification email matches it.
   language: z.enum(['en', 'te']).optional(),
+  // The Terms of Use and Privacy Policy must be accepted; the time is stored on the account.
+  acceptTerms: z.literal(true, { error: 'You must accept the Terms of Use and Privacy Policy' }),
 });
 
 export const loginSchema = z.strictObject({
   email,
   password: z.string().min(1, 'Password is required').max(72),
+  // "Remember me": false gives a session that ends with the browser (and within 12 h at most).
+  remember: z.boolean().optional(),
 });
 
 export const googleSchema = z.strictObject({
   idToken: z.string().min(20).max(4096),
+  remember: z.boolean().optional(),
 });
 
 export const forgotPasswordSchema = z.strictObject({ email });

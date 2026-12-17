@@ -139,21 +139,29 @@ export async function findByEmailWithPassword(email) {
  * Registration always creates role "user" (no public path to owner/admin), with the email
  * not yet confirmed: the account can do nothing until the emailed link is opened.
  */
-export async function createWithPassword({ name, email, password, language }) {
+export async function createWithPassword({ name, email, password, language, acceptTerms: _accepted }) {
   const existing = await User.exists({ email: email.toLowerCase() });
   if (existing) throw AppError.conflict('An account with this email already exists.', [{ field: 'body.email', message: 'Email already registered' }]);
   const passwordHash = await hashPassword(password);
-  const user = await User.create({ name, email, passwordHash, role: ROLES.USER, emailVerified: false, ...(language ? { language } : {}) });
+  const user = await User.create({
+    name,
+    email,
+    passwordHash,
+    role: ROLES.USER,
+    emailVerified: false,
+    termsAcceptedAt: new Date(),
+    ...(language ? { language } : {}),
+  });
   return user.toObject();
 }
 
 /**
  * Google sign-in: find by googleId, else link to an existing account with the
- * same verified email, else create a new "user" account.
+ * same verified email, else create a new "user" account. Returns { user, created }.
  */
 export async function findOrCreateFromGoogle({ googleId, email, emailVerified, name, picture }) {
   const user = await User.findOne({ googleId }).select('+passwordHash').lean();
-  if (user) return user;
+  if (user) return { user, created: false };
 
   if (email && emailVerified) {
     const byEmail = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
@@ -176,7 +184,7 @@ export async function findOrCreateFromGoogle({ googleId, email, emailVerified, n
       if (!byEmail.avatarUrl && picture) byEmail.avatarUrl = picture;
       await byEmail.save();
       invalidateSessionUsers();
-      return byEmail.toObject();
+      return { user: byEmail.toObject(), created: false };
     }
   }
 
@@ -186,9 +194,11 @@ export async function findOrCreateFromGoogle({ googleId, email, emailVerified, n
     googleId,
     avatarUrl: picture,
     role: ROLES.USER,
+    // The sign-in screen says that continuing with Google accepts the Terms and Privacy Policy.
+    termsAcceptedAt: new Date(),
     ...(email && emailVerified ? { emailVerified: true, emailVerifiedAt: new Date() } : {}),
   });
-  return created.toObject();
+  return { user: created.toObject(), created: true };
 }
 
 // ---- One-time emailed links (verify email, reset password) -------------------------------
@@ -261,6 +271,12 @@ async function resetPasswordWithLinkWrite(tokenHash, password) {
   ).lean();
 }
 export const resetPasswordWithLink = clearingSessionsLater(resetPasswordWithLinkWrite);
+
+/** "Sign out of all devices": every session token issued so far stops working. */
+async function endAllSessionsWrite(userId) {
+  await User.updateOne({ _id: userId }, { $inc: { sessionVersion: 1 } });
+}
+export const endAllSessions = clearingSessionsLater(endAllSessionsWrite);
 
 /** Whether a reset link is currently usable (for showing the form); does not use it up. */
 export async function isPasswordResetLinkValid(tokenHash) {

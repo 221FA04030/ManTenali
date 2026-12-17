@@ -17,7 +17,7 @@ beforeAll(async () => {
 afterAll(disconnectTestDb);
 beforeEach(clearTestDb);
 
-const register = (body) => request(app).post('/api/v1/auth/register').set('Origin', TEST_ORIGIN).send(body);
+const register = (body) => request(app).post('/api/v1/auth/register').set('Origin', TEST_ORIGIN).send({ acceptTerms: true, ...body });
 
 describe('POST /auth/register', () => {
   it('creates a user, sets an httpOnly session cookie and never returns the hash', async () => {

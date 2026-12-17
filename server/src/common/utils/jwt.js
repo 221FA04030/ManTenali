@@ -9,12 +9,20 @@ export function durationToMs(value) {
   return match ? Number(match[1]) * UNIT_MS[match[2]] : 7 * UNIT_MS.d;
 }
 
-export function signSessionToken(user) {
+/**
+ * A session that was not "remembered" lives in a browser-session cookie, and its token is
+ * capped at this length too, because some browsers restore session cookies after a restart.
+ */
+export const SHORT_SESSION = '12h';
+
+const shorter = (a, b) => (durationToMs(a) <= durationToMs(b) ? a : b);
+
+export function signSessionToken(user, { remember = true } = {}) {
   const env = getEnv();
   // sv: the account's session version. A password reset raises it, so every older token stops working.
   return jwt.sign({ sub: String(user._id ?? user.id), role: user.role, sv: user.sessionVersion ?? 0 }, env.JWT_SECRET, {
     algorithm: 'HS256',
-    expiresIn: env.JWT_EXPIRES_IN,
+    expiresIn: remember ? env.JWT_EXPIRES_IN : shorter(SHORT_SESSION, env.JWT_EXPIRES_IN),
   });
 }
 
@@ -41,8 +49,13 @@ export function sessionCookieOptions() {
   };
 }
 
-export function setSessionCookie(res, user) {
-  res.cookie(SESSION_COOKIE, signSessionToken(user), sessionCookieOptions());
+/**
+ * remember (the default): a persistent cookie for JWT_EXPIRES_IN. remember: false ("Remember me"
+ * unticked): a browser-session cookie (no Max-Age) holding a token that expires within 12 h.
+ */
+export function setSessionCookie(res, user, { remember = true } = {}) {
+  const { maxAge, ...opts } = sessionCookieOptions();
+  res.cookie(SESSION_COOKIE, signSessionToken(user, { remember }), remember ? { ...opts, maxAge } : opts);
 }
 
 export function clearSessionCookie(res) {

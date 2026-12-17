@@ -14,14 +14,15 @@ import {
 } from './auth.validation.js';
 import * as controller from './auth.controller.js';
 
-export function buildAuthRoutes() {
+/** realLimits: use the production limits even under tests (for the rate-limit tests). */
+export function buildAuthRoutes({ realLimits = false } = {}) {
   const router = Router();
   // Stricter limits on credential endpoints (spec security checklist). Password guessing is
   // limited per account and IP (10 failed sign-ins per 15 min; signing in correctly never
   // counts, so a person who signs in on several devices is not locked out); a whole network (campus Wi-Fi, one public IP)
   // gets 200 sign-ins, sign-ups and Google sign-ins per 15 min, so one busy hour on campus
   // never blocks everyone.
-  const test = getEnv().isTest;
+  const test = getEnv().isTest && !realLimits;
   const WINDOW = 15 * 60 * 1000;
   const perNetwork = createRateLimiter({ windowMs: WINDOW, limit: test ? 1000 : 200, by: 'ip' });
   const perAccount = createRateLimiter({
@@ -49,6 +50,8 @@ export function buildAuthRoutes() {
   router.post('/google', perNetwork, validate({ body: googleSchema }), asyncHandler(controller.google));
   // These three also work before the email is confirmed (the "check your inbox" screen).
   router.post('/logout', authenticateAllowUnverified, asyncHandler(controller.logout));
+  // Ends every session of the account on every device (sessionVersion + 1).
+  router.post('/logout-all', authenticateAllowUnverified, asyncHandler(controller.logoutAll));
   router.get('/me', authenticateAllowUnverified, asyncHandler(controller.me));
   router.post('/resend-verification', authenticateAllowUnverified, resendPerAccount, asyncHandler(controller.resendVerification));
   // Links opened from an email: no session needed (the link may open on another device).

@@ -1,6 +1,6 @@
 /**
- * The three account emails: verify your address, reset your password, and
- * "your password was changed". English or Telugu, following the person's
+ * The account emails: verify your address, reset your password, "your password was
+ * changed", and a welcome for accounts created with Google (already verified). English or Telugu, following the person's
  * language setting. Plain HTML tables and inline styles so they render in
  * Gmail, Outlook and phone mail apps; each has a plain-text version too.
  */
@@ -36,6 +36,13 @@ const COPY = {
       notYou: "If you didn't do this, reset your password straight away using “Forgot password?” on the sign-in page, and contact us.",
       button: 'Go to sign in',
     },
+    welcome: {
+      subject: `Welcome to ${BRAND}`,
+      lead: `Your ${BRAND} account is ready. You signed up with Google, so you can sign in any time with “Continue with Google”.`,
+      next: 'Find hostels and rentals, buy and sell with other students, follow campus events and more.',
+      notYou: "If you didn't create this account, please contact us.",
+      button: `Open ${BRAND}`,
+    },
   },
   te: {
     hello: (name) => `నమస్తే ${name},`,
@@ -59,6 +66,13 @@ const COPY = {
       lead: (when) => `మీ ఖాతా పాస్‌వర్డ్ ${when}న మార్చబడింది. అన్ని పరికరాల్లో సైన్ అవుట్ చేశాం.`,
       notYou: 'ఇది మీరు చేయకపోతే, సైన్ ఇన్ పేజీలోని “పాస్‌వర్డ్ మర్చిపోయారా?” ద్వారా వెంటనే పాస్‌వర్డ్ రీసెట్ చేసి, మమ్మల్ని సంప్రదించండి.',
       button: 'సైన్ ఇన్‌కు వెళ్ళండి',
+    },
+    welcome: {
+      subject: `${BRAND}కు స్వాగతం`,
+      lead: `మీ ${BRAND} ఖాతా సిద్ధంగా ఉంది. మీరు Googleతో చేరారు, కాబట్టి “Googleతో కొనసాగించండి” ద్వారా ఎప్పుడైనా సైన్ ఇన్ చేయవచ్చు.`,
+      next: 'హాస్టళ్లు, అద్దె గదులు వెతకండి, ఇతర విద్యార్థులతో కొనండి, అమ్మండి, క్యాంపస్ ఈవెంట్‌లను చూడండి.',
+      notYou: 'ఈ ఖాతాను మీరు సృష్టించకపోతే, దయచేసి మమ్మల్ని సంప్రదించండి.',
+      button: `${BRAND} తెరవండి`,
     },
   },
 };
@@ -139,5 +153,23 @@ export function passwordChangedEmail({ name, language, url, when }) {
       footer: c.footer,
     }),
     text: [c.hello(name), '', lead, '', c.changed.notYou, '', `${c.changed.button}: ${url}`, '', c.footer].join('\n'),
+  };
+}
+
+export function welcomeEmail({ name, language, url }) {
+  const c = copyFor(language);
+  const w = c.welcome;
+  return {
+    subject: w.subject,
+    html: layout({
+      lang: language,
+      preheader: w.lead,
+      paragraphs: [escapeHtml(c.hello(name)), escapeHtml(w.lead), escapeHtml(w.next)],
+      button: w.button,
+      url,
+      fallback: null,
+      footer: `${w.notYou} ${c.footer}`,
+    }),
+    text: [c.hello(name), '', w.lead, '', w.next, '', `${w.button}: ${url}`, '', w.notYou, '', c.footer].join('\n'),
   };
 }

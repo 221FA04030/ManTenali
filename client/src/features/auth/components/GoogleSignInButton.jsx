@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CircleAlert } from 'lucide-react';
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 let scriptPromise;
@@ -22,15 +23,19 @@ function loadGoogleScript() {
 }
 
 /**
- * "Sign in with Google" via Google Identity Services. The ID token it returns
- * is sent to POST /auth/google, where the server verifies it.
- * Hidden entirely when VITE_GOOGLE_CLIENT_ID is not configured.
+ * "Continue with Google" via Google Identity Services: Google's own button opens Google's
+ * account chooser, and the signed ID token it returns is sent to POST /auth/google, where the
+ * server verifies it with Google's keys (nothing the browser says about the person is trusted).
+ * Hidden entirely when VITE_GOOGLE_CLIENT_ID is not configured; if Google's script cannot load
+ * (offline, blocked) it says so and offers to try again. Closing Google's window is a plain
+ * cancel: nothing happens and the person stays on the form.
  */
 export function GoogleSignInButton({ onCredential, disabled }) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const ref = useRef(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const callbackRef = useRef(onCredential);
   callbackRef.current = onCredential;
 
@@ -58,9 +63,29 @@ export function GoogleSignInButton({ onCredential, disabled }) {
     return () => {
       cancelled = true;
     };
-  }, [clientId, i18n.language]);
+  }, [clientId, i18n.language, attempt]);
 
-  if (!clientId || failed) return null;
+  if (!clientId) return null;
+  if (failed) {
+    return (
+      <div role="status" className="flex items-start gap-2 rounded-input bg-amber-50 px-3 py-2.5 text-[14px] leading-snug text-amber-900 ring-1 ring-inset ring-amber-100">
+        <CircleAlert className="mt-px h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="flex-1">
+          {t('auth.googleUnavailable')}{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+            className="font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {t('auth.googleRetry')}
+          </button>
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       ref={ref}

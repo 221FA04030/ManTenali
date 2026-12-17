@@ -8,7 +8,7 @@ import { AdminShell } from '../features/admin/console/AdminShell.jsx';
 import { AdminIndex } from '../features/admin/console/AdminIndex.jsx';
 import { FullScreenLoader } from '../components/ui/GreenAppleLoader.jsx';
 // The login screen is the first thing a signed-out visitor sees, so it ships with the app too.
-import LoginPage from '../features/auth/pages/LoginPage.jsx';
+import LoginPage, { SignupRedirect } from '../features/auth/pages/LoginPage.jsx';
 // Home is the first screen almost everyone sees, so it ships with the app
 // instead of waiting for a second download after the app starts.
 import HomePage from '../features/home/pages/HomePage.jsx';
@@ -20,6 +20,7 @@ const AboutPage = lazyPage(() => import('../features/static/pages/AboutPage.jsx'
 const ForgotPasswordPage = lazyPage(() => import('../features/auth/pages/ForgotPasswordPage.jsx'));
 const ResetPasswordPage = lazyPage(() => import('../features/auth/pages/ResetPasswordPage.jsx'));
 const VerifyEmailPage = lazyPage(() => import('../features/auth/pages/VerifyEmailPage.jsx'));
+const LegalPage = lazyPage(() => import('../features/static/pages/LegalPage.jsx'));
 const NotFoundPage = lazyPage(() => import('../features/static/pages/NotFoundPage.jsx'));
 const ProfilePage = lazyPage(() => import('../features/profile/pages/ProfilePage.jsx'), { path: /^\/profile\/?$/ });
 const BusinessListPage = lazyPage(() => import('../features/businesses/pages/BusinessListPage.jsx'), { path: /^\/businesses\/?$/ });
@@ -91,6 +92,12 @@ const needs = (perms, el) => <RequireAuth perms={perms}>{el}</RequireAuth>;
 export const routes = [
   // Log in / sign up: the one screen open without a session, outside the app frame.
   { path: 'login', element: <LoginPage /> },
+  // /signup and /register open the same screen on its "Sign up" tab.
+  { path: 'signup', element: <SignupRedirect /> },
+  { path: 'register', element: <SignupRedirect /> },
+  // Linked from sign-up, so readable without an account.
+  { path: 'terms', element: <Suspense fallback={<FullScreenLoader />}><LegalPage doc="terms" /></Suspense> },
+  { path: 'privacy', element: <Suspense fallback={<FullScreenLoader />}><LegalPage doc="privacy" /></Suspense> },
   // Open without a session too: reset and confirm links may be opened on any device.
   // Outside the app frame, so each brings its own loader while its code downloads (these pages
   // are often the very first one opened, straight from an email).

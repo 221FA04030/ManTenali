@@ -312,6 +312,8 @@ async function groupAuth(browser) {
     await fill(p, 'Full name', `QA Tester ${STAMP}`);
     await fill(p, 'Email', email);
     await fill(p, 'Password', 'QaTest#Pass2026');
+    await fill(p, 'Confirm password', 'QaTest#Pass2026');
+    await p.click('form input[type=checkbox]'); // Terms of Use and Privacy Policy
     const w = await submitCapture(p, doubleTap(p, 'Create account', 'form button[type=submit]'), /^\/auth\/register/);
     await wait(1500);
     const ok = w.filter((x) => x.status === 201 || x.status === 200);
@@ -1191,7 +1193,7 @@ async function groupAdmin(browser) {
     const r = await session(browser);
     await go(r, '/', 200);
     const email = `qa.remove.${STAMP}@example.test`;
-    const res = await api(r, 'POST', '/auth/register', { name: `QA Remove ${STAMP}`, email, password: 'QaTest#Pass2026' });
+    const res = await api(r, 'POST', '/auth/register', { name: `QA Remove ${STAMP}`, email, password: 'QaTest#Pass2026', acceptTerms: true });
     await r.ctx.close();
     return { email, id: res.body?.data?.id };
   })();
