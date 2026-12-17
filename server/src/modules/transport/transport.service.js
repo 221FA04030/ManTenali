@@ -17,9 +17,27 @@ import { getEnv } from '../../config/env.js';
  * seconds, so the bus API sees about one request per interval however many
  * students are watching. If the bus API is down, the last good answer is
  * served with `upstream: 'stale'` so the app can say how old it is.
+ *
+ * A failure answers 503 with `details.reason`, so the app can tell students
+ * what is going on without showing them anything internal:
+ *   not_configured - TRANSPORT_API_URL is not set on this server
+ *   waking         - the bus API is still starting (a sleeping Render service
+ *                    takes up to a minute); the read carries on in the background
+ *   unreachable    - no answer, or an error page, from the bus API
+ * The server log gets the upstream path, HTTP status and time taken.
  */
 
-const TIMEOUT_MS = 8_000;
+/**
+ * A read of the bus API may take this long: a Render service that has gone to
+ * sleep answers its first request only once it has started (30-60 s).
+ */
+const UPSTREAM_TIMEOUT_MS = 70_000;
+/**
+ * A student's request waits this long for that read (below the app's own 30 s
+ * request timeout); after it the student is told the service is waking up, and
+ * the read goes on so the next poll is answered from the cache.
+ */
+export const TIMING = { waitMs: 12_000 };
 export const TTL = Object.freeze({ network: 60_000, live: 4_000, trip: 5_000 });
 /** How long a last good answer may stand in for an unreachable bus API. */
 const MAX_FALLBACK_MS = 10 * 60_000;
@@ -31,41 +49,58 @@ const OBJECT_ID = /^[a-f\d]{24}$/i;
 
 // ---------- upstream ----------
 
+/** The 503 a student gets, with a reason the app can explain; `upstream` is for the server log only. */
+function unavailable(reason, message, upstream) {
+  const err = new AppError('SERVICE_UNAVAILABLE', message, { reason });
+  if (upstream) err.upstream = upstream;
+  return err;
+}
+
 function baseUrl() {
   const url = getEnv().TRANSPORT_API_URL;
-  if (!url) throw new AppError('SERVICE_UNAVAILABLE', 'Campus Transport is not connected yet.');
+  if (!url) {
+    throw unavailable('not_configured', 'Live bus tracking has not been set up yet.', { problem: 'TRANSPORT_API_URL is not set' });
+  }
   return url;
 }
 
 class UpstreamError extends Error {
-  constructor(message, status = 0) {
+  /** `info`: { path, status, ms, problem } for the server log. */
+  constructor(message, info) {
     super(message);
     this.name = 'UpstreamError';
-    this.status = status;
+    this.status = info.status ?? 0;
+    this.info = info;
   }
 }
 
 /** GET a path of the bus API and return its envelope's `data`. */
 async function upstreamGet(path) {
+  const url = `${baseUrl()}${path}`;
+  const started = Date.now();
+  const info = (extra) => ({ path, ms: Date.now() - started, ...extra });
   let res;
   try {
-    res = await globalThis.fetch(`${baseUrl()}${path}`, {
+    res = await globalThis.fetch(url, {
       headers: { accept: 'application/json' },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       redirect: 'error',
     });
   } catch (err) {
-    if (err instanceof AppError) throw err;
-    throw new UpstreamError('bus API unreachable');
+    const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+    throw new UpstreamError('bus API unreachable', info({ problem: timedOut ? 'timeout' : `network: ${err?.cause?.code ?? err?.name ?? 'error'}` }));
   }
   let body = null;
   try {
     body = await res.json();
   } catch {
-    /* not JSON */
+    /* not JSON (an HTML error page from the host, for example) */
   }
-  if (res.status === 404 || res.status === 400) throw new UpstreamError('not found', 404);
-  if (!res.ok || !body || body.success !== true) throw new UpstreamError(`bus API answered ${res.status}`, res.status);
+  if (res.status === 404 || res.status === 400) throw new UpstreamError('not found', info({ status: 404, problem: `answered ${res.status}` }));
+  if (!res.ok || !body || body.success !== true) {
+    const problem = !body ? 'not a JSON answer' : body.success !== true ? 'answer without success: true' : 'error status';
+    throw new UpstreamError(`bus API answered ${res.status}`, info({ status: res.status, problem }));
+  }
   return body.data;
 }
 
@@ -221,12 +256,19 @@ export function clearTransportCache() {
   lastMove.clear();
 }
 
+const STILL_LOADING = Symbol('still loading');
+const waitAtMost = (p, ms) => {
+  let timer;
+  return Promise.race([p, new Promise((resolve) => { timer = setTimeout(resolve, ms, STILL_LOADING); })]).finally(() => clearTimeout(timer));
+};
+
 /**
- * Fresh copy within `ttl`; otherwise one load shared by every caller. If the
- * load fails, the last good copy (up to MAX_FALLBACK_MS old) is returned as
- * stale; with none, the request fails with 503.
+ * Fresh copy within `ttl`; otherwise one load shared by every caller, waited
+ * for at most TIMING.waitMs (the load itself carries on and fills the cache). If the
+ * load fails or is still going, the last good copy (up to MAX_FALLBACK_MS old)
+ * is returned as stale; with none, the request fails with 503 and a reason.
  */
-async function shared(key, ttl, loader) {
+async function shared(key, ttl, loader, { notFoundIsAnswer = false } = {}) {
   const hit = cache.get(key);
   const now = Date.now();
   if (hit && now - hit.at <= ttl) return { ...hit.value, upstream: 'ok', fetchedAt: new Date(hit.at).toISOString() };
@@ -240,15 +282,37 @@ async function shared(key, ttl, loader) {
     p.finally(() => inflight.delete(key)).catch(() => {});
     inflight.set(key, p);
   }
+  const fallback = () => (hit && now - hit.at <= MAX_FALLBACK_MS ? { ...hit.value, upstream: 'stale', fetchedAt: new Date(hit.at).toISOString() } : null);
+  let value;
   try {
-    const value = await p;
-    return { ...value, upstream: 'ok', fetchedAt: new Date(cache.get(key)?.at ?? Date.now()).toISOString() };
+    value = await waitAtMost(p, TIMING.waitMs);
   } catch (err) {
     if (err instanceof AppError) throw err;
-    if (err instanceof UpstreamError && err.status === 404) throw AppError.notFound('This trip was not found.');
-    if (hit && now - hit.at <= MAX_FALLBACK_MS) return { ...hit.value, upstream: 'stale', fetchedAt: new Date(hit.at).toISOString() };
-    throw new AppError('SERVICE_UNAVAILABLE', 'Live bus tracking is not reachable right now. Please try again shortly.');
+    // Only a trip can be "not found"; a 404 for the bus list or routes means TRANSPORT_API_URL is wrong.
+    if (notFoundIsAnswer && err instanceof UpstreamError && err.status === 404) throw AppError.notFound('This trip was not found.');
+    if (err instanceof UpstreamError && err.status === 404) err.info.problem = 'path not found: TRANSPORT_API_URL must end in /api (e.g. https://host/api)';
+    const stale = fallback();
+    if (stale) return stale;
+    throw unavailable('unreachable', 'Live bus tracking is not reachable right now. Please try again shortly.', err?.info ?? { problem: err?.name });
   }
+  if (value === STILL_LOADING) {
+    const stale = fallback();
+    if (stale) return stale;
+    throw unavailable('waking', 'Live bus tracking is starting up. Please wait a moment.', { problem: `no answer within ${TIMING.waitMs} ms; still waiting in the background` });
+  }
+  return { ...value, upstream: 'ok', fetchedAt: new Date(cache.get(key)?.at ?? Date.now()).toISOString() };
+}
+
+/**
+ * Start a read of the bus API without waiting for it, so a sleeping Render
+ * service begins waking when this server starts, before the first student asks.
+ */
+export function wakeTransport() {
+  if (!getEnv().TRANSPORT_API_URL) return Promise.resolve({ configured: false });
+  return getLive().then(
+    (r) => ({ configured: true, ok: true, buses: r.buses.length }),
+    (err) => ({ configured: true, ok: false, reason: err?.details?.reason, upstream: err?.upstream }),
+  );
 }
 
 // ---------- reads ----------
@@ -289,8 +353,8 @@ export async function getLive({ routeId } = {}) {
 export async function getTrip(tripId) {
   const out = await shared(`trip:${tripId}`, TTL.trip, async () => {
     const t = toTrip(await upstreamGet(`/tracking/trips/${tripId}`));
-    if (!t) throw new UpstreamError('bad trip', 404);
+    if (!t) throw new UpstreamError('bad trip', { path: `/tracking/trips/${tripId}`, status: 404, problem: 'unusable trip' });
     return { trip: t };
-  });
+  }, { notFoundIsAnswer: true });
   return { ...out.trip, upstream: out.upstream, fetchedAt: out.fetchedAt };
 }

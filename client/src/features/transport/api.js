@@ -15,14 +15,30 @@ export const transportKeys = {
   trip: (tripId) => ['transport', 'trip', tripId],
 };
 
-/** No retry storm on 503 (not connected / bus API down): the next poll tries again anyway. */
+/** No retry storm on 503 (not set up / bus API waking or down): the next poll tries again anyway. */
 const retry = (count, error) => error?.status !== 503 && error?.status !== 404 && count < 2;
+
+/**
+ * Why bus tracking failed, for the message students see:
+ * 'waking' (the bus service is starting, usually under a minute), 'not_configured'
+ * (this app is not connected to it), 'unreachable', 'offline' or 'other'.
+ */
+export function transportFailure(error) {
+  if (!error) return null;
+  if (error.code === 'NETWORK_ERROR' && typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
+  if (error.code === 'TIMEOUT') return 'waking';
+  const reason = error.details?.reason;
+  if (error.status === 503) return ['waking', 'not_configured', 'unreachable'].includes(reason) ? reason : 'unreachable';
+  return 'other';
+}
 
 export function useTransportNetwork() {
   return useQuery({
     queryKey: transportKeys.network(),
     queryFn: ({ signal }) => api.get('/transport/network', { signal }).then((r) => r.data),
     staleTime: 60_000,
+    // Routes failed (the bus service was asleep, say): load them again on their own once it is up.
+    refetchInterval: (query) => (query.state.status === 'error' ? 15_000 : false),
     retry,
   });
 }

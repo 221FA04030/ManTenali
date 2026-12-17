@@ -3,7 +3,7 @@ import request from 'supertest';
 import { buildTestApp, connectTestDb, disconnectTestDb, clearTestDb } from '../../tests/helpers.js';
 import { loginAs } from '../../tests/factories.js';
 import { resetEnvCache } from '../../config/env.js';
-import { busStatus, clearTransportCache } from './transport.service.js';
+import { busStatus, clearTransportCache, TIMING, wakeTransport } from './transport.service.js';
 
 const BUS_API = 'https://bus-api.example.invalid/api';
 const ID = (n) => String(n).padStart(24, 'a');
@@ -81,6 +81,71 @@ describe('Campus Transport gateway', () => {
     const res = await agent.get('/api/v1/transport/live');
     expect(res.status).toBe(503);
     expect(res.body.error.code).toBe('SERVICE_UNAVAILABLE');
+    expect(res.body.error.details).toEqual({ reason: 'not_configured' });
+    expect(calls).toEqual([]);
+    expect(await wakeTransport()).toEqual({ configured: false });
+  });
+
+  it('tells a student the bus API is waking (503 waking) and answers the next poll from the read that went on', async () => {
+    const waitMs = TIMING.waitMs;
+    TIMING.waitMs = 50;
+    let wake;
+    upstream['/tracking/buses'] = () => ({ body: okBody({ buses: [liveBus()], staleAfterSeconds: 120 }) });
+    const slow = vi.fn((url) => new Promise((resolve) => { wake = () => resolve(fakeFetch(url)); }));
+    vi.stubGlobal('fetch', slow);
+    try {
+      const { agent } = await loginAs(app);
+      const first = await agent.get('/api/v1/transport/live');
+      expect(first.status).toBe(503);
+      expect(first.body.error.details).toEqual({ reason: 'waking' });
+      // The same read is still under way: a Retry joins it instead of starting another one.
+      const retry = await agent.get('/api/v1/transport/live');
+      expect(retry.body.error.details).toEqual({ reason: 'waking' });
+      expect(slow).toHaveBeenCalledTimes(1);
+      wake();
+      await new Promise((r) => setTimeout(r, 20));
+      const next = await agent.get('/api/v1/transport/live');
+      expect(next.status).toBe(200);
+      expect(next.body.data).toMatchObject({ upstream: 'ok', buses: [expect.objectContaining({ status: 'running' })] });
+      expect(slow).toHaveBeenCalledTimes(1);
+    } finally {
+      TIMING.waitMs = waitMs;
+    }
+  });
+
+  it('says unreachable for an error page from the bus host, never forwarding it', async () => {
+    const { agent } = await loginAs(app);
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('<html>502 Bad Gateway</html>', { status: 502, headers: { 'content-type': 'text/html' } }))));
+    const res = await agent.get('/api/v1/transport/live');
+    expect(res.status).toBe(503);
+    expect(res.body.error).toEqual({ code: 'SERVICE_UNAVAILABLE', message: expect.any(String), details: { reason: 'unreachable' } });
+    expect(JSON.stringify(res.body)).not.toMatch(/bus-api\.example|Bad Gateway|502/);
+  });
+
+  it('a wrong TRANSPORT_API_URL (404 for the bus list) is "unreachable", never "trip not found"', async () => {
+    upstream = {};
+    const { agent } = await loginAs(app);
+    for (const path of ['/api/v1/transport/live', '/api/v1/transport/network']) {
+      const res = await agent.get(path);
+      expect(res.status).toBe(503);
+      expect(res.body.error.details).toEqual({ reason: 'unreachable' });
+    }
+    expect(await wakeTransport()).toMatchObject({ ok: false, upstream: { status: 404, problem: expect.stringMatching(/must end in \/api/) } });
+  });
+
+  it('answers with no buses (not an error) when no driver is on a trip', async () => {
+    upstream['/tracking/buses'] = okBody({ buses: [], staleAfterSeconds: 120 });
+    const { agent } = await loginAs(app);
+    const res = await agent.get('/api/v1/transport/live');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ buses: [], upstream: 'ok' });
+  });
+
+  it('reports at start-up whether the bus API answers', async () => {
+    expect(await wakeTransport()).toEqual({ configured: true, ok: true, buses: 1 });
+    clearTransportCache();
+    upstream['/tracking/buses'] = () => ({ status: 500, body: { success: false } });
+    expect(await wakeTransport()).toMatchObject({ configured: true, ok: false, reason: 'unreachable', upstream: { path: '/tracking/buses', status: 500 } });
   });
 
   it('returns routes with ordered stops and only the allowed fields', async () => {
@@ -148,6 +213,7 @@ describe('Campus Transport gateway', () => {
     upstream['/tracking/buses'] = 'down';
     const none = await agent.get('/api/v1/transport/live');
     expect(none.status).toBe(503);
+    expect(none.body.error.details).toEqual({ reason: 'unreachable' });
 
     upstream['/tracking/buses'] = okBody({ buses: [liveBus()] });
     await agent.get('/api/v1/transport/live');

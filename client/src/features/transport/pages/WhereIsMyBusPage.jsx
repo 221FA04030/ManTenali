@@ -1,9 +1,10 @@
-import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowUpDown,
   BusFront,
+  CircleAlert,
   CircleDot,
   Clock,
   ExternalLink,
@@ -11,6 +12,7 @@ import {
   Locate,
   MapPin,
   Navigation,
+  RotateCw,
   Route as RouteIcon,
   Search,
   ShieldCheck,
@@ -19,11 +21,11 @@ import {
 } from 'lucide-react';
 import { ChipBar, FeatureListHeader, FeaturePage, focusRing, pillChip } from '../../../components/ui/FeatureList.jsx';
 import { EmptyState } from '../../../components/ui/EmptyState.jsx';
-import { ErrorState } from '../../../components/ui/ErrorState.jsx';
+import { Button } from '../../../components/ui/Button.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { formatRelative, formatTime } from '../../../lib/format.js';
 import { cn } from '../../../lib/cn.js';
-import { useLiveBuses, useTransportNetwork, useTrip } from '../api.js';
+import { transportFailure, useLiveBuses, useTransportNetwork, useTrip } from '../api.js';
 import { countByStatus, filterRoutes, placeSuggestions, searchBuses, sortBuses, STAFF_LINKS, statusStyle } from '../transport.js';
 
 const TransportMapInner = lazy(() => import('../components/TransportMapInner.jsx'));
@@ -89,8 +91,12 @@ export default function WhereIsMyBusPage() {
   const [params, setParams] = useSearchParams();
   const routeId = params.get('route') ?? undefined;
   const tripId = params.get('bus') ?? undefined;
-  const from = params.get('from') ?? '';
-  const to = params.get('to') ?? '';
+  const urlFrom = params.get('from') ?? '';
+  const urlTo = params.get('to') ?? '';
+  // What is typed in From / To lives here, so every key shows at once; the address follows a moment
+  // later. (Writing each key straight to the address dropped letters: a router navigation is async.)
+  const [typed, setTyped] = useState({ from: urlFrom, to: urlTo });
+  const { from, to } = typed;
   const [refit, setRefit] = useState(0);
   const detailRef = useRef(null);
 
@@ -107,13 +113,38 @@ export default function WhereIsMyBusPage() {
   const buses = found.buses;
   const selected = tripId ? (allBuses.find((b) => b.tripId === tripId) ?? trip.data ?? null) : null;
   const counts = countByStatus(buses);
+  // Trips are open but no phone has sent GPS lately: say so, rather than "unavailable".
+  const noLiveGps = buses.length > 0 && counts.running + counts.stopped === 0;
   const places = useMemo(() => placeSuggestions({ routes, stops: network.data?.stops ?? [], buses: allBuses }), [routes, network.data, allBuses]);
 
-  const set = (patch) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
-    setParams(next, { replace: true });
-  };
+  const set = useCallback(
+    (patch) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams],
+  );
+  // The address changed from outside (Back, a shared link): show its search.
+  const written = useRef({ from: urlFrom, to: urlTo });
+  useEffect(() => {
+    if (urlFrom === written.current.from && urlTo === written.current.to) return;
+    written.current = { from: urlFrom, to: urlTo };
+    setTyped({ from: urlFrom, to: urlTo });
+  }, [urlFrom, urlTo]);
+  // Typing: keep the search in the address once the keys stop, so Back and sharing a link work.
+  useEffect(() => {
+    if (from === written.current.from && to === written.current.to) return undefined;
+    const timer = setTimeout(() => {
+      written.current = { from, to };
+      set({ from, to, bus: undefined });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [from, to, set]);
   const chooseBus = (id, { scroll = false } = {}) => {
     const next = id === tripId ? undefined : id;
     set({ bus: next });
@@ -143,7 +174,7 @@ export default function WhereIsMyBusPage() {
         <LiveLine online={online} stale={stale} fetchedAt={live.data?.fetchedAt} refreshing={live.isFetching} now={now} lang={lang} hidden={loading || failed} />
 
         <div className="px-4">
-          <TripSearch from={from} to={to} places={places} onChange={(patch) => set({ ...patch, bus: undefined })} />
+          <TripSearch from={from} to={to} places={places} onChange={(patch) => setTyped((prev) => ({ ...prev, ...patch }))} />
         </div>
 
         {routes.length > 0 && (
@@ -161,7 +192,15 @@ export default function WhereIsMyBusPage() {
 
         <div className="flex flex-col gap-3 px-4">
           {failed ? (
-            <ErrorState error={live.error} title={t('transport.unavailableTitle')} onRetry={() => live.refetch()} />
+            <TransportUnavailable
+              reason={transportFailure(live.error)}
+              retrying={live.isFetching}
+              onRetry={() => {
+                live.refetch();
+                if (network.isError) network.refetch();
+                if (tripId && trip.isError) trip.refetch();
+              }}
+            />
           ) : (
             <>
               <div ref={detailRef} className="flex scroll-mt-20 flex-col gap-3">
@@ -220,6 +259,12 @@ export default function WhereIsMyBusPage() {
                       {t('transport.search.noMatch')}
                     </p>
                   )}
+                  {noLiveGps && (
+                    <p role="status" className="flex items-start gap-2 rounded-xl bg-surface-soft px-3 py-2 text-[13px] text-heading">
+                      <BusFront className="mt-0.5 h-4 w-4 shrink-0 text-meta" aria-hidden="true" />
+                      {t('transport.noLiveGps')}
+                    </p>
+                  )}
                   {buses.length === 0 ? (
                     <EmptyState icon={BusFront} title={t('transport.noBuses.title')} body={t('transport.noBuses.body')} className="py-8" />
                   ) : (
@@ -242,6 +287,30 @@ export default function WhereIsMyBusPage() {
         </div>
       </div>
     </FeaturePage>
+  );
+}
+
+/**
+ * Bus tracking could not be loaded: what is going on in plain words (the bus service is starting,
+ * it is not set up yet, it cannot be reached, or this phone is offline) and a Retry that sends
+ * the request again and shows it is doing so. Live data is also polled again on its own.
+ */
+function TransportUnavailable({ reason, retrying, onRetry }) {
+  const { t } = useTranslation();
+  const key = ['waking', 'not_configured', 'offline'].includes(reason) ? reason : 'unreachable';
+  const Icon = key === 'offline' ? WifiOff : key === 'waking' ? Clock : CircleAlert;
+  return (
+    <div role="alert" className={cn(card, 'flex flex-col items-center gap-3 px-6 py-10 text-center')}>
+      <span className={cn('flex h-14 w-14 items-center justify-center rounded-2xl', key === 'waking' ? 'bg-primary-light text-primary' : key === 'unreachable' ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-ink-muted')}>
+        <Icon className="h-7 w-7" aria-hidden="true" />
+      </span>
+      <h2 className="text-base font-bold text-ink">{t(`transport.failure.${key}.title`)}</h2>
+      <p className="max-w-xs text-sm text-ink-muted">{t(`transport.failure.${key}.body`)}</p>
+      <Button variant="secondary" onClick={onRetry} loading={retrying} loadingText={t('transport.failure.retrying')}>
+        <RotateCw className="h-4 w-4" aria-hidden="true" />
+        {t('common.retry')}
+      </Button>
+    </div>
   );
 }
 

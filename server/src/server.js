@@ -7,6 +7,7 @@ import { initErrorReporting } from './common/integrations/sentry.js';
 import { cachedRead } from './common/utils/readCache.js';
 import { warmCategoryCache, listCategories } from './modules/categories/categories.service.js';
 import { getFeed } from './modules/home/home.service.js';
+import { wakeTransport } from './modules/transport/transport.service.js';
 
 /**
  * After a start, load what the first visitors need (the category list and the
@@ -23,6 +24,18 @@ async function warmUp(logger) {
   } catch (err) {
     logger.warn({ errName: err?.name }, 'warm-up skipped');
   }
+}
+
+/**
+ * Campus Transport: say plainly in the log whether the Where Is My Bus API is
+ * configured and answering (students otherwise only see "not available"), and
+ * start waking it if its host has put it to sleep. Never logs the address.
+ */
+async function checkTransport(logger) {
+  const r = await wakeTransport();
+  if (!r.configured) logger.warn('Campus Transport disabled: TRANSPORT_API_URL is not set (students see "not set up yet")');
+  else if (r.ok) logger.info({ buses: r.buses }, 'Campus Transport: bus API answered');
+  else logger.warn({ reason: r.reason, upstream: r.upstream }, 'Campus Transport: bus API not answering yet');
 }
 
 async function main() {
@@ -65,6 +78,7 @@ async function main() {
   const server = app.listen(env.PORT, () => {
     logger.info(`API listening on port ${env.PORT}`);
     warmUp(logger);
+    checkTransport(logger);
   });
 
   const shutdown = async (signal) => {

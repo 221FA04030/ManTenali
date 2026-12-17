@@ -1514,7 +1514,25 @@
     "liveLine": "Live · updated {{when}}",
     "staleLine": "Bus tracking is not reachable. Showing positions from {{when}}.",
     "offlineLine": "You're offline. Showing positions from {{when}}.",
-    "unavailableTitle": "Bus tracking isn't available right now",
+    "failure": {
+      "waking": {
+        "title": "Bus tracking is starting up",
+        "body": "The live bus service is waking up. This usually takes under a minute, and this screen tries again on its own."
+      },
+      "unreachable": {
+        "title": "Bus tracking isn't reachable right now",
+        "body": "We couldn't get live bus positions just now. Please try again in a little while."
+      },
+      "not_configured": {
+        "title": "Bus tracking isn't set up yet",
+        "body": "Live college buses will appear here once the transport service is connected."
+      },
+      "offline": {
+        "title": "You're offline",
+        "body": "Connect to the internet to see where the buses are."
+      },
+      "retrying": "Trying again..."
+    },
     "busesNow": "Buses now",
     "busesOnRoute": "Buses on {{route}}",
     "countsLabel": "Buses by status",
@@ -1530,6 +1548,7 @@
       "title": "No buses on the road right now",
       "body": "A bus shows up here when its driver starts the trip. Check the routes and stops below."
     },
+    "noLiveGps": "No driver is sharing GPS right now. These are the last positions received.",
     "waitingGps": "Waiting for GPS",
     "updated": "Updated {{when}}",
     "speed": "{{kmh}} km/h",

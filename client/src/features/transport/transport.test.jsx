@@ -241,13 +241,46 @@ describe('Where Is My Bus in Mana Vignan', () => {
     expect(screen.getByRole('button', { name: /^AP07 TA 1001/, pressed: false })).toBeInTheDocument();
   });
 
-  it('explains when bus tracking is unavailable, with Retry', async () => {
-    const down = { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x' } } };
-    mockApi({ 'GET /transport/network': () => down, 'GET /transport/live': () => down });
+  it('while the bus service wakes up it says so, and Retry really asks again and recovers', async () => {
+    const user = userEvent.setup();
+    const waking = { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x', details: { reason: 'waking' } } } };
+    let up = false;
+    const { calls } = mockApi({ 'GET /transport/network': () => (up ? noRoutes() : waking), 'GET /transport/live': () => (up ? live([bus(1, 'running')]) : waking) });
     renderApp(PAGE);
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent("Bus tracking isn't available right now");
+    expect(alert).toHaveTextContent('Bus tracking is starting up');
+    expect(alert).toHaveTextContent('tries again on its own');
+    // The search stays usable while the service starts.
+    expect(screen.getByRole('combobox', { name: 'From' })).toBeEnabled();
+    const before = calls.filter((c) => c.path === '/transport/live').length;
+    up = true;
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('button', { name: /^AP07 TA 1001/, pressed: false })).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/transport/live').length).toBeGreaterThan(before);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('says plainly when bus tracking is not set up, or not reachable', async () => {
+    const fail = (reason) => ({ status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x', details: { reason } } } });
+    mockApi({ 'GET /transport/network': () => fail('not_configured'), 'GET /transport/live': () => fail('not_configured') });
+    const { unmount } = renderApp(PAGE);
+    expect(await screen.findByRole('alert')).toHaveTextContent("Bus tracking isn't set up yet");
+    unmount();
+    vi.restoreAllMocks();
+    mockApi({ 'GET /transport/network': network, 'GET /transport/live': () => fail('unreachable') });
+    renderApp(PAGE);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent("Bus tracking isn't reachable right now");
     expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+
+  it('when no driver is sharing GPS it says that, not "unavailable"', async () => {
+    const old = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    mockApi({ 'GET /transport/network': noRoutes, 'GET /transport/live': () => live([bus(1, 'offline', { lastFixAt: old, routeId: null })]) });
+    renderApp(PAGE);
+    expect(await screen.findByText('No driver is sharing GPS right now. These are the last positions received.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^AP07 TA 1001/, pressed: false })).toHaveTextContent('Offline');
   });
 
   it('drivers and admins are sent to Where Is My Bus sign-in in a new tab', async () => {

@@ -102,6 +102,14 @@ stop timeline. Students use their Mana Vignan session; there is no second sign-i
   (`server/src/modules/transport`), returns an allow-listed copy to signed-in users at `/api/v1/transport/*`, and
   shares one upstream read between all students for a few seconds. If the bus API is down, the last good answer
   (up to 10 minutes old) is served and marked stale.
+  **The live service `mantenali-3` was not created from `render.yaml`** (that file names `mana-tenali-api`), so
+  its `value:` never reaches it: add `TRANSPORT_API_URL=https://where-is-my-bus-api-h2jp.onrender.com/api` by hand
+  under the service's **Environment**, then redeploy. Without it students see "Bus tracking isn't set up yet" and
+  the log says `Campus Transport disabled: TRANSPORT_API_URL is not set` at start-up.
+- **Troubleshooting:** each failure answers 503 with `details.reason` and logs the upstream path, status and time:
+  `not_configured` (variable missing), `waking` (the bus API is starting, for example a sleeping Render free
+  service; the read carries on and the next poll is answered), `unreachable` (no answer, an error page, or a 404:
+  the URL must end in `/api`). No driver on a trip is not an error: the screen shows "No buses on the road".
 - **Where Is My Bus stays the system of record**: buses, routes, stops, driver assignments, driver GPS (web and
   Android) and its admin. Drivers and the transport admin sign in there; the Where Is My Bus screen links to its
   driver and admin sign-in in a new tab.
