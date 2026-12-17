@@ -4,15 +4,17 @@ import { buildTestApp, connectTestDb, disconnectTestDb, clearTestDb, TEST_ORIGIN
 import { createUser, TEST_PASSWORD } from '../../tests/factories.js';
 import { resetEnvCache } from '../../config/env.js';
 import { User } from '../users/users.model.js';
-import { sendEmail } from '../../common/integrations/email.js';
-import { hashLinkToken } from './auth.service.js';
+import { sendEmail, checkEmailSetup, senderDomain } from '../../common/integrations/email.js';
+import { loadEnv } from '../../config/env.js';
+import { hashLinkToken, forgotPassword } from './auth.service.js';
 
 // Only the Resend SDK is replaced: everything else (routes, validation, database, templates) is real.
-const resend = vi.hoisted(() => ({ send: vi.fn(), keys: [] }));
+const resend = vi.hoisted(() => ({ send: vi.fn(), list: vi.fn(), keys: [] }));
 vi.mock('resend', () => ({
   Resend: vi.fn(function Resend(key) {
     resend.keys.push(key);
     this.emails = { send: resend.send };
+    this.domains = { list: resend.list };
   }),
 }));
 
@@ -65,7 +67,7 @@ describe('password reset email through Resend', () => {
     const link = `https://manatenali.vercel.app/reset-password#token=${token}`;
     expect(mail.html).toContain(`href="${link}"`); // the button
     expect(mail.html.split(link).length - 1).toBeGreaterThanOrEqual(2); // and the copyable fallback link
-    expect(mail.html).toContain('expires in 30 minutes');
+    expect(mail.html).toContain('expires in 15 minutes');
     expect(mail.html).toContain('If you didn&#39;t ask for this, you can ignore this email.');
     expect(mail.text).toContain(link);
 
@@ -73,8 +75,8 @@ describe('password reset email through Resend', () => {
     expect(stored.passwordReset.tokenHash).toBe(hashLinkToken(token));
     expect(JSON.stringify(stored)).not.toContain(token);
     const minutesLeft = (stored.passwordReset.expiresAt - Date.now()) / 60_000;
-    expect(minutesLeft).toBeGreaterThan(29);
-    expect(minutesLeft).toBeLessThanOrEqual(30);
+    expect(minutesLeft).toBeGreaterThan(14);
+    expect(minutesLeft).toBeLessThanOrEqual(15);
     // The API answer never carries the token.
     expect(JSON.stringify(res.body)).not.toContain(token);
   });
@@ -203,5 +205,135 @@ describe('sendEmail with Resend: results and logs', () => {
     const log = fakeLog();
     expect(await sendEmail(message, log)).toEqual({ accepted: false, reason: 'failed' });
     expect(log.error).toHaveBeenCalledWith(expect.objectContaining({ provider: 'resend', error: 'Error' }), 'email delivery failed');
+  });
+});
+
+describe('[FORGOT_PASSWORD] logs and failures', () => {
+  const fakeLog = () => {
+    const lines = [];
+    const at = (level) => (fields, msg) => lines.push({ level, msg: typeof fields === 'string' ? fields : msg, fields: typeof fields === 'string' ? {} : fields });
+    return { lines, info: at('info'), warn: at('warn'), error: at('error') };
+  };
+  const msgs = (log) => log.lines.map((l) => l.msg);
+
+  it('logs every step up to the Resend email id, never the token or the full address', async () => {
+    await createUser({ email: 'steps@example.com' });
+    const log = fakeLog();
+    await forgotPassword({ email: 'steps@example.com' }, log);
+    await vi.waitFor(() => expect(msgs(log)).toContain('[FORGOT_PASSWORD] Resend accepted email: email-id-1'));
+    expect(msgs(log).filter((m) => m.startsWith('[FORGOT_PASSWORD]'))).toEqual([
+      '[FORGOT_PASSWORD] Request received',
+      '[FORGOT_PASSWORD] Email validation completed',
+      '[FORGOT_PASSWORD] Reset token generated',
+      '[FORGOT_PASSWORD] Reset token stored',
+      '[FORGOT_PASSWORD] Sending email through Resend',
+      '[FORGOT_PASSWORD] Resend accepted email: email-id-1',
+    ]);
+    const token = tokenIn(sentMail());
+    const all = JSON.stringify(log.lines);
+    expect(all).not.toContain(token);
+    expect(all).not.toContain('steps@example.com');
+    expect(all).toContain('s***@example.com');
+  });
+
+  it('says in the log why nothing was sent: no account, or a link sent less than a minute ago', async () => {
+    const none = fakeLog();
+    await forgotPassword({ email: 'ghost@example.com' }, none);
+    expect(msgs(none)).toContain('[FORGOT_PASSWORD] No email sent: no account uses this address');
+
+    await createUser({ email: 'quick@example.com' });
+    await forgotPassword({ email: 'quick@example.com' }, fakeLog());
+    const again = fakeLog();
+    await forgotPassword({ email: 'quick@example.com' }, again);
+    expect(msgs(again)).toContain('[FORGOT_PASSWORD] No email sent: a link was sent less than a minute ago');
+  });
+
+  it('a Resend refusal is logged with its name, status and detail, then the link is removed', async () => {
+    await createUser({ email: 'refused.log@example.com' });
+    resend.send.mockResolvedValueOnce({ data: null, error: { name: 'validation_error', statusCode: 403, message: 'You can only send testing emails to your own email address (me@example.com).' } });
+    const log = fakeLog();
+    await forgotPassword({ email: 'refused.log@example.com' }, log);
+    await vi.waitFor(() => expect(msgs(log)).toContain('[FORGOT_PASSWORD] Email not sent; the unused reset link was removed (see the provider error above)'));
+    const refused = log.lines.find((l) => l.msg === 'email refused by the provider');
+    expect(refused.fields).toMatchObject({ provider: 'resend', error: 'validation_error', statusCode: 403 });
+    expect(refused.fields.detail).toContain('only send testing emails');
+    expect(refused.fields.detail).not.toContain('me@example.com');
+  });
+
+  it('the request id ties the lines of one request together', async () => {
+    await createUser({ email: 'traced@example.com' });
+    const res = await forgot('traced@example.com').set('X-Request-Id', 'trace-1234-abcd');
+    expect(res.headers['x-request-id']).toBe('trace-1234-abcd');
+    await vi.waitFor(() => expect(resend.send).toHaveBeenCalled());
+  });
+
+  it('a database failure gives a generic error (not "sent") and sends nothing', async () => {
+    await createUser({ email: 'dbdown@example.com' });
+    const spy = vi.spyOn(User, 'findOne').mockImplementationOnce(() => {
+      throw Object.assign(new Error('connection <monitor> to 10.0.0.1:27017 closed'), { name: 'MongoNetworkError' });
+    });
+    const res = await forgot('dbdown@example.com');
+    spy.mockRestore();
+    expect(res.status).toBe(500);
+    expect(res.body.success).toBe(false);
+    expect(JSON.stringify(res.body)).not.toMatch(/Mongo|27017|10\.0\.0\.1/);
+    expect(resend.send).not.toHaveBeenCalled();
+  });
+
+  it('a failure storing the token also gives a generic error and sends nothing', async () => {
+    await createUser({ email: 'dbwrite@example.com' });
+    const spy = vi.spyOn(User, 'updateOne').mockImplementationOnce(() => {
+      throw Object.assign(new Error('not primary'), { name: 'MongoServerError' });
+    });
+    const res = await forgot('dbwrite@example.com');
+    spy.mockRestore();
+    expect(res.status).toBe(500);
+    expect(resend.send).not.toHaveBeenCalled();
+  });
+});
+
+describe('startup email check', () => {
+  const base = { NODE_ENV: 'development', MONGODB_URI: 'mongodb+srv://u:p@c.example.net/db', CLIENT_ORIGIN: 'http://localhost:5173', JWT_SECRET: 'x'.repeat(40) };
+  const envWith = (extra) => loadEnv({ ...base, RESEND_API_KEY: FAKE_KEY, ...extra });
+  const fakeLog = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
+  const said = (fn) => JSON.stringify(fn.mock.calls);
+  beforeEach(() => resend.list.mockReset());
+
+  it('reads the sender domain from either form, and accepts RESEND_FROM_EMAIL', () => {
+    expect(senderDomain('ManaVignan <no-reply@Mail.Example.in>')).toBe('mail.example.in');
+    expect(senderDomain('onboarding@resend.dev')).toBe('resend.dev');
+    expect(envWith({ RESEND_FROM_EMAIL: 'no-reply@example.in' }).EMAIL_SENDER).toBe('no-reply@example.in');
+    expect(envWith({ RESEND_FROM_EMAIL: 'b@example.in', EMAIL_FROM: 'a@example.in' }).EMAIL_SENDER).toBe('a@example.in');
+  });
+
+  it("warns that Resend's test sender only reaches the account owner", async () => {
+    resend.list.mockResolvedValue({ data: null, error: { name: 'restricted_api_key', statusCode: 401, message: 'restricted' } });
+    const log = fakeLog();
+    expect(await checkEmailSetup(log, envWith({ EMAIL_FROM: 'onboarding@resend.dev' }))).toEqual({ provider: 'resend', ok: true });
+    expect(said(log.warn)).toContain("delivers ONLY to the Resend account owner");
+  });
+
+  it('an invalid key is reported as an error, without the key', async () => {
+    resend.list.mockResolvedValue({ data: null, error: { name: 'validation_error', statusCode: 401, message: 'API key is invalid' } });
+    const log = fakeLog();
+    expect(await checkEmailSetup(log, envWith({ EMAIL_FROM: 'no-reply@example.in' }))).toMatchObject({ ok: false, problem: 'validation_error' });
+    expect(said(log.error)).toContain('Resend refused the API key');
+    expect(said(log.error) + said(log.info) + said(log.warn)).not.toContain(FAKE_KEY);
+  });
+
+  it('checks that the sender domain is added and verified (full-access key)', async () => {
+    const log = fakeLog();
+    resend.list.mockResolvedValue({ data: { data: [{ name: 'example.in', status: 'verified' }] }, error: null });
+    expect(await checkEmailSetup(log, envWith({ EMAIL_FROM: 'ManaVignan <no-reply@example.in>' }))).toEqual({ provider: 'resend', ok: true });
+    resend.list.mockResolvedValue({ data: { data: [{ name: 'example.in', status: 'pending' }] }, error: null });
+    expect(await checkEmailSetup(log, envWith({ EMAIL_FROM: 'no-reply@example.in' }))).toMatchObject({ ok: false, problem: 'domain_not_verified' });
+    resend.list.mockResolvedValue({ data: { data: [] }, error: null });
+    expect(await checkEmailSetup(log, envWith({ EMAIL_FROM: 'no-reply@other.in' }))).toMatchObject({ ok: false, problem: 'domain_missing' });
+  });
+
+  it('says when no provider is configured', async () => {
+    const log = fakeLog();
+    expect(await checkEmailSetup(log, loadEnv(base))).toMatchObject({ provider: null, ok: false });
+    expect(log.warn).toHaveBeenCalled();
   });
 });

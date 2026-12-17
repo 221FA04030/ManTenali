@@ -50,7 +50,8 @@ export async function verifyEmail(req, res) {
 }
 
 export async function forgotPassword(req, res) {
-  await authService.forgotPassword(req.validated.body, req.log);
+  // requestId ties every [FORGOT_PASSWORD] line, including the background send, to this request.
+  await authService.forgotPassword(req.validated.body, req.log?.child?.({ requestId: req.id }) ?? req.log);
   // The same answer whether or not the address has an account.
   return ok(res, { requested: true });
 }

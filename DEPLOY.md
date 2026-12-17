@@ -134,11 +134,18 @@ Sign-up confirmation, password reset and "password changed" emails go through **
    Until then, the test sender `onboarding@resend.dev` only delivers to the email address of the Resend
    account owner; every other recipient is refused (the API logs `validation_error` 403).
 2. Resend > **API Keys** > create a key with *Sending access*.
-3. Render > service > **Environment**: `RESEND_API_KEY` (the key), `EMAIL_FROM` (for example
-   `ManaVignan <no-reply@your-domain>`, on the verified domain) and `CLIENT_URL` or `APP_URL` (the https address
-   of the web app, which reset links open). Saving restarts the service.
-4. Check: request a reset from the app, then look in Resend > **Emails**: *Delivered*, *Bounced* or *Failed*
-   there is the real outcome; the API only knows that Resend accepted the request.
+3. Render > service > **Environment**: `RESEND_API_KEY` (the key), `EMAIL_FROM` or `RESEND_FROM_EMAIL` (for
+   example `ManaVignan <no-reply@your-domain>`, on the verified domain) and `CLIENT_URL` or `APP_URL` (the https
+   address of the web app, which reset links open). Saving restarts the service.
+4. Render > **Logs** right after a start: a line beginning `[EMAIL]` says whether Resend accepted the key and
+   whether the sender domain is verified (a sending-only key cannot check the domain; it says so).
+5. Request a reset from the app. Render > **Logs**, filter `[FORGOT_PASSWORD]`: each step is logged with the
+   request id, ending in `Resend accepted email: <id>`, or saying why nothing was sent (no account with that
+   address, a link sent less than a minute ago, or the error Resend returned).
+6. Resend > **Emails**: find that id. *Delivered*, *Bounced* or *Failed* there is the real outcome; the API only
+   knows that Resend accepted the request. Requests Resend refused never appear there.
+
+Reset links expire after 15 minutes and work once.
 
 The key is a secret: it never goes into the repository, a `VITE_` variable or the logs.
 

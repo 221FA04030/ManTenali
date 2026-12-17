@@ -493,7 +493,7 @@
       "sending": "Sending…",
       "sentTitle": "Check your inbox",
       "sent": "We've sent password reset instructions if an account exists with this email address. Please check your inbox.",
-      "spam": "Can't find it? Look in your spam or promotions folder. The link expires in 30 minutes.",
+      "spam": "Can't find it? Look in your spam or promotions folder. The link expires in 15 minutes.",
       "again": "Send another link",
       "back": "Back to log in"
     },

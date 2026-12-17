@@ -68,6 +68,9 @@ const envSchema = z.object({
   SMTP_PASS: z.string().optional().transform((v) => v || undefined),
   EMAIL_FROM: z.string().optional().transform((v) => v || undefined)
     .pipe(z.string().regex(/^[^\r\n<>]*<?[^\s@<>]+@[^\s@<>]+>?$/, 'must look like "ManaVignan <no-reply@example.in>"').optional()),
+  // Another name for EMAIL_FROM (EMAIL_FROM wins when both are set).
+  RESEND_FROM_EMAIL: z.string().optional().transform((v) => v || undefined)
+    .pipe(z.string().regex(/^[^\r\n<>]*<?[^\s@<>]+@[^\s@<>]+>?$/, 'must look like "ManaVignan <no-reply@example.in>"').optional()),
   // Local development only: write each email as a file here instead of sending it.
   EMAIL_OUTBOX_DIR: z.string().optional().transform((v) => v || undefined),
 
@@ -106,7 +109,9 @@ function productionProblems(env) {
   if (!env.RESEND_API_KEY && !env.SMTP_HOST) {
     problems.push('RESEND_API_KEY or SMTP_HOST is required in production (verification and password reset emails)');
   }
-  if (!env.EMAIL_FROM) problems.push('EMAIL_FROM is required in production (the sender of account emails)');
+  if (!env.EMAIL_FROM && !env.RESEND_FROM_EMAIL) {
+    problems.push('EMAIL_FROM (or RESEND_FROM_EMAIL) is required in production (the sender of account emails)');
+  }
   if (env.TRANSPORT_API_URL && !env.TRANSPORT_API_URL.startsWith('https://')) problems.push('TRANSPORT_API_URL must use https:// in production');
   if (env.EMAIL_OUTBOX_DIR) problems.push('EMAIL_OUTBOX_DIR is for local development only; remove it in production');
   return problems;
@@ -137,6 +142,8 @@ export function loadEnv(source = process.env) {
     APP_BASE_URL: (env.APP_URL ?? env.CLIENT_URL ?? csv(env.CLIENT_ORIGIN)[0]).replace(/\/+$/, ''),
     // Who sends account emails: Resend when its key is set, else SMTP; none in development and tests.
     EMAIL_PROVIDER: env.RESEND_API_KEY ? 'resend' : env.SMTP_HOST ? 'smtp' : null,
+    // The sender of account emails: EMAIL_FROM, else RESEND_FROM_EMAIL.
+    EMAIL_SENDER: env.EMAIL_FROM ?? env.RESEND_FROM_EMAIL,
     isProduction: env.NODE_ENV === 'production',
     isTest: env.NODE_ENV === 'test',
   });

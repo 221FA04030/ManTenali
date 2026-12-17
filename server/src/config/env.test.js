@@ -77,7 +77,7 @@ describe('production rules (Step 10)', () => {
     expect(fail({ APP_URL: 'http://manatenali.in' })).toMatch(/APP_URL \(or CLIENT_URL\) must be the https/);
     expect(fail({ APP_URL: '' })).toMatch(/APP_URL/);
     expect(fail({ SMTP_HOST: '' })).toMatch(/RESEND_API_KEY or SMTP_HOST is required/);
-    expect(fail({ EMAIL_FROM: '' })).toMatch(/EMAIL_FROM is required/);
+    expect(fail({ EMAIL_FROM: '' })).toMatch(/EMAIL_FROM \(or RESEND_FROM_EMAIL\) is required/);
     expect(fail({ EMAIL_OUTBOX_DIR: 'tmp/outbox' })).toMatch(/EMAIL_OUTBOX_DIR is for local development only/);
     expect(fail({ EMAIL_FROM: 'Bad\r\nBcc: x@y.z <a@b.c>' })).toMatch(/EMAIL_FROM/);
     // the same values are fine outside production

@@ -53,6 +53,27 @@ describe('forgot password', () => {
     await user.click(screen.getByRole('button', { name: 'Send reset link' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Too many/i);
   });
+
+  it('a server error or no connection shows an error, never "check your inbox"', async () => {
+    let fail = 'server';
+    mockApi({
+      'GET /auth/me': signedOut,
+      'POST /auth/forgot-password': () => {
+        if (fail === 'network') throw new TypeError('Failed to fetch');
+        return { status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'x' } } };
+      },
+    });
+    renderApp('/forgot-password');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'me@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Please try again.');
+    fail = 'network';
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent("Can't reach the server"));
+    expect(screen.queryByText(/if an account exists/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send reset link' })).toBeEnabled();
+  });
 });
 
 describe('reset password', () => {

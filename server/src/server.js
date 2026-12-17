@@ -3,6 +3,7 @@ import { connectDb, disconnectDb, redactUri } from './config/db.js';
 import { createLogger } from './common/utils/logger.js';
 import { createApp } from './app.js';
 import { missingCloudinaryVars } from './common/integrations/cloudinary.js';
+import { checkEmailSetup } from './common/integrations/email.js';
 import { initErrorReporting } from './common/integrations/sentry.js';
 import { cachedRead } from './common/utils/readCache.js';
 import { warmCategoryCache, listCategories } from './modules/categories/categories.service.js';
@@ -79,6 +80,7 @@ async function main() {
     logger.info(`API listening on port ${env.PORT}`);
     warmUp(logger);
     checkTransport(logger);
+    checkEmailSetup(logger, env);
   });
 
   const shutdown = async (signal) => {

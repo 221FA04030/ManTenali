@@ -41,7 +41,7 @@ const safeProviderMessage = (message) => String(message ?? '').replace(EMAIL_IN_
 /** Send one message through Resend. Its SDK reports API errors as { error } instead of throwing. */
 async function sendWithResend(env, message, meta, log) {
   const { data, error } = await getResend(env).emails.send({
-    from: env.EMAIL_FROM,
+    from: env.EMAIL_SENDER,
     to: [message.to],
     subject: message.subject,
     html: message.html,
@@ -87,6 +87,67 @@ export function maskEmail(address) {
   return `${local.slice(0, 1)}***@${domain}`;
 }
 
+/** The domain of a sender like "ManaVignan <no-reply@example.in>" or "no-reply@example.in". */
+export function senderDomain(sender) {
+  return /@([^\s@<>]+)>?\s*$/.exec(String(sender ?? ''))?.[1]?.toLowerCase() ?? null;
+}
+
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), ms))]);
+
+/**
+ * Startup check, so the log says plainly whether account emails can work (password reset fails
+ * silently for users otherwise: they are always told "if an account exists, we sent a link").
+ * Never logs the key. Resolves to { provider, ok, problem? }; never throws.
+ */
+export async function checkEmailSetup(log, env = getEnv()) {
+  const domain = senderDomain(env.EMAIL_SENDER);
+  if (!env.EMAIL_PROVIDER) {
+    log?.warn?.('[EMAIL] No email provider configured (RESEND_API_KEY or SMTP_HOST): account emails are not sent');
+    return { provider: null, ok: false, problem: 'not_configured' };
+  }
+  if (env.EMAIL_PROVIDER === 'smtp') {
+    log?.info?.({ provider: 'smtp', senderDomain: domain }, '[EMAIL] Account emails are sent over SMTP');
+    return { provider: 'smtp', ok: true };
+  }
+  if (domain === 'resend.dev') {
+    log?.warn?.(
+      { provider: 'resend', senderDomain: domain },
+      "[EMAIL] Sender is Resend's test address: Resend delivers ONLY to the Resend account owner's own email and refuses every other recipient. Verify a domain in Resend and set EMAIL_FROM to an address on it",
+    );
+  }
+  try {
+    const { data, error } = await withTimeout(getResend(env).domains.list(), 8000);
+    if (error?.name === 'restricted_api_key') {
+      // A "sending access" key: valid, but it may not list domains.
+      log?.info?.({ provider: 'resend', senderDomain: domain }, '[EMAIL] Resend key accepted (sending-only key, sender domain not checked)');
+      return { provider: 'resend', ok: true };
+    }
+    if (error) {
+      log?.error?.(
+        { provider: 'resend', error: error.name, statusCode: error.statusCode ?? null, detail: safeProviderMessage(error.message) },
+        '[EMAIL] Resend refused the API key: no account email can be sent. Check RESEND_API_KEY',
+      );
+      return { provider: 'resend', ok: false, problem: error.name };
+    }
+    if (domain === 'resend.dev') return { provider: 'resend', ok: true, problem: 'test_sender' };
+    const found = (data?.data ?? []).find((d) => d.name?.toLowerCase() === domain);
+    if (!found) {
+      log?.error?.({ provider: 'resend', senderDomain: domain }, '[EMAIL] The sender domain is not added to Resend: every email will be refused. Add and verify it in Resend > Domains');
+      return { provider: 'resend', ok: false, problem: 'domain_missing' };
+    }
+    if (found.status !== 'verified') {
+      log?.error?.({ provider: 'resend', senderDomain: domain, domainStatus: found.status }, '[EMAIL] The sender domain is not verified in Resend yet: emails will be refused');
+      return { provider: 'resend', ok: false, problem: 'domain_not_verified' };
+    }
+    log?.info?.({ provider: 'resend', senderDomain: domain }, '[EMAIL] Resend ready: key accepted, sender domain verified');
+    return { provider: 'resend', ok: true };
+  } catch (err) {
+    log?.warn?.({ provider: 'resend', error: err?.name ?? 'Error' }, '[EMAIL] Could not reach Resend to check the setup (emails will still be tried)');
+    return { provider: 'resend', ok: false, problem: 'unreachable' };
+  }
+}
+
 export function isEmailConfigured() {
   return Boolean(getEnv().EMAIL_PROVIDER);
 }
@@ -102,7 +163,7 @@ export async function sendEmail({ to, subject, html, text, kind }, log) {
   try {
     if (env.EMAIL_PROVIDER === 'resend') return await sendWithResend(env, { to, subject, html, text, kind }, meta, log);
     if (env.EMAIL_PROVIDER === 'smtp') {
-      const info = await getTransport(env).sendMail({ from: env.EMAIL_FROM, to, subject, html, text });
+      const info = await getTransport(env).sendMail({ from: env.EMAIL_SENDER, to, subject, html, text });
       log?.info?.({ ...meta, provider: 'smtp', messageId: info.messageId }, 'email accepted by the provider');
       return { accepted: true, id: info.messageId ?? null };
     }

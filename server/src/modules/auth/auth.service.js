@@ -2,13 +2,13 @@ import { createHash, randomBytes } from 'node:crypto';
 import * as usersService from '../users/users.service.js';
 import { isEmailVerified } from '../users/users.model.js';
 import { verifyGoogleIdToken } from '../../common/integrations/googleAuth.js';
-import { sendEmail } from '../../common/integrations/email.js';
+import { sendEmail, maskEmail } from '../../common/integrations/email.js';
 import { AppError } from '../../common/errors/index.js';
 import { getEnv } from '../../config/env.js';
 import { verificationEmail, passwordResetEmail, passwordChangedEmail, welcomeEmail } from './auth.emails.js';
 
 export const VERIFY_LINK_HOURS = 24;
-export const RESET_LINK_MINUTES = 30;
+export const RESET_LINK_MINUTES = 15;
 /** How long before another verification or reset email may be sent to the same account. */
 export const RESEND_COOLDOWN_SECONDS = 60;
 
@@ -129,15 +129,51 @@ export function sendPasswordResetEmail(user, resetUrl, log) {
  * unusable link is left behind and the person can ask again straight away.
  */
 export async function forgotPassword({ email }, log) {
+  // Every step is logged (address masked, never the token), because the person is always told the
+  // same thing and the log is the only place that says what really happened.
+  const to = maskEmail(email);
+  log?.info?.({ to }, '[FORGOT_PASSWORD] Request received');
+  log?.info?.({ to }, '[FORGOT_PASSWORD] Email validation completed');
   const user = await usersService.findByEmailForLinks(email);
-  if (!user || user.status === 'blocked' || !user.email) return;
-  if (secondsSince(user.passwordReset?.sentAt) < RESEND_COOLDOWN_SECONDS) return;
+  if (!user || !user.email) {
+    log?.info?.({ to }, '[FORGOT_PASSWORD] No email sent: no account uses this address');
+    return;
+  }
+  if (user.status === 'blocked') {
+    log?.info?.({ to }, '[FORGOT_PASSWORD] No email sent: the account is blocked');
+    return;
+  }
+  const waited = secondsSince(user.passwordReset?.sentAt);
+  if (waited < RESEND_COOLDOWN_SECONDS) {
+    log?.info?.({ to, retryAfterS: Math.ceil(RESEND_COOLDOWN_SECONDS - waited) }, '[FORGOT_PASSWORD] No email sent: a link was sent less than a minute ago');
+    return;
+  }
   const { token, tokenHash } = newLinkToken();
+  log?.info?.({ to }, '[FORGOT_PASSWORD] Reset token generated');
   await usersService.setPasswordResetLink(user._id, { tokenHash, expiresAt: new Date(Date.now() + RESET_LINK_MINUTES * 60_000) });
-  // Not awaited: the answer must not wait on (or reveal) the mail provider.
-  sendPasswordResetEmail(user, linkTo('reset-password', token), log)
-    .then(({ accepted }) => (accepted ? undefined : usersService.clearPasswordResetLink(user._id, tokenHash)))
-    .catch((err) => log?.error?.({ error: err?.name ?? 'Error' }, 'password reset follow-up failed'));
+  log?.info?.({ to, expiresInMin: RESET_LINK_MINUTES }, '[FORGOT_PASSWORD] Reset token stored');
+  // The answer does not wait for the provider: a slower answer for real accounts would tell
+  // anyone which addresses are registered. The send is still awaited (below) and its result logged.
+  deliverResetLink(user, token, tokenHash, log);
+}
+
+/** Send the reset email, log the outcome, and remove the link again if it could not be sent. */
+async function deliverResetLink(user, token, tokenHash, log) {
+  const to = maskEmail(user.email);
+  try {
+    const provider = getEnv().EMAIL_PROVIDER;
+    const name = provider === 'resend' ? 'Resend' : provider === 'smtp' ? 'SMTP' : 'the local outbox';
+    log?.info?.({ to, provider }, `[FORGOT_PASSWORD] Sending email through ${name}`);
+    const result = await sendPasswordResetEmail(user, linkTo('reset-password', token), log);
+    if (result.accepted) {
+      log?.info?.({ to, provider, emailId: result.id }, `[FORGOT_PASSWORD] ${name} accepted email: ${result.id ?? '(no id)'}`);
+      return;
+    }
+    await usersService.clearPasswordResetLink(user._id, tokenHash);
+    log?.error?.({ to, reason: result.reason }, '[FORGOT_PASSWORD] Email not sent; the unused reset link was removed (see the provider error above)');
+  } catch (err) {
+    log?.error?.({ to, error: err?.name ?? 'Error', detail: String(err?.message ?? '').slice(0, 200) }, '[FORGOT_PASSWORD] Sending the reset email failed');
+  }
 }
 
 /** Whether a reset link can still be used, so the page can say so before asking for a password. */

@@ -171,7 +171,7 @@ describe('forgot and reset password', () => {
     await vi.waitFor(() => expect(testOutbox.all()).toHaveLength(1));
     expect(testOutbox.last()).toMatchObject({ to: 'known@example.com', kind: 'password_reset' });
     expect(testOutbox.last().text).toMatch(/\/reset-password#token=/);
-    expect(testOutbox.last().text).toMatch(/30 minutes/);
+    expect(testOutbox.last().text).toMatch(/15 minutes/);
   });
 
   it('rejects a malformed email address', async () => {
