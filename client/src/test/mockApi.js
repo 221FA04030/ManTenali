@@ -39,8 +39,11 @@ export function mockApi(handlers = {}) {
   return { fetchMock, calls };
 }
 
-/** GET /auth/me for someone who is not signed in. */
+/** GET /auth/me when the browser sent a session cookie that is no longer valid (expired, revoked, forged). */
 export const signedOut = () => ({ status: 401, body: { success: false, error: { code: 'UNAUTHENTICATED', message: 'no' } } });
+
+/** GET /auth/me when the browser sent no session cookie at all: "nobody is signed in". */
+export const anonymous = () => ok(null);
 
 export const ok = (data, meta) => ({ success: true, data, ...(meta ? { meta } : {}) });
 

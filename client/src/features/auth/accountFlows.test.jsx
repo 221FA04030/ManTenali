@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { screen, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
+import { anonymous, mockApi, ok, sampleUser, signedOut } from '../../test/mockApi.js';
 
 const TOKEN = 'a'.repeat(20) + 'B'.repeat(20) + '_-9'; // 43 characters, like the server's
 const unverified = () => sampleUser({ emailVerified: false, email: 'new@example.com' });
@@ -22,6 +22,27 @@ describe('forgot password', () => {
     await user.click(screen.getByRole('link', { name: 'Forgot password?' }));
     expect(router.state.location.pathname).toBe('/forgot-password');
     expect(await screen.findByLabelText('Email')).toHaveValue('me@example.com');
+  });
+
+  it.each([
+    ['no session cookie (200, nobody)', anonymous],
+    ['an ended session (401)', signedOut],
+  ])('opens for a logged-out visitor with %s: no redirect, no auth error, form works', async (_label, me) => {
+    const { calls } = mockApi({ 'GET /auth/me': me, 'POST /auth/forgot-password': () => ok({ requested: true }) });
+    const { router } = renderApp('/forgot-password');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'me@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByText(/if an account exists with this email address/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/forgot-password');
+    expect(screen.queryByText(/session (has )?ended/i)).not.toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/auth/forgot-password')).toHaveLength(1);
+  });
+
+  it('protected pages still send a visitor with no session to the login screen', async () => {
+    mockApi({ 'GET /auth/me': anonymous });
+    const { router } = renderApp('/profile');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 
   it('validates the email, sends one request, and shows the same neutral confirmation', async () => {

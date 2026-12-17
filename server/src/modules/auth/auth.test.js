@@ -64,7 +64,8 @@ describe('POST /auth/login, GET /auth/me, POST /auth/logout', () => {
     const out = await agent.post('/api/v1/auth/logout');
     expect(out.status).toBe(200);
     const after = await agent.get('/api/v1/auth/me');
-    expect(after.status).toBe(401);
+    expect(after.status).toBe(200);
+    expect(after.body.data).toBeNull();
   });
 
   it('rejects wrong passwords and unknown emails with the same 401', async () => {
@@ -93,10 +94,19 @@ describe('POST /auth/login, GET /auth/me, POST /auth/logout', () => {
     expect(res.status).toBe(403);
   });
 
-  it('returns 401 for missing or forged session cookies', async () => {
-    expect((await request(app).get('/api/v1/auth/me')).status).toBe(401);
+  it('answers "nobody is signed in" (200, data null, never cached) when no session cookie is sent', async () => {
+    const res = await request(app).get('/api/v1/auth/me');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, data: null });
+    expect(res.headers['cache-control']).toBe('no-store');
+    // Protected endpoints are unchanged: no cookie is still 401.
+    expect((await request(app).patch('/api/v1/users/me').set('Origin', TEST_ORIGIN).send({ name: 'X Y' })).status).toBe(401);
+  });
+
+  it('still returns 401 for a forged session cookie', async () => {
     const forged = await request(app).get('/api/v1/auth/me').set('Cookie', 'mt_session=eyJhbGciOiJub25lIn0.e30.');
     expect(forged.status).toBe(401);
+    expect(forged.headers['cache-control']).toBe('no-store');
   });
 });
 

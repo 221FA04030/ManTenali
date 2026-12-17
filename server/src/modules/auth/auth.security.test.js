@@ -92,7 +92,8 @@ describe('Logout and session invalidation', () => {
     const res = await post(agent, '/logout');
     expect(res.status).toBe(200);
     expect(sessionCookie(res)).toMatch(/mt_session=;.*Expires=Thu, 01 Jan 1970/i);
-    expect((await agent.get('/api/v1/auth/me')).status).toBe(401);
+    // The cookie is gone, so the app is told nobody is signed in.
+    expect((await agent.get('/api/v1/auth/me')).body).toEqual({ success: true, data: null });
   });
 
   it('"sign out of all devices" ends every session, including ones on other devices', async () => {
@@ -106,7 +107,8 @@ describe('Logout and session invalidation', () => {
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual({ loggedOut: true, everywhere: true });
 
-    expect((await phone.get('/api/v1/auth/me')).status).toBe(401);
+    // This device's cookie was cleared; the other devices still send theirs and are refused.
+    expect((await phone.get('/api/v1/auth/me')).body).toEqual({ success: true, data: null });
     expect((await laptop.get('/api/v1/auth/me')).status).toBe(401);
     expect((await request(app).get('/api/v1/auth/me').set('Cookie', `mt_session=${stolen}`)).status).toBe(401);
     // Signing in again works as normal.
@@ -128,7 +130,9 @@ describe('Unauthorized API access', () => {
         me.set('Cookie', cookie);
         patch.set('Cookie', cookie);
       }
-      expect((await me).status).toBe(401);
+      // No cookie: /auth/me answers "nobody" (no identity); any cookie that is not valid: 401.
+      if (cookie) expect((await me).status).toBe(401);
+      else expect((await me).body).toEqual({ success: true, data: null });
       expect((await patch).status).toBe(401);
     }
   });

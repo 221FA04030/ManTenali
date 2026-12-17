@@ -29,8 +29,10 @@ export function AuthProvider({ children }) {
     queryKey: authKeys.me,
     queryFn: async () => {
       try {
+        // null: no session cookie was sent, nobody is signed in (public pages ask too).
         return await authApi.me();
       } catch (err) {
+        // 401/403: a session cookie was sent but has ended (expired, signed out elsewhere, blocked).
         if (err?.status === 401 || err?.status === 403) return null;
         throw err;
       }

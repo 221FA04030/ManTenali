@@ -13,6 +13,19 @@ import {
   resetPasswordSchema,
 } from './auth.validation.js';
 import * as controller from './auth.controller.js';
+import { SESSION_COOKIE } from '../../common/utils/jwt.js';
+import { ok } from '../../common/utils/response.js';
+
+function noStore(_req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  next();
+}
+
+/** No session cookie sent: answer "nobody is signed in" instead of 401. */
+function anonymousWithoutSession(req, res, next) {
+  if (req.cookies?.[SESSION_COOKIE]) return next();
+  return ok(res, null);
+}
 
 /** realLimits: use the production limits even under tests (for the rate-limit tests). */
 export function buildAuthRoutes({ realLimits = false } = {}) {
@@ -52,7 +65,12 @@ export function buildAuthRoutes({ realLimits = false } = {}) {
   router.post('/logout', authenticateAllowUnverified, asyncHandler(controller.logout));
   // Ends every session of the account on every device (sessionVersion + 1).
   router.post('/logout-all', authenticateAllowUnverified, asyncHandler(controller.logoutAll));
-  router.get('/me', authenticateAllowUnverified, asyncHandler(controller.me));
+  // "Who is signed in?" The app asks on every page, public ones (login, forgot password)
+  // included. With no session cookie at all the honest answer is "nobody" (200, data: null),
+  // not an error. A cookie that is there but forged, expired, revoked or blocked still goes
+  // through authenticate and is refused (401/403), so the app learns the session has ended.
+  // The answer depends on the caller's cookie, so it must never be cached.
+  router.get('/me', noStore, anonymousWithoutSession, authenticateAllowUnverified, asyncHandler(controller.me));
   router.post('/resend-verification', authenticateAllowUnverified, resendPerAccount, asyncHandler(controller.resendVerification));
   // Links opened from an email: no session needed (the link may open on another device).
   router.post('/verify-email', linkChecks, validate({ body: tokenSchema }), asyncHandler(controller.verifyEmail));
