@@ -74,9 +74,10 @@ describe('production rules (Step 10)', () => {
     expect(local).not.toMatch(/localhost:27017/);
     expect(fail({ SENTRY_DSN: 'http://insecure' })).toMatch(/SENTRY_DSN/);
     // email: links must be https, and sign-up cannot work without a mail server
-    expect(fail({ APP_URL: 'http://manatenali.in' })).toMatch(/APP_URL must be the https/);
+    expect(fail({ APP_URL: 'http://manatenali.in' })).toMatch(/APP_URL \(or CLIENT_URL\) must be the https/);
     expect(fail({ APP_URL: '' })).toMatch(/APP_URL/);
-    expect(fail({ SMTP_HOST: '' })).toMatch(/SMTP_HOST and EMAIL_FROM are required/);
+    expect(fail({ SMTP_HOST: '' })).toMatch(/RESEND_API_KEY or SMTP_HOST is required/);
+    expect(fail({ EMAIL_FROM: '' })).toMatch(/EMAIL_FROM is required/);
     expect(fail({ EMAIL_OUTBOX_DIR: 'tmp/outbox' })).toMatch(/EMAIL_OUTBOX_DIR is for local development only/);
     expect(fail({ EMAIL_FROM: 'Bad\r\nBcc: x@y.z <a@b.c>' })).toMatch(/EMAIL_FROM/);
     // the same values are fine outside production
@@ -96,5 +97,42 @@ describe('email links (APP_BASE_URL)', () => {
   it('uses APP_URL without a trailing slash, else the first allowed origin', () => {
     expect(loadEnv({ ...valid, APP_URL: 'https://app.example.in/' }).APP_BASE_URL).toBe('https://app.example.in');
     expect(loadEnv({ ...valid, CLIENT_ORIGIN: 'http://localhost:5173,http://localhost:4173' }).APP_BASE_URL).toBe('http://localhost:5173');
+  });
+});
+
+describe('Resend (email provider)', () => {
+  const prodResend = {
+    ...valid,
+    NODE_ENV: 'production',
+    CLIENT_ORIGIN: 'https://manatenali.vercel.app',
+    CLIENT_URL: 'https://manatenali.vercel.app/',
+    RESEND_API_KEY: 're_test_only_not_a_real_key_0123',
+    EMAIL_FROM: 'onboarding@resend.dev',
+  };
+
+  it('production starts with Resend and CLIENT_URL alone (no SMTP, no APP_URL)', () => {
+    const env = loadEnv(prodResend);
+    expect(env.EMAIL_PROVIDER).toBe('resend');
+    expect(env.APP_BASE_URL).toBe('https://manatenali.vercel.app');
+  });
+
+  it('prefers Resend when both providers are set; APP_URL wins over CLIENT_URL', () => {
+    const env = loadEnv({ ...prodResend, SMTP_HOST: 'smtp.example.invalid', APP_URL: 'https://app.example.in' });
+    expect(env.EMAIL_PROVIDER).toBe('resend');
+    expect(env.APP_BASE_URL).toBe('https://app.example.in');
+    expect(loadEnv({ ...valid, SMTP_HOST: 'smtp.example.invalid' }).EMAIL_PROVIDER).toBe('smtp');
+    expect(loadEnv(valid).EMAIL_PROVIDER).toBeNull();
+  });
+
+  it('refuses http reset links and a malformed key in production, never printing the key', () => {
+    expect(() => loadEnv({ ...prodResend, CLIENT_URL: 'http://manatenali.vercel.app' })).toThrow(/APP_URL \(or CLIENT_URL\) must be the https/);
+    let message = '';
+    try {
+      loadEnv({ ...prodResend, RESEND_API_KEY: 'sk_live_wrong_provider_secret' });
+    } catch (err) {
+      message = err.message;
+    }
+    expect(message).toMatch(/RESEND_API_KEY must be a Resend API key/);
+    expect(message).not.toContain('sk_live_wrong_provider_secret');
   });
 });

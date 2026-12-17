@@ -25,7 +25,7 @@ const COPY = {
       expiry: (h) => `This link works once and expires in ${h} hours.`,
     },
     reset: {
-      subject: `Reset your ${BRAND} password`,
+      subject: `Reset Your ${BRAND} Password`,
       lead: 'We received a request to reset the password for your account.',
       button: 'Choose a new password',
       expiry: (m) => `This link works once and expires in ${m} minutes. After the reset you will be signed out on every device.`,
@@ -128,11 +128,11 @@ export function passwordResetEmail({ name, language, url, minutes }) {
     html: layout({
       lang: language,
       preheader: c.reset.lead,
-      paragraphs: [escapeHtml(c.hello(name)), escapeHtml(c.reset.lead)],
+      paragraphs: [escapeHtml(c.hello(name)), escapeHtml(c.reset.lead), `<strong>${escapeHtml(c.reset.expiry(minutes))}</strong>`, escapeHtml(c.ignore)],
       button: c.reset.button,
       url,
       fallback: c.linkFallback,
-      footer: `${c.reset.expiry(minutes)} ${c.ignore} ${c.footer}`,
+      footer: c.footer,
     }),
     text: [c.hello(name), '', c.reset.lead, '', `${c.reset.button}: ${url}`, '', c.reset.expiry(minutes), c.ignore, '', c.footer].join('\n'),
   };

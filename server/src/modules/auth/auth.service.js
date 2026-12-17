@@ -48,8 +48,8 @@ async function sendVerificationLink(user, log) {
 /** Email/password sign-up: the account starts unconfirmed and a verification email goes out. */
 export async function register(input, log) {
   const user = await usersService.createWithPassword(input);
-  const { delivered } = await sendVerificationLink(user, log);
-  return { user, emailSent: delivered };
+  const { accepted } = await sendVerificationLink(user, log);
+  return { user, emailSent: accepted };
 }
 
 export async function login({ email, password }) {
@@ -104,8 +104,8 @@ export async function resendVerification(userId, log) {
       { field: 'retryAfter', message: String(retryAfter) },
     ]);
   }
-  const { delivered } = await sendVerificationLink(user, log);
-  return { alreadyVerified: false, emailSent: delivered, retryAfter: RESEND_COOLDOWN_SECONDS };
+  const { accepted } = await sendVerificationLink(user, log);
+  return { alreadyVerified: false, emailSent: accepted, retryAfter: RESEND_COOLDOWN_SECONDS };
 }
 
 /** Open a verification link: confirms the email once; expired, replaced or used links fail. */
@@ -115,10 +115,18 @@ export async function verifyEmail({ token }) {
   return { verified: true, userId: String(user._id) };
 }
 
+/** The reset email (template in auth.emails.js), sent through the configured provider. */
+export function sendPasswordResetEmail(user, resetUrl, log) {
+  const message = passwordResetEmail({ name: user.name, language: user.language, url: resetUrl, minutes: RESET_LINK_MINUTES });
+  return sendEmail({ to: user.email, kind: 'password_reset', ...message }, log);
+}
+
 /**
  * "Forgot password?". Always answers the same way, whether or not the address has an account,
  * and sends in the background so timing does not tell either. Blocked accounts get nothing;
- * a second request within the cooldown is ignored.
+ * a second request within the cooldown is ignored. A new link replaces any earlier one, which
+ * stops working. If the provider refuses the email, the new link is removed again, so no
+ * unusable link is left behind and the person can ask again straight away.
  */
 export async function forgotPassword({ email }, log) {
   const user = await usersService.findByEmailForLinks(email);
@@ -126,9 +134,10 @@ export async function forgotPassword({ email }, log) {
   if (secondsSince(user.passwordReset?.sentAt) < RESEND_COOLDOWN_SECONDS) return;
   const { token, tokenHash } = newLinkToken();
   await usersService.setPasswordResetLink(user._id, { tokenHash, expiresAt: new Date(Date.now() + RESET_LINK_MINUTES * 60_000) });
-  const message = passwordResetEmail({ name: user.name, language: user.language, url: linkTo('reset-password', token), minutes: RESET_LINK_MINUTES });
-  // Not awaited: the answer must not wait on (or reveal) the mail server.
-  sendEmail({ to: user.email, kind: 'password_reset', ...message }, log).catch(() => {});
+  // Not awaited: the answer must not wait on (or reveal) the mail provider.
+  sendPasswordResetEmail(user, linkTo('reset-password', token), log)
+    .then(({ accepted }) => (accepted ? undefined : usersService.clearPasswordResetLink(user._id, tokenHash)))
+    .catch((err) => log?.error?.({ error: err?.name ?? 'Error' }, 'password reset follow-up failed'));
 }
 
 /** Whether a reset link can still be used, so the page can say so before asking for a password. */

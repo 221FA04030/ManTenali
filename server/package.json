@@ -35,6 +35,7 @@
     "nodemailer": "^10.6.6",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "resend": "^6.47.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

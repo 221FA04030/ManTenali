@@ -272,6 +272,11 @@ async function resetPasswordWithLinkWrite(tokenHash, password) {
 }
 export const resetPasswordWithLink = clearingSessionsLater(resetPasswordWithLinkWrite);
 
+/** Remove a reset link that could not be emailed (only that one: a newer link is kept). */
+export async function clearPasswordResetLink(userId, tokenHash) {
+  await User.updateOne({ _id: userId, 'passwordReset.tokenHash': tokenHash }, { $unset: { passwordReset: 1 } });
+}
+
 /** "Sign out of all devices": every session token issued so far stops working. */
 async function endAllSessionsWrite(userId) {
   await User.updateOne({ _id: userId }, { $inc: { sessionVersion: 1 } });

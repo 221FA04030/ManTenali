@@ -125,6 +125,23 @@ stop timeline. Students use their Mana Vignan session; there is no second sign-i
 - **UptimeRobot:** an HTTP(s) monitor on `https://api.manatenali.in/api/v1/health` every 5 minutes. It returns
   503 when the database is unreachable, so database outages alert too.
 
+## 6a. Account emails (Resend)
+
+Sign-up confirmation, password reset and "password changed" emails go through **Resend** when
+`RESEND_API_KEY` is set on Render (otherwise SMTP, see `server/.env.example`).
+
+1. Resend > **Domains** > add your domain and create the DNS records it shows (SPF, DKIM). Wait for "Verified".
+   Until then, the test sender `onboarding@resend.dev` only delivers to the email address of the Resend
+   account owner; every other recipient is refused (the API logs `validation_error` 403).
+2. Resend > **API Keys** > create a key with *Sending access*.
+3. Render > service > **Environment**: `RESEND_API_KEY` (the key), `EMAIL_FROM` (for example
+   `ManaVignan <no-reply@your-domain>`, on the verified domain) and `CLIENT_URL` or `APP_URL` (the https address
+   of the web app, which reset links open). Saving restarts the service.
+4. Check: request a reset from the app, then look in Resend > **Emails**: *Delivered*, *Bounced* or *Failed*
+   there is the real outcome; the API only knows that Resend accepted the request.
+
+The key is a secret: it never goes into the repository, a `VITE_` variable or the logs.
+
 ## 7. Continuous integration
 
 `.github/workflows/ci.yml` runs lint, all tests, the build and a dependency audit on every pull request and on
