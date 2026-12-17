@@ -57,6 +57,19 @@ function Suggestions({ text, onPick }) {
 
 /** /search - one box across businesses, offers, events, ads and posts (FR-SRCH-1/2/3). */
 /** Ads show as a photo grid (two columns on phones); everything else as a card list. */
+/**
+ * A record already shown on an earlier page is not shown again. Pages are offsets into a ranked
+ * list, so when results change between requests (a new ad, a new post) "Load more" can return a
+ * record that page 1 already had.
+ */
+const withoutRepeats = (results) => {
+  const seen = new Set();
+  return results.filter((item) => !seen.has(item.id) && seen.add(item.id));
+};
+
+/** React key for a result: ids are only unique within one type (a business and an ad may share one). */
+const resultKey = (type, item) => `${type}-${item.id}`;
+
 const listClass = (type) => (type === 'listing' ? 'grid grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] gap-3 sm:grid-cols-3' : 'card-list');
 
 export default function SearchPage() {
@@ -99,7 +112,7 @@ export default function SearchPage() {
 
   const tooShort = q.length > 0 && !isSearchable(q);
   const showSuggestions = typed.trim().length >= MIN_QUERY && typed.trim() !== q;
-  const items = type === 'all' ? [] : pages.flatMap((pg) => pg.data.groups[type] ?? []);
+  const items = type === 'all' ? [] : withoutRepeats(pages.flatMap((pg) => pg.data.groups[type] ?? []));
 
   return (
     <>
@@ -161,7 +174,7 @@ export default function SearchPage() {
                       </div>
                       <ul className={listClass(rt)}>
                         {(first.groups[rt] ?? []).map((item) => (
-                          <li key={item.id}>
+                          <li key={resultKey(rt, item)}>
                             <ResultCard type={rt} item={item} />
                           </li>
                         ))}
@@ -181,7 +194,7 @@ export default function SearchPage() {
                     </p>
                     <ul className={listClass(type)}>
                       {items.map((item) => (
-                        <li key={item.id}>
+                        <li key={resultKey(type, item)}>
                           <ResultCard type={type} item={item} />
                         </li>
                       ))}

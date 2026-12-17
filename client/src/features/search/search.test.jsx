@@ -44,7 +44,7 @@ describe('/search', () => {
       'GET /search': ({ query }) =>
         query.type === 'business'
           ? result(
-              { type: 'business', counts: { business: 7, offer: 1, event: 0, news: 1, all: 9 }, groups: { business: [business(), business({ id: 'b3', slug: 'b3', name: `Kirana page ${query.page}` })] } },
+              { type: 'business', counts: { business: 7, offer: 1, event: 0, news: 1, all: 9 }, groups: { business: [business(), business({ id: `k${query.page}`, slug: `k${query.page}`, name: `Kirana page ${query.page}` })] } },
               { page: Number(query.page), limit: 20, total: 7, totalPages: 2, capped: false },
             )
           : allResults(),
@@ -153,5 +153,55 @@ describe('isSearchable (same rule as the server)', () => {
     expect(isSearchable('** &&')).toBe(false);
     expect(isSearchable('a plumber')).toBe(true);
     expect(isSearchable('   ')).toBe(false);
+  });
+});
+
+describe('/search result keys', () => {
+  // React reports duplicate keys through console.error ("Encountered two children with the same key").
+  const keyWarnings = (spy) => spy.mock.calls.filter((args) => String(args[0]).includes('same key'));
+
+  it('a business and an offer that share an id both show, with no duplicate-key warning', async () => {
+    const errors = vi.spyOn(console, 'error');
+    mockApi({
+      'GET /search': () =>
+        result({
+          counts: { business: 1, offer: 1, event: 0, news: 0, all: 2 },
+          groups: { business: [business({ id: 'x1', name: 'Shared Id Biryani' })], offer: [offer({ id: 'x1', title: 'Shared id combo' })], event: [], news: [] },
+        }),
+    });
+    renderApp('/search?q=biryani');
+    expect(await screen.findByRole('heading', { name: 'Businesses (1)' })).toBeInTheDocument();
+    expect(screen.getByText('Shared Id Biryani')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Shared id combo/ })).toHaveAttribute('href', '/offers/x1');
+    expect(keyWarnings(errors)).toEqual([]);
+  });
+
+  it('"Load more" never shows a record twice when a later page repeats it', async () => {
+    const errors = vi.spyOn(console, 'error');
+    mockApi({
+      'GET /search': ({ query }) =>
+        result(
+          {
+            type: 'business',
+            counts: { business: 3, offer: 0, event: 0, news: 0, all: 3 },
+            // Page 2 repeats b1 and b3 from page 1 (results shifted between the two requests).
+            groups: {
+              business:
+                query.page === '1'
+                  ? [business({ id: 'b1', name: 'Biryani Point' }), business({ id: 'b3', slug: 'b3', name: 'Kirana Store' })]
+                  : [business({ id: 'b3', slug: 'b3', name: 'Kirana Store' }), business({ id: 'b1', name: 'Biryani Point' }), business({ id: 'b4', slug: 'b4', name: 'Tea Stall' })],
+            },
+          },
+          { page: Number(query.page), limit: 20, total: 3, totalPages: 2, capped: false },
+        ),
+    });
+    renderApp('/search?q=biryani&type=business');
+    const user = userEvent.setup();
+    expect(await screen.findByText('Kirana Store')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('Tea Stall')).toBeInTheDocument();
+    // Each record once, in first-seen order.
+    expect(screen.getAllByText(/^(Biryani Point|Kirana Store|Tea Stall)$/).map((el) => el.textContent)).toEqual(['Biryani Point', 'Kirana Store', 'Tea Stall']);
+    expect(keyWarnings(errors)).toEqual([]);
   });
 });
