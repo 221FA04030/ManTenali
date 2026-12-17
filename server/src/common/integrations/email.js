@@ -6,7 +6,7 @@ import { Resend } from 'resend';
 import { getEnv } from '../../config/env.js';
 
 /**
- * Sends account email with Resend (when RESEND_API_KEY is set) or over SMTP (SMTP_HOST).
+ * Sends account email with Brevo (BREVO_API_KEY), else Resend (RESEND_API_KEY), else SMTP (SMTP_HOST).
  * Replacing the provider touches only this file and its settings.
  *
  * Without either (local development and tests) nothing is sent: in development each message
@@ -37,6 +37,54 @@ function getResend(env) {
 const EMAIL_IN_TEXT = /[^\s@<>"'(),;:]+@[^\s@<>"'(),;:]+\.[a-z]{2,}/gi;
 /** A provider's error message, with any email address in it masked (Resend's can include one). */
 const safeProviderMessage = (message) => String(message ?? '').replace(EMAIL_IN_TEXT, (m) => maskEmail(m)).slice(0, 300);
+
+const BREVO_API = 'https://api.brevo.com/v3';
+
+/** "ManaVignan <a@b.in>" -> { name: 'ManaVignan', email: 'a@b.in' }; a bare address has no name. */
+export function parseSender(sender) {
+  const value = String(sender ?? '').trim();
+  const bare = /^([^\s@<>"]+@[^\s@<>"]+)$/.exec(value);
+  if (bare) return { email: bare[1] };
+  const named = /^"?([^"<]*?)"?\s*<([^\s@<>]+@[^\s@<>]+)>$/.exec(value);
+  if (!named) return null;
+  return named[1].trim() ? { name: named[1].trim(), email: named[2] } : { email: named[2] };
+}
+
+async function brevo(env, path, init = {}) {
+  const res = await withTimeout(
+    fetch(`${BREVO_API}${path}`, {
+      ...init,
+      headers: { 'api-key': env.BREVO_API_KEY, accept: 'application/json', 'content-type': 'application/json', ...init.headers },
+    }),
+    15000,
+  );
+  const body = await res.json().catch(() => ({}));
+  return { status: res.status, ok: res.ok, body };
+}
+
+/** Send one message through Brevo's transactional email API. */
+async function sendWithBrevo(env, message, meta, log) {
+  const { status, ok, body } = await brevo(env, '/smtp/email', {
+    method: 'POST',
+    body: JSON.stringify({
+      sender: parseSender(env.EMAIL_SENDER),
+      to: [{ email: message.to }],
+      subject: message.subject,
+      htmlContent: message.html,
+      textContent: message.text,
+      tags: [message.kind],
+    }),
+  });
+  if (!ok) {
+    log?.error?.(
+      { ...meta, provider: 'brevo', error: body?.code ?? 'error', statusCode: status, detail: safeProviderMessage(body?.message) },
+      'email refused by the provider',
+    );
+    return { accepted: false, reason: 'failed' };
+  }
+  log?.info?.({ ...meta, provider: 'brevo', emailId: body?.messageId }, 'email accepted by the provider');
+  return { accepted: true, id: body?.messageId ?? null };
+}
 
 /** Send one message through Resend. Its SDK reports API errors as { error } instead of throwing. */
 async function sendWithResend(env, message, meta, log) {
@@ -103,13 +151,14 @@ const withTimeout = (promise, ms) =>
 export async function checkEmailSetup(log, env = getEnv()) {
   const domain = senderDomain(env.EMAIL_SENDER);
   if (!env.EMAIL_PROVIDER) {
-    log?.warn?.('[EMAIL] No email provider configured (RESEND_API_KEY or SMTP_HOST): account emails are not sent');
+    log?.warn?.('[EMAIL] No email provider configured (BREVO_API_KEY, RESEND_API_KEY or SMTP_HOST): account emails are not sent');
     return { provider: null, ok: false, problem: 'not_configured' };
   }
   if (env.EMAIL_PROVIDER === 'smtp') {
     log?.info?.({ provider: 'smtp', senderDomain: domain }, '[EMAIL] Account emails are sent over SMTP');
     return { provider: 'smtp', ok: true };
   }
+  if (env.EMAIL_PROVIDER === 'brevo') return checkBrevo(env, log);
   if (domain === 'resend.dev') {
     log?.warn?.(
       { provider: 'resend', senderDomain: domain },
@@ -148,6 +197,35 @@ export async function checkEmailSetup(log, env = getEnv()) {
   }
 }
 
+/** Brevo: is the key accepted, and is EMAIL_FROM a confirmed (active) sender? Never logs the key. */
+async function checkBrevo(env, log) {
+  const sender = parseSender(env.EMAIL_SENDER)?.email?.toLowerCase();
+  try {
+    const { ok, status, body } = await brevo(env, '/senders');
+    if (!ok) {
+      log?.error?.(
+        { provider: 'brevo', statusCode: status, error: body?.code ?? 'error', detail: safeProviderMessage(body?.message) },
+        '[EMAIL] Brevo refused the API key: no account email can be sent. Check BREVO_API_KEY',
+      );
+      return { provider: 'brevo', ok: false, problem: body?.code ?? 'refused' };
+    }
+    const found = (body?.senders ?? []).find((s) => s.email?.toLowerCase() === sender);
+    if (!found) {
+      log?.error?.({ provider: 'brevo', sender: maskEmail(sender) }, '[EMAIL] EMAIL_FROM is not a sender in Brevo: add it in Brevo > Senders and confirm it');
+      return { provider: 'brevo', ok: false, problem: 'sender_missing' };
+    }
+    if (found.active === false) {
+      log?.error?.({ provider: 'brevo', sender: maskEmail(sender) }, '[EMAIL] The Brevo sender is not confirmed yet: open the confirmation email Brevo sent to it');
+      return { provider: 'brevo', ok: false, problem: 'sender_not_confirmed' };
+    }
+    log?.info?.({ provider: 'brevo', sender: maskEmail(sender) }, '[EMAIL] Brevo ready: key accepted, sender confirmed');
+    return { provider: 'brevo', ok: true };
+  } catch (err) {
+    log?.warn?.({ provider: 'brevo', error: err?.name ?? 'Error' }, '[EMAIL] Could not reach Brevo to check the setup (emails will still be tried)');
+    return { provider: 'brevo', ok: false, problem: 'unreachable' };
+  }
+}
+
 export function isEmailConfigured() {
   return Boolean(getEnv().EMAIL_PROVIDER);
 }
@@ -161,6 +239,7 @@ export async function sendEmail({ to, subject, html, text, kind }, log) {
   const env = getEnv();
   const meta = { kind, to: maskEmail(to) };
   try {
+    if (env.EMAIL_PROVIDER === 'brevo') return await sendWithBrevo(env, { to, subject, html, text, kind }, meta, log);
     if (env.EMAIL_PROVIDER === 'resend') return await sendWithResend(env, { to, subject, html, text, kind }, meta, log);
     if (env.EMAIL_PROVIDER === 'smtp') {
       const info = await getTransport(env).sendMail({ from: env.EMAIL_SENDER, to, subject, html, text });

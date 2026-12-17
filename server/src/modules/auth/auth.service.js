@@ -162,7 +162,7 @@ async function deliverResetLink(user, token, tokenHash, log) {
   const to = maskEmail(user.email);
   try {
     const provider = getEnv().EMAIL_PROVIDER;
-    const name = provider === 'resend' ? 'Resend' : provider === 'smtp' ? 'SMTP' : 'the local outbox';
+    const name = { brevo: 'Brevo', resend: 'Resend', smtp: 'SMTP' }[provider] ?? 'the local outbox';
     log?.info?.({ to, provider }, `[FORGOT_PASSWORD] Sending email through ${name}`);
     const result = await sendPasswordResetEmail(user, linkTo('reset-password', token), log);
     if (result.accepted) {

@@ -54,6 +54,11 @@ const envSchema = z.object({
   // Another name for APP_URL (the web app links in emails point to); APP_URL wins when both are set.
   CLIENT_URL: z.string().optional().transform((v) => v?.replace(/\/+$/, '') || undefined)
     .pipe(z.url({ protocol: /^https?$/, message: 'must be the app address, like https://app.example.in' }).optional()),
+  // Brevo (https://www.brevo.com): needs no domain, only one confirmed sender address (EMAIL_FROM),
+  // and sends over HTTPS, which hosts that block SMTP (Render's free plan) allow. Used first when set.
+  // A secret, like RESEND_API_KEY.
+  BREVO_API_KEY: z.string().optional().transform((v) => v?.trim() || undefined)
+    .pipe(z.string().regex(/^xkeysib-[A-Za-z0-9-]+$/, 'must be a Brevo API key (starts with xkeysib-)').optional()),
   // A secret: lives only in the host's environment settings, never in the repository or the browser.
   RESEND_API_KEY: z.string().optional().transform((v) => v?.trim() || undefined)
     .pipe(z.string().regex(/^re_[A-Za-z0-9_]+$/, 'must be a Resend API key (starts with re_)').optional()),
@@ -106,8 +111,8 @@ function productionProblems(env) {
   if (!(env.APP_URL ?? env.CLIENT_URL)?.startsWith('https://')) {
     problems.push('APP_URL (or CLIENT_URL) must be the https:// address of the app in production');
   }
-  if (!env.RESEND_API_KEY && !env.SMTP_HOST) {
-    problems.push('RESEND_API_KEY or SMTP_HOST is required in production (verification and password reset emails)');
+  if (!env.BREVO_API_KEY && !env.RESEND_API_KEY && !env.SMTP_HOST) {
+    problems.push('BREVO_API_KEY, RESEND_API_KEY or SMTP_HOST is required in production (verification and password reset emails)');
   }
   if (!env.EMAIL_FROM && !env.RESEND_FROM_EMAIL) {
     problems.push('EMAIL_FROM (or RESEND_FROM_EMAIL) is required in production (the sender of account emails)');
@@ -141,7 +146,7 @@ export function loadEnv(source = process.env) {
     // Links in emails point here: APP_URL, else CLIENT_URL, else the first allowed origin (local development).
     APP_BASE_URL: (env.APP_URL ?? env.CLIENT_URL ?? csv(env.CLIENT_ORIGIN)[0]).replace(/\/+$/, ''),
     // Who sends account emails: Resend when its key is set, else SMTP; none in development and tests.
-    EMAIL_PROVIDER: env.RESEND_API_KEY ? 'resend' : env.SMTP_HOST ? 'smtp' : null,
+    EMAIL_PROVIDER: env.BREVO_API_KEY ? 'brevo' : env.RESEND_API_KEY ? 'resend' : env.SMTP_HOST ? 'smtp' : null,
     // The sender of account emails: EMAIL_FROM, else RESEND_FROM_EMAIL.
     EMAIL_SENDER: env.EMAIL_FROM ?? env.RESEND_FROM_EMAIL,
     isProduction: env.NODE_ENV === 'production',
