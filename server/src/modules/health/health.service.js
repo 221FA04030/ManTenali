@@ -1,5 +1,6 @@
 import { pingDb } from '../../config/db.js';
 import { getEmailStatus } from '../../common/integrations/email.js';
+import { getEnv } from '../../config/env.js';
 
 const startedAt = Date.now();
 
@@ -13,5 +14,7 @@ export async function getHealth() {
     time: new Date().toISOString(),
     // Can this server send account email (password reset, verification)? Outcomes only.
     email: getEmailStatus(),
+    // Is Where Is My Bus connected (TRANSPORT_API_URL set)? Yes or no only, never the address.
+    transport: { configured: Boolean(getEnv().TRANSPORT_API_URL) },
   };
 }

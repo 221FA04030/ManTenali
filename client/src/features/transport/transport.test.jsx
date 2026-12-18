@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderApp } from '../../test/render.jsx';
-import { mockApi, ok } from '../../test/mockApi.js';
+import { mockApi, ok, sampleUser } from '../../test/mockApi.js';
 import { countByStatus, filterRoutes, placeSuggestions, searchBuses, sortBuses, STAFF_LINKS, WIMB_URL } from './transport.js';
 
 // Leaflet needs a real browser layout; the map is replaced by a list of what it would draw.
@@ -260,11 +260,15 @@ describe('Where Is My Bus in Mana Vignan', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('says plainly when bus tracking is not set up, or not reachable', async () => {
+  it('never shows students a "not set up" placeholder: an unconfigured server is an outage with Retry', async () => {
     const fail = (reason) => ({ status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'x', details: { reason } } } });
     mockApi({ 'GET /transport/network': () => fail('not_configured'), 'GET /transport/live': () => fail('not_configured') });
     const { unmount } = renderApp(PAGE);
-    expect(await screen.findByRole('alert')).toHaveTextContent("Bus tracking isn't set up yet");
+    const down = await screen.findByRole('alert');
+    expect(down).toHaveTextContent("Bus tracking isn't reachable right now");
+    expect(down).not.toHaveTextContent(/set up/i);
+    expect(within(down).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Driver sign-in|Admin sign-in/ })).not.toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
     mockApi({ 'GET /transport/network': network, 'GET /transport/live': () => fail('unreachable') });
@@ -283,8 +287,15 @@ describe('Where Is My Bus in Mana Vignan', () => {
     expect(screen.getByRole('button', { name: /^AP07 TA 1001/, pressed: false })).toHaveTextContent('Offline');
   });
 
-  it('drivers and admins are sent to Where Is My Bus sign-in in a new tab', async () => {
+  it('students see no driver or admin sign-in links', async () => {
     mockApi({ 'GET /transport/network': network, 'GET /transport/live': () => live([]) });
+    renderApp(PAGE);
+    expect(await screen.findByRole('heading', { name: /Buses now/i })).toBeInTheDocument();
+    expect(screen.queryByRole('complementary', { name: 'For drivers and transport staff' })).not.toBeInTheDocument();
+  });
+
+  it('staff are sent to Where Is My Bus sign-in in a new tab', async () => {
+    mockApi({ 'GET /auth/me': () => ok(sampleUser({ role: 'admin' })), 'GET /transport/network': network, 'GET /transport/live': () => live([]) });
     renderApp(PAGE);
     const staff = await screen.findByRole('complementary', { name: 'For drivers and transport staff' });
     const driver = within(staff).getByRole('link', { name: /Driver sign-in/ });

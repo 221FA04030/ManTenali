@@ -25,6 +25,8 @@ describe('app foundation', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/mongodb/i);
     // Whether account email can work, as outcomes only (no key, address or provider message).
     expect(res.body.data.email).toEqual(expect.objectContaining({ provider: null, lastSend: null }));
+    // Whether Where Is My Bus is connected, as a yes/no (never the upstream address).
+    expect(res.body.data.transport).toEqual({ configured: expect.any(Boolean) });
     expect(JSON.stringify(res.body)).not.toMatch(/xkeysib|re_|@/);
   });
 

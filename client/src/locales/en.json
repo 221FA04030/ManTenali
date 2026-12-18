@@ -1540,10 +1540,6 @@
         "title": "Bus tracking isn't reachable right now",
         "body": "We couldn't get live bus positions just now. Please try again in a little while."
       },
-      "not_configured": {
-        "title": "Bus tracking isn't set up yet",
-        "body": "Live college buses will appear here once the transport service is connected."
-      },
       "offline": {
         "title": "You're offline",
         "body": "Connect to the internet to see where the buses are."

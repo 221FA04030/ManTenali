@@ -25,6 +25,8 @@ import { Button } from '../../../components/ui/Button.jsx';
 import { Skeleton } from '../../../components/ui/Skeleton.jsx';
 import { formatRelative, formatTime } from '../../../lib/format.js';
 import { cn } from '../../../lib/cn.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
+import { isStaff } from '../../auth/access.js';
 import { transportFailure, useLiveBuses, useTransportNetwork, useTrip } from '../api.js';
 import { countByStatus, filterRoutes, placeSuggestions, searchBuses, sortBuses, STAFF_LINKS, statusStyle } from '../transport.js';
 
@@ -85,6 +87,7 @@ function StatusBadge({ status }) {
  */
 export default function WhereIsMyBusPage() {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const lang = i18n.language;
   const now = useNow();
   const online = useOnline();
@@ -283,7 +286,8 @@ export default function WhereIsMyBusPage() {
             </>
           )}
 
-          <StaffLinks />
+          {/* Drivers and transport admins sign in on Where Is My Bus itself; students never need these links. */}
+          {isStaff(user) && <StaffLinks />}
         </div>
       </div>
     </FeaturePage>
@@ -292,12 +296,13 @@ export default function WhereIsMyBusPage() {
 
 /**
  * Bus tracking could not be loaded: what is going on in plain words (the bus service is starting,
- * it is not set up yet, it cannot be reached, or this phone is offline) and a Retry that sends
+ * it cannot be reached, or this phone is offline). A server without TRANSPORT_API_URL is an outage
+ * to students too: the setup detail is for operators (server log and /health), not this screen and a Retry that sends
  * the request again and shows it is doing so. Live data is also polled again on its own.
  */
 function TransportUnavailable({ reason, retrying, onRetry }) {
   const { t } = useTranslation();
-  const key = ['waking', 'not_configured', 'offline'].includes(reason) ? reason : 'unreachable';
+  const key = ['waking', 'offline'].includes(reason) ? reason : 'unreachable';
   const Icon = key === 'offline' ? WifiOff : key === 'waking' ? Clock : CircleAlert;
   return (
     <div role="alert" className={cn(card, 'flex flex-col items-center gap-3 px-6 py-10 text-center')}>
