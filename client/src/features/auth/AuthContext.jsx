@@ -5,6 +5,7 @@ import { authApi, authKeys } from './api.js';
 import { errorMessageKey, isServerWaking, setUnauthorizedHandler } from '../../lib/apiClient.js';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { clearCaches } from '../../lib/persistedCache.js';
+import { takeEarlySession } from '../../lib/earlyRequests.js';
 
 /**
  * Session state. The session itself is an httpOnly cookie the browser JS can't
@@ -29,6 +30,9 @@ export function AuthProvider({ children }) {
   const meQuery = useQuery({
     queryKey: authKeys.me,
     queryFn: async () => {
+      // The answer public/early.js asked for while the app's code was downloading (first load only).
+      const early = await takeEarlySession();
+      if (early) return early.user;
       try {
         // null: no session cookie was sent, nobody is signed in (public pages ask too).
         return await authApi.me();

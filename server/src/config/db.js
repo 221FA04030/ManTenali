@@ -7,9 +7,11 @@ export function redactUri(text) {
 
 export async function connectDb(uri, logger) {
   mongoose.set('strictQuery', true);
-  // minPoolSize keeps a few connections open and ready, so the first requests after
-  // a start (or a quiet period) don't each pay for a new TLS connection to Atlas.
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000, autoIndex: true, minPoolSize: 5 });
+  // minPoolSize keeps connections open and ready, so requests don't pay for a new TLS connection
+  // to Atlas (several round trips, ~200 ms each from the API's host). Sized for the widest burst
+  // of parallel queries one request makes: Home runs 10 at once, search up to 14. With 5, those
+  // bursts opened new connections (measured: Home 436 ms for one round, 220 ms elsewhere).
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10_000, autoIndex: true, minPoolSize: 15 });
   // Never log the URI or host - only that the connection succeeded.
   logger.info('database connected');
   mongoose.connection.on('disconnected', () => logger.warn('database disconnected'));

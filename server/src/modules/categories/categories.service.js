@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { Category, NESTED_TYPES } from './categories.model.js';
 import { AppError } from '../../common/errors/index.js';
 import { slugify } from '../../common/utils/slug.js';
-import { matchFilter } from '../../common/utils/textSearch.js';
+import { tokenPattern } from '../../common/utils/textSearch.js';
 import { caching } from '../../common/utils/cacheSwitch.js';
 import { can } from '../access/access.service.js';
 
@@ -236,9 +236,18 @@ export async function getSummariesByIds(ids) {
  */
 export async function findMatching(type, tokens, { fuzzy = false, limit = 20 } = {}) {
   if (!tokens.length) return [];
-  const filter = { type, isActive: true, ...matchFilter(tokens, ['name.en', 'name.te'], { fuzzy }) };
-  const [items, { byId }] = await Promise.all([Category.find(filter).sort({ sortOrder: 1, 'name.en': 1 }).limit(limit).lean(), allCategories()]);
-  return items.filter((c) => !isRetired(c, byId)).map((c) => ({ ...toSummary(c), parentId: c.parentId ? String(c.parentId) : null }));
+  // Matched against the in-memory copy of all categories instead of a database query: search
+  // asks this before it can search anything else, so a query here was a whole extra database
+  // round trip per search. The word patterns are written to behave the same in JavaScript as in
+  // MongoDB (common/utils/textSearch.js); the copy is in the same order (sortOrder, name.en).
+  const { items, byId } = await allCategories();
+  const patterns = tokens.map((t) => new RegExp(tokenPattern(t, { fuzzy }), 'i'));
+  const matches = (c) => patterns.every((rx) => rx.test(c.name?.en ?? '') || rx.test(c.name?.te ?? ''));
+  return items
+    .filter((c) => c.type === type && c.isActive === true && matches(c))
+    .slice(0, limit)
+    .filter((c) => !isRetired(c, byId))
+    .map((c) => ({ ...toSummary(c), parentId: c.parentId ? String(c.parentId) : null }));
 }
 
 /** Resolve a category slug (used by seed and friendly list filters). */

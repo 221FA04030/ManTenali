@@ -23,3 +23,23 @@ export function takeEarlyHome(params) {
 export function takeEarlyCategories() {
   return take('categories');
 }
+
+/**
+ * The early GET /auth/me, taken once. Resolves to { user } for a definite answer (the user, or
+ * null when nobody is signed in or the session has ended: 200 with null, 401 or 403), or to null
+ * when it is missing, too old or failed in another way (offline, server waking): the caller then
+ * asks the server itself, with its usual retries.
+ */
+export function takeEarlySession() {
+  const early = typeof window !== 'undefined' ? window.__mtEarly : null;
+  const entry = early?.session;
+  if (!entry || Date.now() - early.at > MAX_AGE_MS) return null;
+  delete early.session;
+  return entry.promise
+    .then(({ status, body }) => {
+      if (status === 200 && body?.success) return { user: body.data ?? null };
+      if (status === 401 || status === 403) return { user: null };
+      return null;
+    })
+    .catch(() => null);
+}
