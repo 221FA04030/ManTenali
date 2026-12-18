@@ -40,10 +40,11 @@ export function AuthProvider({ children }) {
     },
     staleTime: 5 * 60_000,
     // A sleeping or busy server is not "signed out". While the hosted API is waking up (TIMEOUT,
-    // 502-504; measured at up to ~2.5 minutes) keep asking, up to ~4 minutes, and say so
-    // (`waking`); other server errors get two more tries. Then the guards show an error with
+    // 502-504; measured at ~2.5 minutes) ask again, at most 6 more times (about 3 minutes with the
+    // 30 s timeout), and say so (`waking`); other server errors get two more tries. This GET
+    // changes nothing on the server, so repeating it is safe. Then the guards show an error with
     // Retry and keep the session (see `status`). Offline (NETWORK_ERROR) fails at once.
-    retry: (count, err) => (isServerWaking(err) ? count < 8 : count < 2 && err?.code !== 'NETWORK_ERROR'),
+    retry: (count, err) => (isServerWaking(err) ? count < 6 : count < 2 && err?.code !== 'NETWORK_ERROR'),
     retryDelay: (count) => Math.min(1000 * 2 ** count, 5000),
   });
 

@@ -40,6 +40,26 @@ const safeProviderMessage = (message) => String(message ?? '').replace(EMAIL_IN_
 
 const BREVO_API = 'https://api.brevo.com/v3';
 
+/**
+ * Whether account email works on this server, for /health: the provider, the startup check's
+ * outcome and the last send's outcome (with the provider's error code when it refused, such as
+ * Brevo's "unauthorized" for an API key or an IP address it does not accept). Never an address,
+ * key, message or id.
+ */
+const emailState = { setup: null, lastSend: null, lastSendError: null, lastSendAt: null };
+const noteSend = (result, error = null) => {
+  emailState.lastSend = result;
+  emailState.lastSendError = error;
+  emailState.lastSendAt = new Date().toISOString();
+};
+export function getEmailStatus(env = getEnv()) {
+  return { provider: env.EMAIL_PROVIDER ?? null, ...emailState };
+}
+const noteSetup = (result) => {
+  emailState.setup = result.ok ? 'ok' : result.problem ?? 'problem';
+  return result;
+};
+
 /** "ManaVignan <a@b.in>" -> { name: 'ManaVignan', email: 'a@b.in' }; a bare address has no name. */
 export function parseSender(sender) {
   const value = String(sender ?? '').trim();
@@ -64,10 +84,14 @@ async function brevo(env, path, init = {}) {
 
 /** Send one message through Brevo's transactional email API. */
 async function sendWithBrevo(env, message, meta, log) {
+  const sender = parseSender(env.EMAIL_SENDER);
+  // TEMP diagnostics: never the key, the body or the full address.
+  if (!sender) log?.error?.({ ...meta, provider: 'brevo' }, '[BREVO] EMAIL_FROM could not be read as a sender address; Brevo will refuse the email');
+  log?.info?.({ ...meta, provider: 'brevo', hasSender: Boolean(sender) }, '[BREVO] API request started');
   const { status, ok, body } = await brevo(env, '/smtp/email', {
     method: 'POST',
     body: JSON.stringify({
-      sender: parseSender(env.EMAIL_SENDER),
+      sender,
       to: [{ email: message.to }],
       subject: message.subject,
       htmlContent: message.html,
@@ -75,13 +99,16 @@ async function sendWithBrevo(env, message, meta, log) {
       tags: [message.kind],
     }),
   });
+  log?.info?.({ ...meta, provider: 'brevo', statusCode: status, ok }, '[BREVO] Response status received');
   if (!ok) {
     log?.error?.(
       { ...meta, provider: 'brevo', error: body?.code ?? 'error', statusCode: status, detail: safeProviderMessage(body?.message) },
       'email refused by the provider',
     );
+    noteSend('refused', `${status}${body?.code ? ` ${String(body.code).slice(0, 40)}` : ''}`);
     return { accepted: false, reason: 'failed' };
   }
+  noteSend('accepted');
   log?.info?.({ ...meta, provider: 'brevo', emailId: body?.messageId }, 'email accepted by the provider');
   return { accepted: true, id: body?.messageId ?? null };
 }
@@ -103,8 +130,10 @@ async function sendWithResend(env, message, meta, log) {
       { ...meta, provider: 'resend', error: error.name, statusCode: error.statusCode ?? null, detail: safeProviderMessage(error.message) },
       'email refused by the provider',
     );
+    noteSend('refused', `${error.statusCode ?? ''} ${String(error.name ?? '').slice(0, 40)}`.trim());
     return { accepted: false, reason: 'failed' };
   }
+  noteSend('accepted');
   log?.info?.({ ...meta, provider: 'resend', emailId: data?.id }, 'email accepted by the provider');
   return { accepted: true, id: data?.id ?? null };
 }
@@ -149,6 +178,10 @@ const withTimeout = (promise, ms) =>
  * Never logs the key. Resolves to { provider, ok, problem? }; never throws.
  */
 export async function checkEmailSetup(log, env = getEnv()) {
+  return noteSetup(await checkEmailSetupOnce(log, env));
+}
+
+async function checkEmailSetupOnce(log, env) {
   const domain = senderDomain(env.EMAIL_SENDER);
   if (!env.EMAIL_PROVIDER) {
     log?.warn?.('[EMAIL] No email provider configured (BREVO_API_KEY, RESEND_API_KEY or SMTP_HOST): account emails are not sent');
@@ -243,6 +276,7 @@ export async function sendEmail({ to, subject, html, text, kind }, log) {
     if (env.EMAIL_PROVIDER === 'resend') return await sendWithResend(env, { to, subject, html, text, kind }, meta, log);
     if (env.EMAIL_PROVIDER === 'smtp') {
       const info = await getTransport(env).sendMail({ from: env.EMAIL_SENDER, to, subject, html, text });
+      noteSend('accepted');
       log?.info?.({ ...meta, provider: 'smtp', messageId: info.messageId }, 'email accepted by the provider');
       return { accepted: true, id: info.messageId ?? null };
     }
@@ -263,7 +297,9 @@ export async function sendEmail({ to, subject, html, text, kind }, log) {
   } catch (err) {
     // Only the error class and code: SMTP errors can echo the message envelope. Network failures
     // reaching Resend land here too.
-    log?.error?.({ ...meta, provider: env.EMAIL_PROVIDER, error: err?.code ?? err?.name ?? 'Error' }, 'email delivery failed');
+    noteSend('failed', String(err?.code ?? err?.name ?? 'Error').slice(0, 40));
+    // cause: the network error under fetch's "fetch failed" (ENOTFOUND, ECONNRESET...), a code only.
+    log?.error?.({ ...meta, provider: env.EMAIL_PROVIDER, error: err?.code ?? err?.name ?? 'Error', cause: err?.cause?.code ?? null }, 'email delivery failed');
     return { accepted: false, reason: 'failed' };
   }
 }

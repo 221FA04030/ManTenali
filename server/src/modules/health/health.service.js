@@ -1,4 +1,5 @@
 import { pingDb } from '../../config/db.js';
+import { getEmailStatus } from '../../common/integrations/email.js';
 
 const startedAt = Date.now();
 
@@ -10,5 +11,7 @@ export async function getHealth() {
     db: dbUp ? 'up' : 'down',
     uptimeS: Math.round((Date.now() - startedAt) / 1000),
     time: new Date().toISOString(),
+    // Can this server send account email (password reset, verification)? Outcomes only.
+    email: getEmailStatus(),
   };
 }

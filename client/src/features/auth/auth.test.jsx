@@ -77,11 +77,13 @@ describe('login and profile', () => {
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();
   });
 
-  it('sign-in is sent again while the server wakes (502), says so, then signs in', async () => {
-    let tries = 0;
+  it('a sleeping server: sign-in waits on /health (says so), then is sent once more and signs in', async () => {
+    let logins = 0;
+    let healthChecks = 0;
     const { calls } = mockApi({
       'GET /auth/me': signedOut,
-      'POST /auth/login': () => (++tries <= 2 ? { status: 502, body: null } : ok(sampleUser())),
+      'POST /auth/login': () => (++logins === 1 ? { status: 502, body: null } : ok(sampleUser())),
+      'GET /health': () => (++healthChecks === 1 ? { status: 503, body: null } : ok({ status: 'ok' })),
     });
     const { router } = renderApp('/login');
     const user = userEvent.setup();
@@ -90,8 +92,29 @@ describe('login and profile', () => {
     await user.click(screen.getByRole('button', { name: 'Log in' }));
     expect(await screen.findByText(/starting the server/i, {}, { timeout: 8000 })).toBeInTheDocument();
     await waitFor(() => expect(router.state.location.pathname).toBe('/'), { timeout: 8000 });
-    expect(calls.filter((c) => c.path === '/auth/login')).toHaveLength(3);
+    // Only the side-effect-free health check is repeated; the sign-in itself is sent twice at most.
+    expect(calls.filter((c) => c.path === '/auth/login')).toHaveLength(2);
+    expect(healthChecks).toBe(2);
   }, 15000);
+
+  it('a blocked account or a rate limit is answered once, without waiting or resending', async () => {
+    for (const [status, code] of [[403, 'FORBIDDEN'], [429, 'RATE_LIMITED']]) {
+      const { calls } = mockApi({
+        'GET /auth/me': signedOut,
+        'POST /auth/login': () => ({ status, body: { success: false, error: { code, message: 'x' } } }),
+      });
+      const { unmount } = renderApp('/login');
+      const user = userEvent.setup();
+      await user.type(await screen.findByLabelText('Email'), 'ravi@example.com');
+      await user.type(screen.getByLabelText('Password'), 'secret-pass');
+      await user.click(screen.getByRole('button', { name: 'Log in' }));
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(calls.filter((c) => c.path === '/auth/login')).toHaveLength(1);
+      expect(calls.some((c) => c.path === '/health')).toBe(false);
+      unmount();
+      vi.restoreAllMocks();
+    }
+  });
 
   it('a wrong password is sent once, never retried', async () => {
     const { calls } = mockApi({

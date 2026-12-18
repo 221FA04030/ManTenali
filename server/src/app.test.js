@@ -23,6 +23,9 @@ describe('app foundation', () => {
     expect(res.body.data).toMatchObject({ status: 'ok', db: 'up' });
     expect(res.headers['x-request-id']).toBeTruthy();
     expect(JSON.stringify(res.body)).not.toMatch(/mongodb/i);
+    // Whether account email can work, as outcomes only (no key, address or provider message).
+    expect(res.body.data.email).toEqual(expect.objectContaining({ provider: null, lastSend: null }));
+    expect(JSON.stringify(res.body)).not.toMatch(/xkeysib|re_|@/);
   });
 
   it('reports its own processing time (Server-Timing) on every response', async () => {

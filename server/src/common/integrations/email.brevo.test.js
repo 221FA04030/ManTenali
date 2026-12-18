@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { loadEnv, resetEnvCache } from '../../config/env.js';
-import { sendEmail, checkEmailSetup, parseSender } from './email.js';
+import { sendEmail, checkEmailSetup, parseSender, getEmailStatus } from './email.js';
 
 const FAKE_KEY = 'xkeysib-0123456789abcdef-TESTONLYnotreal';
 const SETTINGS = { BREVO_API_KEY: FAKE_KEY, EMAIL_FROM: 'ManaVignan <sender@example.com>', RESEND_API_KEY: 're_test_only_not_a_real_key_0123' };
@@ -98,5 +98,33 @@ describe('Brevo', () => {
 
     const everything = JSON.stringify([log.info.mock.calls, log.warn.mock.calls, log.error.mock.calls]);
     expect(everything).not.toContain(FAKE_KEY);
+  });
+});
+
+describe('email status for /health', () => {
+  it('an IP address Brevo has not authorised: the send is refused, logged with Brevo\'s code, and the status says so', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      reply(401, { code: 'unauthorized', message: 'We have detected you are using an unrecognised IP address 203.0.113.9. If you performed this action make sure to add the new IP address' }),
+    );
+    const log = fakeLog();
+    expect(await sendEmail(message, log)).toEqual({ accepted: false, reason: 'failed' });
+    expect(log.error.mock.calls[0][0]).toMatchObject({ provider: 'brevo', statusCode: 401, error: 'unauthorized' });
+    expect(log.error.mock.calls[0][0].detail).toContain('unrecognised IP address');
+    expect(getEmailStatus()).toMatchObject({ provider: 'brevo', lastSend: 'refused', lastSendError: '401 unauthorized' });
+  });
+
+  it('an accepted send clears the error; the status never holds an address, key, message or id', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(reply(201, { messageId: '<abc@smtp-relay.mailin.fr>' }));
+    await sendEmail(message, fakeLog());
+    const s = getEmailStatus();
+    expect(s).toMatchObject({ provider: 'brevo', lastSend: 'accepted', lastSendError: null });
+    expect(JSON.stringify(s)).not.toMatch(/xkeysib|@|secret link|Reset Your/);
+  });
+
+  it('the startup check outcome is kept (ok, or what is wrong)', async () => {
+    const env = loadEnv({ NODE_ENV: 'development', MONGODB_URI: 'mongodb+srv://u:p@c.example.net/db', CLIENT_ORIGIN: 'http://localhost:5173', JWT_SECRET: 'x'.repeat(40), ...SETTINGS });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(reply(200, { senders: [{ email: 'sender@example.com', active: false }] }));
+    await checkEmailSetup(fakeLog(), env);
+    expect(getEmailStatus(env).setup).toBe('sender_not_confirmed');
   });
 });

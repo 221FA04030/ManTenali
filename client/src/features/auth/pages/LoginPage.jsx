@@ -15,7 +15,7 @@ import { Checkbox } from '../../../components/ui/Checkbox.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { LegalDocument } from '../../static/components/LegalDocument.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
-import { errorMessageKey, isServerWaking } from '../../../lib/apiClient.js';
+import { errorMessageKey, sendOnceAwake } from '../../../lib/apiClient.js';
 import { cn } from '../../../lib/cn.js';
 import { authApi } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
@@ -36,14 +36,6 @@ export function SignupRedirect() {
   params.set('mode', 'register');
   return <Navigate to={`/login?${params}`} replace />;
 }
-
-/**
- * The hosted API sleeps when idle and can take a few minutes to wake. While it does (TIMEOUT,
- * 502-504), sign-in is sent again, up to 6 more times (~3.5 minutes with the 30 s timeout), and the
- * button says the server is starting. Wrong password, blocked, rate limited: answered at once.
- */
-const wakingRetry = (count, err) => isServerWaking(err) && count < 6;
-const wakingRetryDelay = (count) => Math.min(1000 * 2 ** count, 5000);
 
 const loginSchema = z.object({
   email: z.string().trim().email('auth.v.email'),
@@ -95,14 +87,19 @@ function AuthForm({ mode, onSuccess, defaultEmail, remember, onRememberChange, o
     defaultValues: { email: defaultEmail ?? '', ...(isRegister ? { acceptTerms: false } : {}) },
   });
 
+  // True while sign-in waits for a sleeping server to wake (the button says so).
+  const [waiting, setWaiting] = useState(false);
   const mutation = useMutation({
     mutationFn: ({ confirmPassword: _confirm, ...values }) =>
-      // The verification email goes out in the language the person is using.
-      isRegister ? authApi.register({ ...values, language: i18n.resolvedLanguage === 'te' ? 'te' : 'en' }) : authApi.login({ ...values, remember }),
-    // Sign-in is asked again while the server wakes; sign-up is not (a first attempt that timed
-    // out may already have created the account, and a repeat would answer "already registered").
-    retry: isRegister ? false : wakingRetry,
-    retryDelay: wakingRetryDelay,
+      // The verification email goes out in the language the person is using. Sign-up is sent
+      // once only: a first attempt that timed out may already have created the account.
+      isRegister
+        ? authApi.register({ ...values, language: i18n.resolvedLanguage === 'te' ? 'te' : 'en' })
+        // Sign-in: if the server is asleep, wait until it answers /health (up to 3 minutes), then
+        // send it once more. Never more than two sign-in requests; a wrong password, a blocked
+        // account or a rate limit is answered at once and never sent again.
+        : sendOnceAwake(() => authApi.login({ ...values, remember }), { onWaiting: () => setWaiting(true) }),
+    onSettled: () => setWaiting(false),
     onSuccess,
     onError: (err) => {
       const fields = err.fieldErrors ?? {};
@@ -165,7 +162,7 @@ function AuthForm({ mode, onSuccess, defaultEmail, remember, onRememberChange, o
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" size="lg" fullWidth className="mt-1" loading={mutation.isPending} loadingText={t(isRegister ? 'loading.creatingAccount' : isServerWaking(mutation.failureReason) ? 'loading.waking' : 'loading.signingIn')}>
+      <Button type="submit" size="lg" fullWidth className="mt-1" loading={mutation.isPending} loadingText={t(isRegister ? 'loading.creatingAccount' : waiting ? 'loading.waking' : 'loading.signingIn')}>
         {isRegister ? t('auth.createAccount') : t('auth.login')}
       </Button>
     </form>
@@ -186,11 +183,11 @@ export default function LoginPage() {
   const next = safeNext(params.get('next'));
   const isRegister = mode === 'register';
 
+  const [googleWaiting, setGoogleWaiting] = useState(false);
   const googleMutation = useMutation({
-    mutationFn: (idToken) => authApi.google(idToken, { remember }),
-    // Signing in changes nothing when sent twice, so a server that is still waking is asked again.
-    retry: wakingRetry,
-    retryDelay: wakingRetryDelay,
+    // Like password sign-in: at most two sends, the second only once the server answers /health.
+    mutationFn: (idToken) => sendOnceAwake(() => authApi.google(idToken, { remember }), { onWaiting: () => setGoogleWaiting(true) }),
+    onSettled: () => setGoogleWaiting(false),
     onSuccess: (u) => done(u),
     onError: (err) => toast.error(t('auth.googleFailed'), { description: t(err.status === 403 ? 'auth.accountBlocked' : errorMessageKey(err)) }),
   });
@@ -296,7 +293,7 @@ export default function LoginPage() {
                 <GoogleSignInButton onCredential={(token) => googleMutation.mutate(token)} disabled={googleMutation.isPending} />
                 {googleMutation.isPending && (
                   <p role="status" className="mt-2 text-center text-[13px] text-meta">
-                    {t('loading.signingIn')}
+                    {t(googleWaiting ? 'loading.waking' : 'loading.signingIn')}
                   </p>
                 )}
                 <p className="mt-3 text-center text-[12.5px] leading-snug text-meta">

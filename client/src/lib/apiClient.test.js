@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { api, ApiError, buildUrl, setUnauthorizedHandler, errorMessageKey } from './apiClient.js';
+import { api, ApiError, buildUrl, setUnauthorizedHandler, errorMessageKey, isServerWaking, waitForServer, sendOnceAwake } from './apiClient.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -78,5 +78,64 @@ describe('apiClient', () => {
     );
     await api.get('/favorites').catch(() => {});
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('waking server', () => {
+  const waking = new ApiError({ status: 502, code: 'HTTP_502', message: 'x' });
+  // A fake clock: each pause moves time on instead of waiting.
+  const clock = () => {
+    let t = 0;
+    return { now: () => t, sleep: async (ms) => { t += ms; } };
+  };
+
+  it('isServerWaking: timeout and 502-504 only (not offline, wrong password, blocked or rate limited)', () => {
+    expect(isServerWaking(new ApiError({ code: 'TIMEOUT', message: 'x' }))).toBe(true);
+    for (const s of [502, 503, 504]) expect(isServerWaking(new ApiError({ status: s, code: 'x', message: 'x' }))).toBe(true);
+    for (const s of [400, 401, 403, 429, 500]) expect(isServerWaking(new ApiError({ status: s, code: 'x', message: 'x' }))).toBe(false);
+    expect(isServerWaking(new ApiError({ code: 'NETWORK_ERROR', message: 'x' }))).toBe(false);
+  });
+
+  it('waitForServer asks /health with growing pauses until it answers', async () => {
+    let n = 0;
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => (++n < 4 ? json({}, 503) : json({ success: true, data: { status: 'ok' } })));
+    const c = clock();
+    await waitForServer({ budgetMs: 60_000, ...c });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(String(fetchMock.mock.calls[0][0])).toBe('/api/v1/health');
+    expect(c.now()).toBe(1000 + 2000 + 4000);
+  });
+
+  it('waitForServer gives up after its budget (never waits forever)', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json({}, 502));
+    const c = clock();
+    await expect(waitForServer({ budgetMs: 30_000, ...c })).rejects.toMatchObject({ status: 502 });
+    expect(c.now()).toBe(30_000);
+    expect(fetchMock.mock.calls.length).toBeLessThan(12);
+  });
+
+  it('waitForServer stops at once when the device is offline', async () => {
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));
+    await expect(waitForServer({ budgetMs: 60_000, ...clock() })).rejects.toMatchObject({ code: 'NETWORK_ERROR' });
+  });
+
+  it('sendOnceAwake sends at most twice, the second time only after the server answers', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => json({ success: true, data: {} }));
+    const send = vi.fn().mockRejectedValueOnce(waking).mockResolvedValueOnce('signed in');
+    const onWaiting = vi.fn();
+    await expect(sendOnceAwake(send, { onWaiting, ...clock() })).resolves.toBe('signed in');
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(onWaiting).toHaveBeenCalledTimes(1);
+
+    const stillDown = vi.fn().mockRejectedValue(waking);
+    await expect(sendOnceAwake(stillDown, clock())).rejects.toBe(waking);
+    expect(stillDown).toHaveBeenCalledTimes(2);
+  });
+
+  it('sendOnceAwake never resends a refused sign-in', async () => {
+    const wrong = new ApiError({ status: 401, code: 'UNAUTHENTICATED', message: 'x' });
+    const send = vi.fn().mockRejectedValue(wrong);
+    await expect(sendOnceAwake(send)).rejects.toBe(wrong);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 });

@@ -47,7 +47,10 @@ async function main() {
   } catch (err) {
     if (err instanceof EnvValidationError) {
       // Only variable names are printed, never values.
-      process.stderr.write(`${err.message}\nCopy server/.env.example to server/.env and fill it in.\n`);
+      const where = process.env.NODE_ENV === 'production'
+        ? "Fix these in the host's environment settings (Render: the service > Environment), then deploy again."
+        : 'Copy server/.env.example to server/.env and fill it in.';
+      process.stderr.write(`${err.message}\n${where}\n`);
       process.exit(1);
     }
     throw err;

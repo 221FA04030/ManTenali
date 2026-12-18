@@ -140,6 +140,44 @@ export function isServerWaking(error) {
   return error?.code === 'TIMEOUT' || [502, 503, 504].includes(error?.status);
 }
 
+/** How long to wait for a sleeping API to wake (measured: ~2.5 minutes) before giving up. */
+export const WAKE_BUDGET_MS = 3 * 60_000;
+
+/**
+ * Wait until the API answers GET /health, for at most WAKE_BUDGET_MS, asking again with growing
+ * pauses (1, 2, 4, then every 5 seconds) while it is still waking. Health has no side effects, so
+ * this is what is repeated, never a sign-in. Throws the last error when the server is still not
+ * up, or at once for anything that is not "waking" (offline, for example).
+ */
+export async function waitForServer({ budgetMs = WAKE_BUDGET_MS, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  const deadline = now() + budgetMs;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await request('/health', { method: 'GET', skipAuthRedirect: true, timeoutMs: Math.max(1000, Math.min(REQUEST_TIMEOUT_MS, deadline - now())) });
+      return;
+    } catch (err) {
+      if (!isServerWaking(err) || now() >= deadline) throw err;
+      await sleep(Math.min(1000 * 2 ** attempt, 5000, Math.max(0, deadline - now())));
+    }
+  }
+}
+
+/**
+ * Send a request that must not be repeated blindly (sign-in). If the server is still waking, wait
+ * for it (waitForServer) and then send it once more: at most two sends, whatever happens.
+ * onWaiting() is called when the wait starts, so the screen can say why it is taking long.
+ */
+export async function sendOnceAwake(send, { onWaiting, ...wait } = {}) {
+  try {
+    return await send();
+  } catch (err) {
+    if (!isServerWaking(err)) throw err;
+    onWaiting?.();
+    await waitForServer(wait);
+    return send();
+  }
+}
+
 /** i18n key for an error (falls back to a generic message). */
 export function errorMessageKey(error) {
   const code = error?.code;
