@@ -5,6 +5,7 @@ import { verifyGoogleIdToken } from '../../common/integrations/googleAuth.js';
 import { sendEmail, maskEmail } from '../../common/integrations/email.js';
 import { AppError } from '../../common/errors/index.js';
 import { getEnv } from '../../config/env.js';
+import { timed } from '../../common/utils/requestContext.js';
 import { verificationEmail, passwordResetEmail, passwordChangedEmail, welcomeEmail } from './auth.emails.js';
 
 export const VERIFY_LINK_HOURS = 24;
@@ -52,9 +53,14 @@ export async function register(input, log) {
   return { user, emailSent: accepted };
 }
 
+/** Built ahead of the first unknown-email sign-in, so that one does not pay for a hash and a compare. */
+export const warmDummyHash = () => dummyHash();
+
 export async function login({ email, password }) {
-  const user = await usersService.findByEmailWithPassword(email);
-  const valid = await usersService.verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
+  // Each step is timed into Server-Timing (lookup, verify), so slow sign-ins can be split up in production.
+  const user = await timed('lookup', () => usersService.findByEmailWithPassword(email));
+  const hash = user?.passwordHash ?? (await dummyHash());
+  const valid = await timed('verify', () => usersService.verifyPassword(password, hash));
   if (!user || !user.passwordHash || !valid) {
     throw AppError.unauthenticated('Email or password is incorrect.');
   }

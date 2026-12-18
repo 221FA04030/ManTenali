@@ -77,6 +77,50 @@ describe('login and profile', () => {
     expect(await screen.findByText('Email already registered')).toBeInTheDocument();
   });
 
+  it('sign-in is sent again while the server wakes (502), says so, then signs in', async () => {
+    let tries = 0;
+    const { calls } = mockApi({
+      'GET /auth/me': signedOut,
+      'POST /auth/login': () => (++tries <= 2 ? { status: 502, body: null } : ok(sampleUser())),
+    });
+    const { router } = renderApp('/login');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'ravi@example.com');
+    await user.type(screen.getByLabelText('Password'), 'secret-pass');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByText(/starting the server/i, {}, { timeout: 8000 })).toBeInTheDocument();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'), { timeout: 8000 });
+    expect(calls.filter((c) => c.path === '/auth/login')).toHaveLength(3);
+  }, 15000);
+
+  it('a wrong password is sent once, never retried', async () => {
+    const { calls } = mockApi({
+      'GET /auth/me': signedOut,
+      'POST /auth/login': () => ({ status: 401, body: { success: false, error: { code: 'UNAUTHENTICATED', message: 'x' } } }),
+    });
+    renderApp('/login');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'ravi@example.com');
+    await user.type(screen.getByLabelText('Password'), 'wrong-pass1');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email or password is incorrect.');
+    expect(calls.filter((c) => c.path === '/auth/login')).toHaveLength(1);
+  });
+
+  it('sign-up is not sent again when the server is waking (the account may already exist)', async () => {
+    const { calls } = mockApi({ 'GET /auth/me': signedOut, 'POST /auth/register': () => ({ status: 503, body: null }) });
+    renderApp('/login?mode=register');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Full name'), 'Ravi Kumar');
+    await user.type(screen.getByLabelText('Email'), 'ravi@example.com');
+    await user.type(screen.getByLabelText('Password'), 'longenough1');
+    await user.type(screen.getByLabelText('Confirm password'), 'longenough1');
+    await user.click(screen.getByRole('checkbox', { name: /I agree to the Terms of Use/ }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === '/auth/register')).toHaveLength(1);
+  });
+
   it('tells a blocked account why it cannot sign in', async () => {
     mockApi({
       'GET /auth/me': signedOut,
@@ -150,7 +194,7 @@ describe('session check failures are not a logout', () => {
   it('a server error on GET /auth/me shows Retry (not the login screen), and Retry restores the session', async () => {
     let down = true;
     mockApi({
-      'GET /auth/me': () => (down ? { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'asleep' } } } : ok(sampleUser())),
+      'GET /auth/me': () => (down ? { status: 500, body: { success: false, error: { code: 'INTERNAL_ERROR', message: 'broken' } } } : ok(sampleUser())),
     });
     renderApp('/profile');
     const retry = await screen.findByRole('button', { name: /retry|try again/i }, { timeout: 8000 });
@@ -158,6 +202,18 @@ describe('session check failures are not a logout', () => {
     down = false;
     await userEvent.setup().click(retry);
     expect(await screen.findByText(sampleUser().name)).toBeInTheDocument();
+  }, 15000);
+
+  it('a server that is still waking up (503) is asked again by itself, says so, and the session comes back', async () => {
+    let calls = 0;
+    mockApi({
+      'GET /auth/me': () => (++calls <= 2 ? { status: 503, body: { success: false, error: { code: 'SERVICE_UNAVAILABLE', message: 'asleep' } } } : ok(sampleUser())),
+    });
+    renderApp('/profile');
+    expect(await screen.findByText(/starting the server/i, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /log in/i })).toBeNull();
+    expect(await screen.findByText(sampleUser().name, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(calls).toBe(3);
   }, 15000);
 
   it('a 401 on GET /auth/me still means signed out (login screen)', async () => {

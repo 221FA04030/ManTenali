@@ -152,14 +152,14 @@ function ConfirmLink({ token, onDone }) {
 export default function VerifyEmailPage() {
   const { t } = useTranslation();
   const token = useLinkToken();
-  const { user, status } = useAuth();
+  const { user, status, waking } = useAuth();
   // Once a link has been tried, "send a new one" switches this page to the inbox state.
   const [dismissed, setDismissed] = useState(null);
   const linkToken = token && token !== dismissed ? token : null;
 
   // key: a newer link opened on this same page starts a fresh confirmation.
   if (linkToken) return <ConfirmLink key={linkToken} token={linkToken} onDone={() => setDismissed(linkToken)} />;
-  if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
+  if (status === 'loading') return <FullScreenLoader message={t(waking ? 'loading.waking' : 'loading.session')} />;
   if (!user) return <Navigate to="/login" replace />;
   if (user.emailVerified !== false) return <Navigate to="/" replace />;
   return <Pending user={user} />;

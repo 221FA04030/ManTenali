@@ -1850,6 +1850,7 @@
     }
   },
   "loading": {
+    "waking": "Starting the server. This can take a minute or two...",
     "session": "Checking your sign-in...",
     "refreshing": "Updating...",
     "page": "Loading page...",

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef } fr
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { authApi, authKeys } from './api.js';
-import { errorMessageKey, setUnauthorizedHandler } from '../../lib/apiClient.js';
+import { errorMessageKey, isServerWaking, setUnauthorizedHandler } from '../../lib/apiClient.js';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { clearCaches } from '../../lib/persistedCache.js';
 
@@ -13,6 +13,7 @@ import { clearCaches } from '../../lib/persistedCache.js';
 const AuthContext = createContext({
   user: null,
   status: 'loading',
+  waking: false,
   loggedOut: false,
   setSessionUser: () => {},
   logout: async () => {},
@@ -38,9 +39,12 @@ export function AuthProvider({ children }) {
       }
     },
     staleTime: 5 * 60_000,
-    // A sleeping or busy server (5xx, 429, network, timeout) is not "signed out": try again
-    // twice, then the guards show an error with Retry and keep the session (see `status`).
-    retry: (count, err) => count < 2 && err?.code !== 'TIMEOUT' && err?.code !== 'NETWORK_ERROR',
+    // A sleeping or busy server is not "signed out". While the hosted API is waking up (TIMEOUT,
+    // 502-504; measured at up to ~2.5 minutes) keep asking, up to ~4 minutes, and say so
+    // (`waking`); other server errors get two more tries. Then the guards show an error with
+    // Retry and keep the session (see `status`). Offline (NETWORK_ERROR) fails at once.
+    retry: (count, err) => (isServerWaking(err) ? count < 8 : count < 2 && err?.code !== 'NETWORK_ERROR'),
+    retryDelay: (count) => Math.min(1000 * 2 ** count, 5000),
   });
 
   const user = meQuery.data ?? null;
@@ -99,6 +103,8 @@ export function AuthProvider({ children }) {
       // Only a 401/403 answer means signed out (the queryFn turns those into null).
       status: meQuery.isPending ? 'loading' : user ? 'authenticated' : meQuery.isError ? 'error' : 'anonymous',
       sessionError: meQuery.isError ? meQuery.error : null,
+      // Still loading because the server is starting up: the loader says so instead of looking stuck.
+      waking: meQuery.isPending && isServerWaking(meQuery.failureReason),
       loggedOut: loggedOut.current,
       setSessionUser,
       logout,

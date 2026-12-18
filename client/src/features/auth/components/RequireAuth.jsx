@@ -53,10 +53,10 @@ export function loginPath(location) {
  * The server still checks every protected API on its own.
  */
 export function RequireSession() {
-  const { user, status, loggedOut } = useAuth();
+  const { user, status, loggedOut, waking } = useAuth();
   const location = useLocation();
   const { t } = useTranslation();
-  if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
+  if (status === 'loading') return <FullScreenLoader message={t(waking ? 'loading.waking' : 'loading.session')} />;
   if (status === 'error') return <SessionError fullScreen />;
   if (!user) return <Navigate to={loggedOut ? '/login' : loginPath(location)} replace />;
   // A new email/password account must confirm its email first (the server refuses the rest).

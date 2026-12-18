@@ -2,6 +2,16 @@ import * as authService from './auth.service.js';
 import { toSelfWithAccess } from '../users/users.service.js';
 import { ok, created } from '../../common/utils/response.js';
 import { setSessionCookie, clearSessionCookie } from '../../common/utils/jwt.js';
+import { currentContext, timed } from '../../common/utils/requestContext.js';
+
+/**
+ * One line per sign-in with how long each step took, tied to the request id. Only step names,
+ * milliseconds and the outcome: never the email, password, token or cookie.
+ */
+function logSignIn(req, outcome, startedAt) {
+  const steps = Object.fromEntries((currentContext()?.marks ?? []).map((m) => [`${m.name}Ms`, Math.round(m.ms)]));
+  req.log?.info?.({ requestId: req.id, outcome, totalMs: Math.round(performance.now() - startedAt), ...steps }, '[LOGIN] timings');
+}
 
 export async function register(req, res) {
   const { user, emailSent } = await authService.register(req.validated.body, req.log);
@@ -12,10 +22,19 @@ export async function register(req, res) {
 }
 
 export async function login(req, res) {
+  const startedAt = performance.now();
   const { remember = true, ...credentials } = req.validated.body;
-  const user = await authService.login(credentials);
-  setSessionCookie(res, user, { remember });
-  return ok(res, await toSelfWithAccess(user));
+  let user;
+  try {
+    user = await authService.login(credentials);
+  } catch (err) {
+    logSignIn(req, err?.status === 403 ? 'blocked' : err?.status === 401 ? 'refused' : 'error', startedAt);
+    throw err;
+  }
+  await timed('session', async () => setSessionCookie(res, user, { remember }));
+  const self = await timed('profile', () => toSelfWithAccess(user));
+  logSignIn(req, 'ok', startedAt);
+  return ok(res, self);
 }
 
 export async function google(req, res) {

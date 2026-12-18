@@ -15,7 +15,7 @@ import { Checkbox } from '../../../components/ui/Checkbox.jsx';
 import { Modal } from '../../../components/ui/Modal.jsx';
 import { LegalDocument } from '../../static/components/LegalDocument.jsx';
 import { useToast } from '../../../components/ui/Toast.jsx';
-import { errorMessageKey } from '../../../lib/apiClient.js';
+import { errorMessageKey, isServerWaking } from '../../../lib/apiClient.js';
 import { cn } from '../../../lib/cn.js';
 import { authApi } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
@@ -36,6 +36,14 @@ export function SignupRedirect() {
   params.set('mode', 'register');
   return <Navigate to={`/login?${params}`} replace />;
 }
+
+/**
+ * The hosted API sleeps when idle and can take a few minutes to wake. While it does (TIMEOUT,
+ * 502-504), sign-in is sent again, up to 6 more times (~3.5 minutes with the 30 s timeout), and the
+ * button says the server is starting. Wrong password, blocked, rate limited: answered at once.
+ */
+const wakingRetry = (count, err) => isServerWaking(err) && count < 6;
+const wakingRetryDelay = (count) => Math.min(1000 * 2 ** count, 5000);
 
 const loginSchema = z.object({
   email: z.string().trim().email('auth.v.email'),
@@ -91,6 +99,10 @@ function AuthForm({ mode, onSuccess, defaultEmail, remember, onRememberChange, o
     mutationFn: ({ confirmPassword: _confirm, ...values }) =>
       // The verification email goes out in the language the person is using.
       isRegister ? authApi.register({ ...values, language: i18n.resolvedLanguage === 'te' ? 'te' : 'en' }) : authApi.login({ ...values, remember }),
+    // Sign-in is asked again while the server wakes; sign-up is not (a first attempt that timed
+    // out may already have created the account, and a repeat would answer "already registered").
+    retry: isRegister ? false : wakingRetry,
+    retryDelay: wakingRetryDelay,
     onSuccess,
     onError: (err) => {
       const fields = err.fieldErrors ?? {};
@@ -153,7 +165,7 @@ function AuthForm({ mode, onSuccess, defaultEmail, remember, onRememberChange, o
           {errors.root.message}
         </p>
       )}
-      <Button type="submit" size="lg" fullWidth className="mt-1" loading={mutation.isPending} loadingText={t(isRegister ? 'loading.creatingAccount' : 'loading.signingIn')}>
+      <Button type="submit" size="lg" fullWidth className="mt-1" loading={mutation.isPending} loadingText={t(isRegister ? 'loading.creatingAccount' : isServerWaking(mutation.failureReason) ? 'loading.waking' : 'loading.signingIn')}>
         {isRegister ? t('auth.createAccount') : t('auth.login')}
       </Button>
     </form>
@@ -166,7 +178,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const { user, status, setSessionUser } = useAuth();
+  const { user, status, waking, setSessionUser } = useAuth();
   const [mode, setMode] = useState(params.get('mode') === 'register' ? 'register' : 'login');
   // "Remember me": on by default (a phone app people stay signed in to); untick on shared devices.
   const [remember, setRemember] = useState(true);
@@ -176,6 +188,9 @@ export default function LoginPage() {
 
   const googleMutation = useMutation({
     mutationFn: (idToken) => authApi.google(idToken, { remember }),
+    // Signing in changes nothing when sent twice, so a server that is still waking is asked again.
+    retry: wakingRetry,
+    retryDelay: wakingRetryDelay,
     onSuccess: (u) => done(u),
     onError: (err) => toast.error(t('auth.googleFailed'), { description: t(err.status === 403 ? 'auth.accountBlocked' : errorMessageKey(err)) }),
   });
@@ -193,7 +208,7 @@ export default function LoginPage() {
   }
 
   // A saved session is being checked: show the same loader as the app, not a form that may vanish.
-  if (status === 'loading') return <FullScreenLoader message={t('loading.session')} />;
+  if (status === 'loading') return <FullScreenLoader message={t(waking ? 'loading.waking' : 'loading.session')} />;
   if (user) return <Navigate to={user.emailVerified === false ? '/verify-email' : next} replace />;
 
   const otherLang = i18n.resolvedLanguage === 'te' ? 'en' : 'te';

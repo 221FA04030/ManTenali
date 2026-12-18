@@ -9,6 +9,7 @@ import { cachedRead } from './common/utils/readCache.js';
 import { warmCategoryCache, listCategories } from './modules/categories/categories.service.js';
 import { getFeed } from './modules/home/home.service.js';
 import { wakeTransport } from './modules/transport/transport.service.js';
+import { warmDummyHash } from './modules/auth/auth.service.js';
 
 /**
  * After a start, load what the first visitors need (the category list and the
@@ -79,6 +80,8 @@ async function main() {
   const server = app.listen(env.PORT, () => {
     logger.info(`API listening on port ${env.PORT}`);
     warmUp(logger);
+    // The throwaway hash unknown-email sign-ins compare against (bcrypt runs off the main thread).
+    warmDummyHash().catch(() => {});
     checkTransport(logger);
     checkEmailSetup(logger, env);
   });

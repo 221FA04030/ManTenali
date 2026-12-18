@@ -131,6 +131,15 @@ export const api = {
   delete: (path, opts) => apiRequest(path, { ...opts, method: 'DELETE' }),
 };
 
+/**
+ * The server is starting up or the proxy in front of it gave up waiting (TIMEOUT, 502, 503, 504):
+ * the hosted API sleeps when idle and takes a while to wake. Worth retrying; not "signed out" and
+ * not "offline" (an offline device gives NETWORK_ERROR).
+ */
+export function isServerWaking(error) {
+  return error?.code === 'TIMEOUT' || [502, 503, 504].includes(error?.status);
+}
+
 /** i18n key for an error (falls back to a generic message). */
 export function errorMessageKey(error) {
   const code = error?.code;

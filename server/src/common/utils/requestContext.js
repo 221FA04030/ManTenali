@@ -12,7 +12,26 @@ import mongoose from 'mongoose';
 const storage = new AsyncLocalStorage();
 
 export function runWithContext(fn) {
-  return storage.run({ dbCount: 0, dbMs: 0, dbRounds: 0, inFlight: 0, cache: null }, fn);
+  return storage.run({ dbCount: 0, dbMs: 0, dbRounds: 0, inFlight: 0, cache: null, marks: [] }, fn);
+}
+
+/**
+ * Record how long one named step of this request took (for example the password check), so
+ * Server-Timing shows it next to app and db. Names are fixed labels, never user data.
+ */
+export function noteTiming(name, ms) {
+  const ctx = storage.getStore();
+  if (ctx) ctx.marks.push({ name, ms });
+}
+
+/** Run fn and record its duration under name; returns what fn returns (or throws what it throws). */
+export async function timed(name, fn) {
+  const t0 = performance.now();
+  try {
+    return await fn();
+  } finally {
+    noteTiming(name, performance.now() - t0);
+  }
 }
 
 export function currentContext() {
